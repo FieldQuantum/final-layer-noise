@@ -1,0 +1,282 @@
+% Compile main.tex with pdfLaTeX and BibTeX. The supplement follows the references.
+\documentclass[aps,prl,reprint,superscriptaddress,amsmath,amssymb,longbibliography,nofootinbib,floatfix]{revtex4-2}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{bm,graphicx,booktabs}
+\usepackage{xcolor}
+\usepackage{tikz,pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,calc}
+\definecolor{navy}{HTML}{234B7B}
+\definecolor{jade}{HTML}{007A73}
+\definecolor{rust}{HTML}{BA4B20}
+\definecolor{slate}{HTML}{5B6675}
+\usepackage[colorlinks=true,citecolor=navy,linkcolor=navy,urlcolor=navy,
+            pdfauthor={},pdftitle={Classical sampling of shallow two-dimensional random circuits with weak final-layer noise}]{hyperref}
+\input{figures}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\I}{\mathbb{I}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\Ncal}{\mathcal{N}}
+\newcommand{\Dcal}{\mathcal{D}}
+\newcommand{\Pcal}{\mathcal{P}}
+\newcommand{\Rcal}{\mathcal{R}}
+\newcommand{\Ucal}{\mathcal{U}}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\proj}[1]{\ket{#1}\!\bra{#1}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\avg}[1]{\left\langle #1\right\rangle}
+\newcommand{\Fswap}{\mathsf F}
+\newcommand{\e}{\varepsilon}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\TV}{TV}
+\DeclareMathOperator{\Cov}{Cov}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\diam}{diam}
+\DeclareMathOperator{\poly}{poly}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newenvironment{demonstration}{\par\noindent\textit{Proof.}\enspace}{\unskip\nobreak\hfill$\square$\par}
+\setlength{\emergencystretch}{1em}
+\begin{document}
+\title{Classical Sampling of Shallow Two-Dimensional Random Circuits\texorpdfstring{\\}{ }with Weak Final-Layer Noise}
+\author{Ling-Yun Pu}
+\affiliation{Hefei National Laboratory, University of Science and Technology of China, Hefei 230088, China}
+\affiliation{Hefei National Research Center for Physical Sciences at the Microscale and School of Physical Sciences,
+University of Science and Technology of China, Hefei 230026, China}
+\affiliation{FieldQuantum Research Institute, Beijing 100176, China}
+\affiliation{FieldQuantum Frontier Research Institute, Beijing 100190, China}
+
+\author{Xiao-Yu Dong}
+\email[Corresponding author: ]{dongxyphys@ustc.edu.cn}
+\affiliation{Hefei National Laboratory, University of Science and Technology of China, Hefei 230088, China}
+
+
+\author{Yusen Wu}
+\email[Corresponding author: ]{yusen.wu@bnu.edu.cn}
+\affiliation{School of Artificial Intelligence, Beijing Normal University, Beijing 100875, China}
+%\affiliation{FieldQuantum Research Institute, Beijing 100176, China}
+%\affiliation{FieldQuantum Frontier Research Institute, Beijing 100190, China}
+
+\author{Dingshun Lv}
+\email[Corresponding author: ]{lvdingshun@fieldquanta.com}
+\affiliation{FieldQuantum Research Institute, Beijing 100176, China}
+\affiliation{FieldQuantum Frontier Research Institute, Beijing 100190, China}
+% \date{December 16, 2026 \quad --- \quad Working draft for verification}
+
+\begin{abstract}
+Can a vanishing fraction of lost measurement records make a shallow random circuit classically simulable? We study a square lattice of independent Haar-random two-qubit gates at sufficiently large fixed depth. All gates are ideal. A sampler that remembers $w$ preceding rows has mean total variation error at most $C_d n^3[e^{-c_dw}+e^{-c_dn\gamma}]$ under final-layer depolarization of strength $\gamma$. For inverse-polynomial accuracy, logarithmically many replacements in expectation suffice for polynomial-time sampling. A direct bound on conditional covariances gives an unconditional sampling guarantee at the noise scale previously obtained under the Scrooge hypothesis. A two-copy expansion controls missing blocks, and averaging individual measurement axes extends the bound to isolated missing sites. Because the estimate holds before the missing outcomes are filled, the noise content of the readout measurement gives the corresponding rate for general qubit channels. This includes amplitude damping at the same scale and every fixed nonunital qubit channel.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+A constant-depth circuit on a square lattice has strictly finite light cones. Two output qubits farther apart than twice the depth have independent outcomes on a product input. A sequential sampler, however, must draw the next outcome \emph{conditioned} on the outcomes it has already generated. Measurements between two distant qubits can correlate them even when their initial light cones are disjoint. This distinction underlies both the classical simulation algorithms for shallow circuits~\cite{Napp} and the study of measurement-induced entanglement in two dimensions~\cite{Watts,McGinley}.
+
+In noisy random circuit sampling, one approach combines anticoncentration with suppression of high-weight Pauli paths~\cite{Aharonov}. Constant-depth circuits can fail to anticoncentrate~\cite{Dalzell}. Conditional mutual information offers a different route to bounding the error of a local sampler~\cite{Zhang,Lee}. With noise throughout the circuit, one can exploit accumulation over time~\cite{Nelson}, expand around a biased reset channel~\cite{Pu}, or study the entanglement of the boundary state generated during sampling~\cite{Wei}. Here each qubit encounters noise only once, just before readout.
+
+Liu \textit{et al.}~\cite{Liu} showed that under their Scrooge hypothesis, final-layer depolarization at rate $\gamma=\Omega(\log(n/\e)/n)$ suffices for polynomial-time classical sampling. For mean total variation error $\e=n^{-a}$, their bound allows just $O(\log n)$ replacements on average. Subsequent work by He~\cite{He2026Rare} and Gu~\cite{Gu2026ShallowScrooge} identified limitations of the min-entropy estimate in this hypothesis for certain subsystem geometries. Can one obtain the same sampling guarantee without assuming Scrooge statistics~\cite{Zoo}?
+
+We establish this guarantee unconditionally for the four-matching architecture below by bounding conditional covariances directly. Following Liu \textit{et al.}~\cite{Liu}, we draw a replacement mask, sample the marginal on the retained sites, and fill the rest with fair bits. The conditioning region in Fig.~4 of Ref.~\cite{Liu} includes both a strip and earlier sites near replacements. Our sampler conditions only on retained sites in the current row prefix and a contiguous strip of preceding rows. Its contraction width is independent of how the missing sites are arranged.
+
+We analyze how much a distant bit changes the prediction of the next outcome. Cross multiplication gives a two-copy determinant. In its Walsh expansion, exchanging the copies on a disconnected component cancels terms that fail to connect the endpoints. The Haar average penalizes spatial changes in the density of the remaining supports. Dense supports, in turn, must accommodate missing records. A comparison for the signed prediction error shows why even isolated missing sites suffice.
+
+\section{Main results}
+\begin{definition}[Final-layer sampling]\label{def:model}
+Let $n=L^2$ qubits on an open square grid start in $\ket{0^n}$. A depth-$d$ circuit $U$ repeats four nearest-neighbor matchings, the two horizontal and two vertical parities, in a fixed order. Each occurrence of a gate is an independent Haar draw from $U(4)$. Apply $\Ncal^{\otimes n}$ after the circuit and measure in the computational basis. Given the gates and the channel, output a sample from $Q_U$ such that
+\begin{equation}
+     \E_U\TV(P_{U,\Ncal},Q_U)\le\e,\quad
+     \TV(p,q)=\tfrac12\sum_x|p(x)-q(x)| ,
+     \label{eq:task}
+\end{equation}
+where $P_{U,\Ncal}$ is the true distribution.
+\end{definition}
+
+First consider $\Dcal_\gamma(\rho)=(1-\gamma)\rho+
+\gamma\Tr(\rho)\I/2$. Write $p_U$ for the ideal distribution. Independently include each site in a set $S$ with probability $\gamma$ and put $T=[n]\setminus S$. Denote the ideal marginal on $T$ by $p_{U,T}$. Our main estimate controls the sampler \emph{before} any values are assigned to $S$.
+
+\begin{theorem}[Sampling retained outcomes]\label{thm:retained}
+There is an absolute $d_0$ such that for each fixed $d\ge d_0$ the row sampler defined below satisfies
+\begin{align}
+     &\E_{U,S}\TV(p_{U,T},q_{U,T,w})\nonumber\\
+     &\qquad\le C_d n^3\big(e^{-c_dw}+e^{-c_dn\gamma}\big)
+     \label{eq:main}
+\end{align}
+for $1\le w\le L/4$ and $0\le\gamma\le1$. Here $c_d,C_d>0$ are independent of $L,w,\gamma$. Filling $S$ with fair bits gives the same bound for the depolarized distribution. For a sufficiently large $K_d$,
+\begin{equation}
+     \gamma\ge K_d\frac{\log(n/\e)}{n}
+     \label{eq:scale}
+\end{equation}
+suffices for sampling in time $\poly_d(n,1/\e)$.
+\end{theorem}
+
+Choosing $\e=n^{-a}$ for fixed $a>0$ gives an expected replacement count of $K_d(1+a)\log n$ at the stated sufficient rate. On even-sided grids this is the rate and the circuit-averaged accuracy asked for in Ref.~\cite{Zoo}. The depth threshold is independent of $\gamma$, although the constants depend strongly on $d$. Equation~\eqref{eq:scale} is a sufficient condition. Determining the smallest noise rate that permits efficient sampling remains open.
+
+\begin{theorem}[General final-layer noise]\label{thm:channel}
+Let $\Ncal$ be a known single-qubit channel independent of $U$. Let $\lambda_+\ge\lambda_-$ be the eigenvalues of $M_0=\Ncal^\dagger(\proj{0})$. Set
+\begin{equation}
+ \gamma_{\rm eff}=1-(\lambda_+-\lambda_-).
+ \label{eq:eff}
+\end{equation}
+The conclusions for the output distribution in Theorem~\ref{thm:retained} hold with $\gamma_{\rm eff}$ in place of $\gamma$. Every fixed nonunital single-qubit channel has $\gamma_{\rm eff}>0$.
+\end{theorem}
+
+\begin{figure}[t]
+ \centering
+ \WindowFigure
+ \caption{\label{fig:window}Geometry of the sampler. (a) Four successive matchings on a $4\times4$ grid. The pattern repeats with fresh gates. (b) At site $i$, the sampler conditions on retained sites in the current prefix and the preceding $w=2$ rows. Crosses mark missing records. Older retained outcomes enter the error analysis. Marginalization over future sites is exact.}
+\end{figure}
+
+\section{Classical simulation algorithm}
+For a fixed mask, visit retained sites from left to right within each row, proceeding from the top row to the bottom. Let $B_i$ contain the retained prefix of the current row and all retained sites in the preceding $w$ rows [Fig.~\ref{fig:window}]. Let $C_i$ be the remaining retained history. The sampler uses
+\begin{equation}
+ q_{U,T,w}(x_T)=\prod_{i\in T}p_U(x_i\mid x_{B_i}).
+ \label{eq:kernel}
+\end{equation}
+Zero-probability histories may be assigned any normalized transition. Once $T$ has been sampled, draw the missing bits independently from the prescribed fill distribution.
+
+For the current history $b$, we contract the two marginal probabilities $p_U(X_{B_i}=b,X_i=s)$ for $s=\pm1$, using the spin convention $X_i=(-1)^{x_i}$. Their sum normalizes the transition. Tracing out the other outputs cancels all gates outside the backward cone. The remaining network is a strip at most $w+1+2d$ rows high. A sweep along its length cuts $O(d(w+d))$ indices of constant dimension~\cite{Markov}. The total arithmetic cost is
+\begin{equation}
+ \poly(n)2^{O(d(w+d))}.
+ \label{eq:time}
+\end{equation}
+The linear extent of a row enters only the polynomial factor. Take $w_*=\lceil K_d\log(n/\e)\rceil$. If $w_*>L/4$, use all rows, for which the window error is zero and $L<4w_*$. Otherwise set $w=w_*$. Equations~\eqref{eq:main}--\eqref{eq:time} give the stated complexity. The Supplemental Material (SM) treats finite precision, including small conditional denominators.
+
+\section{Decay of the prediction error}
+Fix $U,S$ and suppress them in conditional expectations. Write
+\begin{equation}
+ \Delta_i=\E\big|\E[X_i\mid X_{B_i},X_{C_i}]
+                 -\E[X_i\mid X_{B_i}]\big|
+ \label{eq:delta}
+\end{equation}
+for a retained site and set $\Delta_i=0$ on $S$. Replacing one transition at a time, with a true prefix and an approximate suffix, bounds the TV error by $\frac12\sum_i\Delta_i$. This reduction evaluates the local error on histories drawn from the true distribution.
+
+\textit{Revealing one bit.---}
+Reveal $C_i$ in a fixed order. Just before revealing $j$, let $F$ contain $B_i$ and all previously revealed sites. With $c_{ij}(F)=\Cov(X_i,X_j\mid X_F)$, the average absolute change in the prediction at this step is exactly $\E|c_{ij}(F)|$. Indeed, conditional on $X_F$, the change is
+\begin{equation}
+ \frac{c_{ij}(F)}{1-b^2}(X_j-b),\qquad b=\E[X_j\mid X_F].
+ \label{eq:increment}
+\end{equation}
+The conditional mean of $|X_j-b|$ equals $1-b^2$. Degenerate observations give zero change. Summing these contributions upper bounds $\Delta_i$.
+
+\textit{A two-point estimate.---}
+Partition the grid into square blocks up to integer rounding, with side length of order $d\lceil d^{1/4}\rceil$. Suppose that $m$ whole blocks in distinct block rows are absent from $\Lambda=F\cup\{i,j\}$. The geometric estimate proved in the SM is
+\begin{equation}
+ \E_{U,X_F}|c_{ij}(F)|
+ \le C\big(N^2 e^{-c R}+e^{-cm}\big),
+ \label{eq:hole}
+\end{equation}
+where $N$ is the number of blocks along an axis and $R$ is the maximum coordinate separation of the endpoint blocks. The estimate holds for every fixed $F$, selected independently of gate values and measured outcomes. The average over $X_F$ uses the Born probabilities.
+
+To see how these probabilities enter, define the density $f=2^{|\Lambda|}p_{U,\Lambda}$ relative to the uniform distribution. At $z=x_F$, set $f_{ab}=f(a,b,z)$ and
+\begin{equation}
+ D=f_{++}f_{--}-f_{+-}f_{-+}.
+\end{equation}
+The probability of $z$ cancels one power of the conditional denominator. Bounding the other by the determinant gives
+\begin{equation}
+ \E_{X_F}|c_{ij}(F)|\le
+ \tfrac12\E_{z\ {\rm uniform}}\sqrt{|D(z)|}.
+ \label{eq:det}
+\end{equation}
+Expand each copy of $f$ as a Walsh series with coefficients $\langle Z_A\rangle_U$. In the union of two supports, distinct connected components of occupied blocks have disjoint backward cones. Swapping the two supports within the component containing $j$ preserves the product of coefficients, and reverses the sign if $i$ lies outside that component. Only connected contributions can survive.
+
+We next resolve the occupancy within each block into fine cells of side $\Theta(d)$. A sparse occupied block or a change between sparse and dense neighbors imposes a local constraint. The Haar average of a prescribed collection of such constraints decreases exponentially in their number. The proof uses a nonnegative Pauli expansion to retain the required support, and a swap expansion to bound the weight of its propagation through the circuit. On the square grid a long connection then requires either a long boundary or a collection of boundaries near the missing blocks. An inclusion--exclusion argument gives Eq.~\eqref{eq:hole} while preserving the cancellations in the determinant.
+
+\textit{What a single lost record changes.---}
+At the rate in Eq.~\eqref{eq:scale}, the expected number of entirely erased blocks of any fixed size greater than one tends to zero. We therefore need a way to apply Eq.~\eqref{eq:hole} to individual sites.
+
+Fix the retained window $B=B_i$. Let $Y$ denote \emph{all} sites in rows before the window, prior to erasure. Define $a(b)=\E[X_i\mid X_B=b]$ and the signed table
+\begin{equation}
+ h(b,y)=\sum_{s=\pm1}(s-a(b))\,p_U(s,b,y).
+ \label{eq:residual}
+\end{equation}
+For $E\subseteq Y$, let $T_E$ sum a table over the entries in $E$. The prediction error after losing $E$ is exactly $\|T_Eh\|_1$. Hence deleting more records from $Y$ can only reduce the error at this fixed window. If $E$ contains $s$ full blocks in distinct rows, summing Eq.~\eqref{eq:hole} gives
+\begin{equation}
+ \E_U\|T_E h\|_1
+ \le B_d n^2\big(e^{-\lambda_d w}+e^{-\beta s}\big).
+ \label{eq:whole}
+\end{equation}
+
+At $\gamma=K_d\log(n/\e)/n$ with inverse-polynomial accuracy, a prescribed partition into blocks of at least $b\ge2$ sites has probability at most $n\gamma^b=o(1)$ of losing even one entire block. The question is how to use the isolated losses that occur instead.
+
+Insert independent Haar rotations before the measurements on one old block $V$. Left invariance of the last gate touching each site preserves the circuit law. The predictor $a(b)$ traces over $V$ and is invariant under these rotations. Each entry of $h$ is separately affine in the local Bloch vectors that specify the outcomes. As a result, a uniformly chosen $J\in V$ satisfies
+\begin{align}
+ \E_{U,J}\|T_{\{J\}}h\|_1
+ &\le (1-\eta)\E_U\|h\|_1\nonumber\\
+ &\quad+(\eta/r)\E_U\|T_Vh\|_1 .
+ \label{eq:single}
+\end{align}
+Here $e^{-\beta}<r<1$ and $\eta>0$ depends only on $r$ and the largest block size. The inequality remains valid after summing over any subset outside $V$ in $Y$. Intuitively, if the signed table has significant cancellation on the full block, varying one random axis must reveal some of that cancellation. The SM quantifies this statement.
+
+Apply Eq.~\eqref{eq:single} in $m$ blocks in distinct rows and sum the resulting full-block terms using Eq.~\eqref{eq:whole}. Up to the prefactor $B_d n^2$ the two contributions are
+\begin{equation}
+ e^{-\lambda_dw}(1-\eta+\eta/r)^m,\quad
+ (1-\eta+\eta e^{-\beta}/r)^m .
+ \label{eq:two}
+\end{equation}
+The second base is smaller than one. The first exceeds one, so we take $m\le w$ and choose $\eta$ sufficiently small. The first term then remains exponentially small in $w$.
+
+For targets in the lower half, the old history contains $\Omega(N)$ full block rows. Choose one uniform representative in each block and retain at most one erased representative per block row, capped at $w$ rows. Success is independent of the representative's position. The resulting decay is exponential in $\min(w,n\gamma)$, with depth-dependent constants. For targets in the upper half, entire future rows are already unobserved. Summation over the targets proves Eq.~\eqref{eq:main}.
+
+\section{Extension to nonunital noise}
+The noise content of a POVM is the largest weight of an input-independent outcome distribution in a convex decomposition. It equals the sum of the minimum eigenvalues of its effects~\cite{Filippov}. For this binary readout the sum is $\lambda_-+(1-\lambda_+)=\gamma_{\rm eff}$. In the eigenbasis $\{\ket{v_0},\ket{v_1}\}$ of $M_0$, ordered by decreasing eigenvalue, write
+\begin{align}
+ M_0&=(1-\gamma_{\rm eff})\proj{v_0}+\gamma_{\rm eff}q\I,\nonumber\\
+ M_1&=(1-\gamma_{\rm eff})\proj{v_1}+\gamma_{\rm eff}(1-q)\I ,
+ \label{eq:effects}
+\end{align}
+where $q=\lambda_-/\gamma_{\rm eff}$ for $\gamma_{\rm eff}>0$, and $q$ is arbitrary otherwise. These effects specify an ideal measurement in the eigenbasis on the retained sites and an independent biased coin on each missing site. This identity holds for an entangled input by expanding the tensor product of the effects.
+
+As before, the eigenbasis rotations are absorbed into the final gate touching each qubit. For a fixed mask the map that fills its missing outcomes contracts TV distance, regardless of $q$. Averaging over the mask and the gates gives Theorem~\ref{thm:channel}. The order of averaging matters. Mixing over fair fills can conceal errors that persist for biased fills. Thus the retained-site guarantee is what allows us to use the same estimate for amplitude damping, where every replacement is a zero.
+
+\begin{table}[t]
+\caption{\label{tab:channel}Effective replacement probability and probability of filling a missing site with zero. The measurement basis is $Z$. For generalized amplitude damping, $s$ is the equilibrium population of $\ket{0}$. For Pauli noise, $p=p_X+p_Y\le1/2$.}
+\centering
+\begin{ruledtabular}
+\begin{tabular}{lcc}
+Final channel & $\gamma_{\rm eff}$ & $q$\\
+\hline
+Depolarization & $\gamma$ & $1/2$\\
+Amplitude damping & $\gamma$ & $1$\\
+Generalized amplitude damping & $\gamma$ & $s$\\
+Pauli noise & $2p$ & $1/2$\\
+Dephasing in the $Z$ basis & $0$ & arbitrary\\
+Unitary rotation & $0$ & arbitrary
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+If $\gamma_{\rm eff}=0$, the two eigenvalues must be one and zero. The channel then maps $\proj{v_0}$ and $\proj{v_1}$ to the pure states $\proj{0}$ and $\proj{1}$, respectively. Adding the two identities gives $\Ncal(\I)=\I$. Thus every fixed nonunital channel has a strictly positive replacement probability. Table~\ref{tab:channel} also illustrates how a fully dephased output can retain the entire ideal sampling distribution. The eigenvalue gap is the largest change in the probability of outcome zero between any two input states.
+
+\section{Numerical simulation}
+\begin{figure}[t]
+ \centering
+ \ErrorFigure
+ \caption{\label{fig:data}Exact output TV on $4\times4$ circuits of depth eight under (a) depolarization and (b) amplitude damping. Points average the same 24 independent circuits at each setting. Bars denote one standard error over circuits.}
+\end{figure}
+We evaluate the full output distribution for both fill rules [Fig.~\ref{fig:data}]. A third symbol at each site denotes a missing record. Summing over this symbol as it leaves the window mixes all masks and retained histories before we compute TV. Only the circuits are sampled.
+
+With one preceding row, the mean TV is $0.3794$ in the absence of noise. At $\gamma=1/4$ it decreases to $0.0789$ for depolarization and $0.0893$ for amplitude damping. With two preceding rows the corresponding errors are $0.0517$ and $0.0595$. The two channels have the same mask distribution, but different fill rules can lead to different cancellations in the final mixture. These small systems test the sampler and the channel reduction. The proof gives no estimate placing depth eight above $d_0$.
+
+\section{Discussion}
+For shallow random circuits the conditioning problem is most acute near the end of the sampling sweep. Early in the sweep, tracing out the future already removes a large region. Near the final row, a small number of missing records plays the same role in the bound. The comparison in Eq.~\eqref{eq:single} relates these two regimes and accounts for the dependence on $n\gamma$.
+
+For a partition $A,B,C$, the Scrooge hypothesis~\cite{Liu} includes a high-probability bound $S_\infty(\rho_A)=\Omega(|\partial A|)$ on the state of $A$ after measuring $B$. Both boundaries matter. He~\cite{He2026Rare} quantified how rare events in which all gates crossing $\partial A$ are close to the identity limit the confidence of this bound, even for distant $C$. Gu~\cite{Gu2026ShallowScrooge} showed that $g$ two-qubit gates crossing $\partial C$ limit the Schmidt rank after measuring $B$ to at most $4^g$. Hence $S_\infty(\rho_A)\le 2g$ bits, which can be sublinear in $|\partial A|$ at fixed depth.
+
+The relative moment condition for Haar circuits remains a separate question. For Clifford circuits, Gu~\cite{Gu2026ShallowScroogeDec15LExtension} showed that the corresponding condition over all allowed partitions is equivalent to exponential suppression of long-range measurement-induced entanglement. Other work derives Scrooge statistics from global designs~\cite{Mok} or from symmetries within eigenspaces of a product mean state~\cite{Wang}. For sampling, bounding the mean absolute change in a single conditional prediction suffices to recover the noise scale of Ref.~\cite{Liu}.
+
+On the question of hardness, Remark~1 of Ref.~\cite{Go} explains why the ideal probability-estimation conjecture used there fails for generic sublogarithmic-depth parallel architectures.
+
+The constants from coarse graining and the single-site comparison are very conservative. Sharpening their depth dependence is necessary to predict a useful window size for a given device. A further question concerns amplitude damping between gates. A midcircuit relaxation event changes the state acted upon by subsequent gates, so that Eq.~\eqref{eq:effects} alone no longer reduces the calculation to missing output records.
+
+\bibliography{references}
+\onecolumngrid
+\clearpage
+\input{SM}
+\end{document}
