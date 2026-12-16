@@ -76,7 +76,6 @@ University of Science and Technology of China, Hefei 230026, China}
 \begin{abstract}
 
 Can a vanishing fraction of weak noise right before readout destroy the classical hardness of shallow two-dimensional random quantum circuits? In this regime, circuits are too shallow for anticoncentration to set in and lack bulk dissipation, causing standard Pauli-propagation and noise-accumulation methods to break down. Here, we answer this question affirmatively by establishing an unconditional polynomial-time classical sampler for square-lattice Haar-random circuits above a fixed constant depth under final-layer depolarization of strength $\gamma = \Omega(\log(n/\e)/n)$---requiring only $O(\log n)$ erased outcomes in expectation for inverse-polynomial total variation error $\e$. Our algorithm samples retained sites row by row within a sliding window of $w$ preceding rows before filling erased sites. Bypassing the previously assumed Scrooge hypothesis, we directly bound conditional covariances via a two-copy expansion for missing blocks and a single-site Haar-rotation comparison for isolated erasures. Because this guarantee holds prior to filling, a readout noise-content decomposition immediately extends our results to general single-qubit channels, including amplitude damping at the same scale and every fixed nonunital channel. Taken together, our findings rigorously delineate the classical simulability of shallow noisy circuits without unproven statistical assumptions.
-\lzh{This is a comment}
 \end{abstract}
 
 \maketitle
@@ -95,7 +94,7 @@ The remainder of the paper is organized as follows. Section~II formalizes the fi
 
 \section{Main results}
 \begin{definition}[Final-layer sampling]\label{def:model}
-Let $n=L^2$ qubits on an open square grid start in $\ket{0^n}$. A depth-$d$ circuit $U$ repeats four nearest-neighbor matchings, the two horizontal and two vertical parities, in a fixed order. Each occurrence of a gate is an independent Haar draw from $U(4)$. Apply $\Ncal^{\otimes n}$ after the circuit and measure in the computational basis. Given the gates and the channel, output a sample from $Q_U$ such that
+Let $n=L^2$ qubits on an open square grid start in $\ket{0^n}$. A depth-$d$ circuit $U$ repeats four nearest-neighbor matchings, the two horizontal and two vertical parities, in a fixed order. Each occurrence of a gate is an independent Haar draw from $U(4)$. Apply $\Ncal^{\otimes n}$ after the circuit and measure in the computational basis. Given the gates, the channel, and $0<\e<1$, output a sample from $Q_U$ such that
 \begin{equation}
      \E_U\TV(P_{U,\Ncal},Q_U)\le\e,\quad
      \TV(p,q)=\tfrac12\sum_x|p(x)-q(x)| ,
@@ -114,7 +113,7 @@ There is an absolute $d_0$ such that for each fixed $d\ge d_0$ the row sampler d
      &\qquad\le C_d n^3\big(e^{-c_dw}+e^{-c_dn\gamma}\big)
      \label{eq:main}
 \end{align}
-for $1\le w\le L/4$ and $0\le\gamma\le1$. Here $c_d,C_d>0$ are independent of $L,w,\gamma$. Filling $S$ with fair bits gives the same bound for the depolarized distribution. For a sufficiently large $K_d$,
+for $1\le w\le L/4$ and $0\le\gamma\le1$. Here $c_d,C_d>0$ are independent of $L,w,\gamma$. Filling $S$ with fair bits gives the same bound for the depolarized distribution. For a sufficiently large $K_d$, $n\ge2$, and $0<\e<1$,
 \begin{equation}
      \gamma\ge K_d\frac{\log(n/\e)}{n}
      \label{eq:scale}
