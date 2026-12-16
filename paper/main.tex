@@ -75,7 +75,7 @@ University of Science and Technology of China, Hefei 230026, China}
 
 \begin{abstract}
 
-A long-standing open question in quantum computing is whether shallow random circuits can offer a computational advantage in the presence of noise. For sufficiently deep random circuits, noise accumulating over successive layers of gates can make classical simulation efficient. Here we show that even when every gate is perfect, a vanishing error rate at readout suffices for efficient classical sampling of shallow random circuits. We develop a polynomial-time classical algorithm for square-lattice circuits of independent Haar-random gates at any sufficiently large constant depth. For an $n$-qubit circuit, a depolarizing noise rate of order $\mathcal O(\log n/n)$ per qubit suffices to achieve inverse-polynomial average error in total variation distance. We prove that the resulting sparse losses suppress long-range conditional correlations, enabling our algorithm to sample each retained qubit using only nearby rows. Our approach extends to amplitude damping at the same rate and to any fixed nonunital single-qubit channel at readout. Our results establish the conjectured noise scale for classical sampling without invoking the Scrooge hypothesis on post-measurement states.
+A long-standing open question in quantum computing is whether shallow random circuits can offer a computational advantage in the presence of noise. For sufficiently deep random circuits, noise accumulating over successive layers of gates can make classical simulation efficient. Here we show that even when every gate is perfect, a vanishing error rate at readout suffices for efficient classical sampling of shallow random circuits. We develop a polynomial-time classical algorithm for 2D lattice circuits of Haar-random gates at any sufficiently large constant depth. For an $n$-qubit circuit, a depolarizing noise rate of order $\mathcal O(\log n/n)$ per qubit suffices to achieve inverse-polynomial average error in total variation distance. We prove that the resulting sparse losses suppress long-range conditional correlations, enabling our algorithm to sample each retained qubit using only nearby rows. Our results show that even with perfect gates, sustaining a quantum advantage in these sampling experiments under depolarization or amplitude damping requires the readout error per qubit to decrease nearly inversely with system size.
 
 \end{abstract}
 
@@ -177,10 +177,10 @@ and we set $\Delta_i=0$ on $S$. Swapping the sampler's conditional laws for the 
  \frac{c_{ij}(F)}{1-b^2}(X_j-b),
  \label{eq:increment}
 \end{equation}
-where $c_{ij}(F)=\Cov(X_i,X_j\mid X_F)$ and $b=\E[X_j\mid X_F]$. Since the conditional mean of $|X_j-b|$ is exactly $1-b^2$, averaging over $X_j$ cancels the denominator and shows that the mean absolute change at this step is exactly $\E|c_{ij}(F)|$. Summing over $j\in C_i$ thus bounds $\Delta_i$.
+where $c_{ij}(F)=\Cov(X_i,X_j\mid X_F)$ and $b=\E[X_j\mid X_F]$. If $|b|=1$, then $X_j$ is conditionally deterministic and the shift is zero. Otherwise, $\E[|X_j-b|\mid X_F]=1-b^2$ cancels the denominator upon averaging over $X_j$. In both cases the mean absolute change is $\E|c_{ij}(F)|$. Summing over $j\in C_i$ thus bounds $\Delta_i$.
 
 \textit{Step 2: Two-copy determinant and component cancellation.---}
-Directly bounding conditional expectations is delicate because the conditioning probability $p_U(X_F=z)$ in the denominator can be exponentially small. To remove this denominator, define the rescaled density $f=2^{|\Lambda|}p_{U,\Lambda}$ on $\Lambda=F\cup\{i,j\}$, and write $f_{ab}=f(a,b,z)$ for the four outcomes $(a,b)\in\{\pm1\}^2$ at $z=x_F$. The conditional covariance is proportional to the $2\times 2$ determinant $D(z)=f_{++}f_{--}-f_{+-}f_{-+}$ divided by $p_U(X_F=z)^2$. When taking the Born average over $X_F$, one factor of $p_U(X_F=z)$ cancels, while the remaining factor is bounded above by $\sqrt{|D(z)|}$. This yields the uniform-measure bound
+Directly bounding conditional expectations is delicate because the conditioning probability $p_U(X_F=z)$ in the denominator can be exponentially small. To remove this denominator, define the rescaled density $f=2^{|\Lambda|}p_{U,\Lambda}$ on $\Lambda=F\cup\{i,j\}$, and write $f_{ab}=f(a,b,z)$ for the four outcomes $(a,b)\in\{\pm1\}^2$ at $z=x_F$. Write $D(z)=f_{++}f_{--}-f_{+-}f_{-+}$ and $h_z=2^{|F|}p_U(X_F=z)$. For $h_z>0$ the conditional covariance is $D(z)/(4h_z^2)$. The Born weight cancels one factor of $h_z$ in the denominator. Since $|D(z)|\le 4h_z^2$, we have $|D(z)|/(4h_z)\le\sqrt{|D(z)|}/2$. This yields the uniform-measure bound
 \begin{equation}
  \E_{X_F}|c_{ij}(F)|\le
  \tfrac12\E_{z\ {\rm uniform}}\sqrt{|D(z)|}.
@@ -202,7 +202,7 @@ uniformly over every deterministic choice of $F$ and the unread blocks.
 \end{proposition}
 
 \textit{Step 4: From unread blocks to isolated missing sites.---}
-At the noise rate~\eqref{eq:scale}, we erase only $O(\log n)$ qubits across the entire grid, so the probability that even a single multi-site block is completely erased vanishes as $o(1)$. To apply Proposition~\ref{prop:blocks} to the isolated single-site erasures that actually occur, fix the window $B=B_i$ and let $Y$ denote all sites in rows preceding $B$. With $a(b)=\E[X_i\mid X_B=b]$, define the signed residual table
+At the threshold in Eq.~\eqref{eq:scale} with inverse-polynomial accuracy, the expected number of erased qubits is $O(\log n)$, so the probability that even a single multi-site block is completely erased vanishes as $o(1)$. To apply Proposition~\ref{prop:blocks} to the isolated single-site erasures that actually occur, fix the window $B=B_i$ and let $Y$ denote all sites in rows preceding $B$. With $a(b)=\E[X_i\mid X_B=b]$, define the signed residual table
 \begin{equation}
  h(b,y)=\sum_{s=\pm1}(s-a(b))\,p_U(s,b,y),
  \label{eq:residual}
@@ -233,7 +233,7 @@ Applying Lemma~\ref{lem:single-axis} independently across $m$ blocks in distinct
  +(1-\eta+\eta e^{-\beta}/r)^m .
  \label{eq:two}
 \end{equation}
-The second base is strictly less than one. Although the first base exceeds one, choosing $\eta$ sufficiently small and capping $m\le w$ keeps the first term exponentially small in $w$. For targets in the lower half of the grid, the past history contains $\Omega(N)$ full block rows; selecting one uniform representative per block and keeping at most one erased representative per block row yields decay exponential in $\min(w,n\gamma)$ with high probability over the random mask $S$. For targets in the upper half, $\Omega(N)$ future block rows are already unobserved, so Eq.~\eqref{eq:whole} applies directly with $E=\varnothing$. Summing over all targets proves Theorem~\ref{thm:retained}.
+The second base is strictly less than one. Although the first base exceeds one, choosing $\eta$ sufficiently small and capping $m\le w$ keeps the first term exponentially small in $w$. For targets in the lower half of the grid, the past history contains $\Omega(N)$ full block rows; selecting one uniform representative per block and keeping at most one erased representative per block row yields exponential decay in $\min(w,n\gamma)$ after averaging over the random mask $S$. For targets in the upper half, $\Omega(N)$ future block rows are already unobserved, so Eq.~\eqref{eq:whole} applies directly with $E=\varnothing$. Summing over all targets proves Theorem~\ref{thm:retained}.
 
 \section{Extension to nonunital noise (Theorem~\ref{thm:channel})}
 
