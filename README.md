@@ -1,4 +1,4 @@
-# Classical Sampling of Shallow Two-Dimensional Random Circuits with Weak Final-Layer Noise
+# Efficient Classical Simulation of Shallow Quantum Random Circuits
 
 [Manuscript (PDF)](paper/main.pdf) · [Supplemental Material (PDF)](paper/SM.pdf) · [LaTeX sources](paper/) · [Lean project](lean/) · [Verification log](lean/verification.txt) · [Concrete Lean formalization (`Paper`)](lean/Paper/README.md) · [Concrete verification log](lean/paper_verification.txt)
 

@@ -13,7 +13,7 @@
 \definecolor{rust}{HTML}{BA4B20}
 \definecolor{slate}{HTML}{5B6675}
 \usepackage[colorlinks=true,citecolor=navy,linkcolor=navy,urlcolor=navy,
-            pdfauthor={},pdftitle={Classical sampling of shallow two-dimensional random circuits with weak final-layer noise}]{hyperref}
+            pdfauthor={},pdftitle={Efficient Classical Simulation of Shallow Quantum Random Circuits}]{hyperref}
 \input{figures}
 \newcommand{\E}{\mathbb{E}}
 \newcommand{\I}{\mathbb{I}}
@@ -49,28 +49,28 @@
 \begin{document}
 \title{Efficient Classical Simulation of Shallow Quantum Random Circuits}
 
-%\author{Ling-Yun Pu}
-%\affiliation{Hefei National Laboratory, University of Science and Technology of China, Hefei 230088, China}
-%\affiliation{Hefei National Research Center for Physical Sciences at the Microscale and School of Physical Sciences,
-%University of Science and Technology of China, Hefei 230026, China}
+\author{Ling-Yun Pu}
+\affiliation{Hefei National Laboratory, University of Science and Technology of China, Hefei 230088, China}
+\affiliation{Hefei National Research Center for Physical Sciences at the Microscale and School of Physical Sciences,
+University of Science and Technology of China, Hefei 230026, China}
+\affiliation{FieldQuantum Research Institute, Beijing 100176, China}
+\affiliation{FieldQuantum Frontier Research Institute, Beijing 100190, China}
+
+\author{Xiao-Yu Dong}
+\email[Corresponding author: ]{dongxyphys@ustc.edu.cn}
+\affiliation{Hefei National Laboratory, University of Science and Technology of China, Hefei 230088, China}
+
+
+\author{Yusen Wu}
+\email[Corresponding author: ]{yusen.wu@bnu.edu.cn}
+\affiliation{School of Artificial Intelligence, Beijing Normal University, Beijing 100875, China}
 %\affiliation{FieldQuantum Research Institute, Beijing 100176, China}
 %\affiliation{FieldQuantum Frontier Research Institute, Beijing 100190, China}
 
-%\author{Xiao-Yu Dong}
-%\email[Corresponding author: ]{dongxyphys@ustc.edu.cn}
-%\affiliation{Hefei National Laboratory, University of Science and Technology of China, Hefei 230088, China}
-
-
-%\author{Yusen Wu}
-%\email[Corresponding author: ]{yusen.wu@bnu.edu.cn}
-%\affiliation{School of Artificial Intelligence, Beijing Normal University, Beijing 100875, China}
-%\affiliation{FieldQuantum Research Institute, Beijing 100176, China}
-%\affiliation{FieldQuantum Frontier Research Institute, Beijing 100190, China}
-
-%\author{Dingshun Lv}
-%\email[Corresponding author: ]{lvdingshun@fieldquanta.com}
-%\affiliation{FieldQuantum Research Institute, Beijing 100176, China}
-%\affiliation{FieldQuantum Frontier Research Institute, Beijing 100190, China}
+\author{Dingshun Lv}
+\email[Corresponding author: ]{lvdingshun@fieldquanta.com}
+\affiliation{FieldQuantum Research Institute, Beijing 100176, China}
+\affiliation{FieldQuantum Frontier Research Institute, Beijing 100190, China}
 % \date{December 16, 2026 \quad --- \quad Working draft for verification}
 
 \begin{abstract}
@@ -95,7 +95,7 @@ The remainder of the paper is organized as follows. Section~II formalizes the fi
 
 \section{Main results}
 \begin{definition}[Final-layer sampling]\label{def:model}
-Let $n=L^2$ qubits on an open square grid start in $\ket{0^n}$. A depth-$d$ circuit $U$ repeats four nearest-neighbor matchings, the two horizontal and two vertical parities, in a fixed order. Each occurrence of a gate is an independent Haar draw from $U(4)$. Apply $\Ncal^{\otimes n}$ after the circuit and measure in the computational basis. Given the gates and the channel, output a sample from $Q_U$ such that
+Let $n=L^2$ qubits on an open square grid start in $\ket{0^n}$. A depth-$d$ circuit $U$ repeats four nearest-neighbor matchings, the two horizontal and two vertical parities, in a fixed order. Each occurrence of a gate is an independent Haar draw from $U(4)$. Apply $\Ncal^{\otimes n}$ after the circuit and measure in the computational basis. Given the gates, the channel, and $0<\e<1$, output a sample from $Q_U$ such that
 \begin{equation}
      \E_U\TV(P_{U,\Ncal},Q_U)\le\e,\quad
      \TV(p,q)=\tfrac12\sum_x|p(x)-q(x)| ,
@@ -114,7 +114,7 @@ There is an absolute $d_0$ such that for each fixed $d\ge d_0$ the row sampler d
      &\qquad\le C_d n^3\big(e^{-c_dw}+e^{-c_dn\gamma}\big)
      \label{eq:main}
 \end{align}
-for $1\le w\le L/4$ and $0\le\gamma\le1$. Here $c_d,C_d>0$ are independent of $L,w,\gamma$. Filling $S$ with fair bits gives the same bound for the depolarized distribution. For a sufficiently large $K_d$,
+for $1\le w\le L/4$ and $0\le\gamma\le1$. Here $c_d,C_d>0$ are independent of $L,w,\gamma$. Filling $S$ with fair bits gives the same bound for the depolarized distribution. For a sufficiently large $K_d$, $n\ge2$, and $0<\e<1$,
 \begin{equation}
      \gamma\ge K_d\frac{\log(n/\e)}{n}
      \label{eq:scale}
@@ -172,7 +172,12 @@ Fix $U$ and $S$, and suppress them in conditional expectations. At a retained si
                  -\E[X_i\mid X_{B_i}]\big|,
  \label{eq:delta}
 \end{equation}
-and we set $\Delta_i=0$ on $S$. Swapping the sampler's conditional laws for the exact ones step by step bounds the total TV error by $\frac12\sum_i\Delta_i$. To bound $\Delta_i$, we reveal the bits $j\in C_i$ in a fixed order. Just before $j$ is revealed, let $F$ denote the window $B_i$ together with all previously revealed sites. Intuitively, if knowing $X_j$ barely changes our expectation of $X_i$, then revealing $j$ causes little error. Precisely, conditional on $X_F$, the shift in prediction equals $\frac{c_{ij}(F)}{1-b^2}(X_j-b)$, where $c_{ij}(F)=\Cov(X_i,X_j\mid X_F)$ and $b=\E[X_j\mid X_F]$. Since the conditional mean of $|X_j-b|$ is exactly $1-b^2$, averaging over $X_j$ cancels the denominator and shows that the mean absolute change at this step is exactly $\E|c_{ij}(F)|$. Summing over $j\in C_i$ thus bounds $\Delta_i$.
+and we set $\Delta_i=0$ on $S$. Swapping the sampler's conditional laws for the exact ones step by step bounds the total TV error by $\frac12\sum_i\Delta_i$. To bound $\Delta_i$, we reveal the bits $j\in C_i$ in a fixed order. Just before $j$ is revealed, let $F$ denote the window $B_i$ together with all previously revealed sites. Intuitively, if knowing $X_j$ barely changes our expectation of $X_i$, then revealing $j$ causes little error. Precisely, conditional on $X_F$, the shift in prediction equals
+\begin{equation}
+ \frac{c_{ij}(F)}{1-b^2}(X_j-b),
+ \label{eq:increment}
+\end{equation}
+where $c_{ij}(F)=\Cov(X_i,X_j\mid X_F)$ and $b=\E[X_j\mid X_F]$. Since the conditional mean of $|X_j-b|$ is exactly $1-b^2$, averaging over $X_j$ cancels the denominator and shows that the mean absolute change at this step is exactly $\E|c_{ij}(F)|$. Summing over $j\in C_i$ thus bounds $\Delta_i$.
 
 \textit{Step 2: Two-copy determinant and component cancellation.---}
 Directly bounding conditional expectations is delicate because the conditioning probability $p_U(X_F=z)$ in the denominator can be exponentially small. To remove this denominator, define the rescaled density $f=2^{|\Lambda|}p_{U,\Lambda}$ on $\Lambda=F\cup\{i,j\}$, and write $f_{ab}=f(a,b,z)$ for the four outcomes $(a,b)\in\{\pm1\}^2$ at $z=x_F$. The conditional covariance is proportional to the $2\times 2$ determinant $D(z)=f_{++}f_{--}-f_{+-}f_{-+}$ divided by $p_U(X_F=z)^2$. When taking the Born average over $X_F$, one factor of $p_U(X_F=z)$ cancels, while the remaining factor is bounded above by $\sqrt{|D(z)|}$. This yields the uniform-measure bound
@@ -186,7 +191,7 @@ Expanding each copy of $f$ in the Pauli-$Z$ (Walsh) basis with coefficients $\la
 \textit{Step 3: Unread blocks suppress correlations.---}
 Why can a connecting path not easily cross the grid when several blocks are unread? Resolving each block into fine cells of side $\Theta(d)$, we find that local Haar averaging penalizes both sparsely occupied blocks and boundaries between dense and sparse blocks exponentially in $d$---proved in the SM by propagating a nonnegative Pauli/swap expansion without assuming global anticoncentration. By planar geometry, if an occupied path connects $i$ to $j$ while $m$ whole blocks in distinct block rows are absent from $\Lambda$, the support must either form a long defect boundary spanning their separation $R$, or detour around each of the $m$ unread blocks and create a defect boundary near every one of them. Controlling the signed Boolean expansion of this geometric event gives the following two-point estimate.
 
-\begin{proposition}[Two-point decay with unread blocks]\label{prop:blocks}
+\begin{proposition}[{\small\mdseries Two-point decay with unread blocks}]\label{prop:blocks}
 Let $N$ be the number of blocks along an axis and $R$ be the block-distance between $i$ and $j$. If $m$ whole blocks in distinct block rows are disjoint from $\Lambda=F\cup\{i,j\}$, then for all sufficiently large fixed $d$,
 \begin{equation}
  \E_{U,X_F}|c_{ij}(F)|
@@ -242,7 +247,7 @@ Specifically, for a channel $\Ncal$ followed by computational-basis measurement,
 \end{align}
 where $q=\lambda_-/\gamma_{\rm eff}$ for $\gamma_{\rm eff}>0$ (and $q$ is arbitrary otherwise). Expanding the tensor product across all $n$ qubits realizes the exact noisy output distribution as a two-step process: (i) independently mark each site as missing with probability $\gamma_{\rm eff}$, and measure the retained sites ideally in the eigenbasis $\{\ket{v_0},\ket{v_1}\}$; (ii) fill each missing site independently with a biased coin $(q,1-q)$.
 
-Because the eigenbasis rotations are absorbed into the final Haar-random gate touching each qubit, step (i) obeys the exact retained-site distribution of Theorem~\ref{thm:retained} with replacement rate $\gamma_{\rm eff}$. Crucially, the order of averaging matters: mixing over fair coin fills could conceal errors that survive under biased fills such as amplitude damping ($q=1$, where every missing bit is filled with $0$). Because Theorem~\ref{thm:retained} bounds the TV error on the retained sites \emph{prior} to filling, applying any fixed biased fill rule $q$ in step (ii) is a stochastic map that contracts TV distance, yielding Theorem~\ref{thm:channel}. Finally, if $\gamma_{\rm eff}=0$, the eigenvalues of $M_0$ must be $1$ and $0$, meaning $\Ncal$ maps $\proj{v_0},\proj{v_1}$ to $\proj{0},\proj{1}$ and hence $\Ncal(\I)=\I$; thus every fixed nonunital channel strictly satisfies $\gamma_{\rm eff}>0$. (Table~\ref{tab:channel} summarizes $\gamma_{\rm eff}$ and $q$ for common qubit channels.)
+Because the eigenbasis rotations are absorbed into the final Haar-random gate touching each qubit, step (i) obeys the exact retained-site distribution of Theorem~\ref{thm:retained} with replacement rate $\gamma_{\rm eff}$. Crucially, the order of averaging matters: mixing over fair coin fills could conceal errors that survive under biased fills such as amplitude damping ($q=1$, where every missing bit is filled with $0$). Because Theorem~\ref{thm:retained} bounds the TV error on the retained sites \emph{prior} to filling, applying any fixed biased fill rule $q$ in step (ii) is a stochastic map that contracts TV distance, yielding Theorem~\ref{thm:channel}. Finally, if $\gamma_{\rm eff}=0$, the eigenvalues of $M_0$ must be $1$ and $0$, meaning $\Ncal$ maps $\proj{v_0},\proj{v_1}$ to $\proj{0},\proj{1}$ and hence $\Ncal(\I)=\I$; thus every fixed nonunital channel strictly satisfies $\gamma_{\rm eff}>0$. (The SM gives $\gamma_{\rm eff}$ and $q$ for common qubit channels.)
 
 
 \section{Numerical simulation}
