@@ -15,7 +15,7 @@ def badEdges (E : Finset Edge) (S : Finset Point) :=
   E.filter fun e => ¬(e.1 ∈ S ↔ e.2 ∈ S)
 
 def spans (V : Finset Point) (E : Finset Edge) (roots : Finset Point) :=
-  (∀ x ∈ V, ∀ y ∈ V, side x y → (x,y) ∈ E ∨ (y,x) ∈ E) ∧
+  (∀ x ∈ V, ∀ y ∈ V, x ≠ y → side x y → (x,y) ∈ E ∨ (y,x) ∈ E) ∧
   ∀ x ∈ V, ∃ r ∈ roots, linked side V x r
 
 variable {V : Finset Point} {E : Finset Edge} {roots : Finset Point}
@@ -32,7 +32,9 @@ theorem discord_injective (h : spans V E roots) :
     tauto
   have hc : ConstantOnEdges side V (fun z => z ∈ A ↔ z ∈ B) := by
     intro x hx y hy he'
-    rcases h.1 x hx y hy he' with h₁ | h₂
+    by_cases hxy : x = y
+    · subst hxy; rfl
+    rcases h.1 x hx y hy hxy he' with h₁ | h₂
     · have := hp x y h₁
       tauto
     · have := hp y x h₂

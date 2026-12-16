@@ -10,11 +10,16 @@ noncomputable section
 
 
 variable {V : Type} [DecidableEq V] [Fintype V] {r : ℕ}
-    (tag : V → Fin r) (U : Finset V) (e : ℕ → V × V)
+    (tag : V → Fin r) (U : Finset V) (e : ℕ → Option (V × V))
+
+def optPartKernel (o : Option (V × V)) (i : Fin r) (S T : Piece tag i) : ℝ :=
+  match o with
+  | none => if S = T then 1 else 0
+  | some a => partKernel tag a i S T
 
 def localWeight : ℕ → ∀ i, Piece tag i → ℝ
   | 0 => partSeed tag U
-  | k+1 => fun i T => ∑ S, localWeight k i S * partKernel tag (e k) i S T
+  | k+1 => fun i T => ∑ S, localWeight k i S * optPartKernel tag (e k) i S T
 
 theorem local_nonneg (t : ℕ) (i : Fin r) (T : Piece tag i) :
     0 ≤ localWeight tag U e t i T := by
@@ -29,10 +34,11 @@ theorem local_nonneg (t : ℕ) (i : Fin r) (T : Piece tag i) :
     apply sum_nonneg
     intro S _
     apply mul_nonneg (ih S)
-    dsimp only [partKernel,labelWeight,moveSwap]
-    split_ifs <;> norm_num
+    cases e t with
+    | none => dsimp only [optPartKernel]; split_ifs <;> norm_num
+    | some a => dsimp only [optPartKernel,partKernel,labelWeight,moveSwap]; split_ifs <;> norm_num
 
-theorem interleaved (t : ℕ) (inside : ∀ j < t, tag (e j).1 = tag (e j).2)
+theorem interleaved (t : ℕ) (inside : ∀ j < t, ∀ p, e j = some p → tag p.1 = tag p.2)
     (T : Finset V) :
     swapFlow U e t T = ∏ i, localWeight tag U e t i (sectionOf tag T i) := by
   induction t generalizing T with
@@ -42,11 +48,19 @@ theorem interleaved (t : ℕ) (inside : ∀ j < t, tag (e j).1 = tag (e j).2)
     rw [Fintype.prod_sum]
     refine Fintype.sum_equiv (splitEquiv tag) _ _ ?_
     intro S
-    rw [ih (fun j hj => inside j (by omega)),split_kernel tag (e t) S T (inside t (by omega)),
-      ← prod_mul_distrib]
-    rfl
+    rw [ih (fun j hj => inside j (by omega))]
+    cases he : e t with
+    | none =>
+      have hδ : optLabelWeight none S T =
+          ∏ i, optPartKernel tag none i (sectionOf tag S i) (sectionOf tag T i) := by
+        simpa only [optLabelWeight,optPartKernel,Subtype.val_inj] using label_delta tag S T
+      rw [hδ,← prod_mul_distrib]
+      rfl
+    | some a =>
+      rw [optLabelWeight,split_kernel tag a S T (inside t (by omega) a he),← prod_mul_distrib]
+      rfl
 
-theorem independent_flow (t : ℕ) (inside : ∀ j < t, tag (e j).1 = tag (e j).2) :
+theorem independent_flow (t : ℕ) (inside : ∀ j < t, ∀ p, e j = some p → tag p.1 = tag p.2) :
     FactoredFlow U e t (localWeight tag U e t) (assemble tag) := by
   intro f
   refine Fintype.sum_equiv (splitEquiv tag) _ _ ?_
@@ -56,8 +70,8 @@ theorem independent_flow (t : ℕ) (inside : ∀ j < t, tag (e j).1 = tag (e j).
   rw [assemble_sections,interleaved tag U e t inside S]
 
 theorem separated_expansion (E : ℕ → Matching V)
-    (t : ℕ) (edges : ∀ j < t, (e j).1 ≠ (e j).2 ∧ E j = {e j})
-    (inside : ∀ j < t, tag (e j).1 = tag (e j).2) (q : Word V) :
+    (t : ℕ) (edges : ∀ j < t, ∃ p, e j = some p ∧ p.1 ≠ p.2 ∧ E j = {p})
+    (inside : ∀ j < t, ∀ p, e j = some p → tag p.1 = tag p.2) (q : Word V) :
     evolve E (relaxed U) t q =
       ∑ h : (∀ i, Piece tag i), (∏ i, localWeight tag U e t i (h i)) *
         swapCoeff (assemble tag h) q :=

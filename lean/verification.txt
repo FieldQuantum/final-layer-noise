@@ -75,6 +75,24 @@ FinalLayer/MarkedRegion.lean checked
 FinalLayer/LayerInput.lean checked
 FinalLayer/LayerBoxes.lean checked
 FinalLayer/Chain.lean checked
+FinalLayer/ChannelTheory.lean checked
+FinalLayer/FinitePrecision.lean checked
+FinalLayer/UnitaryHaar.lean checked
+FinalLayer/GridCircuit.lean checked
+FinalLayer/LightCone.lean checked
+FinalLayer/CellGrid.lean checked
+FinalLayer/Defects.lean checked
+FinalLayer/PauliTwirl.lean checked
+FinalLayer/SphereAxis.lean checked
+FinalLayer/TerminalCircuit.lean checked
+FinalLayer/GrowingRegion.lean checked
+FinalLayer/TerminalBridge.lean checked
+FinalLayer/ForwardSchedule.lean checked
+FinalLayer/BackwardWitness.lean checked
+FinalLayer/DepthThreshold.lean checked
+FinalLayer/SingleSiteBridge.lean checked
+FinalLayer/RowSampler.lean checked
+FinalLayer/Unconditional.lean checked
 FinalLayer.lean checked
 'FinalLayer.tv_triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FinalLayer.tv_push' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -486,10 +504,379 @@ FinalLayer.lean checked
 'FinalLayer.regional_whole' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FinalLayer.regional_site' depends on axioms: [propext, Classical.choice, Quot.sound]
 'FinalLayer.sampling_of_regions' depends on axioms: [propext, Classical.choice, Quot.sound]
-410 public theorems checked.
+'FinalLayer.qubitToBit_bitToQubit' depends on axioms: [propext]
+'FinalLayer.bitToQubit_qubitToBit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.projBit_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.projBit_star' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.hermTrace_pauliCombo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.hermBloch_pauliCombo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.hermitian_eq_pauliCombo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.hermBloch_eq_trace' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.vecNormSq3_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.vecNorm3_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.vecNorm3_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.vecNorm3_triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.vecNorm3_neg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.abs_vecNorm3_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.hermEigLo_le_hi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.hermEig_diff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.hermEig_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.su2FromUnit_pauliZ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.hermDiagGate_diag' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.hermDiagGate_reconstruct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.quadForm_diag2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.vecNormSq2_unitary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.quadForm_herm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.isPSD2_iff_eigLo_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.isPSD2_iff_bloch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.isEffect_iff_eigs' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.hermOpNorm_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.hermOpNorm_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.hermOpNorm_quadForm_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.hermOpNorm_add_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.hermOpNorm_sub_triangle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.weyl_eigHi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.weyl_eigLo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.rate_perturb_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.clamp01_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.clamp01_dist_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.clipEffect_hermitian' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.clipEffect_isEffect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.hermOpNorm_conj_diag2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.weyl_clip_effect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.channel_trace_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.channel_trace_adjoint_duality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.channel_adjoint_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.channel_effect0_add_effect1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.channel_apply_isPSD2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.channel_adjoint_isPSD2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.projBit_isPSD2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.channel_effect0_isEffect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.channel_eig_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.channel_effRate_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.channel_nonunital_effRate_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.channel_apply_hermitian' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.channel_apply_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.channel_apply_smul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.blochState_hermitian' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.blochState_isPSD2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.channel_apply_blochState' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.projBit_false_eq_pauli' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.channel_bloch_effect0_params' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.channel_bloch_contraction_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.channel_effRate_ge_shift_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.ampDampChannel_params' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.genAmpDampChannel_params' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.tiltedAmpDampChannel_params' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.pauliChannel_params' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.dephasingChannel_params' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.applyProdUnit_norm_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.povmProb_diag_form' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.povmProb_eq_mask_expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.tv_povmProb_single_site' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.tv_povmProb_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.seqLaw_hybrid_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.seqLaw_true_prefix_hybrid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.finite_precision_clipped_hybrid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.finite_precision_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.dyadicRound_err' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.complexRound_err' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.complex_prod_telescope' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.contraction_rounding_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.contraction_dyadic_magnitude' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.dyadic_draw_coupling_prod' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.ternary_weight_down_round' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.total_error_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.strip_cone_row_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.strip_vertical_cut_width' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.continuous_matrix_star' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.unitary_row_norm_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.unitary_entry_norm_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.isClosed_unitary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.isCompact_unitary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.measurable_gate_of_entries' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.continuous_conjugate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.continuous_rotateCopies' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.continuous_probe_integrable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.haarGate_qubit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.haarGate_pauli_update' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.haarGate_swap_update' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.setPair_eq' depends on axioms: [propext]
+'FinalLayer.setPair_self' depends on axioms: [propext, Quot.sound]
+'FinalLayer.setPair_setPair' depends on axioms: [propext, Quot.sound]
+'FinalLayer.setPair_comm' depends on axioms: [propext, Quot.sound]
+'FinalLayer.applyGate2_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.applyGate2_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.applyGate1_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.applyGate2_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.applyGate1_comm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.applyGate1_comm_gate2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.applyGate1_pair_eq_tensor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.applyGate1_absorb_gate2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.applyGate2_norm_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.applyGate2_continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.sitePoint_injective' does not depend on any axioms
+'FinalLayer.siteDist_symm' depends on axioms: [propext]
+'FinalLayer.siteDist_self' depends on axioms: [propext]
+'FinalLayer.siteDist_triangle' depends on axioms: [propext, Quot.sound]
+'FinalLayer.matchingSet_proper' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.matchingSet_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.matchingSet_covers_sides' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.matchingSet_touches_every_site' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.mem_matchingList_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.matchingList_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.applyGateList_append' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.applyGateList_norm_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.applyGateList_continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.zeroState_norm_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.applyLayer_norm_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.circuitStateUpTo_norm_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.circuitState_norm_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.circuitState_continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.circuitBorn_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.circuitBorn_sum_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.circuitBorn_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.circuitBorn_continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.circuitBorn_stat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.circuitWalsh_stat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.exists_touching_gate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.applyGate1_comm_layer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.applyGate1List_eq_prodUnit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.circuitState_absorb_rotations' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.circuitMeasure_absorb_rotations' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.gate2Mat_mulVec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.gate2Mat_star_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.gate2Mat_mul_star' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.opExpect_applyGate2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.conjGate2_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.conjGate2_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.conjGate2_supportedOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.zMat_supportedOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.zMat_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.opExpect_zeroState_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.walsh_born_eq_opExpect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.subset_siteBall' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.siteBall_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.siteBall_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.opExpect_applyGateList' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.conjGateList_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.conjLayer_supportedOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.circuitWalsh_factor_far' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.circuitWalsh_localMoments' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.blockSide_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.blockSide_pow_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.blockSide_pred_pow_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.blockSide_le_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.blockSide_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.blockSide_ge_of_pow_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.partStart_zero' depends on axioms: [propext]
+'FinalLayer.partStart_end' depends on axioms: [propext]
+'FinalLayer.partStart_step' depends on axioms: [propext, Quot.sound]
+'FinalLayer.partStart_mono' depends on axioms: [propext, Quot.sound]
+'FinalLayer.partStart_add_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.partStart_add_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.partIdx_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.partStart_le_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.partIdx_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.partIdx_dist_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.numBlocks_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.numCells_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.cellWidth_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.numCells_le_L' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.cellStart_step_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.siteCell_mem_grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.siteBlock_mem_grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.dist_of_cell_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.dist_of_block_not_touch' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.circuitWalsh_block_localMoments' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.mem_cellRect_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.cellSites_eq_cellRect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.blockSites_eq_cellRect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.cellRect_card_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.blockSites_card_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.cellSites_nonempty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.cellSites_disjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.grid_scaling_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.block_row_span_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.blockNbhd_card_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.blockCellsK_card' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.blockOccCount_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.blockOccCount_union_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.blockOccCount_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.defectSet_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.mem_blockCellsK_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.defectSet_markedBoundary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.artSideCells_card_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.exists_defectRect' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.separated_blocks_siteDist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.nbhdCells_card_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.defectSet_localize_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.layerInput_zero_inhabited' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.round_grid2_inhabited' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.wordSupport_zWord' depends on axioms: [propext, Quot.sound]
+'FinalLayer.applyGate2Aux_norm_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.applyGateListAux_norm_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.form_reduced_applyGate1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.form_reduced_applyGate1_of_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.form_reduced_applyGate2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.continuous_coeffTest' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.haar_one_site_pauli_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.haar_prod_zWord_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.haar_prod_zWord_sq_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.applyGateList_absorb_last' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.stateUpTo_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.stateUpTo_succ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.measurable_stateUpTo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.form_reduced_norm_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.avgPauliSq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.avgPauliSq_haarPass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.avgPauliSq_relax_zWord' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.avgPauliSq_relax_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.integral_radial_gauss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.integrableOn_radial_gauss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.polar_radial_integral' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.gauss2Density_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.integrable_gauss2Density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.integral_gauss2Density' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.gauss4_eq_withDensity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.integral_gauss2_radial' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.blochDir_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.blochDir_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.blochDir_measurable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.blochMat_mem_unitary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.blochUnit_measurable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.blochUnit_conjugate_Z' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.su2Equiv_normSq4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.su2Equiv_abs_det' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.volume_prod_isAddLeftInvariant' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.su2Equiv_measurePreserving' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.gauss2_neg_snd_mp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.gauss2_neg_fst_mp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.fairBool_not_mp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.blochFlip_measurePreserving' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.blochFlip_antipodal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.gauss2_zero_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.gauss4_axis_zero_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.gauss4_ratio_gt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.z_coord_interval_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.exists_su2_align' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.blochDir_uniformProjection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.backCone_subset_fst' depends on axioms: [propext, Quot.sound]
+'FinalLayer.backCone_mono' depends on axioms: [propext, Quot.sound]
+'FinalLayer.backCone_union' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.backCone_append' depends on axioms: [propext, Quot.sound]
+'FinalLayer.backCone_filter_sub' depends on axioms: [propext, Quot.sound]
+'FinalLayer.backCone_snd_mem_list' depends on axioms: [propext, Quot.sound]
+'FinalLayer.backCone_disjoint_empty' depends on axioms: [propext, Quot.sound]
+'FinalLayer.conjGateList_eq_of_backCone' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.applyGateList_filter_set_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.opExpect_filter_backCone' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.applyGateList_split_upward' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.allGatesFrom_eq_nil' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.allGatesFrom_eq_cons' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.allGatesFrom_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.allGates_apply' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.mem_allGatesFrom_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.allGates_mem' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.allGatesFrom_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.allGates_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.matchingEdge_dist_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.allGates_pairwise_share' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.backCone_allGatesFrom_dist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.backCone_exit_bdy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.termGate_forward_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.term_anc_upward_closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.integral_uniformBits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.uniformBits_invertBit_preserving' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.marginalBorn_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.marginalBorn_sum_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.marginalBorn_continuous' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.projExtZMat_supportedOn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.opExpect_projExtZMat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.partial_walsh_sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.avgNorm_partial_walsh' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.signedWalsh_flipLaw' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.weightedExtMeasure_isProb' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.integral_weightedExtMeasure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.measurePreserving_combine_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.total_swapFlow_le_reverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.nearBdy_shell_card_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.rectUntouched_card_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.interior_cell_disjoint_untouched' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.form_reduced_zWord_re' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.swapFlow_support' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.swapFlow_congr' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.cone_congr' depends on axioms: [propext, Quot.sound]
+'FinalLayer.swapFlow_image_val' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.layerEndpoint_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.terminal_layer_endpoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.allGatesRange_append' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.allGatesRange_eq_allGatesFrom' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.allGatesRange_zero_d' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.termEdgesRange_append' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.termEdgesRange_zero_d' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.mem_allGatesRange_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.mem_termEdgesRange_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.termEdgesRange_covers_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.incident_pt_termEdges_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.pt_side_of_site_side' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.siteDist_of_pt_side' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.card_edges_le_two_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.log_four_thirds_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.cellRect_card_le_of_side' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.rect_forward_schedule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.swapFlow_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.rect_backward_paths' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.depthThreshold_ge_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.depthThreshold_ge_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.layerEndpoint_mono_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.blockSide_ge_of_depthThreshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.defectRect_boxSchedule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.concrete_layerBoxes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.residErr_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.residErr_empty_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.residErr_sdiff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.residErr_sum_subset' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.residErr_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.windowMean_abs_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.windowMean_measurable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.residEntry_stat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.residErr_stat' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.residErr_le_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.residErr_singleData' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.marginalBorn_eq_sum_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.marginalBorn_empty' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.marginalBorn_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.walsh_marginalBorn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.marginalBorn_localMoments' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.given_condMean' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.maskBits_eq_iff' depends on axioms: [propext, Quot.sound]
+'FinalLayer.residErr_eq_condMean_diff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.block_fst_span_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.residErr_regionalHistory' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.condProb_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.condProb_continuous_meas' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.hybLaw_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.hybLaw_prefixChange' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.retainedFill_stochastic' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.push_retainedFill_marginalBorn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.subMask_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.subMask_sum_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.rowSampler_regionalSite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.depolarizedOutput_eq_noisyOutput' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.unconditional_retained_and_fill' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.unconditional_depolarized_sampling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.unconditional_channel_sampling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FinalLayer.unconditional_finite_precision_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+774 public theorems checked.
 
-Additional dependency check (Lean.CollectAxioms.collect, public project declarations)
-FinalLayer.sampling_of_regions total 373 [FinalLayer.tv_triangle,
+Additional dependency check (declared public project theorems reachable from main entry points)
+FinalLayer.sampling_of_regions: 373 / 774
+FinalLayer.unconditional_retained_and_fill: 637 / 774
+FinalLayer.unconditional_depolarized_sampling: 643 / 774
+FinalLayer.unconditional_channel_sampling: 671 / 774
+FinalLayer.unconditional_finite_precision_budget: 673 / 774
+Union total 675 [FinalLayer.tv_triangle,
  FinalLayer.tv_push,
  FinalLayer.tv_mix,
  FinalLayer.tv_hybrid,
@@ -497,6 +884,10 @@ FinalLayer.sampling_of_regions total 373 [FinalLayer.tv_triangle,
  FinalLayer.spin_covariance,
  FinalLayer.det_le,
  FinalLayer.remove_denominator,
+ FinalLayer.rate_bounds,
+ FinalLayer.readout_decomposition,
+ FinalLayer.mask_normalized,
+ FinalLayer.mask_expansion,
  FinalLayer.tv_readout,
  FinalLayer.prefix_change,
  FinalLayer.averaged_hybrid,
@@ -595,6 +986,7 @@ FinalLayer.sampling_of_regions total 373 [FinalLayer.tv_triangle,
  FinalLayer.mean_comparison,
  FinalLayer.deletion,
  FinalLayer.dot_meas,
+ FinalLayer.cap_of_projection,
  FinalLayer.product_left,
  FinalLayer.product_left_meas,
  FinalLayer.response_affine,
@@ -692,6 +1084,7 @@ FinalLayer.sampling_of_regions total 373 [FinalLayer.tv_triangle,
  FinalLayer.patterns_cost,
  FinalLayer.joint_of_patterns,
  FinalLayer.choose_residue,
+ FinalLayer.shell_estimate,
  FinalLayer.assign_two_copies,
  FinalLayer.discord_injective,
  FinalLayer.coloring_partition,
@@ -733,19 +1126,23 @@ FinalLayer.sampling_of_regions total 373 [FinalLayer.tv_triangle,
  FinalLayer.local_pair,
  FinalLayer.compose_gate,
  FinalLayer.related_trans,
+ FinalLayer.related_refl,
  FinalLayer.related_anti,
+ FinalLayer.pauli_zero,
  FinalLayer.pauli_star,
  FinalLayer.pauli_sq,
  FinalLayer.pauli_anti,
  FinalLayer.pauli2_zero,
  FinalLayer.pauli2_star,
  FinalLayer.pauli2_sq,
+ FinalLayer.pauli_orbit,
  FinalLayer.across_first,
  FinalLayer.across_second,
  FinalLayer.third_label,
  FinalLayer.pauli2_orbit,
  FinalLayer.swap_commute,
  FinalLayer.pauli_entries,
+ FinalLayer.single_frame,
  FinalLayer.pair_frame,
  FinalLayer.copies_tensor,
  FinalLayer.copies_swap,
@@ -754,6 +1151,7 @@ FinalLayer.sampling_of_regions total 373 [FinalLayer.tv_triangle,
  FinalLayer.copies_nsmul,
  FinalLayer.haar_equal,
  FinalLayer.haar_frame,
+ FinalLayer.haar_qubit,
  FinalLayer.haar_pair,
  FinalLayer.haar_pauli_update,
  FinalLayer.overlap_symm,
@@ -833,6 +1231,7 @@ FinalLayer.sampling_of_regions total 373 [FinalLayer.tv_triangle,
  FinalLayer.local_action,
  FinalLayer.intertwine,
  FinalLayer.initial_identity,
+ FinalLayer.seed_value,
  FinalLayer.relaxed_expansion,
  FinalLayer.label_test,
  FinalLayer.flow_test,
@@ -861,4 +1260,294 @@ FinalLayer.sampling_of_regions total 373 [FinalLayer.tv_triangle,
  FinalLayer.bound_pair,
  FinalLayer.regional_whole,
  FinalLayer.regional_site,
- FinalLayer.sampling_of_regions]
+ FinalLayer.sampling_of_regions,
+ FinalLayer.qubitToBit_bitToQubit,
+ FinalLayer.bitToQubit_qubitToBit,
+ FinalLayer.projBit_add,
+ FinalLayer.projBit_star,
+ FinalLayer.hermitian_eq_pauliCombo,
+ FinalLayer.vecNormSq3_nonneg,
+ FinalLayer.vecNorm3_nonneg,
+ FinalLayer.vecNorm3_sq,
+ FinalLayer.vecNorm3_neg,
+ FinalLayer.hermEigLo_le_hi,
+ FinalLayer.su2FromUnit_pauliZ,
+ FinalLayer.hermDiagGate_diag,
+ FinalLayer.hermDiagGate_reconstruct,
+ FinalLayer.quadForm_diag2,
+ FinalLayer.quadForm_herm,
+ FinalLayer.isPSD2_iff_eigLo_nonneg,
+ FinalLayer.isPSD2_iff_bloch,
+ FinalLayer.isEffect_iff_eigs,
+ FinalLayer.channel_trace_apply,
+ FinalLayer.channel_trace_adjoint_duality,
+ FinalLayer.channel_effect0_add_effect1,
+ FinalLayer.channel_apply_isPSD2,
+ FinalLayer.channel_adjoint_isPSD2,
+ FinalLayer.projBit_isPSD2,
+ FinalLayer.channel_effect0_isEffect,
+ FinalLayer.channel_eig_bounds,
+ FinalLayer.channel_effRate_bounds,
+ FinalLayer.channel_nonunital_effRate_pos,
+ FinalLayer.povmProb_diag_form,
+ FinalLayer.povmProb_eq_mask_expansion,
+ FinalLayer.total_error_budget,
+ FinalLayer.continuous_matrix_star,
+ FinalLayer.unitary_row_norm_sq,
+ FinalLayer.unitary_entry_norm_le_one,
+ FinalLayer.isClosed_unitary,
+ FinalLayer.isCompact_unitary,
+ FinalLayer.measurable_gate_of_entries,
+ FinalLayer.continuous_rotateCopies,
+ FinalLayer.continuous_probe_integrable,
+ FinalLayer.haarGate_qubit,
+ FinalLayer.setPair_eq,
+ FinalLayer.setPair_self,
+ FinalLayer.setPair_setPair,
+ FinalLayer.setPair_comm,
+ FinalLayer.applyGate2_mul,
+ FinalLayer.applyGate2_one,
+ FinalLayer.applyGate1_one,
+ FinalLayer.applyGate2_comm,
+ FinalLayer.applyGate1_comm,
+ FinalLayer.applyGate1_comm_gate2,
+ FinalLayer.applyGate1_pair_eq_tensor,
+ FinalLayer.applyGate1_absorb_gate2,
+ FinalLayer.applyGate2_norm_sq,
+ FinalLayer.applyGate2_continuous,
+ FinalLayer.sitePoint_injective,
+ FinalLayer.siteDist_symm,
+ FinalLayer.siteDist_self,
+ FinalLayer.siteDist_triangle,
+ FinalLayer.matchingSet_proper,
+ FinalLayer.matchingSet_disjoint,
+ FinalLayer.matchingSet_covers_sides,
+ FinalLayer.matchingSet_touches_every_site,
+ FinalLayer.mem_matchingList_iff,
+ FinalLayer.matchingList_nodup,
+ FinalLayer.applyGateList_append,
+ FinalLayer.applyGateList_norm_sq,
+ FinalLayer.applyGateList_continuous,
+ FinalLayer.zeroState_norm_sq,
+ FinalLayer.applyLayer_norm_sq,
+ FinalLayer.circuitStateUpTo_norm_sq,
+ FinalLayer.circuitState_norm_sq,
+ FinalLayer.circuitState_continuous,
+ FinalLayer.circuitBorn_nonneg,
+ FinalLayer.circuitBorn_sum_one,
+ FinalLayer.circuitBorn_continuous,
+ FinalLayer.exists_touching_gate,
+ FinalLayer.applyGate1List_eq_prodUnit,
+ FinalLayer.circuitState_absorb_rotations,
+ FinalLayer.circuitMeasure_absorb_rotations,
+ FinalLayer.gate2Mat_mulVec,
+ FinalLayer.gate2Mat_star_mul,
+ FinalLayer.gate2Mat_mul_star,
+ FinalLayer.opExpect_applyGate2,
+ FinalLayer.conjGate2_mul,
+ FinalLayer.conjGate2_disjoint,
+ FinalLayer.conjGate2_supportedOn,
+ FinalLayer.zMat_supportedOn,
+ FinalLayer.zMat_union,
+ FinalLayer.opExpect_zeroState_mul,
+ FinalLayer.walsh_born_eq_opExpect,
+ FinalLayer.siteBall_mono,
+ FinalLayer.siteBall_step,
+ FinalLayer.opExpect_applyGateList,
+ FinalLayer.conjGateList_mul,
+ FinalLayer.conjLayer_supportedOn,
+ FinalLayer.circuitWalsh_factor_far,
+ FinalLayer.circuitWalsh_localMoments,
+ FinalLayer.blockSide_pos,
+ FinalLayer.blockSide_pow_ge,
+ FinalLayer.blockSide_pred_pow_lt,
+ FinalLayer.partStart_zero,
+ FinalLayer.partStart_end,
+ FinalLayer.partStart_step,
+ FinalLayer.partStart_mono,
+ FinalLayer.partStart_add_ge,
+ FinalLayer.partStart_add_le,
+ FinalLayer.partIdx_lt,
+ FinalLayer.partStart_le_iff,
+ FinalLayer.partIdx_mono,
+ FinalLayer.partIdx_dist_ge,
+ FinalLayer.numBlocks_pos,
+ FinalLayer.numCells_pos,
+ FinalLayer.cellWidth_bounds,
+ FinalLayer.numCells_le_L,
+ FinalLayer.cellStart_step_bounds,
+ FinalLayer.siteCell_mem_grid,
+ FinalLayer.siteBlock_mem_grid,
+ FinalLayer.dist_of_cell_gap,
+ FinalLayer.dist_of_block_not_touch,
+ FinalLayer.circuitWalsh_block_localMoments,
+ FinalLayer.mem_cellRect_iff,
+ FinalLayer.cellSites_eq_cellRect,
+ FinalLayer.blockSites_eq_cellRect,
+ FinalLayer.cellRect_card_eq,
+ FinalLayer.blockSites_card_bounds,
+ FinalLayer.cellSites_nonempty,
+ FinalLayer.grid_scaling_bounds,
+ FinalLayer.block_row_span_ge,
+ FinalLayer.blockNbhd_card_le,
+ FinalLayer.blockCellsK_card,
+ FinalLayer.blockOccCount_le,
+ FinalLayer.blockOccCount_union_le,
+ FinalLayer.blockOccCount_mono,
+ FinalLayer.defectSet_subset,
+ FinalLayer.mem_blockCellsK_iff,
+ FinalLayer.defectSet_markedBoundary,
+ FinalLayer.artSideCells_card_le,
+ FinalLayer.exists_defectRect,
+ FinalLayer.separated_blocks_siteDist,
+ FinalLayer.nbhdCells_card_le,
+ FinalLayer.defectSet_localize_iff,
+ FinalLayer.layerInput_zero_inhabited,
+ FinalLayer.wordSupport_zWord,
+ FinalLayer.applyGateListAux_norm_sq,
+ FinalLayer.form_reduced_applyGate1,
+ FinalLayer.form_reduced_applyGate1_of_zero,
+ FinalLayer.form_reduced_applyGate2,
+ FinalLayer.continuous_coeffTest,
+ FinalLayer.haar_one_site_pauli_sq,
+ FinalLayer.haar_prod_zWord_sq,
+ FinalLayer.haar_prod_zWord_sq_subset,
+ FinalLayer.applyGateList_absorb_last,
+ FinalLayer.stateUpTo_succ,
+ FinalLayer.measurable_stateUpTo,
+ FinalLayer.form_reduced_norm_le,
+ FinalLayer.avgPauliSq_zero,
+ FinalLayer.avgPauliSq_haarPass,
+ FinalLayer.avgPauliSq_relax_zWord,
+ FinalLayer.avgPauliSq_relax_family,
+ FinalLayer.integral_radial_gauss,
+ FinalLayer.polar_radial_integral,
+ FinalLayer.gauss2Density_nonneg,
+ FinalLayer.integrable_gauss2Density,
+ FinalLayer.integral_gauss2Density,
+ FinalLayer.gauss4_eq_withDensity,
+ FinalLayer.integral_gauss2_radial,
+ FinalLayer.blochDir_unit,
+ FinalLayer.blochDir_support,
+ FinalLayer.blochDir_measurable,
+ FinalLayer.blochMat_mem_unitary,
+ FinalLayer.blochUnit_measurable,
+ FinalLayer.blochUnit_conjugate_Z,
+ FinalLayer.su2Equiv_normSq4,
+ FinalLayer.su2Equiv_abs_det,
+ FinalLayer.volume_prod_isAddLeftInvariant,
+ FinalLayer.su2Equiv_measurePreserving,
+ FinalLayer.gauss2_neg_snd_mp,
+ FinalLayer.gauss2_neg_fst_mp,
+ FinalLayer.fairBool_not_mp,
+ FinalLayer.blochFlip_measurePreserving,
+ FinalLayer.blochFlip_antipodal,
+ FinalLayer.gauss2_zero_eq_zero,
+ FinalLayer.gauss4_axis_zero_eq_zero,
+ FinalLayer.gauss4_ratio_gt,
+ FinalLayer.z_coord_interval_eq,
+ FinalLayer.exists_su2_align,
+ FinalLayer.blochDir_uniformProjection,
+ FinalLayer.backCone_subset_fst,
+ FinalLayer.backCone_mono,
+ FinalLayer.backCone_union,
+ FinalLayer.backCone_append,
+ FinalLayer.backCone_filter_sub,
+ FinalLayer.backCone_snd_mem_list,
+ FinalLayer.backCone_disjoint_empty,
+ FinalLayer.conjGateList_eq_of_backCone,
+ FinalLayer.applyGateList_filter_set_one,
+ FinalLayer.opExpect_filter_backCone,
+ FinalLayer.applyGateList_split_upward,
+ FinalLayer.allGatesFrom_eq_nil,
+ FinalLayer.allGatesFrom_eq_cons,
+ FinalLayer.allGatesFrom_apply,
+ FinalLayer.allGates_apply,
+ FinalLayer.mem_allGatesFrom_iff,
+ FinalLayer.allGates_mem,
+ FinalLayer.allGatesFrom_nodup,
+ FinalLayer.allGates_nodup,
+ FinalLayer.matchingEdge_dist_one,
+ FinalLayer.allGates_pairwise_share,
+ FinalLayer.backCone_allGatesFrom_dist,
+ FinalLayer.backCone_exit_bdy,
+ FinalLayer.termGate_forward_closed,
+ FinalLayer.term_anc_upward_closed,
+ FinalLayer.integral_uniformBits,
+ FinalLayer.uniformBits_invertBit_preserving,
+ FinalLayer.marginalBorn_nonneg,
+ FinalLayer.marginalBorn_sum_one,
+ FinalLayer.marginalBorn_continuous,
+ FinalLayer.projExtZMat_supportedOn,
+ FinalLayer.opExpect_projExtZMat,
+ FinalLayer.partial_walsh_sum,
+ FinalLayer.avgNorm_partial_walsh,
+ FinalLayer.signedWalsh_flipLaw,
+ FinalLayer.weightedExtMeasure_isProb,
+ FinalLayer.integral_weightedExtMeasure,
+ FinalLayer.measurePreserving_combine_sub,
+ FinalLayer.total_swapFlow_le_reverse,
+ FinalLayer.nearBdy_shell_card_le,
+ FinalLayer.rectUntouched_card_le,
+ FinalLayer.interior_cell_disjoint_untouched,
+ FinalLayer.form_reduced_zWord_re,
+ FinalLayer.swapFlow_support,
+ FinalLayer.swapFlow_congr,
+ FinalLayer.cone_congr,
+ FinalLayer.swapFlow_image_val,
+ FinalLayer.layerEndpoint_zero,
+ FinalLayer.terminal_layer_endpoint,
+ FinalLayer.allGatesRange_append,
+ FinalLayer.allGatesRange_eq_allGatesFrom,
+ FinalLayer.allGatesRange_zero_d,
+ FinalLayer.termEdgesRange_append,
+ FinalLayer.termEdgesRange_zero_d,
+ FinalLayer.mem_allGatesRange_iff,
+ FinalLayer.mem_termEdgesRange_iff,
+ FinalLayer.termEdgesRange_covers_four,
+ FinalLayer.incident_pt_termEdges_le,
+ FinalLayer.siteDist_of_pt_side,
+ FinalLayer.card_edges_le_two_mul,
+ FinalLayer.log_four_thirds_le_one,
+ FinalLayer.cellRect_card_le_of_side,
+ FinalLayer.rect_forward_schedule,
+ FinalLayer.swapFlow_nonneg,
+ FinalLayer.rect_backward_paths,
+ FinalLayer.depthThreshold_ge_four,
+ FinalLayer.depthThreshold_ge_one,
+ FinalLayer.layerEndpoint_mono_budget,
+ FinalLayer.blockSide_ge_of_depthThreshold,
+ FinalLayer.defectRect_boxSchedule,
+ FinalLayer.concrete_layerBoxes,
+ FinalLayer.residErr_empty_eq,
+ FinalLayer.residErr_sdiff,
+ FinalLayer.residErr_sum_subset,
+ FinalLayer.residErr_mono,
+ FinalLayer.windowMean_abs_le_one,
+ FinalLayer.windowMean_measurable,
+ FinalLayer.residEntry_stat,
+ FinalLayer.residErr_stat,
+ FinalLayer.residErr_singleData,
+ FinalLayer.marginalBorn_eq_sum_bits,
+ FinalLayer.marginalBorn_le_one,
+ FinalLayer.walsh_marginalBorn,
+ FinalLayer.marginalBorn_localMoments,
+ FinalLayer.given_condMean,
+ FinalLayer.maskBits_eq_iff,
+ FinalLayer.residErr_eq_condMean_diff,
+ FinalLayer.block_fst_span_ge,
+ FinalLayer.residErr_regionalHistory,
+ FinalLayer.condProb_bounds,
+ FinalLayer.condProb_continuous_meas,
+ FinalLayer.hybLaw_zero,
+ FinalLayer.hybLaw_prefixChange,
+ FinalLayer.retainedFill_stochastic,
+ FinalLayer.push_retainedFill_marginalBorn,
+ FinalLayer.subMask_nonneg,
+ FinalLayer.subMask_sum_one,
+ FinalLayer.rowSampler_regionalSite,
+ FinalLayer.depolarizedOutput_eq_noisyOutput,
+ FinalLayer.unconditional_retained_and_fill,
+ FinalLayer.unconditional_depolarized_sampling,
+ FinalLayer.unconditional_channel_sampling,
+ FinalLayer.unconditional_finite_precision_budget]

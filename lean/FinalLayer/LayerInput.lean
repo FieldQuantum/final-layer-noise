@@ -48,6 +48,11 @@ def scheduled_box {idle : ℕ} {mass loss : ℝ} (h : BoxSchedule idle mass loss
   marked := le_rfl
   depth := h.depth
 
+def optMatching {V : Type} (o : Option (V × V)) : Matching V :=
+  match o with
+  | none => ∅
+  | some p => {p}
+
 /-- This record asks for transfer equalities, geometric data and an
 input vector, without assuming a bound on the projected second moment. -/
 inductive LayerInput (r : ℕ) (loss : ℝ) : ℝ → Prop
@@ -56,30 +61,39 @@ inductive LayerInput (r : ℕ) (loss : ℝ) : ℝ → Prop
       (ψ : Ξ → Config V → A → ℂ) (hn : ∀ u, ∑ x, ∑ a, ‖ψ u x a‖^2 = 1)
       (z : D → A → ℝ) (hz : ∀ d a, |z d a| ≤ 1)
       (hi : ∀ d p, Integrable (measuredSquare ψ (z d) p) μ₀)
-      (tag : V → Fin r) (U : Finset V) (e : ℕ → V × V) (t : ℕ)
-      (proper : ∀ j < t, (e j).1 ≠ (e j).2)
-      (inside : ∀ j < t, tag (e j).1 = tag (e j).2)
+      (tag : V → Fin r) (U : Finset V) (e : ℕ → Option (V × V)) (t : ℕ)
+      (proper : ∀ j < t, ∃ p, e j = some p ∧ p.1 ≠ p.2)
+      (inside : ∀ j < t, ∀ p, e j = some p → tag p.1 = tag p.2)
       (marks : Fin r → Set (Set V)) (hm : ∀ i, ∀ A ∈ marks i, ∀ x ∈ A, tag x = i)
       (family : D → Finset (Finset V)) (f : D → ℕ → Word V → ℝ)
-      (passes : ∀ d j, j < t → HaarPass {e j} (f d j) (f d (j+1)))
+      (passes : ∀ d j, j < t → ∀ p, e j = some p → HaarPass {p} (f d j) (f d (j+1)))
       (endValue : ∀ d p, f d t p = ∫ u, measuredSquare ψ (z d) p u ∂μ₀)
       (idle : Fin r → ℕ) (count : (Fintype.card D : ℝ) ≤ ∏ i, (2:ℝ)^(idle i))
       (data : ∀ i, BoxSchedule (idle i)
-        (∑ h ∈ permitted tag (fun j => {e j}) t marks i, localWeight tag U e t i h) loss) :
+        (∑ h ∈ permitted tag (fun j => optMatching (e j)) t marks i, localWeight tag U e t i h) loss) :
       LayerInput r loss (∑ d, ∑ p, selected U marks (family d) p * f d 0 p)
 
 theorem layer_moment {r : ℕ} {loss y : ℝ} (h : LayerInput r loss y) :
     ProjectedMoment r loss y := by
   cases h with
   | run μ₀ ψ hn z hz hi tag U e t proper inside marks hm family f passes endValue idle count data =>
-    let E := fun j => ({e j} : Matching _)
+    let E := fun j => optMatching (e j)
     let c := fun d => selected U marks (family d)
-    have edges : ∀ j < t, (e j).1 ≠ (e j).2 ∧ E j = {e j} :=
-      fun j hj => ⟨proper j hj,rfl⟩
+    have edges : ∀ j < t, ∃ p, e j = some p ∧ p.1 ≠ p.2 ∧ E j = {p} := by
+      intro j hj
+      obtain ⟨p,hp,hne⟩ := proper j hj
+      exact ⟨p,hp,hne,by simp [E,optMatching,hp]⟩
     have internal : ∀ j < t, ∀ a ∈ E j, tag a.1 = tag a.2 := by
       intro j hj a ha
+      obtain ⟨p,hp,_,he⟩ := edges j hj
+      rw [he] at ha
       rw [mem_singleton.mp ha]
-      exact inside j hj
+      exact inside j hj p hp
+    have hpass : ∀ d j, j < t → HaarPass (E j) (f d j) (f d (j+1)) := by
+      intro d j hj
+      obtain ⟨p,hp,_,he⟩ := edges j hj
+      rw [he]
+      exact passes d j hj p hp
     have hsq (d p) :
         Real.sqrt (∫ u, measuredSquare ψ (z d) p u ∂μ₀) ^ 2 =
           ∫ u, measuredSquare ψ (z d) p u ∂μ₀ :=
@@ -96,7 +110,7 @@ theorem layer_moment {r : ℕ} {loss y : ℝ} (h : LayerInput r loss y) :
         simp only [hsq]
         exact integrated_swap ψ hn (z d) (hz d) (hi d) (assemble tag h))
       idle count _ (fun i => scheduled_box (data i)) (fun _ => le_rfl)
-    have hsum (d) := sweep_transport E t (selected U marks (family d)) (f d) (passes d)
+    have hsum (d) := sweep_transport E t (selected U marks (family d)) (f d) (hpass d)
     simp_rw [hsum,endValue]
     simpa only [hsq] using hr
 
