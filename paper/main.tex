@@ -1,4 +1,4 @@
-% Compile main.tex with pdfLaTeX and BibTeX. The supplement follows the references.
+% Compile main.tex and SM.tex separately with pdfLaTeX and BibTeX.
 \documentclass[aps,prl,reprint,superscriptaddress,amsmath,amssymb,longbibliography,nofootinbib,floatfix]{revtex4-2}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
@@ -281,7 +281,4 @@ On the question of hardness, Remark~1 of Ref.~\cite{Go} explains why the ideal p
 The constants from coarse graining and the single-site comparison are very conservative. Sharpening their depth dependence is necessary to predict a useful window size for a given device. A further question concerns amplitude damping between gates. A midcircuit relaxation event changes the state acted upon by subsequent gates, so that Eq.~\eqref{eq:effects} alone no longer reduces the calculation to missing output records.
 
 \bibliography{references}
-\onecolumngrid
-\clearpage
-\input{SM}
 \end{document}

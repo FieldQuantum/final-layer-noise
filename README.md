@@ -1,15 +1,18 @@
 # Classical Sampling of Shallow Two-Dimensional Random Circuits with Weak Final-Layer Noise
 
-[Manuscript and Supplemental Material (PDF)](paper/Final-Layer-Noise.pdf) · [LaTeX sources](paper/) · [Lean project](lean/) · [Verification log](lean/verification.txt)
+[Manuscript (PDF)](paper/main.pdf) · [Supplemental Material (PDF)](paper/SM.pdf) · [LaTeX sources](paper/) · [Lean project](lean/) · [Verification log](lean/verification.txt)
 
 ## Manuscript
 
-[main.tex](paper/main.tex) includes the supplement [SM.tex](paper/SM.tex) after the references. Build with pdfLaTeX and BibTeX from the repository root.
+Build [main.tex](paper/main.tex) and [SM.tex](paper/SM.tex) separately with pdfLaTeX and BibTeX. Run these commands from the repository root.
 
 ```sh
 cd paper
 latexmk -pdf main.tex
+latexmk -pdf SM.tex
 ```
+
+The [latexmkrc](paper/latexmkrc) file generates the manuscript labels when you build the supplement first. Keep both PDFs in the same folder so links from the supplement can open the manuscript.
 
 The [numerical verification script](paper/verification.py) and the figure data are in the same directory.
 

@@ -1,4 +1,38 @@
-% Supplemental Material, included after the bibliography in main.tex
+% Compile SM.tex separately. The project latexmkrc supplies the main-text labels.
+\documentclass[aps,prl,reprint,onecolumn,superscriptaddress,amsmath,amssymb,longbibliography,nofootinbib,floatfix]{revtex4-2}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,bm,booktabs,xcolor}
+\definecolor{navy}{HTML}{234B7B}
+\usepackage{xr-hyper}
+\usepackage[colorlinks=true,citecolor=navy,linkcolor=navy,urlcolor=navy,filecolor=navy,
+            pdftitle={Supplemental Material for Classical Sampling of Shallow Two-Dimensional Random Circuits with Weak Final-Layer Noise}]{hyperref}
+\externaldocument[main:][nocite]{main}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\I}{\mathbb{I}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\Ncal}{\mathcal{N}}
+\newcommand{\Dcal}{\mathcal{D}}
+\newcommand{\Pcal}{\mathcal{P}}
+\newcommand{\Rcal}{\mathcal{R}}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\proj}[1]{\ket{#1}\!\bra{#1}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\Fswap}{\mathsf F}
+\newcommand{\e}{\varepsilon}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\TV}{TV}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\poly}{poly}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newenvironment{demonstration}{\par\noindent\textit{Proof.}\enspace}{\unskip\nobreak\hfill$\square$\par}
+\setlength{\emergencystretch}{1em}
+
+\begin{document}
 \setcounter{secnumdepth}{2}
 \setcounter{section}{0}
 \setcounter{subsection}{0}
@@ -47,7 +81,7 @@ University of Science and Technology of China, Hefei 230026, China}
 \affiliation{FieldQuantum Frontier Research Institute, Beijing 100190, China}
 
 \noindent\textit{Organization.}
-The proof first fixes the set of outputs that are read. Sections~\ref{sec:reduce}--\ref{sec:plane} bound the effect of revealing a distant bit when several disjoint blocks are unread. Section~\ref{sec:single} uses the Haar law at individual outputs to obtain the same type of bound for isolated missing bits. Section~\ref{sec:finish} averages the random mask and proves Theorem~\ref{thm:retained}, including the running time. Section~\ref{sec:channels} proves Theorem~\ref{thm:channel}. Section~\ref{sec:numerics} gives the finite-size computation.
+The proof first fixes the set of outputs that are read. Sections~\ref{sec:reduce}--\ref{sec:plane} bound the effect of revealing a distant bit when several disjoint blocks are unread. Section~\ref{sec:single} uses the Haar law at individual outputs to obtain the same type of bound for isolated missing bits. Section~\ref{sec:finish} averages the random mask and proves Theorem~\ref{main:thm:retained}, including the running time. Section~\ref{sec:channels} proves Theorem~\ref{main:thm:channel}. Section~\ref{sec:numerics} gives the finite-size computation.
 
 \begin{center}
 \begin{tabular}{@{}p{.255\linewidth}p{.687\linewidth}@{}}
@@ -57,7 +91,7 @@ Part & Estimate used in the next step\\
 I. Conditional predictions & A two-copy determinant supported on connections between the target and the newly revealed site.\\
 II. Local Haar average & A bound for a specified set of occupied and empty cells in a rectangle, uniform in the input to a suffix of the circuit.\\
 III. Joint occupancy estimates & Exponential suppression of sparse occupied blocks and boundaries between dense and sparse blocks.\\
-IV. Planar separation & The two-point estimate~\eqref{eq:hole} for an arbitrary set of read sites.\\
+IV. Planar separation & The two-point estimate~\eqref{main:eq:hole} for an arbitrary set of read sites.\\
 V. Single-site deletion & A signed prediction error and a comparison between deleting a random bit and deleting a full block.\\
 VI. Sampling & Average TV, a conditional second-moment estimate, the contraction cost, and the precision required.\\
 VII. General channels & Reduction to biased fills, including nonunital noise, and its stability at finite precision.\\
@@ -70,14 +104,14 @@ VIII. Numerical methods & Evaluation of the complete distribution and independen
 \subsection{Notation and sampling error}
 We use natural logarithms. The symbols $c,C$ denote positive absolute constants that may change between displays. Subscripts $d$ indicate dependence on the depth. All statements for large $d$ use absolute lower bounds on $d$, before a choice of system size or noise strength. Distances between physical sites are graph distances unless indicated otherwise. Expectations with a subscript $U$ average the independent gates. For fixed gates, $\E_p$ is the expectation over ideal outcomes, including any marginalization specified by the argument. Circuit averages of conditional quantities include the Born distribution of the conditioning record.
 
-Order the retained sites in $T$ as in the main text. Introduce hybrid laws with the first $t$ transitions taken from $p_{U,T}$ and all subsequent transitions from Eq.~\eqref{eq:kernel}. Consecutive hybrids have a common true prefix. For each prefix their common suffix is a stochastic map, which contracts TV. The distance between binary laws on $\{\pm1\}$ is half the absolute difference of their means. Thus
+Order the retained sites in $T$ as in the main text. Introduce hybrid laws with the first $t$ transitions taken from $p_{U,T}$ and all subsequent transitions from Eq.~\eqref{main:eq:kernel}. Consecutive hybrids have a common true prefix. For each prefix their common suffix is a stochastic map, which contracts TV. The distance between binary laws on $\{\pm1\}$ is half the absolute difference of their means. Thus
 \begin{equation}
  \TV(p_{U,T},q_{U,T,w})\le \frac12\sum_{i\in T}\Delta_i.
  \label{sm:hybrid}
 \end{equation}
 This inequality also applies when some approximate prefixes have zero probability under the true distribution. Only true prefixes are averaged at the transition that differs.
 
-Write $F$ for the retained window followed by a subset of the older records, just before $j$ is revealed. A function of a binary outcome is affine in that outcome. Projecting $X_i$ onto the span of $1,X_j$ under the law conditional on $X_F$ gives Eq.~\eqref{eq:increment}. In particular,
+Write $F$ for the retained window followed by a subset of the older records, just before $j$ is revealed. A function of a binary outcome is affine in that outcome. Projecting $X_i$ onto the span of $1,X_j$ under the law conditional on $X_F$ gives Eq.~\eqref{main:eq:increment}. In particular,
 \begin{align}
  \E_p\!\left[\left|\E_p[X_i\mid X_F,X_j]-\E_p[X_i\mid X_F]\right|\mid X_F\right]
  &= |c_{ij}(F)|,\label{sm:increment}\\
@@ -389,7 +423,7 @@ for all sufficiently large $d$, since $z_0$ tends to zero exponentially in $d$. 
 
 \section{From unread blocks to one unread site per block}\label{sec:single}
 \subsection{Linear marginalization of the prediction error}
-Fix a retained target and the retained sites $B$ of its window. Use $Y$ and $h$ from Eq.~\eqref{eq:residual}. For a zero-probability window choose $a(b)=0$. Now use counting measure for the $\ell^1$ norm of the signed probability table. For $E\subseteq Y$, summing over the deleted records gives
+Fix a retained target and the retained sites $B$ of its window. Use $Y$ and $h$ from Eq.~\eqref{main:eq:residual}. For a zero-probability window choose $a(b)=0$. Now use counting measure for the $\ell^1$ norm of the signed probability table. For $E\subseteq Y$, summing over the deleted records gives
 \begin{align}
  (T_E h)(b,y')&=p_U(b,y')
   \left[\E_p(X_i\mid X_B=b,X_{Y\setminus E}=y')-a(b)\right],\\
@@ -502,10 +536,10 @@ We used $1-e^{-x}\ge(1-e^{-1})\min(x,1)$ for $x\ge0$. The auxiliary choice of re
  \E_{U,S}\Delta_i\le C_d n^2(e^{-c_d w}+e^{-c_d n\gamma}).
  \label{sm:step}
 \end{equation}
-A sum over $i$ in Eq.~\eqref{sm:hybrid} proves the retained-site estimate of Theorem~\ref{thm:retained}. For depolarization, expand $\Dcal_\gamma^{\otimes n}$ as a mixture over replacement sets. On a fixed set $S$ it traces out $S$ and inserts independent maximally mixed states. Appending the same independent fair bits to the two retained laws preserves their TV distance. Convexity under the common mixture over $S$ proves the output estimate.
+A sum over $i$ in Eq.~\eqref{sm:hybrid} proves the retained-site estimate of Theorem~\ref{main:thm:retained}. For depolarization, expand $\Dcal_\gamma^{\otimes n}$ as a mixture over replacement sets. On a fixed set $S$ it traces out $S$ and inserts independent maximally mixed states. Appending the same independent fair bits to the two retained laws preserves their TV distance. Convexity under the common mixture over $S$ proves the output estimate.
 
 \subsection{A conditional second-moment bound}
-For fixed $U,S$ let $M_t$ be the conditional mean of $X_i$ after the first $t$ older records have been revealed, starting with the window. By Eq.~\eqref{eq:increment} the conditional second moment of the increment at $j$ is $c_{ij}(F_j)^2/(1-b^2)$, interpreted as zero if $|b|=1$. This dominates $c_{ij}(F_j)^2$. Orthogonality of martingale increments gives
+For fixed $U,S$ let $M_t$ be the conditional mean of $X_i$ after the first $t$ older records have been revealed, starting with the window. By Eq.~\eqref{main:eq:increment} the conditional second moment of the increment at $j$ is $c_{ij}(F_j)^2/(1-b^2)$, interpreted as zero if $|b|=1$. This dominates $c_{ij}(F_j)^2$. Orthogonality of martingale increments gives
 \begin{equation}
  \sum_{j\in C_i}\E_p c_{ij}(F_j)^2
  \le\E_p(M_{|C_i|}-M_0)^2\le2\Delta_i .
@@ -517,9 +551,9 @@ For example, with the normalization $\mathcal S=9\,\E_{U,S}\sum_{i\in T}\sum_{j\
 This tests a family of conditional predictions, and does not require control over all observables in a projected ensemble.
 
 \subsection{Contraction and bit complexity}
-For each realized history, contract the two joint probabilities of the window and its new bit. In the doubled circuit the unmeasured output legs are identified, cancelling gates outside the past cone. At each layer this cone expands the strip by at most one row on each side. A vertical cut across the remaining strip therefore carries $O(d(w+d))$ constant-dimensional indices. Contract by advancing one column at a time, including a column's internal time indices in the same width bound. There are at most $2n$ such contractions. This yields Eq.~\eqref{eq:time} with no bond truncation.
+For each realized history, contract the two joint probabilities of the window and its new bit. In the doubled circuit the unmeasured output legs are identified, cancelling gates outside the past cone. At each layer this cone expands the strip by at most one row on each side. A vertical cut across the remaining strip therefore carries $O(d(w+d))$ constant-dimensional indices. Contract by advancing one column at a time, including a column's internal time indices in the same width bound. There are at most $2n$ such contractions. This yields Eq.~\eqref{main:eq:time} with no bond truncation.
 
-For $n\ge2$ and $0<\e<1$, take $K_d$ large enough that $2C_d n^3(n/\e)^{-c_dK_d}\le\e/2$. When Eq.~\eqref{eq:scale} holds, the choice of $w$ in the main text either meets this budget or uses exact full history. Small systems, including $L=1$, admit direct contraction. For fixed $\gamma>0$ one can also sample at sizes where $n\gamma<K_d\log(n/\e)$ by using $w=L$. Then $L\le n<K_d\gamma^{-1}\log(n/\e)$, so this branch has cost $\poly_{d,\gamma}(n,1/\e)$.
+For $n\ge2$ and $0<\e<1$, take $K_d$ large enough that $2C_d n^3(n/\e)^{-c_dK_d}\le\e/2$. When Eq.~\eqref{main:eq:scale} holds, the choice of $w$ in the main text either meets this budget or uses exact full history. Small systems, including $L=1$, admit direct contraction. For fixed $\gamma>0$ one can also sample at sizes where $n\gamma<K_d\log(n/\e)$ by using $w=L$. Then $L\le n<K_d\gamma^{-1}\log(n/\e)$, so this branch has cost $\poly_{d,\gamma}(n,1/\e)$.
 
 We assume polynomial-time access to the gate and channel entries to a requested number of bits. To handle small conditional denominators, approximate each joint probability $p(b,\pm)$ by a real dyadic number to absolute error $\xi=\e 2^{-n}/(32n)$. Clip negative values to zero to obtain a vector $v$, and normalize $v$ to obtain $\widehat p(\cdot\mid b)$. For $v=0$ use an arbitrary transition. The triangle inequality gives
 \begin{equation}
@@ -531,13 +565,13 @@ Summing over at most $2^n$ possible window records and over all steps bounds thi
 There are $O(nd)$ bounded entries in any term of the tensor contraction and at most $2^{O(nd)}$ terms. Rounding the real and imaginary parts of each local entry to $O(nd+\log(1/\xi))$ fractional bits with sufficiently large constants, performing the contractions on complex dyadic rationals, and taking the real part suffices by telescoping the products. Common denominators have polynomial bit length, as do partial sums. Draws for the mask, transitions, and fill bits can each use dyadic probabilities within $\e/(16n)$, costing at most $3\e/16$ in TV by coupling. The remaining budget allows for the measurement approximation in the next section.
 
 \section{Independent final-layer channels}\label{sec:channels}
-\subsection{Spectral reduction and proof of Theorem~\ref{thm:channel}}
+\subsection{Spectral reduction and proof of Theorem~\ref{main:thm:channel}}
 Let $M_y=\Ncal^\dagger(\proj{y})$ for $y=0,1$. Positivity and trace preservation imply $0\le M_0\le\I$ and $M_1=\I-M_0$. Thus the two effects are diagonal in a common basis. In decreasing eigenvalue order for $M_0$,
 \begin{equation}
  M_0=(\lambda_+-\lambda_-)\proj{v_0}+\lambda_-\I,\qquad
  M_1=(\lambda_+-\lambda_-)\proj{v_1}+(1-\lambda_+)\I .
 \end{equation}
-For completeness, any representation $M_y=tq_y\I+(1-t)R_y$ with $\{R_y\}$ a POVM and $\{q_y\}$ a probability law requires $tq_y\le\lambda_{\min}(M_y)$ by positivity. Summing gives $t\le\lambda_-+1-\lambda_+$. The displayed decomposition attains equality for both outcomes, the binary-qubit case of the noise-content formula following Eq.~(17) of Ref.~\cite{Filippov}. The last two scalar weights sum to $\gamma_{\rm eff}$, so $0\le q\le1$ in Eq.~\eqref{eq:effects} whenever it is needed. Let $V\ket{v_j}=\ket{j}$ and $U'=V^{\otimes n}U$. For every fixed $U$ and binary string $x$, expanding the tensor product gives
+For completeness, any representation $M_y=tq_y\I+(1-t)R_y$ with $\{R_y\}$ a POVM and $\{q_y\}$ a probability law requires $tq_y\le\lambda_{\min}(M_y)$ by positivity. Summing gives $t\le\lambda_-+1-\lambda_+$. The displayed decomposition attains equality for both outcomes, the binary-qubit case of the noise-content formula following Eq.~(17) of Ref.~\cite{Filippov}. The last two scalar weights sum to $\gamma_{\rm eff}$, so $0\le q\le1$ in Eq.~\eqref{main:eq:effects} whenever it is needed. Let $V\ket{v_j}=\ket{j}$ and $U'=V^{\otimes n}U$. For every fixed $U$ and binary string $x$, expanding the tensor product gives
 \begin{equation}
  P_{U,\Ncal}(x)
  =\sum_{S\subseteq[n]} \gamma_{\rm eff}^{|S|}(1-\gamma_{\rm eff})^{n-|S|}
@@ -550,13 +584,13 @@ This is an identity for the measured distribution. The two branches in the effec
  \le \E_{U',S}\TV(p_{U',T},q_{U',T,w})
  \le C_d n^3(e^{-c_dw}+e^{-c_dn\gamma_{\rm eff}}).
 \end{equation}
-The key input to this channel reduction is an error bound on the retained marginal, averaged over masks and circuits. The proof of Theorem~1 in Ref.~\cite{Liu} also controls this marginal under the Scrooge hypothesis. Here Theorem~\ref{thm:retained} provides an unconditional bound before the missing outcomes are filled.
+The key input to this channel reduction is an error bound on the retained marginal, averaged over masks and circuits. The proof of Theorem~1 in Ref.~\cite{Liu} also controls this marginal under the Scrooge hypothesis. Here Theorem~\ref{main:thm:retained} provides an unconditional bound before the missing outcomes are filled.
 
 To see why the order of operations matters, take amplitude damping of strength $0<\gamma<1$. On an input zero it always reports zero. A symmetric random readout at any positive depolarizing rate gives both bits positive probability on that input. A classical postprocessing rule using just this reported bit would have to map both values to zero, which fails on an input one. Retaining the mask until the fill step avoids this loss of information.
 
 When $\gamma_{\rm eff}=1$ the measurement distribution is already a product. If $\gamma_{\rm eff}=0$, then $\lambda_+=1$ and $\lambda_-=0$. The output of $\Ncal$ on $\proj{v_0}$ gives outcome zero with certainty and must equal $\proj{0}$ by positivity of the qubit density matrix. Likewise $\Ncal(\proj{v_1})=\proj{1}$. Their sum is $\Ncal(\I)=\I$. The contrapositive certifies $\gamma_{\rm eff}>0$ for every fixed nonunital channel. The fixed-rate statement of Sec.~\ref{sec:finish} completes the proof.
 
-For channels specified by matrix entries one can first approximate $M_0$ by a Hermitian dyadic matrix to operator norm $\nu/2$, diagonalize it, and clip its eigenvalues to $[0,1]$. By Weyl's inequality the clipping moves the matrix by at most $\nu/2$, so the resulting effect lies within operator norm $\nu$ of $M_0$. A change in the effect by operator norm $\nu$ changes the entire output law by TV at most $n\nu$. To see this, replace one measurement at a time and condition on the outcomes at every other site, whose marginal is unchanged. Each binary conditional changes by at most $\nu$. The effective rate changes by at most $2\nu$ by the eigenvalue perturbation bound. Choosing $\nu\le\e/(16n)$ and doubling the sufficiently large constant $K_d$ in Eq.~\eqref{eq:scale} absorbs this loss; in the fixed-rate regime, if the approximated rate falls below $K_d\log(n/\e)/n$, the full-history branch maintains cost $\poly_{d,\gamma_{\rm eff}}(n,1/\e)$. The rounded $2\times2$ matrix has algebraic spectral data accessible to polynomial precision. A degenerate effect permits any basis. One may sample the three weights $\lambda_+-\lambda_-$, $\lambda_-$, and $1-\lambda_+$ directly, rounding the first two down to multiples of at most $\e/(16n)$ and assigning the remainder to the third, avoiding division by a small $\gamma_{\rm eff}$ while keeping the per-site rounding error at most $\e/(8n)$.
+For channels specified by matrix entries one can first approximate $M_0$ by a Hermitian dyadic matrix to operator norm $\nu/2$, diagonalize it, and clip its eigenvalues to $[0,1]$. By Weyl's inequality the clipping moves the matrix by at most $\nu/2$, so the resulting effect lies within operator norm $\nu$ of $M_0$. A change in the effect by operator norm $\nu$ changes the entire output law by TV at most $n\nu$. To see this, replace one measurement at a time and condition on the outcomes at every other site, whose marginal is unchanged. Each binary conditional changes by at most $\nu$. The effective rate changes by at most $2\nu$ by the eigenvalue perturbation bound. Choosing $\nu\le\e/(16n)$ and doubling the sufficiently large constant $K_d$ in Eq.~\eqref{main:eq:scale} absorbs this loss; in the fixed-rate regime, if the approximated rate falls below $K_d\log(n/\e)/n$, the full-history branch maintains cost $\poly_{d,\gamma_{\rm eff}}(n,1/\e)$. The rounded $2\times2$ matrix has algebraic spectral data accessible to polynomial precision. A degenerate effect permits any basis. One may sample the three weights $\lambda_+-\lambda_-$, $\lambda_-$, and $1-\lambda_+$ directly, rounding the first two down to multiples of at most $\e/(16n)$ and assigning the remainder to the third, avoiding division by a small $\gamma_{\rm eff}$ while keeping the per-site rounding error at most $\e/(8n)$.
 
 \subsection{Bloch representation and examples}
 For a trace-preserving qubit channel write the action on the Bloch vector as $u\mapsto Au+t$ and let $e_z$ be the readout axis. Set $a=A^{\mathsf T}e_z$. Then
@@ -571,7 +605,7 @@ $\norm{Au}_2^2+\norm{t}_2^2\le1$ by averaging the two squared output lengths. In
 \begin{equation}
  \gamma_{\rm eff}\ge 1-\sqrt{1-\norm{t}_2^2}.
 \end{equation}
-For a size-dependent sequence of channels, Eq.~\eqref{eq:scale} requires a quantitative lower bound on $n\gamma_{\rm eff}$.
+For a size-dependent sequence of channels, Eq.~\eqref{main:eq:scale} requires a quantitative lower bound on $n\gamma_{\rm eff}$.
 
 For amplitude damping along $Z$ the Kraus operators are
 $K_0=\proj{0}+\sqrt{1-\gamma}\proj{1}$ and $K_1=\sqrt{\gamma}\ket{0}\bra{1}$. They yield $M_0=\proj{0}+\gamma\proj{1}$, so $q=1$ and $\gamma_{\rm eff}=\gamma$. A thermal equilibrium zero population $s$ gives generalized amplitude damping with $t_z=\gamma(2s-1)$ and $a=(1-\gamma)e_z$, giving $q=s$. If the relaxation axis for zero-temperature damping instead makes an angle $\theta$ with $Z$, the longitudinal and transverse contractions are $1-\gamma$ and $\sqrt{1-\gamma}$, respectively. Thus
@@ -582,7 +616,7 @@ $K_0=\proj{0}+\sqrt{1-\gamma}\proj{1}$ and $K_1=\sqrt{\gamma}\ket{0}\bra{1}$. Th
 In particular $\gamma/2\le\gamma_{\rm eff}\le\gamma$ for every axis. For Pauli noise $\gamma_{\rm eff}=1-|1-2(p_X+p_Y)|$ and $t=0$. For pure $Z$ dephasing $M_0=\proj{0}$, and every output probability is equal to its ideal value. This last observation holds even at complete dephasing.
 
 \section{Numerical methods}\label{sec:numerics}
-We use open $4\times4$ grids with the order of matchings shown in Fig.~\ref{fig:window}. We draw two cycles of independent gates for each circuit. A complex Gaussian $4\times4$ matrix is factored as $QR$ and the phases of the diagonal of $R$ are multiplied into the columns of $Q$. The state vector is propagated from $\ket{0^n}$ with double-precision complex arithmetic. The resulting ideal probabilities are used for all windows and channels on that circuit. The plot uses $\gamma=0,1/16,1/8,1/4,1/2$ and $w=0,1,2$. Width zero retains the current row prefix only. The wider windows and zero-noise data are included as finite-size comparisons outside the sufficient regime of Theorem~\ref{thm:retained}.
+We use open $4\times4$ grids with the order of matchings shown in Fig.~\ref{main:fig:window}. We draw two cycles of independent gates for each circuit. A complex Gaussian $4\times4$ matrix is factored as $QR$ and the phases of the diagonal of $R$ are multiplied into the columns of $Q$. The state vector is propagated from $\ket{0^n}$ with double-precision complex arithmetic. The resulting ideal probabilities are used for all windows and channels on that circuit. The plot uses $\gamma=0,1/16,1/8,1/4,1/2$ and $w=0,1,2$. Width zero retains the current row prefix only. The wider windows and zero-noise data are included as finite-size comparisons outside the sufficient regime of Theorem~\ref{main:thm:retained}.
 
 To sum the sampler law exactly on these grids, introduce a ternary record $z_i\in\{0,1,*\}$. The star means the bit is missing. For the current site let $B_i(z)$ consist of the earlier nonstar sites in the window. Define
 \begin{equation}
@@ -603,9 +637,12 @@ Here $X$ in the numerical formulas denotes the binary readout. With columns orde
  Q_U(x)=\sum_{z\in\{0,1,*\}^n}\prod_i K_i(z)D_{\gamma,q}(x_i,z_i).
  \label{sm:ternary}
 \end{equation}
-The implementation forms row kernels from marginal probabilities, sums an expired ternary row into its binary output as soon as the last dependent kernel has been multiplied, and keeps all output strings. The target law is computed separately by applying $(1-\gamma)\I+\gamma(q,1-q)^{\mathsf T}(1,1)$ to every index of the ideal probability tensor. We take TV after summing over the masks. This exponential validation procedure is distinct from the single-sample implementation of Eq.~\eqref{eq:kernel}.
+The implementation forms row kernels from marginal probabilities, sums an expired ternary row into its binary output as soon as the last dependent kernel has been multiplied, and keeps all output strings. The target law is computed separately by applying $(1-\gamma)\I+\gamma(q,1-q)^{\mathsf T}(1,1)$ to every index of the ideal probability tensor. We take TV after summing over the masks. This exponential validation procedure is distinct from the single-sample implementation of Eq.~\eqref{main:eq:kernel}.
 
 The code \texttt{verification.py} uses NumPy's \texttt{default\_rng} with seed 20261215 and stores one TV value for each circuit, width, noise rate and fill rule. Error bars are the sample standard deviation divided by $\sqrt{24}$. On $2\times2$ grids the implementation is checked against explicit enumeration of all ternary records for two widths and four fills. On $3\times3$ grids full-history reconstruction is compared with the independently evaluated target for four fills, with absolute $\ell^1$ tolerance $10^{-12}$. These checks address the implementation of the mixture and the order of marginalization. They do not estimate the asymptotic constants in the proof.
 
 \paragraph{Scope of the accompanying Lean proofs.}
 The accompanying Lean~4 project (\texttt{lean/}) verifies, under explicit geometric and probabilistic record interfaces, the reduction chain from local Pauli- and swap-transfer estimates through two-copy determinant cancellation, planar separation, Boolean M\"obius expansion, single-site measurement-axis averaging, and binomial mask averaging to the conditional sampling bound, as well as the single- and two-qubit Haar update identities, the readout decomposition~\eqref{sm:fill} in the common eigenbasis, and the strip-width and clipped-transition inequalities. Constructing the concrete two-dimensional circuit, measurement-axis, and channel instances that satisfy these interfaces, together with the full tensor-network bit-complexity analysis, remains outside the Lean development; see \texttt{lean/README.md} for the exact dependency map.
+
+\bibliography{references}
+\end{document}
