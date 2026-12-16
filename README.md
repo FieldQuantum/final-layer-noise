@@ -1,6 +1,6 @@
 # Classical Sampling of Shallow Two-Dimensional Random Circuits with Weak Final-Layer Noise
 
-[Manuscript (PDF)](paper/main.pdf) · [Supplemental Material (PDF)](paper/SM.pdf) · [LaTeX sources](paper/) · [Lean project](lean/) · [Verification log](lean/verification.txt)
+[Manuscript (PDF)](paper/main.pdf) · [Supplemental Material (PDF)](paper/SM.pdf) · [LaTeX sources](paper/) · [Lean project](lean/) · [Verification log](lean/verification.txt) · [Concrete Lean formalization (`Paper`)](lean/Paper/README.md) · [Concrete verification log](lean/paper_verification.txt)
 
 ## Manuscript
 
@@ -27,4 +27,21 @@ cd lean
 lake update
 lake exe cache get
 lake env python3 verify.py
+```
+
+### Concrete end-to-end Lean formalization (`Paper`)
+
+For independent peer cross-checking of the concrete physical model, [`lean/Paper/`](lean/Paper/) provides a separate, self-contained 15-module Lean 4 library (`Paper`, 24,029 lines, zero `sorry`/custom axioms/`maxHeartbeats` overrides) while keeping `lean/FinalLayer/` completely unchanged:
+
+- **Vacuity audit of `FinalLayer/`** ([`Paper/VacuityAudit.lean`](lean/Paper/VacuityAudit.lean)): machine-checked counterexamples showing that `FinalLayer.LayerBoxes`, `FinalLayer.MarkedSweep`, and `FinalLayer.Forward.Round` (with interior points) are uninhabitable due to self-loops in `Boundary.side` and conflicting zero-layer constraints.
+- **Repaired interfaces & end-to-end concrete proofs** ([`Paper/README.md`](lean/Paper/README.md)): concrete $L \times L$ depth-$d$ 2D Haar-random circuits, light-cone factorization, sequential row sampler, general CPTP channels (including all 6 Table I channels, Bloch contraction, Weyl and entangled perturbations), spherical `AxisLaw`, single-site deletion & lower-half mask coupling, repaired Section II geometry/swap schedules with explicit depth threshold $d_0$, concrete Proposition 1, Main Text Theorems 1 & 2 (`Paper.MainTheorems.concrete_theorem1_retained`, `Paper.MainTheorems.concrete_theorem2_channel`), and SM Secs. VI.B–C bounds.
+
+To verify both libraries independently from `lean/`:
+
+```sh
+cd lean
+lake update
+lake exe cache get
+lake env python3 verify_paper.py   # Concrete `Paper` library (16 files, 55 headline axioms audited)
+lake env python3 verify.py         # Original `FinalLayer` library (410/410 theorems untouched)
 ```

@@ -1,0 +1,82 @@
+Lean (version 4.19.0, arm64-apple-darwin23.6.0, commit 6caaee842e94, Release)
+=== [1/4] Static Hygiene Scan (zero sorry/admit/axiom/unsafe/maxHeartbeats) ===
+  [PASS] 16 files, 24029 lines, 814 declarations: ZERO forbidden tokens.
+=== [2/4] Original FinalLayer/ Integrity Check ===
+  [PASS] lean/FinalLayer/ has ZERO modifications.
+=== [3/4] Strict Compilation (`lake build Paper` + `lake env lean -DwarningAsError=true`) ===
+  [PASS] lake build Paper succeeded.
+  [PASS] Paper/VacuityAudit.lean (0 errors, 0 warnings)
+  [PASS] Paper/HaarMeasure.lean (0 errors, 0 warnings)
+  [PASS] Paper/Circuit.lean (0 errors, 0 warnings)
+  [PASS] Paper/LightCone.lean (0 errors, 0 warnings)
+  [PASS] Paper/Sampler.lean (0 errors, 0 warnings)
+  [PASS] Paper/ChannelsConcrete.lean (0 errors, 0 warnings)
+  [PASS] Paper/SphereAxis.lean (0 errors, 0 warnings)
+  [PASS] Paper/SingleSiteConcrete.lean (0 errors, 0 warnings)
+  [PASS] Paper/FixedInterfaces.lean (0 errors, 0 warnings)
+  [PASS] Paper/CoarseGrid.lean (0 errors, 0 warnings)
+  [PASS] Paper/LocalGeometry.lean (0 errors, 0 warnings)
+  [PASS] Paper/SwapScheduleConcrete.lean (0 errors, 0 warnings)
+  [PASS] Paper/CircuitDisintegration.lean (0 errors, 0 warnings)
+  [PASS] Paper/LocalEstimateConcrete.lean (0 errors, 0 warnings)
+  [PASS] Paper/MainTheorems.lean (0 errors, 0 warnings)
+  [PASS] Paper.lean (0 errors, 0 warnings)
+=== [4/4] Kernel `#print axioms` Audit (55 headline theorems) ===
+  [OK] Paper.VacuityAudit.layerInput_zero_false: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.VacuityAudit.layerEndpoint_zero_false: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.VacuityAudit.layerBoxes_false: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.VacuityAudit.round_with_interior_false: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.VacuityAudit.markedSweep_false: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.VacuityAudit.rectanglePaths_forced_zero: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.HaarMeasure.concrete_haar_qubit: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.HaarMeasure.concrete_haar_pauli_update: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.HaarMeasure.concrete_haar_swap_update: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.Circuit.walsh_bornProb_eq_expectZ: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.Circuit.circuitState_absorb_singles: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.LightCone.circuit_light_cone_factorization: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.LightCone.circuit_localMoments: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.Sampler.rowSampler_tv_bound: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.Sampler.revelation_history: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.Sampler.deltaSite_le_sum_cov: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.ChannelsConcrete.concrete_effects_decomposition: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.ChannelsConcrete.nonunital_gammaEff_pos: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.ChannelsConcrete.noisyBorn_eq_mask_mixture: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.ChannelsConcrete.noisyCircuit_tv_reduction: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.ChannelsConcrete.bloch_contraction_and_S55: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.ChannelsConcrete.table1_depolarizing: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.ChannelsConcrete.table1_amplitudeDamping: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.ChannelsConcrete.table1_genAmplitudeDamping: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.ChannelsConcrete.table1_pauli: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.ChannelsConcrete.table1_z_dephasing: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.ChannelsConcrete.table1_unitary: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.ChannelsConcrete.tilted_damping_bounds: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.ChannelsConcrete.weyl_gammaEff_perturbation: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.ChannelsConcrete.noisyBorn_tv_perturbation: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.SphereAxis.concreteAxisLaw: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.SingleSiteConcrete.concrete_block_singleData: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.SingleSiteConcrete.symBlockErr_singleData: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.SingleSiteConcrete.lower_half_mask_coupling: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.FixedInterfaces.strict_sampling_of_regions: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.FixedInterfaces.strictRound_inhabited: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.FixedInterfaces.strictMarkedSweep_inhabited: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.FixedInterfaces.strictLayerBoxes_zero_grid_inhabited: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.CoarseGrid.exists_d0_feasibility: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.LocalGeometry.terminalG_causal_separation: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.LocalGeometry.concrete_forward_round: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.LocalGeometry.black_witness_boxes: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.LocalGeometry.white_witness_boxes: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.SwapScheduleConcrete.concrete_box_schedule: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.CircuitDisintegration.terminal_disintegration: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.CircuitDisintegration.output_twirl_selected: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.LocalEstimateConcrete.concrete_two_point_estimate: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.MainTheorems.pairMean_eq_integral_condCovOn: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.MainTheorems.step_error_strictRegionalSite: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.MainTheorems.concrete_theorem1_retained: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.MainTheorems.concrete_theorem2_channel: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.MainTheorems.concrete_second_moment_bound: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.MainTheorems.finite_precision_clipping_tv: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.MainTheorems.finite_precision_total_budget: ['Classical.choice', 'Quot.sound', 'propext']
+  [OK] Paper.MainTheorems.backward_cone_strip_height: ['Classical.choice', 'Quot.sound', 'propext']
+  [PASS] All 55/55 headline theorems verified. Axioms used: ['Classical.choice', 'Quot.sound', 'propext'] ⊆ ['Classical.choice', 'Quot.sound', 'propext'].
+
+ALL STRICT VERIFICATION CHECKS PASSED (100%).

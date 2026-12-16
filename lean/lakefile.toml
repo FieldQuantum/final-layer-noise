@@ -9,3 +9,6 @@ rev = "v4.19.0"
 
 [[lean_lib]]
 name = "FinalLayer"
+
+[[lean_lib]]
+name = "Paper"
