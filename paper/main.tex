@@ -94,65 +94,70 @@ In this work, we resolve this question affirmatively for the four-matching 2D ra
 The remainder of the paper is organized as follows. Section~II formalizes the final-layer sampling task and states our main theorems for depolarization and general qubit channels. Section~III presents the sliding-row classical sampler and analyzes its contraction complexity. Section~IV outlines the proof of prediction-error decay, combining the two-copy determinant bound for missing blocks with the single-site comparison for isolated erasures. Section~V extends the guarantee to general nonunital noise via POVM noise content, Section~VI reports exact numerical tests on finite-size circuits, and Section~VII discusses connections to Scrooge-ensemble bounds and open directions; full technical proofs are deferred to the Supplemental Material (SM).
 
 \section{Main results}
+
+We consider $n=L^2$ qubits initialized in $\ket{0^n}$ on an $L\times L$ square lattice with open boundaries. The $d$ layers of $U$ follow the repeating sequence of four nearest-neighbor matchings in Fig.~\ref{fig:window}(a). Each two-qubit gate is drawn independently from the Haar measure on $U(4)$. After the circuit, each qubit undergoes an identical single-qubit noise channel $\Ncal$ and is measured in the computational basis.
+
 \begin{definition}[Final-layer sampling]\label{def:model}
-Let $n=L^2$ qubits on an open square grid start in $\ket{0^n}$. A depth-$d$ circuit $U$ repeats four nearest-neighbor matchings, the two horizontal and two vertical parities, in a fixed order. Each occurrence of a gate is an independent Haar draw from $U(4)$. Apply $\Ncal^{\otimes n}$ after the circuit and measure in the computational basis. Given the gates, the channel, and $0<\e<1$, output a sample from $Q_U$ such that
+Given the circuit gates, the noise channel, and a target accuracy $0<\e<1$, the goal is to output a sample from a classical distribution $Q_U$ satisfying
 \begin{equation}
      \E_U\TV(P_{U,\Ncal},Q_U)\le\e,\quad
      \TV(p,q)=\tfrac12\sum_x|p(x)-q(x)| ,
      \label{eq:task}
 \end{equation}
-where $P_{U,\Ncal}$ is the true distribution.
+where $P_{U,\Ncal}$ denotes the true noisy output distribution.
 \end{definition}
 
-First consider $\Dcal_\gamma(\rho)=(1-\gamma)\rho+
-\gamma\Tr(\rho)\I/2$. Write $p_U$ for the ideal distribution. Independently include each site in a set $S$ with probability $\gamma$ and put $T=[n]\setminus S$. Denote the ideal marginal on $T$ by $p_{U,T}$. Our main estimate controls the sampler \emph{before} any values are assigned to $S$.
+To analyze this task, first consider single-qubit depolarization $\Dcal_\gamma(\rho)=(1-\gamma)\rho+\gamma\Tr(\rho)\I/2$ of strength $\gamma\in[0,1]$, and let $p_U$ denote the ideal noiseless distribution. Because $\Dcal_\gamma$ leaves a qubit intact with probability $1-\gamma$ and replaces it with the maximally mixed state with probability $\gamma$, we can equivalently sample an erasure set $S\subseteq[n]$ by including each site independently with probability $\gamma$, leaving a retained set $T=[n]\setminus S$ with ideal marginal $p_{U,T}$. Crucially, our main guarantee controls the sliding-row sampler $q_{U,T,w}$ (defined in Sec.~III) on the retained outcomes \emph{before} any values are assigned to $S$.
+
+\begin{figure}[t]
+ \centering
+ \WindowFigure
+ \caption{\label{fig:window}Geometry of the sampler. (a) Four successive matchings on a $4\times4$ grid, repeated with fresh Haar-random gates. (b) When sampling site $i$, the algorithm conditions on retained sites in the current row prefix and the preceding $w=2$ rows. Crosses mark erased records, older retained sites enter the error analysis, and future sites are traced out exactly.}
+\end{figure}
 
 \begin{theorem}[Sampling retained outcomes]\label{thm:retained}
-There is an absolute $d_0$ such that for each fixed $d\ge d_0$ the row sampler defined below satisfies
+There is an absolute constant $d_0$ such that for every fixed depth $d\ge d_0$, the sliding-row sampler satisfies
 \begin{align}
      &\E_{U,S}\TV(p_{U,T},q_{U,T,w})\nonumber\\
      &\qquad\le C_d n^3\big(e^{-c_dw}+e^{-c_dn\gamma}\big)
      \label{eq:main}
 \end{align}
-for $1\le w\le L/4$ and $0\le\gamma\le1$. Here $c_d,C_d>0$ are independent of $L,w,\gamma$. Filling $S$ with fair bits gives the same bound for the depolarized distribution. For a sufficiently large $K_d$, $n\ge2$, and $0<\e<1$,
+for all $1\le w\le L/4$ and $0\le\gamma\le1$, where $c_d,C_d>0$ are depth-dependent constants independent of $L$, $w$, and $\gamma$. Filling the erased sites $S$ with independent fair bits achieves the same error bound for the depolarized output distribution $P_{U,\Dcal_\gamma}$. In particular, for $n\ge2$, $0<\e<1$, and a sufficiently large constant $K_d$, any noise rate
 \begin{equation}
      \gamma\ge K_d\frac{\log(n/\e)}{n}
      \label{eq:scale}
 \end{equation}
-suffices for sampling in time $\poly_d(n,1/\e)$.
+suffices for classical sampling in time $\poly_d(n,1/\e)$.
 \end{theorem}
 
-Choosing $\e=n^{-a}$ for fixed $a>0$ gives an expected replacement count of $K_d(1+a)\log n$ at the stated sufficient rate. On even-sided grids this is the rate and the circuit-averaged accuracy asked for in Ref.~\cite{Zoo}. The depth threshold is independent of $\gamma$, although the constants depend strongly on $d$. Equation~\eqref{eq:scale} is a sufficient condition. Determining the smallest noise rate that permits efficient sampling remains open.
+For $\e=n^{-a}$ with fixed $a>0$, equality in Eq.~\eqref{eq:scale} gives $\E_S|S|=n\gamma=K_d(1+a)\log n$. On even-sided grids, this choice matches the noise rate and circuit-averaged accuracy in Ref.~\cite{Zoo}. Notably, the depth threshold $d_0$ is independent of $\gamma$, even though the constants $c_d,C_d,K_d$ depend strongly on $d$. While Eq.~\eqref{eq:scale} provides an unconditional sufficient condition, determining the smallest final-layer noise rate that permits efficient sampling remains open.
+
+Because Theorem~\ref{thm:retained} bounds the error on the retained marginal prior to filling, a readout noise-content decomposition extends the exact same guarantee to arbitrary single-qubit channels---including biased and nonunital noise such as amplitude damping.
 
 \begin{theorem}[General final-layer noise]\label{thm:channel}
-Let $\Ncal$ be a known single-qubit channel independent of $U$. Let $\lambda_+\ge\lambda_-$ be the eigenvalues of $M_0=\Ncal^\dagger(\proj{0})$. Set
+Let $\Ncal$ be a known single-qubit channel independent of $U$, and let $\lambda_+\ge\lambda_-$ be the eigenvalues of the computational-basis effect $M_0=\Ncal^\dagger(\proj{0})$. Defining the effective replacement rate
 \begin{equation}
- \gamma_{\rm eff}=1-(\lambda_+-\lambda_-).
+ \gamma_{\rm eff}=1-(\lambda_+-\lambda_-),
  \label{eq:eff}
 \end{equation}
-The conclusions for the output distribution in Theorem~\ref{thm:retained} hold with $\gamma_{\rm eff}$ in place of $\gamma$. Every fixed nonunital single-qubit channel has $\gamma_{\rm eff}>0$.
+the output-distribution conclusions of Theorem~\ref{thm:retained} hold with $\gamma_{\rm eff}$ in place of $\gamma$. Moreover, every fixed nonunital single-qubit channel satisfies $\gamma_{\rm eff}>0$.
 \end{theorem}
 
-\begin{figure}[t]
- \centering
- \WindowFigure
- \caption{\label{fig:window}Geometry of the sampler. (a) Four successive matchings on a $4\times4$ grid. The pattern repeats with fresh gates. (b) At site $i$, the sampler conditions on retained sites in the current prefix and the preceding $w=2$ rows. Crosses mark missing records. Older retained outcomes enter the error analysis. Marginalization over future sites is exact.}
-\end{figure}
-
 \section{Classical simulation algorithm}
-For a fixed mask, visit retained sites from left to right within each row, proceeding from the top row to the bottom. Let $B_i$ contain the retained prefix of the current row and all retained sites in the preceding $w$ rows [Fig.~\ref{fig:window}]. Let $C_i$ be the remaining retained history. The sampler uses
+
+Given a realization of the erasure set $S$, our algorithm samples the retained outcomes $x_T$ sequentially by sweeping through $T=[n]\setminus S$ from left to right within each row, proceeding from the top row to the bottom. Rather than conditioning each draw on the entire past history, the sampler retains only a local sliding window $B_i$ consisting of the retained prefix of the current row together with all retained sites in the preceding $w$ rows [Fig.~\ref{fig:window}(b)], while discarding the remaining older retained history $C_i$. The resulting sampling distribution is
 \begin{equation}
- q_{U,T,w}(x_T)=\prod_{i\in T}p_U(x_i\mid x_{B_i}).
+ q_{U,T,w}(x_T)=\prod_{i\in T}p_U(x_i\mid x_{B_i}),
  \label{eq:kernel}
 \end{equation}
-Zero-probability histories may be assigned any normalized transition. Once $T$ has been sampled, draw the missing bits independently from the prescribed fill distribution.
+with zero-probability histories assigned any normalized transition. For depolarization, fill $S$ with independent fair bits. For a general channel, include each site in $S$ independently with probability $\gamma_{\rm eff}$ and replace $U$ in Eq.~\eqref{eq:kernel} by $U'=V^{\otimes n}U$. Here $V\ket{v_j}=\ket{j}$, where the eigenvectors of $M_0$ are ordered by decreasing eigenvalue. Finally, fill the erased sites independently with probabilities $(q,1-q)$ for $(0,1)$ as specified in Sec.~V.
 
-For the current history $b$, we contract the two marginal probabilities $p_U(X_{B_i}=b,X_i=s)$ for $s=\pm1$, using the spin convention $X_i=(-1)^{x_i}$. Their sum normalizes the transition. Tracing out the other outputs cancels all gates outside the backward cone. The remaining network is a strip at most $w+1+2d$ rows high. A sweep along its length cuts $O(d(w+d))$ indices of constant dimension~\cite{Markov}. The total arithmetic cost is
+To evaluate each transition $p_U(X_i=s\mid X_{B_i}=b)$ for a realized window history $b$, we contract the two joint marginal probabilities $p_U(X_{B_i}=b,X_i=s)$ for $s=\pm1$ (using the spin convention $X_i=(-1)^{x_i}$) and normalize by their sum. We trace out all outputs outside $B_i\cup\{i\}$, so gates outside the backward light cone of this set cancel. For every erasure pattern, this cone lies within a horizontal strip of at most $w+1+2d$ rows. Contracting this strip column by column cuts at most $O(d(w+d))$ tensor indices of constant bond dimension~\cite{Markov}, giving a total arithmetic cost of
 \begin{equation}
  \poly(n)2^{O(d(w+d))}.
  \label{eq:time}
 \end{equation}
-The linear extent of a row enters only the polynomial factor. Take $w_*=\lceil K_d\log(n/\e)\rceil$. If $w_*>L/4$, use all rows, for which the window error is zero and $L<4w_*$. Otherwise set $w=w_*$. Equations~\eqref{eq:main}--\eqref{eq:time} give the stated complexity. The Supplemental Material (SM) treats finite precision, including small conditional denominators.
+At fixed $w$ and $d$, the cost grows only polynomially with $L$. Choosing $w_*=\lceil K_d\log(n/\e)\rceil$, we set $w=w_*$ whenever $w_*\le L/4$, and simply condition on all preceding rows when $w_*>L/4$ (in which case the window truncation error vanishes identically and $L<4w_*$). Equations~\eqref{eq:main}--\eqref{eq:time} then give the $\poly_d(n,1/\e)$ runtime in Theorem~\ref{thm:retained}. The Supplemental Material (SM) treats finite precision, including small conditional denominators.
 
 \section{Proof of Theorem~\ref{thm:retained}}
 
