@@ -199,28 +199,31 @@ Moreover, for any family of such rectangles at pairwise physical distance $>2d$,
 \end{lemma}
 
 \textit{Physical idea of the proof.}
-We first isolate a terminal subcircuit $G$ inside $V$ whose gates influence $A_*$ but have no path to any exterior output, allowing us to condition on all exterior gates and measurement records $z$ first, and then average over the fresh Haar gates of $G$ for an arbitrary (possibly entangled) input state $\rho$ on the cut. Because the boundary term $b\le k/2$ only affects a narrow strip of width $O(d)$ along artificial sides, we control the two-copy average in two steps: (i) bound the total weight of backward swap trajectories on a growing interior region via an auxiliary collision-probability estimate (which holds uniformly in $\rho$ without global anticoncentration), and (ii) show that any trajectory satisfying the required Pauli support constraint must generate $\Omega(dk)$ unlike-endpoint gate updates, each paying a factor $4/5$ under Haar averaging.
+Write $x_{\rm ext}=x_{\Lambda\setminus V}$ for the exterior record in the marginal on $\Lambda$. We isolate a terminal subcircuit $G$ inside $V$ that can influence $A_*$ but has no path to the exterior outputs. We can then fix the other gates and $x_{\rm ext}$ before averaging over the fresh Haar gates of $G$ for an arbitrary (possibly entangled) input state $\rho$ on the cut. Because the boundary term $b\le k/2$ only affects a narrow strip of width $O(d)$ along artificial sides, we control the two-copy average in two steps: (i) bound the total weight of backward swap trajectories on a growing interior region via an auxiliary collision-probability estimate (which holds uniformly in $\rho$ without global anticoncentration), and (ii) show that any trajectory satisfying the required Pauli support constraint must generate $\Omega(dk)$ unlike-endpoint gate updates, each paying a factor $4/5$ under Haar averaging.
 
 \begin{demonstration}
 \textit{1. Decoupling a terminal subcircuit inside $V$.}
-Let $P_*$ be the set of sites on artificial sides of $V$ within distance $2d+1$ of $A_*$. Since each cell has width $\ge 20d$, only the $b$ occupied cells touching an artificial side contribute to $P_*$, so $P_*$ is a union of at most $Cb$ intervals of length at most $Cd$. Define the terminal gate set $G$ by
+Let $P_*$ be the set of sites on artificial sides of $V$ within distance $2d+1$ of $A_*$. Since each cell has width $\ge 20d$, only the $b$ occupied cells touching an artificial side contribute to $P_*$, so $P_*$ is a union of at most $Cb$ intervals of length at most $Cd$. Define the candidate gate set $G$ by
 \begin{equation}
  (x,y,t)\in G\quad\Longleftrightarrow\quad
  x,y\in V,\qquad
  \min\{\dist(x,P_*),\dist(y,P_*)\}>d-t,\qquad 1\le t\le d .
  \label{sm:suffix}
 \end{equation}
-Any gate in $G$ has all its immediate successors in $V$ also in $G$, and cannot reach an exterior output: if it had a path leaving $V$ and a path to $A_*$, the exit site on the artificial side would lie within $2(d-t)+1$ of $A_*$, hence in $P_*$, contradicting Eq.~\eqref{sm:suffix}. Retaining only ancestors of $A_*$ and the exterior outputs, the kept gates of $G$ form a terminal subcircuit acting after all exterior records are determined. Conditioning on all other gates and any exterior record $z$ of positive probability produces a normalized cut state $\rho$ independent of $G$ (padding with unused wires and fresh gates outside the backward cone of $A_*$ leaves the marginal unchanged). Since the empty-cell projections in $\Pi_V$ simply sum out outcomes in $V\setminus A_*$, writing $\Pi_*$ for the product of $I-D_u$ over the $k$ occupied cells gives
+Every immediate successor within $V$ of a gate in $G$ also belongs to $G$. No gate in $G$ can reach both $A_*$ and an exterior output. Otherwise the exit site on the artificial side would lie within $2(d-t)+1$ of $A_*$, hence in $P_*$, contradicting Eq.~\eqref{sm:suffix}. After pruning to the ancestors of $A_*$ and $\Lambda\setminus V$, the gates of $G$ in the backward cone of $A_*$ form a terminal subcircuit.
+Conditioning on all other gates and on $X_{\Lambda\setminus V}=x_{\rm ext}$ of positive probability yields a normalized cut state $\rho$. Both $\rho$ and the probability of this record are independent of the Haar gates in the terminal subcircuit. Padding it back to $G$ with unused wires and fresh gates outside the backward cone of $A_*$ preserves the marginal on $A_*$.
+The empty-cell projections in $\Pi_V$ sum out the outcomes on $(V\setminus A_*)\cap\Lambda$. Writing $\Pi_*$ for the product of $I-D_u$ over the $k$ occupied cells gives
 \begin{equation}
- \norm{\Pi_Vf}_{L^1}=\sum_z p_U(z)\norm{\Pi_*f_z}_{L^1},
+ \norm{\Pi_V f}_{L^1}=\sum_{x_{\rm ext}}p_U(X_{\Lambda\setminus V}=x_{\rm ext})\,
+ \norm{\Pi_* f(\cdot\mid x_{\rm ext})}_{L^1},
  \label{sm:condition}
 \end{equation}
-where $f_z$ is the conditional density on $A_*\cap\Lambda$ and the weights $p_U(z)$ are independent of $G$. The same construction extends to separated rectangles (taking the exterior of their union), with $\rho$ possibly entangled across rectangles.
+where $f(\cdot\mid x_{\rm ext})$ is the conditional density on $A_*\cap\Lambda$ relative to the uniform measure. The sum runs over exterior records of positive probability. For separated rectangles we condition on the record outside their union, allowing $\rho$ to be entangled across rectangles.
 
 \textit{2. Retaining the support constraint under the two-copy Haar average.}
-By Parseval and Jensen's inequality,
+For each fixed $x_{\rm ext}$, Parseval's identity and Jensen's inequality give
 \begin{equation}
- \E_G\norm{\Pi_* f_z}_{L^1}
+ \E_G\norm{\Pi_* f(\cdot\mid x_{\rm ext})}_{L^1}
  \le \left[\E_G\sum_{X\in\mathcal X}
        \left(\Tr[\rho\,G^\dagger Z_XG]\right)^2\right]^{1/2},
  \label{sm:parseval}
