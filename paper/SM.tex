@@ -1,12 +1,21 @@
-% Compile SM.tex separately. The project latexmkrc supplies the main-text labels.
+% Compile this supplement separately with pdfLaTeX and BibTeX.
 \documentclass[aps,prl,reprint,onecolumn,superscriptaddress,amsmath,amssymb,longbibliography,nofootinbib,floatfix]{revtex4-2}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern,microtype,bm,booktabs,xcolor,graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
 \definecolor{navy}{HTML}{234B7B}
 \usepackage{xr-hyper}
 \usepackage[colorlinks=true,citecolor=navy,linkcolor=navy,urlcolor=navy,filecolor=navy,
-            pdftitle={Supplemental Material for Efficient Classical Simulation of Shallow Quantum Random Circuits}]{hyperref}
-\externaldocument[main:][nocite]{main}
+            pdftitle={Supplemental Material for Fragility of quantum advantage in shallow random circuits}]{hyperref}
+% Prefer live main-text labels when both papers have been built locally.
+% Each second argument is the printed number in the December 21 manuscript
+% (Overleaf revision 243), for a standalone build without the other .aux file.
+\IfFileExists{combined/main_12_21.aux}{%
+  \externaldocument[main:][nocite]{combined/main_12_21}%
+}{\IfFileExists{main_12_21.aux}{\externaldocument[main:][nocite]{main_12_21}}{}}
+\newcommand{\paperref}[2]{\ifcsname r@main:#1\endcsname\ref{main:#1}\else#2\fi}
+\newcommand{\papereq}[2]{\textup{(\paperref{#1}{#2})}}
 
 \newcommand{\E}{\mathbb{E}}
 \newcommand{\I}{\mathbb{I}}
@@ -15,11 +24,13 @@
 \newcommand{\Dcal}{\mathcal{D}}
 \newcommand{\Pcal}{\mathcal{P}}
 \newcommand{\Rcal}{\mathcal{R}}
+\newcommand{\Ucal}{\mathcal{U}}
 \newcommand{\ket}[1]{\lvert #1\rangle}
 \newcommand{\bra}[1]{\langle #1\rvert}
 \newcommand{\proj}[1]{\ket{#1}\!\bra{#1}}
 \newcommand{\norm}[1]{\lVert #1\rVert}
 \newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\avg}[1]{\left\langle #1\right\rangle}
 \newcommand{\Fswap}{\mathsf F}
 \newcommand{\e}{\varepsilon}
 \DeclareMathOperator{\Tr}{Tr}
@@ -27,539 +38,859 @@
 \DeclareMathOperator{\Cov}{Cov}
 \DeclareMathOperator{\supp}{supp}
 \DeclareMathOperator{\dist}{dist}
+\DeclareMathOperator{\diam}{diam}
 \DeclareMathOperator{\poly}{poly}
+\newtheorem{theorem}{Theorem}
 \newtheorem{proposition}{Proposition}
 \newtheorem{lemma}{Lemma}
-\newenvironment{demonstration}[1][Proof]{\par\noindent\textit{#1.}\enspace}{\unskip\nobreak\hfill$\square$\par}
+\newtheorem{auxlemma}{Auxiliary Lemma}[lemma]
+\newtheorem{corollary}{Corollary}
+\newtheorem{definition}{Definition}
+\newenvironment{demonstration}{\par\noindent\textit{Proof.}\enspace}{\unskip\nobreak\hfill$\square$\par}
 \setlength{\emergencystretch}{1em}
 
+\input{Lemma2-figures}
 \begin{document}
-\setcounter{secnumdepth}{2}
-\setcounter{section}{0}
-\setcounter{subsection}{0}
+\pdfbookmark[0]{Supplemental Material}{supplement}
+\begin{center}
+{\large\bfseries Supplemental Material\par}
+\smallskip
+{\bfseries Fragility of quantum advantage in shallow random circuits\par}
+\end{center}
+\newcounter{smsec}
+\renewcommand{\thesmsec}{S\arabic{smsec}}
+\newcommand{\SMsection}[2]{\refstepcounter{smsec}\label{#2}\section*{\thesmsec.\ #1}}
+\newcounter{smextension}[smsec]
+\renewcommand{\thesmextension}{\thesmsec\Alph{smextension}}
+\newcommand{\SMextension}[2]{\refstepcounter{smextension}\label{#2}\section*{\thesmextension.\ #1}}
 \setcounter{equation}{0}
-\setcounter{figure}{0}
-\setcounter{table}{0}
-\renewcommand{\thesection}{\Roman{section}}
-\renewcommand{\thesubsection}{\Alph{subsection}}
 \renewcommand{\theequation}{S\arabic{equation}}
-\renewcommand{\thefigure}{S\arabic{figure}}
-\renewcommand{\thetable}{S\arabic{table}}
-\renewcommand{\theHsection}{supp.\arabic{section}}
-\renewcommand{\theHsubsection}{supp.\arabic{section}.\arabic{subsection}}
 \renewcommand{\theHequation}{supp.\arabic{equation}}
-\renewcommand{\theHfigure}{supp.\arabic{figure}}
-\renewcommand{\theHtable}{supp.\arabic{table}}
+\setcounter{theorem}{0}\renewcommand{\thetheorem}{S\arabic{theorem}}
+\providecommand{\theHtheorem}{}\renewcommand{\theHtheorem}{supp.\arabic{theorem}}
+\setcounter{lemma}{0}\renewcommand{\thelemma}{S\arabic{lemma}}
+\providecommand{\theHlemma}{}\renewcommand{\theHlemma}{supp.\arabic{lemma}}
+\setcounter{corollary}{0}\renewcommand{\thecorollary}{S\arabic{corollary}}
+\providecommand{\theHcorollary}{}\renewcommand{\theHcorollary}{supp.\arabic{corollary}}
+\setcounter{definition}{0}\renewcommand{\thedefinition}{S\arabic{definition}}
+\providecommand{\theHdefinition}{}\renewcommand{\theHdefinition}{supp.\arabic{definition}}
+\setcounter{proposition}{0}\renewcommand{\theproposition}{S\arabic{proposition}}
+\providecommand{\theHproposition}{}\renewcommand{\theHproposition}{supp.\arabic{proposition}}
 
-\begin{center}
- {\large\bfseries Supplemental Material}\\[4pt]
- {\bfseries Efficient Classical Simulation of Shallow Quantum Random Circuits}
-\end{center}
+\SMsection{Sampling problem and main bound}{sm:model}
+We consider $n=L^2$ qubits initialized in $\ket{0^n}$ on a square lattice with open boundaries. The circuit $U$ consists of $d$ layers cycling through four nearest-neighbor matchings in a fixed order, one for each parity of the horizontal and vertical bonds [Fig.~\paperref{fig:window}{1}(a)]. Each two-qubit gate is drawn independently from the Haar measure on $\mathrm{SU}(4)$. We keep $d$ fixed as $L$ increases.
 
-\author{Ling-Yun Pu}
-\affiliation{Hefei National Laboratory, University of Science and Technology of China, Hefei 230088, China}
-\affiliation{Hefei National Research Center for Physical Sciences at the Microscale and School of Physical Sciences,
-University of Science and Technology of China, Hefei 230026, China}
-\affiliation{FieldQuantum Research Institute, Beijing 100176, China}
-\affiliation{FieldQuantum Frontier Research Institute, Beijing 100190, China}
+Theorem~\ref{sm:thm:retained} gives the precise guarantee behind Theorem~\paperref{thm:main}{1}. Sections~\ref{sm:cost}--\ref{sm:losses} prove it. Theorem~\ref{sm:thm:channel} and Proposition~\ref{sm:obsprop} establish Corollaries~\paperref{cor:readout}{2} and \paperref{cor:diagonal}{3}, respectively.
 
-\author{Xiao-Yu Dong}
-\affiliation{Hefei National Laboratory, University of Science and Technology of China, Hefei 230088, China}
-
-\author{Yusen Wu}
-\affiliation{School of Artificial Intelligence, Beijing Normal University, Beijing 100875, China}
-
-\author{Dingshun Lv}
-\affiliation{FieldQuantum Research Institute, Beijing 100176, China}
-\affiliation{FieldQuantum Frontier Research Institute, Beijing 100190, China}
-
-\noindent\textit{Proof Roadmap and Organization.}
-The central goal of this Supplemental Material is to establish an unconditional total variation (TV) error bound for our sliding-window sampler \emph{before} missing outcomes are filled, and then extend it to arbitrary single-qubit readout channels. Rather than relying on global anticoncentration or the Scrooge hypothesis, the proof of Theorem~\ref{main:thm:retained} follows a four-step chain:
-\begin{enumerate}
- \item \emph{Reduction to a two-copy determinant (Sec.~\ref{sec:reduce}):} A hybrid argument reduces the global TV error to single-site prediction shifts, which equal conditional covariances $c_{ij}(F)$ as older bits are revealed one by one. Rewriting $c_{ij}(F)$ via a two-copy determinant $D(z)$ removes dangerous small conditional denominators and cancels all Walsh terms that fail to connect $i$ and $j$.
- \item \emph{Correlation decay from unread blocks (Sec.~\ref{sec:blocks}):} Coarse-graining the grid into cells and blocks, we show that local Haar gates exponentially penalize sparse or boundary defects, and planar separation forces any connecting path either to span distance $R$ or to pass near every unread block (Proposition~\ref{prop:holes}).
- \item \emph{From unread blocks to isolated erasures and Theorem~\ref{main:thm:retained} (Sec.~\ref{sec:single}):} Because $\gamma=O(\log n/n)$ erases only isolated sites rather than whole blocks, a single-site Haar-rotation comparison translates block-level decay into decay per isolated erasure. Averaging over the random mask and accounting for finite-precision contraction completes Theorem~\ref{main:thm:retained}.
- \item \emph{General channels and numerical checks (Secs.~\ref{sec:channels}--\ref{sec:numerics}):} A POVM noise-content decomposition reduces general nonunital channels to Theorem~\ref{main:thm:retained} with biased fills (Theorem~\ref{main:thm:channel}), and Sec.~\ref{sec:numerics} documents our exact finite-size tests and formal verification scope.
-\end{enumerate}
-
-\begin{center}
-\begin{tabular}{@{}p{.28\linewidth}p{.66\linewidth}@{}}
-\toprule
-Section & Main physical idea and output\\
-\midrule
-I. Reduction to Determinant & Hybrid error $\to$ conditional covariance $c_{ij}(F)$ $\to$ uniform two-copy determinant $D(z)$ and component-exchange cancellation (Lemma~\ref{lem:cancel}).\\
-II. Unread-Block Estimate & Local Haar suppression of sparse/boundary cells (Lemma~\ref{lem:local}), joint two-copy defects (Lemma~\ref{lem:joint}), and planar separation (Lemma~\ref{lem:plane}) proving Proposition~\ref{prop:holes}.\\
-III. Isolated Sites \& Thm.~\ref{main:thm:retained} & Single-site Haar-axis comparison (Lemma~\ref{lem:sphere}), iteration across block rows, mask averaging, and finite-precision contraction complexity.\\
-IV. General Channels (Thm.~\ref{main:thm:channel}) & Binary POVM noise-content decomposition into rotated ideal readout plus biased coin fills, preserving TV contraction.\\
-V. Numerics \& Verification & Exact ternary-record evaluation on $4\times 4$ grids and scope of the accompanying Lean~4 proofs.\\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\section{Proof Outline and Reduction to a Two-Copy Determinant}\label{sec:reduce}
-
-\subsection{Notation and reduction to conditional covariances}
-We use natural logarithms throughout. The symbols $c,C$ denote positive absolute constants whose values may change between displays, while subscripts $d$ indicate dependence on the circuit depth. All large-$d$ statements assume an absolute lower bound on $d$ chosen before the system size $n$ or noise strength $\gamma$. We use the $L\times L$ square lattice with open boundaries and the four-layer cycle of Fig.~\ref{main:fig:window}(a). Distances between sites are graph distances unless stated otherwise. Expectations $\E_U$ average over the independent Haar-random gates; for fixed gates, $\E_p$ denotes the expectation over ideal Born outcomes (including any specified marginalization). Circuit averages of conditional quantities include the Born distribution of the conditioning record.
-
-To relate the global sampling error to local predictions, order the retained sites in $T$ row by row and introduce hybrid distributions in which the first $t$ transitions are drawn from the true marginal $p_{U,T}$ and all remaining transitions from the window sampler Eq.~\eqref{main:eq:kernel}. Consecutive hybrids share the same true prefix, and their common approximate suffix acts as a stochastic map that contracts TV distance. Because the TV distance between two binary distributions on $\{\pm1\}$ is half the absolute difference of their means, summing over all retained targets gives
+\begin{definition}[Final-layer sampling]\label{sm:def:model}
+Let $P_{U,\Ncal}$ be the distribution obtained by applying a known single-qubit channel $\Ncal$ independently to every output of $U$ and measuring in the computational basis. Given $U$ and $\Ncal$, the task is to generate a sample from a distribution $Q_U$ satisfying
 \begin{equation}
- \TV(p_{U,T},q_{U,T,w})\le \frac12\sum_{i\in T}\Delta_i,
- \label{sm:hybrid}
+     \E_U\TV(P_{U,\Ncal},Q_U)\le\e,\quad
+     \TV(p,q)=\tfrac12\sum_x|p(x)-q(x)| ,
+     \label{sm:eq:task}
 \end{equation}
-where $\Delta_i=\E_p|\E_p[X_i\mid X_{B_i},X_{C_i}]-\E_p[X_i\mid X_{B_i}]|$ measures how much the discarded history $C_i$ shifts our prediction of $X_i$ given the local window $B_i$. This hybrid bound remains valid even when some approximate prefixes have zero probability under $p_{U,T}$, since only true prefixes are averaged at the step where two consecutive hybrids differ.
+where $\TV$ denotes the total variation distance.
+\end{definition}
 
-Physically, we can track the influence of $C_i$ by revealing its bits $j\in C_i$ one at a time in a fixed order. Just before bit $j$ is revealed, let $F$ denote $B_i$ together with all previously revealed older sites. Fix $X_F$ and write $a=\E_p[X_i\mid X_F]$, $b=\E_p[X_j\mid X_F]\in[-1,1]$, and $c_{ij}(F)=\Cov(X_i,X_j\mid X_F)$. Since any function of a binary variable $X_j\in\{\pm1\}$ is affine in $X_j$, we have $\E_p[X_i\mid X_F,X_j]=\alpha+\beta X_j$. Taking $\E_p[\,\cdot\mid X_F]$ gives $\alpha=a-\beta b$, so the prediction shift is $\beta(X_j-b)$. If $|b|=1$, then $X_j$ is conditionally deterministic and both the shift and $c_{ij}(F)$ vanish. For $|b|<1$, multiplying both sides by $(X_j-b)$, applying the tower property, and using $X_j^2=1$ yields $c_{ij}(F)=\beta\,\E_p[(X_j-b)^2\mid X_F]=\beta(1-b^2)$, giving $\beta=c_{ij}(F)/(1-b^2)$ and Eq.~\eqref{main:eq:increment}. Moreover, since $\Pr_p(X_j=\pm1\mid X_F)=(1\pm b)/2$, averaging $|X_j-b|$ over $X_j$ gives $\E_p[|X_j-b|\mid X_F]=\frac{1+b}{2}(1-b)+\frac{1-b}{2}(1+b)=1-b^2$, which cancels the denominator:
+The order of operations in Eq.~\eqref{sm:eq:task} is important. Averaging the ideal output probabilities over the Haar gates would give the uniform distribution once every site has participated in a gate. We require the sampler to reproduce the statistics of the particular circuit it is given, with the error averaged over circuits.
+
+Consider first the depolarizing channel $\Dcal_\gamma(\rho)=(1-\gamma)\rho+\gamma\Tr(\rho)\I/2$. Independently at each site, place the site in a set $S$ with probability $\gamma$. Write $T=[n]\setminus S$ and denote by $p_{U,T}$ the marginal of the ideal output distribution $p_U$ on $T$. Sampling $p_{U,T}$ and assigning outcomes of independent maximally mixed qubits to $S$ produces exactly $P_{U,\Dcal_\gamma}$ after averaging over $S$.
+
+Our algorithm generates the outcomes in $T$ row by row. It uses the preceding $w$ rows and the part of the current row already sampled. Let $q_{U,T,w}$ denote the resulting distribution. Our main result bounds the error in this intermediate sampling task.
+\begin{theorem}[Sampling retained outcomes]\label{sm:thm:retained}
+There is an absolute $d_0$ such that for each fixed $d\ge d_0$ the row sampler defined below satisfies
 \begin{align}
- \E_p\!\left[\left|\E_p[X_i\mid X_F,X_j]-\E_p[X_i\mid X_F]\right|\mid X_F\right]
- &= |c_{ij}(F)|,\label{sm:increment}\\
- \Delta_i &\le\sum_{j\in C_i}\E_p|c_{ij}(F_j)| .
- \label{sm:reveal}
+     &\E_{U,S}\TV(p_{U,T},q_{U,T,w})\nonumber\\
+     &\qquad\le C_d n^3\big(e^{-c_dw}+e^{-c_dn\gamma}\big)
+     \label{sm:eq:main}
 \end{align}
-Here $F_j$ denotes the revealed set immediately before $j$ (which may depend on the erasure mask $S$). In the remainder of Sec.~\ref{sec:reduce} and throughout Sec.~\ref{sec:blocks}, we fix distinct endpoints $i,j$ and a conditioning set $F$ disjoint from $\{i,j\}$ independently of the gates and outcomes.
-
-\subsection{Eliminating the conditional denominator}
-Directly bounding $\E_p|c_{ij}(F)|$ is subtle because conditional probabilities divide by $p_U(X_F=z)$, which can be exponentially small when $|F|$ is large. We avoid any lower bound on $p_U(X_F=z)$ by passing to a two-copy determinant over the \emph{uniform} measure on $F$.
-
-Let $\Lambda=F\cup\{i,j\}$, set $f(x)=2^{|\Lambda|}p_{U,\Lambda}(x)$, and use the uniform probability measure for $L^p$ norms of densities. For a fixed conditioning string $z=x_F$, form the $2\times2$ nonnegative matrix $a_{st}=f(s,t,z)/4$ for $s,t\in\{\pm1\}$, and write $h_z=\sum_{s,t}a_{st}=2^{|F|}p_U(X_F=z)$. For $h_z>0$, the normalized entries $q_{st}=a_{st}/h_z$ form the conditional joint law of $(X_i,X_j)$ given $X_F=z$, satisfying $\sum_{s,t}q_{st}=1$. Multiplying $\E_p[X_iX_j\mid z]=q_{++}+q_{--}-q_{+-}-q_{-+}$ by $\sum_{s,t}q_{st}$ and subtracting $\E_p[X_i\mid z]\E_p[X_j\mid z]$ gives $c_{ij}(F;z)=4(q_{++}q_{--}-q_{+-}q_{-+})=4\det q=4\det a/h_z^2$. By AM--GM and nonnegativity of $a_{st}$, $\max\{a_{++}a_{--},a_{+-}a_{-+}\}\le h_z^2/4$, so $4|\det a|\le h_z^2$ (reflecting $|c_{ij}(F;z)|\le1$), i.e., $h_z\ge2\sqrt{|\det a|}$. When averaging over $X_F$ with Born weight $p_U(X_F=z)=2^{-|F|}h_z$, one power of $h_z$ cancels, turning the Born sum into a uniform average over $z\in\{\pm1\}^{|F|}$; replacing the remaining $h_z$ in the denominator by $2\sqrt{|\det a|}$ yields
+for $1\le w\le L/4$ and $0\le\gamma\le1$. Here $c_d,C_d>0$ are independent of $L,w,\gamma$. Filling $S$ with outcomes of maximally mixed qubits gives the same bound for the depolarized distribution. For a sufficiently large $K_d$,
 \begin{equation}
- c_{ij}(F;z)=\frac{4\det a}{h_z^2},\qquad
- \E_p|c_{ij}(F)|=\E_{z\ {\rm uniform}}\frac{4|\det a|}{h_z}
- \le\frac12\E_{z\ {\rm uniform}}\sqrt{|D(z)|},
- \label{sm:det}
+     \gamma\ge K_d\frac{\log(n/\e)}{n}
+     \label{sm:eq:scale}
 \end{equation}
-where $D(z)=f(+,+,z)f(-,-,z)-f(+,-,z)f(-,+,z)=16\det a$ (terms with $h_z=0$ contribute zero).
+suffices for sampling in time $\poly_d(n,1/\e)$.
+\end{theorem}
 
-\subsection{Cancellation outside connecting supports}
-To exploit the spatial locality of the depth-$d$ circuit, expand each copy of $f$ in the Pauli-$Z$ (Walsh) basis:
+\begin{corollary}[A fixed number of missing outcomes]\label{sm:cor:fixed}
+Fix $0<\e<1$. Let $S$ be uniform among the $k$-element subsets of $[n]$, independently of $U$. If
 \[
- f(x)=\sum_{A\subseteq\Lambda} m_A \chi_A(x),\qquad
- \chi_A(x)=\prod_{k\in A}x_k,\qquad
- m_A=\bra{0^n}U^\dagger Z_A U\ket{0^n},
+ k\ge K_d\log\big(n(n+1)/\e\big),
 \]
-where $Z_A=\prod_{k\in A}Z_k$. Substituting this expansion into $D(z)$ and introducing a weight function $g(A,B)$ on pairs of Walsh supports defines the bilinear functional
-\begin{equation}
- D[g](z)=\sum_{A,B\subseteq\Lambda} g(A,B)m_A m_B
- \chi_{(A\triangle B)\cap F}(z)(-1)^{\ind_{i\in B}}
- \left[(-1)^{\ind_{j\in B}}-(-1)^{\ind_{j\in A}}\right],
- \label{sm:bilinear}
-\end{equation}
-so that $D=D[1]$.
-
-We now coarse-grain the lattice into \emph{cells} and \emph{blocks} so that neighboring blocks have separated backward light cones when separated by a buffer. Specifically, set $K=\lceil d^{1/4}\rceil$ and $N=\lfloor L/(20dK)\rfloor$. For $N\ge2$, partition each axis into $NK$ consecutive intervals of lengths in $[20d,40d]$ (differing by at most one); their Cartesian products are \emph{cells}, and grouping $K\times K$ consecutive cells yields an $N\times N$ grid of \emph{blocks}, each containing at most $M_d=(40dK)^2$ sites. Two blocks are 4-neighbors if they share a side and 8-neighbors if they share a side or corner (using the maximum norm for block distance, clipped at the grid boundary). If $N<2$, we treat the grid as a single block ($N=1$).
-
-Call a block or cell \emph{occupied} if it intersects $A\cup B$, and let $\mathcal C_{ij}$ be the event that an 8-connected path of occupied blocks joins the blocks containing $i$ and $j$. Physically, any pair $(A,B)$ whose union breaks into disconnected clusters has disjoint backward light cones for those clusters, so the product input $\ket{0^n}$ factorizes $m_A$ and $m_B$ across clusters. Exchanging the two copies within the cluster containing $j$ preserves $m_A m_B$ while flipping the sign of $D$ whenever $i$ lies in a different cluster:
-
-\begin{lemma}[Component exchange]\label{lem:cancel}
-If $g$ depends only on $A\cup B$ and equals $1$ on $\mathcal C_{ij}$, then $D[g]=D$.
-\end{lemma}
+the conclusion of Theorem~\ref{sm:thm:retained} for sampling the retained marginal holds with mean error at most $\e$ and polynomial running time in $n,1/\e$ at fixed $d$.
+\end{corollary}
 \begin{demonstration}
-Consider any nonzero summand of $D[1-g]$. The bracket requires $j\in A\triangle B$. Exchange the restrictions of $A$ and $B$ within the 8-connected occupied component of $A\cup B$ containing the block of $j$. Because $1-g$ vanishes on $\mathcal C_{ij}$, this component excludes the block of $i$. Thus the bracket changes sign, whereas $(-1)^{\ind_{i\in B}}$, $\chi_{(A\triangle B)\cap F}(z)$, and $g(A\cup B)$ are unchanged. Distinct 8-connected block components are separated by at least one empty block of width $\ge 20d > 2d$, so their backward light cones are disjoint. Since the input is $\ket{0^n}$, $m_A$ and $m_B$ factorize over components, leaving $m_A m_B$ invariant. This pairs every nonzero summand with its negative.
+Apply the independent-loss statement with $\gamma=k/n$ and accuracy $\e/(n+1)$. The binomial count $|S|$ has a mode at $k$, so $\Pr(|S|=k)\ge 1/(n+1)$. Conditioned on this event the mask is uniform among the sets of size $k$. Since the error is nonnegative, conditioning increases its upper bound by at most $n+1$. Taking the mean error to be $n^{-(a+b)}$ and applying Markov's inequality at $n^{-a}$ gives Corollary~\paperref{cor:fixed}{1}. The algorithm receives the mask directly, and the increased accuracy requirement adds only $\mathcal O_d(\log n)$ rows to the window before the full-history cutoff.
 \end{demonstration}
 
-To bound intermediate terms that distinguish $A$ from $B$, define the functional
+\SMsection{Sequential sampler and contraction cost}{sm:cost}
+Consider a fixed set $T$ of retained sites. We visit these sites from left to right along successive rows, starting at the top of the lattice. At site $i$, split the previously sampled sites into two sets. The set $B_i$ contains the retained sites in the preceding $w$ rows and the retained prefix of the current row [Fig.~\paperref{fig:window}{1}(c)]. The remaining, earlier sites form $C_i$. The chain rule gives an exact sampler with transitions $p_U(x_i|x_{B_i},x_{C_i})$. Our sole approximation is to omit $C_i$ from each transition,
 \begin{equation}
- \mathcal L(g)=\E_{U,z\ {\rm uniform}}\sqrt{|D[g](z)|},
- \label{sm:cost}
+ q_{U,T,w}(x_T)=\prod_{i\in T}p_U(x_i|x_{B_i}).
+ \label{sm:eq:kernel}
 \end{equation}
-which satisfies subadditivity $\mathcal L(g+h)\le\mathcal L(g)+\mathcal L(h)$ and $\mathcal L(ag)=\sqrt{|a|}\mathcal L(g)$.
+An outcome that leaves the window remains part of the output string. A site in $S$, by contrast, is absent from every transition. We assign an arbitrary normalized transition to histories of zero probability.
 
-\section{Two-Point Estimate with Unread Blocks}\label{sec:blocks}
-
-The goal of this section is to prove Proposition~\ref{prop:holes}, showing that unread blocks exponentially suppress the conditional covariance between distant sites.
-
-\begin{proposition}[Two-point estimate with unread blocks]\label{prop:holes}
-Let $\Lambda=F\cup\{i,j\}$, write $R$ for the block distance between $i$ and $j$, and suppose $\Pcal$ consists of $m$ blocks disjoint from $\Lambda$, with at most one in each block row. For all sufficiently large fixed $d$,
+The advantage of this choice of window is geometric. Although a row extends across the lattice, we can contract the tensor network along its length. To draw the spin $X_i=(-1)^{x_i}$ given $X_{B_i}=b$, we compute the two probabilities $p_U(X_{B_i}=b,X_i=s)$ for $s=\pm1$ and normalize by their sum. Summing over all other outputs cancels gates outside the backward light cone of $B_i\cup\{i\}$. The remaining strip has height at most $w+1+2d$, irrespective of the pattern of losses. A transverse cut intersects $\mathcal O(d(w+d))$ indices of constant dimension~\cite{Markov}, giving a total arithmetic cost of
 \begin{equation}
- \E_U\E_p|c_{ij}(F)|\le C\left(N^2e^{-cR}+e^{-cm}\right),
- \label{sm:pair}
+ \poly(n)2^{\mathcal O(d(w+d))}.
+ \label{sm:eq:time}
 \end{equation}
-with $N=1$ under the one-block convention. The constants $c,C>0$ are uniform over all deterministic choices of $F$ and $\Pcal$.
-\end{proposition}
+For fixed depth this cost is polynomial in $n$ and $1/\e$ at $w_*=\lceil K_d\log(n/\e)\rceil$. If $w_*>L/4$, we use the full history. The resulting transitions are exact and the cost remains polynomial since $L<4w_*$. Here and below we count arithmetic operations. To control rounding, let $p_s(b)$ denote the two exact joint probabilities used for a transition and $\tilde p_s(b)$ their nonnegative approximations. Put $p(b)=\sum_s p_s(b)$. The triangle inequality gives
+\[
+p(b)\,\TV\big(p(\cdot|b),\tilde p(\cdot|b)\big)
+\le \sum_s |p_s(b)-\tilde p_s(b)| ,
+\]
+also for zero approximate mass with an arbitrary normalized transition. With exact prefixes in the hybrid argument below, an additive error at most $\e/(8n2^n)$ per joint probability therefore contributes at most $\e/4$ in total. This precision needs only $\mathcal O(n+\log(n/\e))$ fractional bits. For polynomial-time access to gate entries, one can round the tensors to dyadic entries and contract exactly over dyadic rationals. A network with $M=\mathcal O_d(n)$ bounded tensors has $2^{\mathcal O(M)}$ terms, each a product of $\mathcal O(M)$ entries. Telescoping each product shows that $\mathcal O_d(n+\log(n/\e))$ bits per entry suffice, with polynomial bit length for intermediate sums. Rounding each binary transition to within $\e/(4n)$ adds at most $\e/4$. The ideal arithmetic bound can be applied at tolerance $\e/2$ by enlarging the constants.
 
-An unread block in $\Pcal$ may consist of future outputs, erased sites, or sites marginalized in the proof (when $m=0$ or $R=0$, Eq.~\eqref{sm:pair} follows trivially from $|c_{ij}|\le1$). The proof combines three physical ingredients:
-\begin{enumerate}
- \item \emph{Local Haar suppression (Sec.~\ref{sub:local}):} In any rectangular region of cells, forcing some cells to be occupied while leaving enough neighboring cells empty incurs an exponential penalty $e^{-cdk}$ under Haar averaging (Lemma~\ref{lem:local}), proved via a two-copy Pauli/swap expansion on a decoupled suffix circuit without global anticoncentration.
- \item \emph{Joint two-copy defects (Sec.~\ref{sub:joint}):} Coarse-graining into dense and sparse blocks, every mixed dense--sparse neighborhood or sparse occupied block contains a rectangle triggering Lemma~\ref{lem:local}, suppressing $r$ simultaneous defects as $e^{-c_1 d r}$ (Lemma~\ref{lem:joint}).
- \item \emph{Planar separation and Boolean expansion (Sec.~\ref{sub:plane}):} Any 8-connected path from $i$ to $j$ avoiding $\Pcal$ must create either a defect cluster of size $\ge R$ or a defect cluster near each block in $\Pcal$ (Lemma~\ref{lem:plane}). Expanding this deterministic condition as a multilinear Boolean polynomial preserves the sign cancellations of $D$ and yields Eq.~\eqref{sm:pair}.
-\end{enumerate}
+\SMsection{Conditional covariance and unobserved blocks}{sm:blocks}
+The contraction width is bounded uniformly throughout the sweep. The amount of conditioning in the exact transition, however, changes dramatically. At the beginning of the sweep, all future outcomes are summed over in the exact marginal. At the last retained site, the only outcomes we can sum over in the exact transition are those that have been lost. To understand how these two cases are related, we quantify the information about $X_i$ supplied by $C_i$ once $B_i$ is known.
 
-\subsection{Local Haar estimate for prescribed Walsh supports}\label{sub:local}
-For each cell $u$, let $D_u$ average the variables in $u\cap\Lambda$ uniformly. On a single copy of $f$, $D_u$ projects onto Walsh supports disjoint from $u$, while $I-D_u$ projects onto supports intersecting $u$; their $L^1$ operator norms are at most $1$ and $2$, respectively.
-
-Consider a rectangle $V$ of cells with at most $3K$ cells along each axis. Call a side of $V$ an \emph{artificial side} if it adjoins the rest of the physical grid (excluding outer grid boundaries). Prescribe $k\ge1$ cells in $V$ as occupied (in one copy) and all remaining cells in $V$ as empty. Let $A_*$ be the set of physical sites in the $k$ occupied cells, $b$ the number of occupied cells touching an artificial side, and $\Pi_V$ the product of the corresponding cell projections ($I-D_u$ on occupied cells and $D_u$ on empty cells).
-
-\begin{lemma}[Local estimate]\label{lem:local}
-If $V$ contains at least $k/2$ prescribed empty cells and $b\le k/2$, then for all sufficiently large $d$,
+For fixed $U$ and $S$, define
 \begin{equation}
- \E_U\norm{\Pi_V f}_{L^1}
- \le \exp\!\left[C(1+bd\log d)-cdk\right].
- \label{sm:local}
+ \Delta_i=\E\big|\E[X_i|X_{B_i},X_{C_i}]
+                 -\E[X_i|X_{B_i}]\big|
+ \label{sm:eq:delta}
 \end{equation}
-Moreover, for any family of such rectangles at pairwise physical distance $>2d$, the expectation of the $L^1$ norm with all their projections applied is bounded by the product of the right-hand sides.
+for $i\in T$ and set $\Delta_i=0$ otherwise. Here $X_i=(-1)^{x_i}$, so this $\Delta_i$ is twice the bit prediction error in Eq.~\papereq{eq:delta}{2} and $c_{ij}$ below is four times the bit covariance. For a binary spin, the absolute difference between two means is twice the total variation distance between their distributions. Replacing one transition at a time while keeping the preceding transitions exact therefore gives
+\[
+ \TV(p_{U,T},q_{U,T,w})\le\tfrac12\sum_i\Delta_i .
+\]
+The expectation in Eq.~\eqref{sm:eq:delta} is consequently over histories drawn from the true distribution. A large change in the prediction on a rare history contributes only in proportion to its Born probability.
+
+\textit{The effect of revealing one outcome.}
+Reveal the spins in $C_i$ in a fixed order. Just before revealing $X_j$, let $F$ contain $B_i$ and the sites already revealed. Write $c_{ij}(F)=\Cov(X_i,X_j|X_F)$. Since a function of a binary variable is affine, the change in the conditional mean of $X_i$ upon learning $X_j$ is
+\begin{equation}
+ \frac{c_{ij}(F)}{1-b^2}(X_j-b),\qquad b=\E[X_j|X_F].
+ \label{sm:eq:increment}
+\end{equation}
+Conditioned on $X_F$, the mean of $|X_j-b|$ is $1-b^2$. The average absolute change is thus exactly $\E|c_{ij}(F)|$, including the case $|b|=1$ in which the prediction is unchanged. The triangle inequality bounds $\Delta_i$ by the sum of these quantities over $j\in C_i$.
+
+\textit{The role of unobserved regions.}
+Every such $j$ is separated from $i$ by the window. What matters in addition to this separation is how much of the lattice remains unobserved. Partition the lattice into approximately square blocks of side length of order $d\lceil d^{1/4}\rceil$, allowing for integer rounding. Suppose that $m$ blocks in distinct block rows are disjoint from $\Lambda=F\cup\{i,j\}$. For any fixed $F$ chosen independently of the gates and outcomes, the block estimate needed below is
+\begin{equation}
+ \E_{U,X_F}|c_{ij}(F)|
+ \le C\big(N^2 e^{-c R}+e^{-cm}\big),
+ \label{sm:eq:hole}
+\end{equation}
+where $N$ is the number of blocks along one axis and $R$ is the maximum coordinate separation of the blocks containing $i$ and $j$. The outcomes $X_F$ are weighted by their Born probabilities. For a target in the upper half of the lattice, the future rows alone supply $m$ of order $N$. For a target in the last row, the same estimate may give no decay at all.
+
+This is Eq.~\papereq{eq:unobserved-blocks}{9} in spin notation, with constant factors absorbed into $C$. The origin of the two terms in Eq.~\eqref{sm:eq:hole} can be seen from a two-copy representation of the covariance. For given outcomes $z=x_F$, the conditional probabilities of the endpoint spins form a $2\times2$ table. Independence is equivalent to the vanishing of its determinant. To avoid dividing by small probabilities, use the unnormalized table $f_{ab}=f(a,b,z)$ with $f=2^{|\Lambda|}p_{U,\Lambda}$ and set
+\begin{equation}
+ D=f_{++}f_{--}-f_{+-}f_{-+}.
+\end{equation}
+Writing $u=\sum_{a,b}f_{ab}$, the conditional covariance is $4D/u^2$ for $u>0$. The Born weight of $z$ relative to the uniform measure is $u/4$. One factor of $u$ thus cancels, and $u\ge 2\sqrt{|D|}$ gives
+\begin{equation}
+ \E_{X_F}|c_{ij}(F)|\le
+ \tfrac12\E_{z\ {\rm uniform}}\sqrt{|D(z)|}.
+ \label{sm:eq:det}
+\end{equation}
+The determinant here is $2^{2|\Lambda|}$ times the unnormalized determinant of Eq.~\papereq{eq:determinant}{5}. The useful feature of this representation is a cancellation between the two products in $D$. Expand each copy of $f$ in Walsh functions with coefficients $\langle Z_A\rangle_U$. Distinct connected components of the blocks occupied by the union of the two supports have disjoint backward light cones. If the endpoints are in different components, exchanging the two copies in the component containing $j$ preserves the product of coefficients and reverses its sign in the determinant. A surviving term must therefore connect the endpoints.
+
+\subsection*{Connected supports}
+Write $K=\lceil d^{1/4}\rceil$ and $N=\lfloor L/(20dK)\rfloor$. For $N\geq2$ partition each axis into $NK$ consecutive intervals of nearly equal lengths in $[20d,40d]$. Their products are cells. Group $K\times K$ cells into each block, giving an $N\times N$ grid with at most $(40dK)^2$ qubits per block. For smaller lattices take one block, for which Eq.~\eqref{sm:eq:hole} is trivial. Use maximum coordinate distance for blocks. Blocks sharing a side are 4-neighbors and those sharing a side or corner are 8-neighbors.
+
+For $m_A=\langle 0^n|U^\dagger Z_AU|0^n\rangle$ and $\chi_A(x)=\prod_{q\in A}x_q$ in spin notation, $f(x)=\sum_{A\subseteq\Lambda}m_A\chi_A(x)$. Weighting the pairs of supports by $g(A,B)$ gives
+\begin{equation}
+ D[g](z)=\sum_{A,B\subseteq\Lambda}g(A,B)m_Am_B\chi_{(A\triangle B)\cap F}(z)
+ (-1)^{\ind_{i\in B}}\big[(-1)^{\ind_{j\in B}}-(-1)^{\ind_{j\in A}}\big].
+ \label{sm:walsh}
+\end{equation}
+Thus $D=D[1]$. A cell or block is occupied when it meets $A\cup B$. Let $\mathcal C_{ij}$ denote the event that an 8-connected occupied path joins the endpoint blocks.
+
+\begin{lemma}[Component exchange]\label{sm:exchange}
+If $g$ depends only on $A\cup B$ and equals one on $\mathcal C_{ij}$, then $D[g]=D$.
+\end{lemma}
+\begin{demonstration}
+In any nonzero summand of $D[1-g]$, $j\in A\triangle B$. Exchange $A$ and $B$ on the occupied component containing $j$. It excludes $i$, so only the bracket in Eq.~\eqref{sm:walsh} changes sign. Different components have disjoint backward light cones because an empty block width exceeds $2d$. The product input therefore makes each coefficient factorize across components and the exchange preserves $m_Am_B$. This involution pairs every term with its negative.
+\end{demonstration}
+
+Define $\mathcal L(g)=\E_{U,z\ {\rm uniform}}\sqrt{|D[g](z)|}$. This functional is subadditive and $\mathcal L(ag)=\sqrt{|a|}\mathcal L(g)$. We bound it by imposing local constraints on the supports before summing over their possible shapes.
+
+Section~\ref{sm:local-section} bounds a prescribed cell pattern in one copy. Section~\ref{sm:jointblocks} applies that estimate to the two supports in the determinant and completes the proof of Eq.~\eqref{sm:eq:hole}.
+
+\SMextension{Local Haar suppression for prescribed Walsh supports}{sm:local-section}
+\setcounter{figure}{0}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theHfigure}{supp.\arabic{figure}}
+Consider one copy of the density $f=2^{|\Lambda|}p_{U,\Lambda}$. We ask how much of its Walsh expansion can meet a specified list of cells while avoiding the other cells in a rectangle. The choice of occupied cells refers here to a single support. Later we apply the result separately to the two copies of the determinant.
+
+For a cell $u$, let $D_u$ average the spins in $u\cap\Lambda$ uniformly. In a Walsh character, averaging any spin present in the product gives zero. Thus $D_u$ selects supports avoiding $u$, and $I-D_u$ selects supports meeting $u$. Their $L^1$ operator norms are at most one and two, respectively. All density norms use the uniform probability measure.
+
+Take a rectangle $V$ of at most $3K$ cells on either axis, with $K=\lceil d^{1/4}\rceil$ and cell side lengths in $[20d,40d]$. A side is \emph{artificial} if the physical lattice continues across it. Prescribe $k\ge1$ cells as occupied and the rest as empty. Let $A_*$ be the union of the occupied cells, $b$ the number of them touching at least one artificial side, and $\Pi_V$ the product of $I-D_u$ on occupied cells and $D_u$ on empty ones.
+
+\begin{lemma}[Local suppression]\label{sm:local}
+If $V$ contains at least $k/2$ empty cells and $b\leq k/2$, then for sufficiently large $d$,
+\begin{equation}
+ \E_U\|\Pi_V f\|_{L^1}\leq \exp[C(1+bd\log d)-cdk].
+ \label{sm:localbound}
+\end{equation}
+For rectangles separated by more than $2d$ lattice edges, the bound for their joint projection is the product of these bounds.
 \end{lemma}
 
-\textit{Physical idea of the proof.}
-Write $x_{\rm ext}=x_{\Lambda\setminus V}$ for the exterior record in the marginal on $\Lambda$. We isolate a terminal subcircuit $G$ inside $V$ that can influence $A_*$ but has no path to the exterior outputs. We can then fix the other gates and $x_{\rm ext}$ before averaging over the fresh Haar gates of $G$ for an arbitrary (possibly entangled) input state $\rho$ on the cut. Because the boundary term $b\le k/2$ only affects a narrow strip of width $O(d)$ along artificial sides, we control the two-copy average in two steps: (i) bound the total weight of backward swap trajectories on a growing interior region via an auxiliary collision-probability estimate (which holds uniformly in $\rho$ without global anticoncentration), and (ii) show that any trajectory satisfying the required Pauli support constraint must generate $\Omega(dk)$ unlike-endpoint gate updates, each paying a factor $4/5$ under Haar averaging.
+\noindent\textit{Where the exponent comes from.}
+A prescribed occupied cell forces a nonidentity Pauli factor somewhere in that cell.
+After $d$ layers of backward evolution, the factor can change type and position, but a nonidentity descendant must still lie within $d$ steps of the cell.
+We turn this information into a constraint on a set $H$ of sites where the two copies are swapped.
+An empty cell supplies the complementary information. Its center is so far from any possible starting swap that its label stays zero.
+These two kinds of sites force many neighboring labels to disagree.
+
+\begin{figure}[!ht]
+ \centering
+ \LocalProofMap
+ \caption{\label{fig:local-map}\textbf{How the four estimates fit together.}
+ The first two steps convert a conditional density into a sum of nonnegative weights.
+ The two time intervals then play different roles. The later gates control the total weight at the cut $t_0=\lfloor d/2\rfloor$. The earlier gates suppress the part reaching the required input supports. The square root comes from Parseval and Cauchy--Schwarz.}
+\end{figure}
+
+To read Fig.~\ref{fig:local-map}, write $\mathcal M(\rho)$ for the conditional second moment in Eq.~\eqref{sm:parseval}. The state $\rho$ at the input of the selected gates can be arbitrary.
+The set $J$ consists of untouched sites in $A_*$. The quantity $W_{\Rcal}$ is the weight of swap histories that meet the input constraint at time zero. The quantity $Z_*$ sums the weights of all histories down to the midpoint.
+The proof will give, uniformly in $\rho$,
+\[
+ \mathcal M(\rho)
+ \ \le\ 2^{|J|} W_{\Rcal}
+ \ \le\ 2^{|J|} Z_* (4/5)^{c d k}.
+\]
+The positive term in the exponent of Eq.~\eqref{sm:localbound} comes from $J$ and $Z_*$. In particular, $b=0$ makes this cost bounded independently of the volume of the rectangle. For general $b$, the estimate gives exponential decay in $dk$ when $b\log d=o(k)$.
+
+\subsection*{Isolating the gates that can still be averaged}
+
+Keep track of three disjoint parts of the record on $\Lambda$.
+Write $E=\Lambda\setminus V$ for the observed exterior, $R_*=A_*\cap\Lambda$ for the retained sites in occupied cells, and $M=(V\setminus A_*)\cap\Lambda$ for the sites in empty cells. The operators $D_u$ on empty cells sum out $M$. We condition on $x_{\rm ext}=x_E$, leaving the spins of $R_*$ variable. The determinant earlier used the record $z=x_F$. The support of a Walsh character on these spins is a subset of $R_*$.
+
+Let $\partial_{\rm art}V$ consist of sites of $V$ with a nearest neighbor outside $V$ on the physical lattice. Use graph distance in the lattice and set $\dist(x,\varnothing)=\infty$. Define
+\[
+ P_*=\{p\in\partial_{\rm art}V:\dist(p,A_*)\le 2d+1\},
+ \qquad V_s=\{x\in V:\dist(x,P_*)>d-s\}\quad(0\le s\le d).
+\]
+The sets $V_s$ grow with $s$. Our candidate circuit $G$ keeps precisely the gates
+\[
+ (x,y,t)\in G\quad\Longleftrightarrow\quad
+ x,y\in V_t\quad\Longleftrightarrow\quad
+ x,y\in V,\quad \min\{\dist(x,P_*),\dist(y,P_*)\}>d-t
+ \qquad(1\le t\le d).
+\]
+
+\begin{figure}[!ht]
+ \centering
+ \LocalCutPicture
+ \caption{\label{fig:local-cut}\textbf{Choosing the terminal circuit.}
+ (a) The lattice ends at the left edge of $V$. The three dashed sides are artificial. Only the rightmost occupied cell reaches one of them. The orange segment $P_*$ extends beyond that cell.
+ (b) Four separate tests along a normal to $P_*$, with $d=4$. Colored dots show the two endpoints in each test. Both must lie strictly above the staircase.
+ (c) After pruning, the exterior measurement can precede the terminal gates. The cut carries a conditional quantum state.}
+\end{figure}
+
+\begin{auxlemma}[Terminal circuit and exterior record]\label{aux:local-cut}
+Let $\Pi_*=\prod_{u\ {\rm occupied}}(I-D_u)$ and let $f_{\rm ext}$ be the density on $R_*$ conditional on a fixed record $x_{\rm ext}$ of positive probability. Then
+\[
+ \|\Pi_V f\|_{L^1}
+ =\sum_{x_{\rm ext}}p_{U,E}(x_{\rm ext})\,\|\Pi_* f_{\rm ext}\|_{L^1}.
+\]
+For each record, $f_{\rm ext}$ is obtained by applying $G$ to a normalized state $\rho$ on $V$ and measuring $R_*$. In this representation the record weight and $\rho$ are independent of the fresh Haar gates in $G$. Moreover $J=\{x\in A_*:\text{no gate of }G\text{ acts on }x\}$ satisfies $|J|\le Cbd$.
+\end{auxlemma}
 
 \begin{demonstration}
-\textit{1. Decoupling a terminal subcircuit inside $V$.}
-Let $P_*$ be the set of sites on artificial sides of $V$ within distance $2d+1$ of $A_*$. Since each cell has width $\ge 20d$, only the $b$ occupied cells touching an artificial side contribute to $P_*$, so $P_*$ is a union of at most $Cb$ intervals of length at most $Cd$. Define the candidate gate set $G$ by
-\begin{equation}
- (x,y,t)\in G\quad\Longleftrightarrow\quad
- x,y\in V,\qquad
- \min\{\dist(x,P_*),\dist(y,P_*)\}>d-t,\qquad 1\le t\le d .
- \label{sm:suffix}
-\end{equation}
-Every immediate successor within $V$ of a gate in $G$ also belongs to $G$. No gate in $G$ can reach both $A_*$ and an exterior output. Otherwise the exit site on the artificial side would lie within $2(d-t)+1$ of $A_*$, hence in $P_*$, contradicting Eq.~\eqref{sm:suffix}. After pruning to the ancestors of $A_*$ and $\Lambda\setminus V$, the gates of $G$ in the backward cone of $A_*$ form a terminal subcircuit.
-Conditioning on all other gates and on $X_{\Lambda\setminus V}=x_{\rm ext}$ of positive probability yields a normalized cut state $\rho$. Both $\rho$ and the probability of this record are independent of the Haar gates in the terminal subcircuit. Padding it back to $G$ with unused wires and fresh gates outside the backward cone of $A_*$ preserves the marginal on $A_*$.
-The empty-cell projections in $\Pi_V$ sum out the outcomes on $(V\setminus A_*)\cap\Lambda$. Writing $\Pi_*$ for the product of $I-D_u$ over the $k$ occupied cells gives
-\begin{equation}
- \norm{\Pi_V f}_{L^1}=\sum_{x_{\rm ext}}p_U(X_{\Lambda\setminus V}=x_{\rm ext})\,
- \norm{\Pi_* f(\cdot\mid x_{\rm ext})}_{L^1},
- \label{sm:condition}
-\end{equation}
-where $f(\cdot\mid x_{\rm ext})$ is the conditional density on $A_*\cap\Lambda$ relative to the uniform measure. The sum runs over exterior records of positive probability. For separated rectangles we condition on the record outside their union, allowing $\rho$ to be entangled across rectangles.
+\textit{Averaging the empty cells.}
+Write $r=x_{R_*}$. The factor $2^{|\Lambda|}$ in the density cancels the uniform averaging factor on $M$ to give
+\[
+ 2^{-|M|}\sum_{x_M} f(r,x_M,x_{\rm ext})
+ = 2^{|E|} p_{U,E}(x_{\rm ext})\, f_{\rm ext}(r),
+ \qquad
+ f_{\rm ext}(r)=2^{|R_*|}p_U(r\mid x_{\rm ext}).
+\]
+Apply $\Pi_*$ to $r$, take the absolute value and average uniformly over $r,x_{\rm ext}$.
+The factor $2^{|E|}$ cancels in this last average. Zero-probability records contribute zero.
 
-\textit{2. Retaining the support constraint under the two-copy Haar average.}
-For each fixed $x_{\rm ext}$, Parseval's identity and Jensen's inequality give
+\textit{Why the cut is possible.}
+The distance to $P_*$ changes by at most one along a bond. If a kept gate at $t$ has a later gate sharing a wire at $t'>t$ inside $V$, the other endpoint has distance at least $d-t$, strictly greater than $d-t'$. Thus all such successors inside $V$ are kept.
+
+Suppose a kept gate at time $t$ could reach both a site $a\in A_*$ and an exterior output. Let $p$ be the last site in $V$ before the first exit along the second path. Starting at the two output wires of the gate, each path travels at most $d-t$ edges, and the starting points are at most one edge apart. Hence
+\[
+  \dist(p,A_*)\le\dist(p,a)\le 2(d-t)+1\le 2d+1 .
+\]
+This puts $p$ in $P_*$. The path to $p$ would then start at an endpoint within $d-t$ of $P_*$, contrary to the strict gate test. The same argument rules out a path to $A_*$ that leaves $V$ and returns.
+
+\textit{Which Haar variables remain fresh.}
+Prune gates outside the backward cones of $A_*$ and $E$. Within these cones, let $G_{\rm term}=G\cap\operatorname{Anc}(A_*)$.
+Every retained successor of a gate in $G_{\rm term}$ is also in $G_{\rm term}$, by the two observations above. Commuting disjoint gates therefore puts the pruned circuit in the order $U_{\rm ext}$ followed by $G_{\rm term}$. In particular, a candidate gate that only influences $E$ stays in $U_{\rm ext}$.
+
+Let $\sigma$ be the state after $U_{\rm ext}$, and let $Q_{\rm ext}$ project onto the specified record on $E$, acting as the identity elsewhere. The exterior measurement commutes with $G_{\rm term}$, so
+\[
+  p_{U,E}(x_{\rm ext})=\Tr(Q_{\rm ext}\sigma),\qquad
+  \rho=\frac{\Tr_{V^c}(Q_{\rm ext}\sigma Q_{\rm ext})}{p_{U,E}(x_{\rm ext})}.
+\]
+Both expressions use only $U_{\rm ext}$. To restore the full geometric schedule $G$, insert independent fresh gates at the locations in $G\setminus G_{\rm term}$. None lies in the backward cone of $A_*$. These insertions leave every required measurement probability unchanged. This last replacement lets us average over the entire schedule even if some original gate values have already been used to form the exterior record.
+
+\textit{Boundary size.}
+A cell not touching an artificial side is separated from that side by at least one full cell of width $20d$. Each of the $b$ touching cells contributes at most four intervals to $P_*$, each of length $O(d)$ including the extensions in Fig.~\ref{fig:local-cut}(a).
+A site more than four steps from $P_*$ has an internal neighbor, and their edge occurs in the last four layers with both endpoints passing the test. Hence $J$ is confined to the four-step neighborhood of those intervals, of size $O(bd)$. In particular $J$ misses every occupied cell touching no artificial side.
+\end{demonstration}
+
+\subsection*{From Pauli strings to a constraint on swaps}
+
+Fix the other gates and $x_{\rm ext}$ as in Auxiliary Lemma~\ref{aux:local-cut}. Let
+\[
+ \mathcal X=\{X\subseteq R_*: X\cap u\ne\varnothing\ \text{for every occupied cell }u\}.
+\]
+Here $X$ is one support and $\mathcal X$ is the family of allowed supports. If an occupied cell contains no retained site, the projection vanishes. Otherwise the Walsh coefficient indexed by $X$ is the conditional expectation of $\prod_{x\in X}X_x$, namely $\Tr(\rho G^\dagger Z_X G)$. The projection keeps precisely the coefficients in $\mathcal X$. Cauchy--Schwarz on the uniform measure, Jensen's inequality in the gates and Parseval's identity give
 \begin{equation}
- \E_G\norm{\Pi_* f(\cdot\mid x_{\rm ext})}_{L^1}
- \le \left[\E_G\sum_{X\in\mathcal X}
-       \left(\Tr[\rho\,G^\dagger Z_XG]\right)^2\right]^{1/2},
+ \E_G\|\Pi_* f_{\rm ext}\|_{L^1}
+ \le \left(\E_G\|\Pi_* f_{\rm ext}\|_{L^2}^2\right)^{1/2}
+ =\sqrt{\mathcal M(\rho)},\qquad
+ \mathcal M(\rho)=\E_G\sum_{X\in\mathcal X}\big(\Tr[\rho\,G^\dagger Z_X G]\big)^2 .
  \label{sm:parseval}
 \end{equation}
-where $\mathcal X$ consists of subsets of $A_*\cap\Lambda$ intersecting every prescribed occupied cell. A single two-qubit Haar twirl $\mathcal T_{xy}$ acts with nonnegative coefficients in both the phase-free Pauli basis (mapping each nonidentity $P^{\otimes2}$ uniformly to $\sum_{Q\ne\I}Q^{\otimes2}/15$) and the two-copy swap basis ($\Fswap_H=\prod_{x\in H}\Fswap_x$)~\cite{Dalzell}:
-\begin{equation}
- \mathcal T_{xy}(\I)=\I,\quad
- \mathcal T_{xy}(\Fswap_x\Fswap_y)=\Fswap_x\Fswap_y,\quad
- \mathcal T_{xy}(\Fswap_x)=\mathcal T_{xy}(\Fswap_y)=\tfrac25(\I+\Fswap_x\Fswap_y).
- \label{sm:twirl}
-\end{equation}
-Let $J$ be the set of sites in $A_*$ never touched by $G$; any site at distance $>4$ from $P_*$ participates in an internal edge during the last four layers, so $|J|\le Cbd$. Fixing $D=X\cap J$, we absorb independent single-qubit Haar rotations at all sites in $A_*\setminus J$ into their final gates, which replaces $Z_x^{\otimes2}$ by $(2\Fswap_x-\I)/3$. Relaxing the sum over $X\setminus J$ to all subsets of $A_*\setminus J$ yields the nonnegative swap expansion
-\begin{equation}
- O=\prod_{x\in A_*\setminus J}\tfrac23(\I+\Fswap_x),\qquad
- \E_G (G^\dagger)^{\otimes2} O G^{\otimes2}=\sum_{H\subseteq V\setminus J}w(H)\Fswap_H ,
- \qquad w(H)\ge0 .
- \label{sm:swap}
-\end{equation}
-We recover a necessary support condition by comparing Pauli coefficients at the input of $G$ (Fig.~\ref{fig:pauli-support}).
+
+\noindent\textit{Two descriptions of the same gate.}
+For a bond $xy$, the two copies have wires $(x_1,y_1)$ and $(x_2,y_2)$. Average conjugation by the \emph{same} gate $U_{xy}$ on both copies, writing the resulting map as $\mathcal T_{xy}$. For a phase-free pair $P=P_x\otimes P_y$ with $P_x,P_y\in\{\I,X,Y,Z\}$, the rule is
+\[
+ \mathcal T_{xy}(P^{\otimes2})=
+ \begin{cases}
+ \I^{\otimes2},&P=\I\otimes\I,\\[2pt]
+ \displaystyle\frac1{15}\sum_{Q\ne\I\otimes\I}Q^{\otimes2},&P\ne\I\otimes\I .
+ \end{cases}
+\]
+Indeed, for nonidentity $P$, expand $U_{xy}^\dagger P U_{xy}=\sum_{Q\ne\I\otimes\I}r_Q Q$. Tracelessness eliminates the identity and $\sum_Q r_Q^2=1$ by Hilbert--Schmidt orthogonality. Conjugating by a Pauli that changes the relative sign of two distinct strings makes their cross moment vanish. The remaining squares have the same mean by Haar invariance, since all nonidentity Pauli pairs have the same spectrum.
+
+The swap $F_x$ exchanges $x_1$ with $x_2$ and fixes the two $y$ wires. Put $F_H=\prod_{x\in H}F_x$. The identity $2F_x=\sum_{\sigma\in\{\I,X,Y,Z\}}\sigma_x^{\otimes2}$ turns the Pauli rule into the swap rule~\cite{Dalzell}
+\[
+ \mathcal T_{xy}(\I)=\I,\qquad
+ \mathcal T_{xy}(F_xF_y)=F_xF_y,\qquad
+ \mathcal T_{xy}(F_x)=\mathcal T_{xy}(F_y)
+ =\tfrac12\left[\I+\tfrac3{15}(4F_xF_y-\I)\right]
+ =\tfrac25(\I+F_xF_y).
+\]
+The Pauli rule tracks where a nonidentity factor can go. The swap rule tracks the loss of weight at a disagreement.
+
+\noindent\textit{The relaxed sum.}
+Split $X=D_0\sqcup Y$ with $D_0=X\cap J$, $Y=X\setminus J$, and write $B_*=A_*\setminus J$. Fix $D_0$. The factor $Z_{D_0}$ commutes through $G$. For the other sites compare
+\[
+ \mathcal Y_{\rm res}=\{X\setminus J:X\in\mathcal X,\ X\cap J=D_0\},
+ \qquad \mathcal Y_{\rm rel}=2^{B_*}.
+\]
+The relaxation allows a required cell to be missed and even permits sites of $B_*$ outside $\Lambda$. To compute this larger sum, absorb independent one-qubit Haar rotations into the last gate touching each site of $B_*$. Two rotations on the same gate act by their tensor product, so Haar invariance still applies. The rotation average of $Z_x^{\otimes2}$ is $(2F_x-\I)/3$. Including the option of omitting $x$ gives $\I+(2F_x-\I)/3=\tfrac23(\I+F_x)$. Consequently, with $\mathcal T_G(A)=\E_G (G^\dagger)^{\otimes2} A G^{\otimes2}$,
+\[
+ O_*=\prod_{x\in B_*}\tfrac23(\I+F_x),\qquad
+ \mathcal T_G\left(\sum_{Y\subseteq B_*} Z_Y^{\otimes2}\right)
+ =\mathcal T_G(O_*)=\sum_{H\subseteq V\setminus J}w(H)F_H,\qquad w(H)\ge0 .
+\]
+The last inequality follows by propagating the positive coefficients of $O_*$ through the swap rule. The weights are independent of $D_0$.
+
+Call an occupied cell \emph{interior} if it touches no artificial side. For $r\ge0$ set
+\[
+ N_r(u)=\{x\in V:\dist(x,u)\le r\},\qquad
+ \Rcal=\{H\subseteq V\setminus J:H\cap N_d(u)\ne\varnothing
+                       \ \text{for every interior occupied }u\}.
+\]
+Thus $N_d(u)$ is drawn on the input slice $t=0$. A member of $\Rcal$ must meet each specified neighborhood, and can contain many additional sites.
+
+\begin{auxlemma}[Support restriction at the input]\label{aux:local-pauli}
+For a fixed $D_0$, retaining only $H\in\Rcal$ in the relaxed swap sum bounds every restricted Pauli coefficient from above. For any normalized cut state $\rho$ this gives $\mathcal M(\rho)\le 2^{|J|} W_{\Rcal}$, where $W_{\Rcal}=\sum_{H\in\Rcal} w(H)$.
+\end{auxlemma}
+
 \begin{figure}[!ht]
  \centering
  \includegraphics[width=0.96\linewidth]{Lemma2-Pauli.pdf}
  \caption{\label{fig:pauli-support}\textbf{Which swap sets can contribute to a required Pauli string?}
- (a) One backward path through four layers, shown near a corner of cell $u$. Shading marks the sites within $r$ lattice steps of $u$ after $r$ layers.
- (b) Requiring both cells selects the two-site example $P$ and excludes the one-site example $Q$.
- (c) Blue rings mark $H$ and orange dots mark $\supp(P)$. The coefficients shown are those of a single swap, before multiplication by $w(H)$.
- (d) The two cases give the coefficient bound used in Eq.~\eqref{sm:marked}. Cells and their separation are schematic.}
+ (a) A single backward path near a cell corner. The shading is the geometric envelope after each layer.
+ (b) Two distant cells make the difference between a restricted and a relaxed string visible.
+ (c) Blue rings specify $H$ and orange dots mark $\supp(P)$. The displayed coefficient is for one swap operator before multiplication by $w(H)$.
+ (d) The two cases prove the coefficient comparison behind Eq.~\eqref{sm:restricted}. The cell sizes are schematic.}
 \end{figure}
 
-\textit{Comparing the two sums.}
-The gate locations fix $J$ and $B=A_*\setminus J$. Each summand is indexed by a set of output sites $X\in\mathcal X\subseteq 2^{A_*\cap\Lambda}$. Split it uniquely as $X=D\sqcup Y$, with $D=X\cap J$ and $Y=X\setminus J\subseteq B\cap\Lambda$.
-
-Group the summands by $D$. Within one group, $G$ leaves $Z_D$ unchanged. The relaxation allows every subset of $B$, including sets that miss a required cell. Thus
+\begin{demonstration}
+\textit{Comparing paths for a fixed $D_0$.}
+For $\nu\in\{\mathrm{res},\mathrm{rel}\}$ expand
 \[
- \mathcal Y_{\rm res}=\{X\setminus J:X\in\mathcal X,\ X\cap J=D\},
- \qquad
- \mathcal Y_{\rm rel}=2^B.
+ \mathcal T_G\left(\sum_{Y\in\mathcal Y_\nu}Z_Y^{\otimes2}\right)
+ =\sum_T c_\nu(T)T^{\otimes2},
 \]
-Setting aside $Z_D^{\otimes2}$ for now, define the two coefficients for $\nu\in\{\mathrm{res},\mathrm{rel}\}$ by
+where $T$ ranges over phase-free strings on $V\setminus J$, extended by the identity on $J$. Read the circuit backward. A gate meeting a nonidentity pair has 15 possible successors with weight $1/15$ each. An identity pair stays fixed. Thus $c_\nu(T)$ is a sum of $15^{-m}$ over paths ending at $T$, with $m$ the number of nonidentity pair updates on each path. Every restricted path occurs in the relaxed sum, giving $0\le c_{\rm res}(T)\le c_{\rm rel}(T)$.
+
+\textit{A surviving string meets every required neighborhood.}
+If $c_{\rm res}(T)>0$, choose one path contributing to it. An interior occupied cell $u$ is disjoint from $J$, so the starting $Y$ meets $u$. Follow one nonidentity factor there. An idle wire keeps the factor. At a gate at least one endpoint remains nontrivial, so we can follow such an endpoint, moving by at most one edge. After $r$ layers it lies in $N_r(u)$. Doing this for each required cell along the same path gives
 \[
- \E_G (G^\dagger)^{\otimes2}
- \Big(\sum_{Y\in\mathcal Y_\nu} Z_Y^{\otimes2}\Big)G^{\otimes2}
- =\sum_T c_\nu(T)\,T^{\otimes2},
+ c_{\rm res}(T)>0\quad\Longrightarrow\quad \supp(T)\in\Rcal .
 \]
-where $T$ ranges over phase-free Pauli strings on $V\setminus J$, extended by the identity on $J$. At an edge $xy$, the same gate acts on $(x_1,y_1)$ and $(x_2,y_2)$ in the two copies. The swap $\Fswap_x$ exchanges $x_1$ and $x_2$ and fixes both $y$ factors. In the relaxed sum, including or omitting $x\in B$ gives $(2\Fswap_x-\I)/3+\I=\tfrac23(\I+\Fswap_x)$ after averaging the rotation. Thus the relaxed average is the swap sum in Eq.~\eqref{sm:swap}.
+Two tracked factors may merge. The condition asks only for an intersection with each neighborhood.
 
-Read the gates backward from $t=d$ to $t=0$. An identity pair stays fixed. Every other pair has 15 possible nonidentity successors, each of weight $1/15$. Thus $c_\nu(T)$ sums $15^{-m}$ over paths from allowed $Z_Y$ to $T$, where $m$ counts updates of nonidentity pairs along the path. Every restricted path is also a relaxed path, so $0\le c_{\rm res}(T)\le c_{\rm rel}(T)$.
+In Fig.~\ref{fig:pauli-support}(a,b), take $J=\varnothing$ and $A_*=u\cup v\subseteq\Lambda$ with disjoint four-step neighborhoods. The path $Z\to X\to Y\to X\to Z$ ends at $a$ for $u$ and at $b$ for $v$. Together these paths contribute $15^{-8}$ to $c_{\rm res}(P)$ for $P=Z_aZ_b$. Following just the first path contributes $15^{-4}$ to $c_{\rm rel}(Q)$ for $Q=Z_a$. Since $Q$ misses $N_4(v)$, $c_{\rm res}(Q)=0$. These path weights are individual contributions to the coefficients.
 
-\textit{Following a nonidentity factor.}
-Each occupied cell $u$ that touches no artificial side is disjoint from $J$. Every restricted $Y$ therefore contains a site in $u$. Follow one nonidentity factor from that site. An idle site retains its label. If a gate acts on it, at least one endpoint remains nontrivial. Following such an endpoint moves us by at most one edge. After $r$ layers it lies in
+\textit{What deleting a swap set does to one coefficient.}
+Multiplying the single-site swap identities gives
 \[
- N_r(u)=\{s\in V:\dist(s,u)\le r\}.
-\]
-Let $\Rcal$ consist of the sets $H\subseteq V\setminus J$ meeting $N_d(u)$ for every such $u$. Applying the argument to each cell gives $c_{\rm res}(T)>0\Rightarrow\supp(T)\in\Rcal$. Different cells need not have distinct descendants.
-
-In Fig.~\ref{fig:pauli-support}(a,b), $J=\varnothing$ and $A_*=u\cup v\subseteq\Lambda$ for two interior cells with disjoint four-step neighborhoods. The path $Z\to X\to Y\to X\to Z$ ends at $a$ for $u$ and at $b$ for $v$. Together these paths contribute $15^{-8}$ to $c_{\rm res}(P)$ for $P=Z_aZ_b$. Following just the first path contributes $15^{-4}$ to $c_{\rm rel}(Q)$ for $Q=Z_a$. Since $Q$ misses $N_4(v)$, $c_{\rm res}(Q)=0$.
-
-\textit{Which swaps can contribute?}
-Multiplying the single-site identities $2\Fswap_x=\sum_{\sigma\in\{\I,X,Y,Z\}}\sigma_x^{\otimes2}$ gives
-\[
- \Fswap_H=\sum_T c_H(T)T^{\otimes2},\qquad
+ F_H=\sum_T c_H(T)T^{\otimes2},\qquad
  c_H(T)=2^{-|H|}\ind_{\{\supp(T)\subseteq H\}},\qquad
  c_{\rm rel}(T)=\sum_H w(H)c_H(T).
 \]
-Figure~\ref{fig:pauli-support}(c) distinguishes meeting both neighborhoods from containing the actual support. Both four-site sets $H_A$ and $H_B$ belong to $\Rcal$. The first contains $a,b$, giving $c_{H_A}(P)=2^{-4}=1/16$. The second misses $b$, so $c_{H_B}(P)=0$. The two-site set $H_C$ misses all of $N_4(v)$ but contains $a$, giving $c_{H_C}(P)=0$ and $c_{H_C}(Q)=1/4$.
+The first test on $H$ is whether it meets the neighborhoods. The second, stronger test for a particular surviving $T$ is whether it contains $\supp(T)$. In Fig.~\ref{fig:pauli-support}(c), $H_A,H_B\in\Rcal$ have four sites each. Only $H_A$ contains both $a$ and $b$, so $c_{H_A}(P)=1/16$ and $c_{H_B}(P)=0$. The two-site set $H_C$ misses $N_4(v)$ entirely. It has $c_{H_C}(P)=0$ but $c_{H_C}(Q)=1/4$.
 
-If $c_{\rm res}(T)>0$, every $H$ containing $\supp(T)$ must meet all required neighborhoods. Thus each omitted $H\notin\Rcal$ has $c_H(T)=0$. If $c_{\rm res}(T)=0$, the retained sum is nonnegative. For example, dropping $H_C$ removes $w(H_C)/4$ from the coefficient of $Q$, but the remaining terms still bound $c_{\rm res}(Q)=0$. In either case [Fig.~\ref{fig:pauli-support}(d)],
+For a surviving $T$, every superset of $\supp(T)$ meets the required neighborhoods. Each omitted $H\notin\Rcal$ therefore contributes exactly zero to its coefficient. For $c_{\rm res}(T)=0$, deleting such terms may lower the relaxed coefficient, as happens by $w(H_C)/4$ for $Q$. The retained sum is still nonnegative. Thus in both cases
 \[
  0\le c_{\rm res}(T)\le\sum_{H\in\Rcal}w(H)c_H(T)\le c_{\rm rel}(T).
 \]
-
-Finally, $T$ and $Z_D$ have disjoint supports, so $TZ_D$ is Hermitian. Multiply the coefficient bound by $(\Tr[\rho\,TZ_D])^2\ge0$ and sum over $T$ to obtain
+This is a coefficientwise inequality. To use it, note that $T$ and $Z_{D_0}$ have disjoint supports. Their product is Hermitian and $(\Tr[\rho\,TZ_{D_0}])^2\ge0$. Multiplying by this number and summing over $T$ gives
 \[
  \begin{aligned}
- \E_G\!\!\sum_{\substack{X\in\mathcal X\\ X\cap J=D}}
+ \E_G\!\!\sum_{\substack{X\in\mathcal X\\ X\cap J=D_0}}
        \big(\Tr[\rho\,G^\dagger Z_X G]\big)^2
- &=\sum_T c_{\rm res}(T)\big(\Tr[\rho\,TZ_D]\big)^2\\
- &\le\sum_{H\in\Rcal}w(H)\Tr[\rho^{\otimes2}\Fswap_H Z_D^{\otimes2}]
- \le\sum_{H\in\Rcal}w(H).
+ &=\sum_T c_{\rm res}(T)\big(\Tr[\rho\,TZ_{D_0}]\big)^2\\
+ &\le \sum_{H\in\Rcal}w(H)\Tr[\rho^{\otimes2} F_H Z_{D_0}^{\otimes2}]
+ \le W_{\Rcal}.
  \end{aligned}
 \]
-The last inequality uses $\Tr\rho=1$ and $\norm{\Fswap_H Z_D^{\otimes2}}_\infty=1$. Restricting $H$ to $\Rcal$ costs no factor. Summing this uniform bound over the at most $2^{|J|}$ choices of $D\subseteq J$ gives
+The last step uses $\Tr\rho=1$ and $\norm{F_H Z_{D_0}^{\otimes2}}_\infty=1$. Restricting $H$ costs no factor. The factor $2^{|J|}$ enters only now, when we sum the uniform bound over all possible $D_0\subseteq J$. We obtain
 \begin{equation}
- \E_G\sum_{X\in\mathcal X}\left(\Tr[\rho\,G^\dagger Z_X G]\right)^2
- \le 2^{|J|}\sum_{H\in\Rcal} w(H).
- \label{sm:marked}
+ \mathcal M(\rho)\le 2^{|J|} W_{\Rcal},
+ \qquad W_{\Rcal}=\sum_{H\in\Rcal}w(H).
+ \label{sm:restricted}
 \end{equation}
-
-\textit{3. Collision bound on the growing region.}
-To decouple bounding the total swap weight from penalizing the support constraint $\Rcal$, we split the depth in half at $t_0=\lfloor d/2\rfloor$: the second half ($t=d,\ldots,t_0+1$) controls the total weight $Z_*$, while the first half ($t=t_0,\ldots,1$) suppresses trajectories in $\Rcal$.
-Propagate $O$ backward only through layers $d,\ldots,t_0+1$ of $G$, and let $Z_*$ be the sum of the resulting swap coefficients. Because $\Fswap_H$ has expectation $1$ on $\ket{0}^{\otimes |V|}$, $Z_*$ is upper-bounded by the mean normalized collision probability $Z=4^{|V'|}\sum a(H)$ of an auxiliary forward circuit starting from Haar-random pure states on the growing active sets $V_s=\{x\in V:\dist(x,P_*)>d-s\}$ ($s=t_0,t_0+4,\ldots$). At each step, purity $\E\Tr[\rho_{{\rm aux},Y}^2]\le1$ gives
-\begin{equation}
- \sum_H a(H)\,2^{-|H\triangle Y|}\le1, \qquad 0\le a(Y)\le1 .
- \label{sm:purity}
-\end{equation}
-Let $u(H)$ count edges of $V_s$ with unlike swap labels. Each such edge can be charged to an unlike update in the four-layer cycle (at most $8$ charges per update), so at least $u(H)/8$ unlike updates occur, each carrying total weight $4/5$. With $a_0=\log(5/4)/8$, H\"older's inequality and Eq.~\eqref{sm:purity} yield, for $0<\alpha<1$,
-\begin{equation}
- Z_{\rm next}
- \le (4/3)^{Cbd}\sum_{H\subseteq V_s}a(H)e^{-a_0u(H)}
- \le (4/3)^{Cbd}Z^{1-\alpha}
-       \left(\sum_{H\subseteq V_s}e^{-a_0u(H)/\alpha}\right)^\alpha .
- \label{sm:holder}
-\end{equation}
-Since $V_s$ has at most $1+Cbd$ connected components and a coloring is fixed by its unlike edges plus one label per component, choosing $\alpha=a_0/(12\log d)$ bounds the parenthesized sum by $2^{1+Cbd}(1+d^{-12})^{2|V|}$. Iterating $z_s=\log Z$ over $\lfloor(d-t_0)/4\rfloor$ cycles (with $|V|\le(120dK)^2$) gives
-\begin{equation}
- \log Z_*\le C |V|e^{-cd/\log d}+C+Cbd/\alpha
- \le C'(1+bd\log d).
- \label{sm:collision}
-\end{equation}
-
-\textit{4. Weight of trajectories meeting $\Rcal$.}
-Finally, remove a strip of $2d$ sites from each artificial side of $V$ to form $V^\circ$ (whose sides have length $\ge 16d$). For any backward swap trajectory ending in $\Rcal$, at every time $0\le t\le t_0$: (i) at least $k/2$ occupied cells have a $1$ within distance $2d$ in $V^\circ$, and (ii) the centers of at least $k/2$ empty cells stay $0$ (since $1$s move at most one edge per layer from $A_*$). Picking a largest class of cell coordinates modulo $3$ in both directions gives at least $k/18$ witnesses of each type with pairwise disjoint radius-$d$ boxes in $V^\circ$. Either $V^\circ$ already has $\ge d\ge ck$ unlike edges, or each box meets a monochromatic row and column of the same color, forcing at least $k/18$ unlike edges in the boxes of the opposite color. Applying the charging argument across all four-layer groups in the first half of time yields $\ge cdk$ unlike updates, so
-\begin{equation}
- \sum_{H\in\Rcal}w(H)\le Z_*(4/5)^{cdk}.
-\end{equation}
-Combining this with Eqs.~\eqref{sm:parseval}, \eqref{sm:marked}, and~\eqref{sm:collision} proves Eq.~\eqref{sm:local}. For separated rectangles, the terminal circuits and twirls factorize while $\norm{\Fswap_H Z_D^{\otimes2}}_\infty=1$ still holds for entangled $\rho$, giving the product bound.
 \end{demonstration}
 
-\subsection{Joint two-copy block-defect estimates}\label{sub:joint}
-For the union $A\cup B$ of the two Walsh supports in Eq.~\eqref{sm:bilinear}, let $k(v)$ be the number of occupied cells in block $v$. Call $v$ \emph{dense} if $k(v)\ge\tau K^2$ (with $\tau=1/100$), and \emph{sparse} otherwise (empty blocks are sparse). Writing $N_v$ for the closed 8-neighborhood of $v$, define the local defect indicator
-\begin{equation}
- B_v=\ind\{N_v\text{ contains both dense and sparse blocks, or }v\text{ is sparse and occupied}\}.
- \label{sm:defect}
-\end{equation}
-Physically, $B_v=1$ marks a local configuration where either a block is sparsely active or a dense--sparse interface occurs. Whenever $B_v=1$, at least one of the two copies contains a cell-rectangle in $N_v$ satisfying the hypotheses of Lemma~\ref{lem:local} with $k\ge cK^2$, yielding an exponential penalty per defect:
+\subsection*{The total weight at the midpoint}
 
-\begin{lemma}[Joint defect estimate]\label{lem:joint}
-There is an absolute constant $c_1>0$ such that for sufficiently large $d$ and every set $W$ of blocks,
-\begin{equation}
- \mathcal L\!\left(\prod_{v\in W}B_v\right)\le 8q_0^{|W|},\qquad q_0=e^{-c_1d}.
- \label{sm:joint}
-\end{equation}
+Put $t_0=\lfloor d/2\rfloor$. In the backward evolution of $O_*$ stop after the gates of layers $d,d-1,\ldots,t_0+1$. Write the resulting operator on $V$ as $\sum_H w_{t_0}(H)F_H$ and set $Z_*=\sum_H w_{t_0}(H)$. At this stage no support condition has been imposed. The initial sum of coefficients at the output is $(4/3)^{|B_*|}$, which can be exponentially large in the area. We need a bound at the midpoint that pays only for the artificial boundary.
+
+\begin{auxlemma}[Collision estimate on a growing region]\label{aux:local-mass}
+For absolute constants $C,c>0$ and all sufficiently large $d$,
+\[
+ \log Z_* \le C|V|e^{-cd/\log d}+C(1+bd\log d)
+             \le C'(1+bd\log d).
+\]
+\end{auxlemma}
+
+\begin{figure}[!ht]
+ \centering
+ \LocalWeightPicture
+ \caption{\label{fig:local-weight}\textbf{Controlling the sum over histories.}
+ (a) The blue arrow evaluates the backward weight at $t_0$. The green arrow is an auxiliary forward calculation on the same gates. The orange interval will impose the support constraint.
+ (b) In a slice normal to $P_*$ the active region grows toward the boundary. Each new qubit has two swap coefficients $2/3$.
+ (c) The first gate can erase two initial disagreements. Both edges charge that update even though the second gate later sees equal labels.}
+\end{figure}
+
+\begin{demonstration}
+\textit{A forward experiment that measures the backward weight.}
+For any pure product state $\omega$ on $V$, $\Tr(\omega^{\otimes2}F_H)=1$ for every $H$. Evaluating the midpoint operator on two copies of $\omega$ therefore returns $Z_*$ exactly. We are free to choose independent Haar-random pure qubits for this calculation. This freedom concerns an auxiliary experiment. The conditional state $\rho$ in Eq.~\eqref{sm:parseval} can still be entangled.
+
+Start the auxiliary circuit at $t_0$ on $V_{t_0}$. Just before each layer $s>t_0$, add the qubits of $V_s\setminus V_{s-1}$ in independent pure Haar states and apply that layer of $G$. A delayed qubit has not yet met a gate, so introducing it now is equivalent to preparing it at $t_0$. At $s=d$ the active set contains $B_*$, since each touched site belongs to some $V_s\subseteq V_d$. The other wires outside $V_d$ can be omitted. Moving the later gates across the trace gives
+\[
+ Z_*=\E\Tr\!\left(\rho_{{\rm aux},d}^{\otimes2} O_*\right).
+\]
+For example, on one site in a state $\eta$ the factor $\tfrac23(\I+F_x)$ gives $\tfrac23(1+\Tr\eta^2)$. This equals the mean of $2\sum_j p_j^2$ in a uniformly random qubit basis, since each basis projector has second moment $(\I+F_x)/6$. Independent bases on $B_*$ give the same identity for the normalized collision probability $2^{|B_*|}\sum_r p(r)^2$ of the marginal.
+
+\textit{Fixing the normalization.}
+Write the averaged two-copy state and its coefficient sum as
+\[
+ \E\rho_{{\rm aux},s}^{\otimes2}
+ =4^{-|V_s|}\!\!\sum_{H\subseteq V_s} a_s(H)F_H,\qquad
+ Z_s=\sum_{H\subseteq V_s}a_s(H).
+\]
+A fresh qubit contributes $(\I+F_x)/6=4^{-1}\tfrac23(\I+F_x)$. Thus it multiplies the mass by $4/3$ and $Z_{t_0}=(4/3)^{|V_{t_0}|}$. The forward twirl has the same nonnegative swap rule as the backward twirl, by Haar invariance under inversion.
+
+For any $Y\subseteq V_s$, $F_H F_Y=F_{H\triangle Y}$. A swapped site has normalized trace $2/4$ while an unswapped site has normalized trace one. The swap identity for the purity of the reduced state gives
+\[
+ \sum_H a_s(H)2^{-|H\triangle Y|}
+  =\E\Tr\!\left[\left(\Tr_{V_s\setminus Y}\rho_{{\rm aux},s}\right)^2\right]\le1
+ \quad\Longrightarrow\quad 0\le a_s(Y)\le 1 .
+\]
+In the final trace with $O_*$, a site of $B_*$ contributes $\tfrac23(1+\tfrac12)=1$ for either label. Sites outside $B_*$ contribute $1$ or $1/2$. Consequently
+\[
+ Z_*=\sum_{H\subseteq V_d}a_d(H)2^{-|H\setminus B_*|}\le Z_d .
+\]
+In particular $Z_*$ and $Z_{t_0}$ are different quantities. The first is evaluated by the \emph{output} of the auxiliary experiment and the second is its starting mass.
+
+\textit{How many sites can join in four layers?}
+Each of the $O(b)$ intervals making up $P_*$ has length $O(d)$. Its graph neighborhood of radius $r\le d$ is a strip with two triangular ends, clipped at the edges of $V$. Each distance shell has $O(d)$ sites, by counting the parallel segment and the two sloping ends. A distance shell of the union is contained in the union of the corresponding shells. Therefore $|V_{s+4}\setminus V_s|\le Cbd$. Also every edge between $V_s$ and its complement in $V$ has its outside endpoint at distance $d-s$ from $P_*$. At most $Cbd$ edges cross this cut. Removing these edges from the connected rectangle shows that $V_s$ has at most $1+Cbd$ connected components. For $P_*=\varnothing$ the active set is always $V$.
+
+\textit{Paying for disagreements even when they disappear.}
+Represent $H$ by the bits $h_x=\ind_{\{x\in H\}}$. An equal pair stays fixed. At an unequal pair, $01$ or $10$ becomes $00$ or $11$, with weight $2/5$ each. Equivalently, toss a fair coin for the common label and multiply the running mass by $4/5$. At a new site toss another fair coin and multiply by $4/3$. Thus for fixed initial labels and $q$ additions the sum of the weights of any family $\mathcal A$ of histories is exactly
+\[
+ (4/3)^q\,\E_{\rm coins}\!\left[(4/5)^{m}\ind_{\mathcal A}\right],
+\]
+where $m$ counts unequal gates along the sampled history. For a single unequal gate the two branches each weigh $(4/5)/2=2/5$. Summing over the coin restores their combined weight $4/5$. The same identity counts histories even when several paths end at the same labeling.
+
+Let $u_s(H)$ count the initially unequal edges internal to $V_s$. Each edge occurs once during the next four layers because $V_s$ stays active. Charge it to the first unequal gate touching either endpoint, up to and including its own update. Such a gate exists. If neither endpoint has changed earlier, the edge is still unequal when its gate is applied. A gate can be charged only by edges incident to its two endpoints, at most eight on the square lattice. Figure~\ref{fig:local-weight}(c) shows why charging only to the edge's own update would fail. Thus $m\ge u_s(H)/8$ on every history. The same counting argument applies in reverse order on any fixed region whose edges are all present for the four layers.
+
+\textit{From a cycle to the full interval.}
+Put $a_0=\log(5/4)/8$. Apply the coin identity, then H\"older's inequality with exponents $1/(1-\alpha)$ and $1/\alpha$, for $0<\alpha<1$. Suppressing the index $s$ on $u_s$ gives
+\[
+ \begin{aligned}
+ Z_{s+4}
+ &\le (4/3)^{Cbd}\sum_H a_s(H)e^{-a_0u(H)}\\
+ &\le (4/3)^{Cbd} Z_s^{1-\alpha}
+        \left(\sum_H a_s(H)e^{-a_0u(H)/\alpha}\right)^\alpha\\
+ &\le (4/3)^{Cbd} Z_s^{1-\alpha}
+        \left(\sum_H e^{-a_0u(H)/\alpha}\right)^\alpha .
+ \end{aligned}
+\]
+The middle line splits each summand into $a_s(H)^{1-\alpha}$ and $[a_s(H)e^{-a_0u(H)/\alpha}]^\alpha$. The last line uses the purity bound.
+
+One bit at a root of each component and the set of disagreeing edges determine all labels by propagation along a spanning forest. Allowing every subset of the at most $2|V|$ edges only increases the sum. With $\alpha=a_0/(12\log d)$,
+\[
+ \sum_H e^{-a_0u(H)/\alpha}
+ \le 2^{1+Cbd}(1+d^{-12})^{2|V|}.
+\]
+Since $|V|\le(120dK)^2=O(d^{5/2})$, the logarithm of the last factor is $o(1)$. Set $z_s=\log Z_s$. We obtain $z_{s+4}\le(1-\alpha)z_s+Cbd+C\alpha$. After $r=\lfloor(d-t_0)/4\rfloor$ cycles the geometric series is at most $1/\alpha$. The leftover layers add at most $Cbd$ to the logarithm, since gates alone cannot increase mass. Hence
+\[
+ \log Z_*\le z_d\le e^{-\alpha r}|V|\log(4/3)+Cbd/\alpha+C .
+\]
+The first term tends to zero because $r=\Omega(d)$ and $|V|$ is polynomial in $d$. This proves the stated bound.
+\end{demonstration}
+
+\subsection*{The cost of reaching the required input supports}
+
+A backward history is a sequence of swap sets $H_d,H_{d-1},\ldots,H_0$ obtained by choosing a term of $O_*$ and an allowed output of each successive twirl. Thus $H_d\subseteq B_*$, and $W_{\Rcal}$ sums histories with $H_0\in\Rcal$. We now examine the earlier layers $t_0,t_0-1,\ldots,1$.
+
+\begin{auxlemma}[Weight of the constrained histories]\label{aux:local-cost}
+Every history with $H_0\in\Rcal$ has at least $cdk$ unequal gate updates in these layers. Consequently
+\[
+ W_{\Rcal}\le Z_*(4/5)^{cdk}.
+\]
+\end{auxlemma}
+
+\begin{figure}[!ht]
+ \centering
+ \LocalWitnessPicture
+ \caption{\label{fig:local-witness}\textbf{How local constraints force disagreements.}
+ (a) At any early time $s$, tracing a required swap back toward its source gives a $1$ near the occupied cell. An empty center stays $0$.
+ (b) Sites selected from one residue class of cells are far enough apart for disjoint boxes. Orange boxes are enlarged for clarity. Select the other label separately.
+ (c) A radius-five box clipped at a physical corner still meets six rows and six columns. In the illustrated case a $1$ must cross an unequal edge on its way to a uniform zero row.}
+\end{figure}
+
+\begin{demonstration}
+\textit{A fixed rectangle of fully active bonds.}
+Remove the outermost $2d$ layers of sites along each artificial side of $V$ to form $V^\circ$. Leave physical sides intact. Both dimensions are at least $16d$. Every site in $V^\circ$ has distance at least $2d$ from $P_*$, so all internal edges occur in every complete four-layer period of $G$.
+
+\textit{Two witnesses on each time slice.}
+Fix $0\le s\le t_0$. The rule $01,10\mapsto 00,11$ can copy a $1$ to a neighbor but cannot create one from $00$. Thus each $1$ produced by a backward update has a $1$ on one of the two wires immediately before that update. Following this ancestry from time zero toward $s$ shows that each $x\in H_0$ has a source $y\in H_s$ within $s$ steps. Conversely every $y\in H_s$ has a source in $H_d\subseteq A_*$ within $d-s$ steps. These two uses of finite propagation give the witnesses in Fig.~\ref{fig:local-witness}(a).
+
+For each of the $k-b\ge k/2$ interior occupied cells $u$, the condition $H_0\in\Rcal$ supplies $x\in H_0\cap N_d(u)$. Its source $y\in H_s$ satisfies
+\[
+ \dist(y,u)\le \dist(y,x)+\dist(x,u)\le s+d\le 2d .
+\]
+The full intervening cell between $u$ and each artificial side ensures $y\in V^\circ$. For each of the at least $k/2$ empty cells choose a central site $z_u$ (either middle coordinate in a tie). It lies at least $10d$ steps from every other cell and is in $V^\circ$. Since $\dist(z_u,A_*)>d-s$, it cannot lie in $H_s$. We have a witness with label $1$ near each interior occupied cell and a witness with label $0$ at each empty center.
+
+\textit{Pigeonholing into disjoint boxes.}
+Count the cells supplying witnesses of one label. Sort them by the two cell coordinates modulo three. One of the nine classes has at least $(k/2)/9=k/18$ cells. Two distinct cells in this class have indices differing by at least three on some axis. Along that axis at least two whole cells separate them. Even after allowing each witness to move by $2d$ from its cell, their separation exceeds $2d$. Consequently their boxes
+\[
+ Q_d(y)=\{x\in V^\circ:\|x-y\|_\infty\le d\}
+\]
+are pairwise disjoint. For example, the 16 marked cells of Fig.~\ref{fig:local-witness}(b) include four with both coordinates congruent to one modulo three. Their four boxes cannot overlap. Repeat the selection for the other label. Disjointness is needed only within each selected class. Clipping at the edge of $V^\circ$ leaves at least $d+1$ rows and $d+1$ columns in every box.
+
+\textit{A disagreement in each box of one label.}
+Let $u^\circ_s$ count unequal edges in $V^\circ$ at this time. If $u^\circ_s\ge d$, then $u^\circ_s\ge ck$ for large $d$, since $k\le9K^2=O(\sqrt d)$. Otherwise fewer than $d$ rows contain both labels, since each such row has its own unequal horizontal edge. The same reasoning with vertical edges applies to columns.
+
+Each box therefore meets a full monochromatic row and a full monochromatic column of $V^\circ$. All such lines have a common label $\ell$, since every full row intersects every full column. Consider the selected boxes of label $1-\ell$. In each one, walk from its witness along the witness column until reaching the uniform row in the box [Fig.~\ref{fig:local-witness}(c)]. A label must change along the walk. The resulting unequal edges are distinct because those boxes are disjoint. Hence $u^\circ_s\ge k/18$ in this case. Both cases give $u^\circ_s\ge ck$ at every early time.
+
+\textit{Summing histories.}
+Group the first $t_0$ layers in backward order into $\lfloor t_0/4\rfloor$ complete cycles and a possible remainder. Charge internal edges at the start of each cycle to the first unequal gate touching them, as in Auxiliary Lemma~\ref{aux:local-mass}. This also allows a gate straddling the boundary of $V^\circ$ to receive a charge. Each cycle has at least $ck/8$ unequal updates, so the complete cycles alone give $\Omega(dk)$.
+
+For fixed midpoint labels $H$, use the fair-coin representation on the earlier gates. There are no qubit additions in this backward evolution. With $m$ counting its unequal updates,
+\[
+ W_{\Rcal}=\sum_H w_{t_0}(H)\,
+ \E_{\rm coins}\!\left[(4/5)^m\ind_{\{H_0\in\Rcal\}}\mid H_{t_0}=H\right]
+ \le \sum_H w_{t_0}(H)(4/5)^{cdk}.
+\]
+The last sum equals $Z_*(4/5)^{cdk}$ and already includes all possible paths.
+\end{demonstration}
+
+\clearpage
+\subsection*{Combining the estimates for one or more rectangles}
+
+\noindent\textit{Proof of Lemma~\ref{sm:local}.} For one rectangle, condition on the exterior as in Auxiliary Lemma~\ref{aux:local-cut}. Equations~\eqref{sm:parseval} and~\eqref{sm:restricted} give a uniform bound for each conditional density. Since the record probabilities sum to one, the two weight estimates give
+\[
+ \begin{aligned}
+ \E_U\|\Pi_V f\|_{L^1}
+ &\le 2^{|J|/2}\sqrt{W_{\Rcal}}\\
+ &\le \exp\!\left(\tfrac12 |J|\log 2+\tfrac12\log Z_*
+                  -\tfrac12 cdk\log(5/4)\right)\\
+ &\le \exp\!\left[C(1+bd\log d)-c'dk\right].
+ \end{aligned}
+\]
+We used $|J|\le Cbd$ in the last line. This proves Eq.~\eqref{sm:localbound}.
+
+\textit{Separated rectangles and an entangled cut.}
+For rectangles $V_i$ at pairwise distance greater than $2d$, condition once on $\Lambda\setminus\bigcup_i V_i$. Their backward cones are disjoint, so the terminal construction gives independent gate families $G_i$ and a single joint cut state $\rho$. We allow correlations in the conditional density. Parseval now sums over tuples $(X_i)_i$ with $X_i\in\mathcal X_i$. For fixed $D_{0,i}=X_i\cap J_i$, independence of the gate averages makes the coefficient of a tuple $(T_i)_i$ the product of the restricted coefficients. Their nonnegativity permits multiplying the coefficient bounds of Auxiliary Lemma~\ref{aux:local-pauli} before taking a trace.
+
+The scalar multiplier is the joint square $(\Tr[\rho\,\bigotimes_i(T_i Z_{D_{0,i}})])^2\ge0$. Summing over the tuple of strings yields a trace against $\bigotimes_i(F_{H_i}Z_{D_{0,i}}^{\otimes 2})$ after regrouping the two copies. This operator has norm one, even for entangled $\rho$. Summing the $D_{0,i}$ and taking the square root therefore gives
+\[
+ \E_U\left\|\left(\prod_i\Pi_{V_i}\right) f\right\|_{L^1}
+ \le \prod_i 2^{|J_i|/2}\sqrt{W_{\Rcal_i}}
+ \le \prod_i \exp\!\left[C(1+b_i d\log d)-c'dk_i\right].
+\]
+\hfill$\square$
+
+\SMextension{From local suppression to the two-point estimate}{sm:jointblocks}
+\subsection*{Joint constraints on the two copies}
+Call a block dense if at least $\tau K^2$ cells intersect $A\cup B$, with $\tau=1/100$, and sparse otherwise. For its closed 8-neighborhood $N_v$, let $B_v$ indicate that $N_v$ contains both dense and sparse blocks or that $v$ itself is sparse and occupied.
+
+\begin{lemma}[Joint defect estimate]\label{sm:defect}
+For some absolute $c_1>0$ and all sufficiently large $d$, every block set $W$ satisfies
+\[
+ \mathcal L\left(\prod_{v\in W}B_v\right)\leq 8q_0^{|W|},\qquad q_0=e^{-c_1d}.
+\]
 \end{lemma}
 \begin{demonstration}
-First fix a neighborhood $N_v$ with $B_v=1$ and the cell occupancies of both supports inside $N_v$:
-\begin{itemize}
- \item \emph{Mixed neighborhood:} $N_v$ contains a 4-neighbor pair of one dense and one sparse block; take their union as $V$. One of the two supports occupies $\ge\tau K^2/2$ cells in the dense block and $\le\tau K^2$ in the sparse block, so $k\in[\tau K^2/2,(1+\tau)K^2]$, empty cells $\ge(1-\tau)K^2\ge k/2$, and $b\le 6K$. Hence $b\log d/k=O(\log d/K)=o(1)$.
- \item \emph{Sparse neighborhood with occupied center:} Pick an occupied cell $u\in v$ and one support meeting $u$, and let $V_j$ be the radius-$j$ cell box around $u$ (clipped to the grid) for $\lceil K/2\rceil\le j\le\lfloor 3K/4\rfloor$. Then $1\le k_j\le 9\tau K^2$ and $V_j$ has $\ge K^2/4$ cells (so empty cells $\ge k_j/2$). Since newly added boundary cells satisfy $\sum_j b_j/k_j\le \sum_j(k_j-k_{j-1})/k_j\le\log(9K^2)$, some $j$ has $b_j\log d/k_j=O(\log K\log d/K)=o(1)$.
-\end{itemize}
-In both cases, Lemma~\ref{lem:local} bounds the chosen rectangle by $e^{-cd}$ for large $d$.
+Fix the cell occupancies of both copies in $N_v$ with $B_v=1$. In a mixed neighborhood there is a side-adjacent dense--sparse pair. Take their union for $V$ and the copy occupying at least $\tau K^2/2$ cells in the dense block. Then $k\leq(1+\tau)K^2$, at least $(1-\tau)K^2\geq k/2$ cells are empty and $b\leq6K$. Thus $b\log d/k=o(1)$.
 
-Now specify the two occupancy bits at every cell in $\bigcup_{v\in W}N_v$ (at most $4^{9K^2|W|}$ patterns $\omega$). For each $\omega$, let $\Pi_a$ be the resulting cell projection on copy $a\in\{1,2\}$ and $f_a=\Pi_a f$. Substituting into Eq.~\eqref{sm:bilinear} and applying Cauchy--Schwarz after taking the square root gives
-\begin{equation}
+Otherwise all blocks in $N_v$ are sparse. Choose one occupied cell of $v$ and a copy meeting it. Consider the radius-$j$ square in cell coordinates about that cell, clipped to the lattice, for $\lceil K/2\rceil\leq j\leq\lfloor3K/4\rfloor$. The square has at least $K^2/4$ cells, of which $1\leq k_j\leq9\tau K^2$ are occupied. Its $b_j$ occupied cells touching artificial sides are newly added, so
+\[
+ \sum_j b_j/k_j\leq\sum_j (k_j-k_{j-1})/k_j\leq\log(9K^2).
+\]
+For some $j$ this gives $b_j\log d/k_j=\mathcal O(\log K\log d/K)=o(1)$. In either case Lemma~\ref{sm:local} supplies a factor at most $e^{-cd}$.
+
+There are at most $4^{9K^2|W|}$ joint patterns $\omega$ in $\bigcup_{v\in W}N_v$. For one such pattern let $f_1,f_2$ be the densities projected onto the prescribed occupancies in each copy. Equation~\eqref{sm:walsh} gives
+\[
  D[\ind_\omega]=f_1(+,+,z)f_2(-,-,z)-f_1(+,-,z)f_2(-,+,z),\qquad
- \mathcal L(\ind_\omega)\le 8\sqrt{\E_U\norm{f_1}_{L^1}\ \E_U\norm{f_2}_{L^1}}.
- \label{sm:pattern}
-\end{equation}
-Select a subset $W'\subseteq W$ with $|W'|\ge|W|/25$ whose block coordinates are congruent modulo $5$ along both axes, so their neighborhoods $N_v$ are separated by $>2d$ physical edges. Assigning each $v\in W'$ to a rectangle and one support $a\in\{1,2\}$ as above (with $s_1+s_2\ge|W|/25$) and bounding the remaining cell projections by $2$ in $L^1$ norm, Lemma~\ref{lem:local} gives $\E_U\norm{f_a}_{L^1}\le 2^{9K^2|W|}e^{-cds_a}$. Summing Eq.~\eqref{sm:pattern} over all patterns yields $8\exp[(9K^2\log 8-cd/50)|W|]\le 8e^{-c_1 d|W|}$ since $K^2=o(d)$.
+ \mathcal L(\ind_\omega)\leq8\sqrt{\E_U\|f_1\|_{L^1}\,\E_U\|f_2\|_{L^1}} .
+\]
+The inequality follows by separating the two products and applying Cauchy--Schwarz, as in Eq.~\papereq{eq:separate-copies}{7}. Select the largest residue class of block coordinates modulo five in each direction. At least $|W|/25$ neighborhoods remain, separated by more than $2d$ physical edges. Assign each chosen rectangle to the copy for which it supplies suppression. If $s_a$ rectangles are assigned to copy $a$, the other projections cost at most two each and $\E_U\|f_a\|_{L^1}\leq2^{9K^2|W|}e^{-cds_a}$. Summing over patterns gives $8\exp[(9K^2\log 8-cd/50)|W|]$, as required since $K^2=o(d)$.
 \end{demonstration}
 
-\subsection{Planar separation and proof of Proposition~\ref{prop:holes}}\label{sub:plane}
-Let $\mathcal B=\{v:B_v=1\}$ be the set of defect blocks. Given $R\ge1$ and the unread blocks $\Pcal$, define the events
-\begin{align}
- G_R&=\{\text{some 8-connected subset of }\mathcal B\text{ has size at least }R\},\\
- H_p&=\{\text{some nonempty 8-connected }W\subseteq\mathcal B
-               \text{ has }\dist_\infty(p,W)\le|W|\}\quad(p\in\Pcal).
-\end{align}
+\subsection*{Planar separation and the two-point estimate}
+Let $\mathcal B=\{v:B_v=1\}$ and let $\mathcal P$ consist of the $m$ unread blocks in distinct rows. Let $G_R$ be the event that $\mathcal B$ contains an 8-connected set of size at least $R$. For $p\in\mathcal P$ let $H_p$ be the event that some nonempty 8-connected $W\subseteq\mathcal B$ satisfies $\dist_\infty(p,W)\leq|W|$.
 
-\begin{lemma}[Planar separation]\label{lem:plane}
-On the block grid, $\mathcal C_{ij}$ implies $G_R\cup\bigcap_{p\in\Pcal}H_p$.
+\begin{lemma}[Planar separation]\label{sm:planar}
+The event $\mathcal C_{ij}$ implies $G_R\cup\bigcap_{p\in\mathcal P}H_p$.
 \end{lemma}
 \begin{demonstration}
-Take an occupied 8-path joining the endpoints. Every $p\in\Pcal$ is unoccupied; let $U_0$ be the 4-component of unoccupied blocks containing $p$, and $V_0$ be the 8-component of the complement of $U_0$ containing the path. Let $W$ be the inner boundary of $V_0$ consisting of vertices with a 4-neighbor in $U_0$. Every vertex of $W$ is occupied (otherwise it would belong to $U_0$) and has an unoccupied 4-neighbor, so $W\subseteq\mathcal B$ by Eq.~\eqref{sm:defect}. Deleting $U_0$ leaves every remaining 4-component adjacent to $U_0$, so the complement of $V_0$ is 4-connected; adding noncrossing diagonals inside $V_0$ turns the edge cut between $V_0$ and $U_0$ into a minimal cut, hence a single dual cycle, proving that $W$ is 8-connected.
+Fix an occupied 8-path joining the endpoints. For each $p$ let $U_0$ be its 4-component of unoccupied blocks and $V_0$ the 8-component of the complement containing the path. The inner boundary $W$ of $V_0$ consists of vertices with a 4-neighbor in $U_0$. Each is occupied, since otherwise it would lie in $U_0$, and is therefore a defect. Every 4-component left after deleting $U_0$ touches it, so the complement of $V_0$ is 4-connected. Adding noncrossing diagonals inside $V_0$ makes it connected while preserving this complement. The separating edge cut is then minimal and gives a single dual cycle, so $W$ is 8-connected.
 
-By rotating axes if needed, the occupied path spans at least $R$ rows. If $V_0$ contains no complete row, each row it meets contains a horizontal cut edge, giving $|W|\ge R$. If both $V_0$ and its complement contain a complete row, every column contains a vertical cut edge, again giving $|W|\ge R$. Otherwise $V_0$ contains a full row and meets every row, so both the row and the column through $p$ intersect $W$; an 8-path in $W$ between these two intersections has length $\le |W|-1$, whence $\dist_\infty(p,W)\le |W|$ and $H_p$ holds.
+Rotate axes if necessary so the path spans at least $R$ rows. If $V_0$ contains no full row, each row it meets has a horizontal cut edge, giving $|W|\geq R$. If both $V_0$ and its complement contain a full row, each column has a vertical cut edge and again $|W|\geq R$. Otherwise $V_0$ contains a full row and meets every row. Both the row and the column through $p$ meet $W$. Joining these intersections by a path in $W$ of length at most $|W|-1$ gives $\dist_\infty(p,W)\leq|W|$. Thus whenever $G_R$ fails, every $H_p$ holds.
 \end{demonstration}
 
-\begin{demonstration}[Proof of Proposition~\ref{prop:holes}]
-Set $G=\ind_{G_R}$, $H=\prod_{p\in\Pcal}\ind_{H_p}$, and $g=G+H-GH$. By Lemmas~\ref{lem:cancel} and~\ref{lem:plane}, $D=D[g]$. Because the Walsh summands carry signs, we expand any Boolean function $J(B)=\sum_W a_W \prod_{v\in W}B_v$ with $|a_W|\le 2^{|W|}$, letting $\mathcal F_J=\{W:a_W\ne0\}$, $z_0=\sqrt{2q_0}$, and $Z_J=\sum_{W\in\mathcal F_J}z_0^{|W|}$. Notably, $a_W=0$ whenever a nonempty connected component of $W$ can be removed from every $A\subseteq W$ without changing $J(\ind_A)$. By Lemma~\ref{lem:joint} and $|W\cup W'|\ge(|W|+|W'|)/2$,
-\begin{equation}
- \mathcal L(g)\le 8(Z_G+Z_H+Z_G Z_H).
- \label{sm:bool}
-\end{equation}
-For $Z_G$, every component of $W\in\mathcal F_G$ has size $s\ge R$, and there are at most $8^{2s}$ 8-connected sets of size $s$ containing a given vertex, so
-\begin{equation}
- Z_G\le\exp\!\left(N^2\sum_{s\ge R}(64z_0)^s\right)-1 .
- \label{sm:large}
-\end{equation}
-When $2N^2 2^{-R}\le 1$ (for large $d$ with $64z_0\le 1/2$), this gives $Z_G\le C N^2 2^{-R}$; otherwise $|c_{ij}|\le 1$ already implies Eq.~\eqref{sm:pair}. For $Z_H$, say a component of size $s$ \emph{covers} $p\in\Pcal$ if it lies within distance $s$ of $p$. Every component of $W\in\mathcal F_H$ must cover at least one $p$, and every $p\in\Pcal$ must be covered. Since a size-$s$ component spans at most $s$ rows and $\Pcal$ has at most one block per row, it covers at most $3s$ points of $\Pcal$, forcing $|W|\ge m/3$. Assigning each component to the first point it covers gives at most $(2s+1)^2 8^{2s}$ choices per point, so
-\begin{equation}
- Z_H\le z_0^{m/6}\exp\!\left[m\sum_{s\ge1}(2s+1)^2\,64^s z_0^{s/2}\right]
- \le e^{-cm}
- \label{sm:small}
-\end{equation}
-for sufficiently large $d$. Substituting Eqs.~\eqref{sm:large} and~\eqref{sm:small} into Eq.~\eqref{sm:bool} and Eq.~\eqref{sm:det} proves Proposition~\ref{prop:holes}.
-\end{demonstration}
+\noindent\textit{Proof of Eq.~\eqref{sm:eq:hole}.}
+We may take $R,m\geq1$ by the trivial covariance bound. Put $G=\ind_{G_R}$ and $H=\prod_{p\in\mathcal P}\ind_{H_p}$. Lemmas~\ref{sm:exchange} and \ref{sm:planar} give $D=D[G+H-GH]$. The Walsh summands have signs, so we implement this union by inclusion--exclusion. For either Boolean function $J$ write
+\[
+ J(B)=\sum_W a_W\prod_{v\in W}B_v,\qquad
+ a_W=\sum_{A\subseteq W}(-1)^{|W|-|A|}J(\ind_A).
+\]
+Then $|a_W|\leq2^{|W|}$ and $a_W=0$ if a nonempty component of $W$ can be removed from every $A\subseteq W$ without affecting $J(\ind_A)$. Let $z_0=\sqrt{2q_0}$ and $Z_J=\sum_{W:a_W\ne0} z_0^{|W|}$. By Lemma~\ref{sm:defect} and $|W\cup W'|\geq(|W|+|W'|)/2$,
+\[
+ \mathcal L(G+H-GH)\leq8(Z_G+Z_H+Z_G Z_H).
+\]
+For $G$, each contributing component has size $s\geq R$. There are at most $8^{2s}$ 8-connected sets of size $s$ containing a specified vertex, by traversing a spanning tree. Summing over collections of components gives
+\[
+ Z_G\leq\exp\left[N^2\sum_{s\geq R}(64z_0)^s\right]-1 .
+\]
+For $64z_0\leq1/2$ and $2N^2 2^{-R}\leq1$ this is at most $CN^2 2^{-R}$. Otherwise the trivial covariance bound suffices for large $d$.
 
-\section{From Unread Blocks to Isolated Missing Sites and Proof of Theorem~1}\label{sec:single}
+For $H$, a component of size $s$ covers $p$ when it lies within distance $s$ of $p$. Every contributing component must cover at least one $p$, and every $p$ must be covered. A component spans at most $s$ rows and therefore covers at most $3s$ unread blocks. Hence $|W|\geq m/3$. Assign each component to the first block it covers in a fixed order. There are at most $(2s+1)^2 64^s$ choices per assigned block. Using half the weight to impose the size bound gives
+\[
+ Z_H\leq z_0^{m/6}\exp\left[m\sum_{s\geq1}(2s+1)^2 64^s z_0^{s/2}\right]\leq e^{-cm}
+\]
+for sufficiently large $d$. Combining these estimates with Eq.~\eqref{sm:eq:det} proves Eq.~\eqref{sm:eq:hole}.\hfill$\square$
 
-\subsection{Signed residual table and full-block erasure bound}
-For $\e=n^{-a}$ with fixed $a>0$ and $\gamma=K_d\log(n/\e)/n$, the expected number of erased sites is $\E_S|S|=n\gamma=K_d(1+a)\log n$. A union bound gives probability at most $n\gamma^2=o(1)$ that any block containing at least two sites is fully erased. To bridge the gap between Proposition~\ref{prop:holes} (which requires whole unread blocks) and the isolated single-site erasures that actually occur, fix a retained target $i$ and its window $B=B_i$, and let $Y$ denote all sites in rows preceding $B$ (setting $a(b)=0$ on zero-probability windows). Using the signed residual table $h(b,y)$ of Eq.~\eqref{main:eq:residual} and summing out any erased subset $E\subseteq Y$ via $T_E$ gives
+\SMsection{Comparison with single-qubit losses}{sm:losses}
+There is an apparent mismatch between this argument and the noise strength in Theorem~\ref{sm:thm:retained}. If every block contains at least $b\ge2$ sites, the probability that even one block is entirely lost is at most $n\gamma^b$. At $\gamma=K_d\log(n/\e)/n$ with inverse-polynomial $\e$, this probability tends to zero. The last step of the sampler must therefore work even when the block estimate cannot exploit a single fully erased block.
+
+To make use of isolated losses, we return to the prediction error \emph{before} bounding it by a sum of absolute covariances. Fix the retained window $B=B_i$ and let $Y$ consist of all sites in rows preceding the window, including those subsequently erased. Write $a(b)=\E[X_i|X_B=b]$ and introduce the signed table
+\begin{equation}
+ h(b,y)=\sum_{s=\pm1}(s-a(b))\,p_U(s,b,y).
+ \label{sm:eq:residual}
+\end{equation}
+Each entry is the change in the predicted spin upon learning $y$, weighted by the probability of $(b,y)$. Losing one bit identifies pairs of records differing only in that bit. Their contributions add with their signs before we take the absolute value. Thus, if $T_E$ sums over the coordinates in $E\subseteq Y$, the prediction error after losing $E$ is exactly $\|T_Eh\|_1$. Further losses in $Y$ can only decrease this norm for fixed $B$.
+
+When $E$ contains $s$ whole blocks in distinct block rows, the covariance bound already gives
+\begin{equation}
+ \E_U\|T_E h\|_1
+ \le B_d n^2\big(e^{-\lambda_d w}+e^{-\beta s}\big).
+ \label{sm:eq:whole}
+\end{equation}
+We now compare the cancellation obtained by summing over a block $V\subseteq Y$ with that obtained by summing over one uniformly chosen site $J\in V$. This comparison uses the randomness of the measurement axes. Independent single-qubit Haar rotations immediately before measurement on $V$ can be absorbed into the last gates touching those sites without changing the circuit distribution. They leave $a(b)$ invariant because $V$ is traced out in this prediction. In contrast, each entry of $h$ depends affinely on each local Bloch vector when the others are held fixed. The single-site estimate needed for the comparison is
 \begin{align}
- (T_E h)(b,y')&=p_U(b,y')
-  \left[\E_p(X_i\mid X_B=b,X_{Y\setminus E}=y')-a(b)\right],\\
- \norm{T_E h}_1&=\E_p\left|\E_p[X_i\mid X_B,X_{Y\setminus E}]-a(X_B)\right|.
- \label{sm:residual}
+ \E_{U,J}\|T_{\{J\}}h\|_1
+ &\le (1-\eta)\E_U\|h\|_1\nonumber\\
+ &\quad+(\eta/r)\E_U\|T_Vh\|_1 .
+ \label{sm:eq:single}
 \end{align}
-Crucially, keeping the predictor $a(X_B)$ fixed makes $T_E$ linear and monotone: $\norm{T_{E'}h}_1\le\norm{T_Eh}_1$ whenever $E\subseteq E'\subseteq Y$. Moreover, if $E$ contains $s$ full blocks in distinct block rows, revealing $Y\setminus E$ one bit at a time at physical row distance $\ge w+1$ ($R\ge w/(40dK)-1$) and summing Eq.~\eqref{sm:pair} over at most $n$ sites yields
+Here $e^{-\beta}<r<1$ and $\eta>0$ depends only on $r$ and the largest block size. If summing over the whole block leaves a fraction $\alpha<r$ of the mean norm, losing one random site reduces the mean norm by at least a fraction $\eta(1-\alpha/r)$. Crucially, the inequality continues to hold after summing over any set of sites in $Y$ outside $V$.
+
+\noindent\textit{Proof of the single-qubit comparison.}
+Fix a nonempty block $V\subseteq Y$ of size $\ell$ and a set $E\subseteq Y\setminus V$ of qubits already summed out. We identify $V$ with $[\ell]=\{1,\ldots,\ell\}$. Fix the circuit before the additional rotations on $V$ and fix the exterior spin outcomes $z=(b,y_{Y\setminus(E\cup V)})$ in the table $T_Eh$. We take $a(b)=0$ if $p_U(b)=0$. All sums below use the joint probabilities in Eq.~\eqref{sm:eq:residual}, so no further weighting by the probability of $z$ is needed.
+
+\textit{Averaging over measurement axes.}
+Let $\nu$ be the rotation-invariant probability measure on the unit sphere $S^2\subset\mathbb R^3$, with $\mathrm d\nu(v)=\mathrm d\Omega(v)/(4\pi)$ for surface area element $\mathrm d\Omega$. The independent axes $v=(v_1,\ldots,v_\ell)$ have law $\mu_\ell=\nu^{\otimes\ell}$ on $\mathcal V_\ell=(S^2)^\ell$. For spin outcomes $s\in\{-1,+1\}^\ell$, the local effects are $(\I+s_jv_j\cdot\boldsymbol{\sigma})/2$, where $\boldsymbol{\sigma}$ is the vector of Pauli matrices. Write $h_v$ for the table with these measurement axes. The Born rule gives
+\[
+ (T_Eh_v)(z,s)=f(s_1v_1,\ldots,s_\ell v_\ell),
+ \qquad f(v)=(T_Eh_v)(z,+1,\ldots,+1).
+\]
+The function $f$ depends on the fixed circuit, $E$ and $z$. It is real and affine in each $v_j$ separately because $a(b)$ is independent of all axes in $V$.
+
+For $j\in[\ell]$, write $v^{j\gets u}$ for $v$ with $v_j$ replaced by $u$. Define the partial average
 \begin{equation}
- \E_U\norm{T_Eh}_1\le B_d n^2(e^{-\lambda_d w}+e^{-\beta s}),
- \label{sm:whole}
+ (P_j f)(v)=\int_{S^2} f(v^{j\gets u})\,\mathrm d\nu(u)
+ =\frac{f(v)+f(v^{j\gets -v_j})}{2}.
+ \label{sm:axis-average}
 \end{equation}
-for constants $B_d,\lambda_d,\beta>0$ (which also holds for $E=\varnothing$ whenever $s$ complete block rows lie strictly after the target row).
+The integral defines $P_j$ on all integrable functions. The second equality holds for separately affine $f$ because both averages preserve the constant term and annihilate the linear term in $v_j$. For $R\subseteq V$, let $P_R=\prod_{j\in R}P_j$ with $P_\varnothing$ the identity. The factors commute by Fubini's theorem.
 
-\subsection{Single-site comparison via random measurement axes}
-How can erasing a \emph{single} site in an intact block $V\subseteq Y$ mimic erasing the whole block? Insert independent single-qubit Haar rotations on $V$ immediately before measurement. For $d\ge4$ and $L\ge2$, every wire is touched by a two-qubit gate, so these rotations are absorbed into the final Haar gates and preserve the circuit distribution, while $a(b)$ traces out $V$ and remains invariant. Conditional on any fixed exterior record, each outcome $y_x$ on $V$ corresponds to the POVM element $(\I+y_x u_x\cdot\bm{\sigma})/2$ along an independent uniform Bloch vector $u_x\in S^2$, making $(T_E h)(b,y_{\rm ext},y_V)=2^{-\ell}g((y_x u_x)_{x\in V})$ separately affine in each coordinate $v_x\in S^2$ (where $\ell=|V|\le M_d$).
-
-Physically, if summing over the entire block $V$ yields strong cancellation ($|\E g|\ll \norm{g}_{L^1}$), then $g$ must change sign frequently across $(S^2)^\ell$, so averaging over just \emph{one} randomly chosen coordinate $J\in V$ (denoted $D_j$) must already reduce its $L^1$ norm by a constant fraction.
-
-\begin{lemma}[Averaging one coordinate]\label{lem:sphere}
-Equip $(S^2)^\ell$ with the product uniform probability measure. For any integer $M\ge1$ and $0<r<1$, there exists $\eta>0$ such that for all $1\le\ell\le M$ and all separately affine real functions $g$,
+\textit{From outcome sums to integrals.}
+For fixed remaining signs $s_{V\setminus R}$, summing over the $2^{|R|}$ lost outcomes gives $2^{|R|}(P_Rf)(s_1v_1,\ldots,s_\ell v_\ell)$ by Eq.~\eqref{sm:axis-average}. The choice of signs on $R$ is now immaterial. Each of the $2^{\ell-|R|}$ remaining sign patterns has the same integral by antipodal invariance of $\nu$. Consequently
 \begin{equation}
- \frac1\ell\sum_{j=1}^{\ell}\norm{D_jg}_{L^1}
- \le(1-\eta)\norm{g}_{L^1}+\frac{\eta}{r}\abs{\E g}.
- \label{sm:sphere}
+ \int_{\mathcal V_\ell}
+ \sum_{s_{V\setminus R}}\left|\sum_{s_R}(T_Eh_v)(z,s)\right|
+ \,\mathrm d\mu_\ell(v)
+ =2^\ell\int_{\mathcal V_\ell}|(P_Rf)(v)|\,\mathrm d\mu_\ell(v).
+ \label{sm:loss-integral}
 \end{equation}
-Every smaller positive $\eta$ also satisfies Eq.~\eqref{sm:sphere}.
-\end{lemma}
+After division by $2^\ell$, the respective contributions for no additional loss, one uniformly random loss, and loss of the entire block are therefore
+\begin{align}
+ A(f)&=\int_{\mathcal V_\ell}|f(v)|\,\mathrm d\mu_\ell(v),\nonumber\\
+ B(f)&=\frac{1}{\ell}\sum_{j=1}^{\ell}
+       \int_{\mathcal V_\ell}|(P_jf)(v)|\,\mathrm d\mu_\ell(v),\nonumber\\
+ D(f)&=\left|\int_{\mathcal V_\ell}f(v)\,\mathrm d\mu_\ell(v)\right|.
+ \label{sm:loss-functionals}
+\end{align}
+In the last line $P_Vf$ is constant. In particular, the absolute value is taken \emph{after} averaging the axes of the lost qubits.
+
+\textit{Equality case.}
+The triangle inequality gives $D(f)\leq B(f)\leq A(f)$. Suppose $B(f)=A(f)$. For each $j$ the nonnegative function $P_j|f|-|P_jf|$ then integrates to zero. Thus for almost every choice of the other axes the function $u\mapsto f(v^{j\gets u})$ is either nonnegative almost everywhere or nonpositive almost everywhere on $S^2$.
+
+To show that the sign is common to all coordinates, assume $f$ is not identically zero. Its zero set has $\mu_\ell$-measure zero. Indeed, for $\ell=1$ a nonzero affine function vanishes at most on the intersection of a plane with the sphere. For the induction step write $f(v)=a(v_{<\ell})+b(v_{<\ell})\cdot v_\ell$, where $v_{<\ell}=(v_1,\ldots,v_{\ell-1})$. At least one of the four scalar coefficients is not identically zero and is separately affine. By induction this coefficient is nonzero almost everywhere, so the one-coordinate result and Fubini's theorem give the claim.
+
+Now draw $v,v'$ independently from $\mu_\ell$ and replace the coordinates of $v$ by those of $v'$ one at a time. Each intermediate tuple has law $\mu_\ell$, so almost surely none of the $\ell+1$ values of $f$ vanishes. At each step the two values have the same sign by the equality case above. Hence independent draws cannot give opposite signs with positive probability. This proves $D(f)=A(f)$, also trivially true for $f=0$.
+
+\textit{Uniform comparison.}
+The real functions affine in each axis separately form a finite-dimensional space spanned by products of the coordinate functions and constants, with at most one coordinate function per axis. On this space $A$ is a norm and $B,D$ are continuous. For fixed $0<r<1$, compactness and the equality case imply
+\[
+ \eta_\ell=1-\max\{B(f): A(f)=1,\ D(f)\leq r\}>0 .
+\]
+Take $\eta$ to be the minimum of these gaps over the finitely many possible block sizes at fixed depth. If $D(f)\leq rA(f)$, homogeneity gives $B(f)\leq(1-\eta)A(f)$. Otherwise $B(f)\leq A(f)$. In both cases
+\[
+ B(f)\leq(1-\eta)A(f)+\frac{\eta}{r}D(f).
+\]
+Multiplying by $2^\ell$, summing over $z$ in Eq.~\eqref{sm:loss-integral} and averaging over the circuit gives, for $J$ uniform in $V$ and independent of $U$,
+\begin{equation}
+ \E_{U,J}\|T_{E\cup\{J\}}h\|_1
+ \leq(1-\eta)\E_U\|T_Eh\|_1
+       +\frac{\eta}{r}\E_U\|T_{E\cup V}h\|_1 .
+ \label{sm:prior-loss}
+\end{equation}
+Here Haar invariance absorbs the additional rotations. Taking $E=\varnothing$ recovers Eq.~\eqref{sm:eq:single}.
+
+We can thus apply Eq.~\eqref{sm:prior-loss} successively in $m$ blocks in distinct block rows. Bounding the resulting terms by Eq.~\eqref{sm:eq:whole} gives two contributions, up to the common factor $B_dn^2$,
+\begin{equation}
+ e^{-\lambda_dw}(1-\eta+\eta/r)^m,\quad
+ (1-\eta+\eta e^{-\beta}/r)^m .
+ \label{sm:eq:two}
+\end{equation}
+The second decays exponentially in $m$ because $r>e^{-\beta}$. The first grows with $m$ at fixed $w$. Restricting $m$ to at most $w$ and taking $\eta$ sufficiently small preserves exponential decay in $w$.
+
+It remains to count the losses available for this comparison. For a target in the lower half of the lattice, $\Omega(N)$ complete block rows precede the window. Choose one representative uniformly and independently in each block. A block row contains an erased representative with probability $1-(1-\gamma)^N$. In each such row use the first erased representative in a fixed block order, stopping after $w$ successful rows. Selection depends only on the erasure flags, so the position within each selected block remains uniform. The other losses in $Y$ can only improve the bound.
+
+Let $H$ count the successful rows among $k=\Omega(N)$ eligible rows and put $p=1-(1-\gamma)^N$. Then $H$ is binomial with parameters $k,p$. For the second base $a=1-\eta+\eta e^{-\beta}/r<1$ in Eq.~\eqref{sm:eq:two},
+\[
+ \E a^{\min(w,H)}\le a^w+(1-p+pa)^k
+ \le a^w+\exp[-(1-a)kp].
+\]
+Since $p\ge 1-e^{-\gamma N}$ and $N=\Theta_d(\sqrt n)$, we have $kp=\Omega_d(\min(\sqrt n,n\gamma))$. As $w\le L/4$, this gives exponential decay in $\min(w,n\gamma)$. Combining the two halves of the lattice and summing over the sampling steps gives Eq.~\eqref{sm:eq:main}.
+
+\SMsection{General readout channels}{sm:channels}
+\begin{theorem}[General final-layer noise]\label{sm:thm:channel}
+Let $\Ncal$ be a known single-qubit channel independent of $U$. Let $\lambda_+\ge\lambda_-$ be the eigenvalues of $M_0=\Ncal^\dagger(\proj{0})$. Set
+\begin{equation}
+ \gamma_{\rm eff}=1-(\lambda_+-\lambda_-).
+ \label{sm:eq:eff}
+\end{equation}
+The conclusions for the output distribution in Theorem~\ref{sm:thm:retained} hold with $\gamma_{\rm eff}$ in place of $\gamma$. Every fixed nonunital single-qubit channel has $\gamma_{\rm eff}>0$.
+\end{theorem}
+
 \begin{demonstration}
-If $|\E g|\ge r\norm{g}_{L^1}$, contraction of $D_j$ suffices. Otherwise normalize $\norm{g}_{L^1}=1$. On one sphere, $\E|a+b\cdot v|\ge |a|$ by Jensen's inequality and $\E|a+b\cdot v|\ge |b|/2$ by symmetry and the uniformity of $b\cdot v$ on $[-|b|,|b|]$; hence $\sup|a+b\cdot v|\le |a|+|b|\le 3\E|a+b\cdot v|$; iterating over $\ell$ coordinates gives $\norm{g}_\infty\le 3^\ell$. Since $\E g_+,\E g_-\ge (1-r)/2$, both signs occur with probability at least $p_\ell=(1-r)/(2\cdot 3^\ell)$.
-
-Next, starting from any point with $|g|\ge1$ and resampling coordinates one by one, reaching $|a+b\cdot v|<\delta u$ from $|a+b\cdot v_0|=u$ ($0<\delta\le1/2$) requires $2|b|\ge(1-\delta)u$, which happens with probability $\le\delta u/|b|\le 4\delta$. A union bound over $\ell$ steps gives $\Pr(|g|<\delta^\ell)\le 4\ell\delta$. Resampling all coordinates of a uniform point in sequence flips the sign of $g$ with probability $\ge 2p_\ell(1-p_\ell)\ge p_\ell$, so a random step $j$ flips sign with probability $\ge p_\ell/\ell$. Choosing $\delta=p_\ell/(16\ell^2)$ and $t=\delta^\ell$ leaves probability $\ge p_\ell/(2\ell)$ of opposite signs both having magnitude $\ge t$. At such a step, $\E_j|g|-|\E_j g|=2\min(\E_j g_+,\E_j g_-)\ge 2t p_+p_-$, yielding an average norm loss of at least $tp_\ell/(2\ell)$, so any $\eta\le \min_{1\le\ell\le M} \frac{p_\ell}{2\ell}\left(\frac{p_\ell}{16\ell^2}\right)^\ell$ works.
-\end{demonstration}
-
-Applying Lemma~\ref{lem:sphere} to $g((y_x u_x)_{x\in V})$, summing over exterior records, and averaging over $U$ and a uniform site $J\in V$ gives
-\begin{equation}
- \E_{U,J}\norm{T_{E\cup\{J\}}h}_1
- \le(1-\eta)\E_U\norm{T_Eh}_1+
-       (\eta/r)\E_U\norm{T_{E\cup V}h}_1
- \label{sm:delete}
-\end{equation}
-for any $E\subseteq Y\setminus V$. Iterating Eq.~\eqref{sm:delete} over $m$ blocks $V_1,\ldots,V_m\subseteq Y$ in distinct block rows with independent uniform representatives $J=\{J_1,\ldots,J_m\}$ and substituting Eq.~\eqref{sm:whole} for each resulting subset of full blocks gives
-\begin{equation}
- \E_{U,J}\norm{T_Jh}_1
- \le B_d n^2\left[e^{-\lambda_d w}(1-\eta+\eta/r)^m
-              +(1-\eta+\eta e^{-\beta}/r)^m\right].
- \label{sm:iterate}
-\end{equation}
-Fixing $r=(1+e^{-\beta})/2$ makes the second base strictly less than $1$. Decreasing $\eta$ until $\log(1-\eta+\eta/r)\le \lambda_d/2$ and capping $m\le w$ keeps the first term exponentially small in $w$, yielding
-\begin{equation}
- \E_{U,J}\norm{T_J h}_1\le B_dn^2\big(e^{-\lambda_d w/2}+e^{-\kappa_d m}\big)
- \label{sm:randomsites}
-\end{equation}
-for a depth-dependent constant $\kappa_d>0$.
-
-\subsection{Mask averaging, complexity, and proof of Theorem~\ref{main:thm:retained}}\label{sub:finish}
-\begin{demonstration}[Proof of Theorem~\ref{main:thm:retained}]
-Condition on target $i$ being retained and on the mask inside $B_i$ (the $\gamma=1$ and bounded-$N$ cases are immediate). If $i$ lies in the upper half of the grid, at least $cN$ complete block rows lie strictly in the future, so Eq.~\eqref{sm:whole} with $E=\varnothing$ already bounds the mean prediction error by $C_d n^2 e^{-c_d w}$ (since $N=\Theta_d(L)$ and $w\le L/4$).
-
-If $i$ lies in the lower half, choose $h_0\ge cN$ complete block rows in the top $\lfloor L/4\rfloor$ rows (inside $Y$). Before inspecting the mask $S$, pick one independent uniform representative in each of their $Nh_0$ blocks; a block succeeds if its representative is erased. Keeping the leftmost successful block in each successful row (up to $w$ rows) gives a subset $J\subseteq S\cap Y$ of uniform independent representatives, whose number $m=\min(m_0,w)$ satisfies
+The eigenvalue gap $\lambda_+-\lambda_-$ is the largest possible difference in the probability of reporting zero for two input states. Its complement has a direct operational interpretation. It is the largest weight with which the outcome can be drawn independently of the input, also known as the noise content of the positive operator-valued measure~\cite{Filippov}. Indeed, the largest multiples of the identity that can be subtracted from $M_0$ and $M_1=\I-M_0$ while preserving positivity are $\lambda_-\I$ and $(1-\lambda_+)\I$. In the eigenbasis $\{\ket{v_0},\ket{v_1}\}$ of $M_0$, ordered by decreasing eigenvalue, this gives
 \begin{align}
- \E e^{-\kappa_d m}
- &\le e^{-\kappa_d w}
-     +\left[1-(1-e^{-\kappa_d})(1-(1-\gamma)^N)\right]^{h_0}\nonumber\\
- &\le e^{-\kappa_d w}+\exp[-c_d\min(N,N^2\gamma)]
- \le C_d\big(e^{-c_dw}+e^{-c_dn\gamma}\big).
- \label{sm:binomial}
+ M_0&=(1-\gamma_{\rm eff})\proj{v_0}+\gamma_{\rm eff}q\I,\nonumber\\
+ M_1&=(1-\gamma_{\rm eff})\proj{v_1}+\gamma_{\rm eff}(1-q)\I ,
+ \label{sm:eq:effects}
 \end{align}
-Combining Eq.~\eqref{sm:binomial} with Eq.~\eqref{sm:randomsites}, monotonicity $\Delta_i=\norm{T_{S\cap Y}h}_1\le\norm{T_J h}_1$, and Eq.~\eqref{sm:hybrid} proves the retained-site bound Eq.~\eqref{main:eq:main}. Appending independent fair bits on $S$ is a classical stochastic map that preserves TV distance; convexity over $S$ gives the same bound for $\Dcal_\gamma^{\otimes n}$. (As an immediate consequence, martingale orthogonality of the increments~\eqref{main:eq:increment} also yields the conditional second-moment bound $\sum_{j\in C_i}\E_p c_{ij}(F_j)^2\le 2\Delta_i$.)
+where $q=\lambda_-/\gamma_{\rm eff}$ for $\gamma_{\rm eff}>0$ and is arbitrary otherwise. Expanding the tensor product of the effects gives a random set of sites measured in this eigenbasis. At each remaining site a coin returns zero with probability $q$. The decomposition holds for an arbitrary entangled input.
 
-\textit{Contraction cost and finite precision.}
-To compute the joint marginal on $B_i\cup\{i\}$, we trace out all other outputs, including the older retained history $C_i$. Only gates in the backward light cone of $B_i\cup\{i\}$ can contribute. For every erasure pattern, this cone lies within a strip of at most $w+1+2d$ rows. Sweeping column by column cuts $O(d(w+d))$ indices of constant dimension, giving arithmetic cost $\poly(n)2^{O(d(w+d))}$ (Eq.~\eqref{main:eq:time}). Choose $K_d$ so that $2C_d n^3(n/\e)^{-c_d K_d}\le \e/2$ for $n\ge 2$ and $0<\e<1$. Set $w_*=\lceil K_d\log(n/\e)\rceil$. If $w_*\le L/4$, use $w=w_*$ and apply Eq.~\eqref{main:eq:main} at the rate in Eq.~\eqref{main:eq:scale}. Otherwise use the full history, which has zero truncation error and $L<4w_*$. Both choices give runtime $\poly_d(n,1/\e)$.
+The basis rotations can be absorbed into the final Haar gate acting on each site. For each fixed set of losses, appending independent bits with the same bias to the exact and approximate samples preserves their total variation distance. Averaging over the losses can only reduce it. This is where the placement of the average in Eq.~\eqref{sm:eq:main} becomes essential. Errors that cancel upon mixing over fair replacements need not cancel when all replacements are zeros, as in amplitude damping. Theorem~\ref{sm:thm:retained} controls the error before any such cancellation.
 
-To account for finite precision (including small conditional denominators), approximate each joint probability $p(b,\pm)$ to additive error $\xi=\e 2^{-n}/(32n)$, clip negative entries to zero to form $v$, and normalize to $\widehat p(\cdot\mid b)$, using a fair bit if both entries vanish. By the triangle inequality, $p(b)\TV(p(\cdot\mid b),\widehat p(\cdot\mid b))\le \norm{p(b,\cdot)-v}_1\le 2\xi$; summing over $\le 2^n$ possible window strings and $n$ steps contributes at most $\e/16$ to the hybrid TV error. Rounding local gate entries to $O(nd+\log(1/\xi))$ fractional bits on dyadic rationals and sampling each Bernoulli draw within $\e/(16n)$ adds at most $3\e/16$ in TV, leaving room for the readout approximation in Sec.~\ref{sec:channels}.
+If $\gamma_{\rm eff}=0$, the eigenvalues of $M_0$ must be one and zero. The channel then maps the orthogonal input states $\proj{v_0}$ and $\proj{v_1}$ to $\proj{0}$ and $\proj{1}$, respectively. Adding these relations gives $\Ncal(\I)=\I$. Every fixed nonunital qubit channel therefore has a positive replacement probability and eventually meets the sufficient rate in Eq.~\eqref{sm:eq:scale}. Section~\ref{sm:observables} gives a basis-independent lower bound and examples.
 \end{demonstration}
 
-\section{Extension to General and Nonunital Channels (Proof of Theorem~\ref{main:thm:channel})}\label{sec:channels}
+\SMsection{Consequences for marginal distributions and ideal sampling}{sm:marginals}
+To see how weakly the readout affects any prescribed part of the lattice, couple the ideal and depolarized samples by using the same ideal bit string before replacement. On a set $A$ the two strings agree whenever $S\cap A$ is empty. Hence, for \emph{every} circuit,
+\[
+ \TV\big(p_{U,A},(P_{U,\Dcal_\gamma})_A\big)
+ \le 1-(1-\gamma)^{|A|}\le |A|\gamma .
+\]
+At the sufficient rate for inverse-polynomial accuracy, even the joint distribution on any specified row changes by at most $\mathcal O(\log n/\sqrt n)$. The small change in each row marginal alone gives no control over the joint distribution across rows. It is precisely this joint distribution on the retained sites that Theorem~\ref{sm:thm:retained} addresses.
 
-\subsection{POVM noise-content decomposition and proof of Theorem~\ref{main:thm:channel}}
-Physically, any noisy single-qubit readout can be decomposed into an ideal projective measurement in a rotated basis, mixed with a state-independent biased coin flip. Let $M_y=\Ncal^\dagger(\proj{y})$ ($y=0,1$) be the binary POVM effects. Since $0\le M_0\le \I$ and $M_1=\I-M_0$, they are diagonal in a common eigenbasis $\{\ket{v_0},\ket{v_1}\}$ ordered by decreasing eigenvalues $\lambda_+\ge\lambda_-$ of $M_0$:
-\begin{equation}
- M_0=(\lambda_+-\lambda_-)\proj{v_0}+\lambda_-\I,\qquad
- M_1=(\lambda_+-\lambda_-)\proj{v_1}+(1-\lambda_+)\I .
-\end{equation}
-By positivity, any convex decomposition $M_y=tq_y\I+(1-t)R_y$ with a POVM $\{R_y\}$ and probability law $\{q_y\}$ satisfies $tq_y\le\lambda_{\min}(M_y)$, so the maximum possible weight of the input-independent term—the \emph{noise content}~\cite{Filippov}—is $\gamma_{\rm eff}=\lambda_-+(1-\lambda_+)=1-(\lambda_+-\lambda_-)$. Equation~\eqref{main:eq:effects} attains this weight with $q=\lambda_-/\gamma_{\rm eff}$ when $\gamma_{\rm eff}>0$. When $\gamma_{\rm eff}=0$, $S$ is empty almost surely and $q$ can be chosen arbitrarily in $[0,1]$.
+How far could one lower the loss rate? For the retained outcomes, there is a direct connection to the unresolved complexity of ideal sampling. Let $\delta$ denote the left-hand side of Eq.~\eqref{sm:eq:main}. Keeping just the contribution from the event $S=\varnothing$ gives
+\[
+ (1-\gamma)^n\,\E_U\TV(p_U,q_{U,[n],w})\le\delta .
+\]
+If $n\gamma=o(\log n)$, the probability of losing no outcomes is $(1-\gamma)^n=n^{-o(1)}$. A polynomial-time sampler achieving $\delta\le n^{-a}$ for any fixed $a>0$ in this regime would therefore sample the ideal circuit with mean error at most $n^{-a+o(1)}$ simply by taking the empty loss set.
 
-Let $V\ket{v_j}=\ket{j}$ and $U'=V^{\otimes n}U$. Expanding the tensor product of the $n$ qubit effects yields the exact output-distribution identity
+\SMsection{Global observables in a product basis}{sm:observables}
+We prove Corollary~\paperref{cor:diagonal}{3} and give the corresponding condition for general local channels. Fix a product unitary $V=\bigotimes_{i=1}^n V_i$ independently of $U$. For an efficiently computable real function $f:\{0,1\}^n\to[-1,1]$, set
 \begin{equation}
- P_{U,\Ncal}(x)
- =\sum_{S\subseteq[n]} \gamma_{\rm eff}^{|S|}(1-\gamma_{\rm eff})^{n-|S|}
-       p_{U',T}(x_T)\prod_{j\in S}q^{1-x_j}(1-q)^{x_j}.
- \label{sm:fill}
+ O_f=V^\dagger\left(\sum_x f(x)\proj{x}\right)V,\qquad
+ \rho_U=U\proj{0^n}U^\dagger,\qquad
+ \mu_U=\Tr\left[O_f\left(\bigotimes_i\Ncal_i\right)(\rho_U)\right].
+ \label{sm:observable}
 \end{equation}
-\begin{demonstration}[Proof of Theorem~\ref{main:thm:channel}]
-Each local unitary $V$ is absorbed into the final Haar gate on its wire, preserving the circuit law. Replacing $p_{U',T}$ in Eq.~\eqref{sm:fill} by $q_{U',T,w}$ defines the classical sampler $Q_U$. Notice why the order of averaging is crucial: for amplitude damping ($q=1$), every erased bit is filled with $0$, so mixing over a symmetric fill before bounding the retained marginal would lose information and fail on an input $\ket{1}$. Because Theorem~\ref{main:thm:retained} bounds the error on the retained marginal $T$ \emph{prior} to filling, convexity over $S$ and Haar invariance give
-\begin{equation}
- \E_U\TV(P_{U,\Ncal},Q_U)
- \le \E_{U',S}\TV(p_{U',T},q_{U',T,w})
- \le C_d n^3(e^{-c_dw}+e^{-c_dn\gamma_{\rm eff}}).
-\end{equation}
-If $\gamma_{\rm eff}=0$, then $\lambda_+=1$ and $\lambda_-=0$, forcing $\Ncal(\proj{v_0})=\proj{0}$ and $\Ncal(\proj{v_1})=\proj{1}$, so $\Ncal(\I)=\I$; hence every fixed nonunital channel satisfies $\gamma_{\rm eff}>0$.
+The channels and measurement bases are known and independent of $U$. They may differ across qubits. We assume polynomial-time access to the gates, local effects and function values to the requested precision. The observable is measured on the quantum state \emph{after} the channels. In general, computational-basis samples already obtained from the device cannot be rotated to another basis by classical postprocessing.
 
-For finite-precision channels, fix $0<\nu\le\e/(16n)$ and approximate $M_0$ by a Hermitian dyadic matrix within operator norm $\nu/2$. By Weyl's inequality, clipping the eigenvalues to $[0,1]$ moves this matrix by at most another $\nu/2$. Thus the output TV error is at most $n\nu\le\e/16$ and the change in $\gamma_{\rm eff}$ is at most $2\nu$, absorbed by doubling the constant in Eq.~\eqref{main:eq:scale}. Sampling the three scalar weights $\lambda_+-\lambda_-$, $\lambda_-$, and $1-\lambda_+$ directly avoids dividing by a small $\gamma_{\rm eff}$.
+\begin{proposition}[Product-basis sampling and estimation]\label{sm:obsprop}
+For each qubit define
+\begin{equation}
+ M_{i,0}=\Ncal_i^\dagger(V_i^\dagger\proj{0}V_i),\qquad
+ \gamma_i=1-\big[\lambda_{\max}(M_{i,0})-\lambda_{\min}(M_{i,0})\big],
+ \qquad \gamma_{\min}=\min_i\gamma_i .
+ \label{sm:minrate}
+\end{equation}
+For the ensemble in Theorem~\ref{sm:thm:retained}, if $\gamma_{\min}\geq K_d\log(n/\e)/n$, the product-basis outcome distribution can be sampled in polynomial time with mean TV error at most $\e$. Moreover, $\mu_U$ can be estimated in time $\poly_d(n,1/\e)$ with $\E_{U,\mathrm{alg}}|\widehat\mu_U-\mu_U|\leq 3\e$.
+\end{proposition}
+\begin{demonstration}
+\textit{A common replacement rate.}
+For each $i$ use Eq.~\eqref{sm:eq:effects} with the effect in Eq.~\eqref{sm:minrate}. Let $W_i$ rotate its eigenbasis, ordered by decreasing eigenvalue, to the computational basis. Write $q_i$ for the replacement distribution, with $q_i(0)=\lambda_{\min}(M_{i,0})/\gamma_i$ when $\gamma_i>0$. Measuring the noisy output is equivalent to measuring $U'=(\bigotimes_i W_i)U$ in the computational basis and applying the independent classical kernels
+\[
+ K_i(x|y)=(1-\gamma_i)\ind_{x=y}+\gamma_i q_i(x).
+\]
+This identity holds for entangled inputs because it holds for each local effect and the joint effect is their tensor product. Left multiplication by the fixed rotations preserves the law of the final Haar gates, up to irrelevant phases.
+
+Set $g=\gamma_{\min}$. For $g<1$, first discard each ideal outcome independently with the common probability $g$. On a discarded qubit draw from $q_i$. For each retained qubit replace its sampled outcome by a draw from $q_i$ with the additional probability
+\[
+ r_i=\frac{\gamma_i-g}{1-g},\qquad g+(1-g)r_i=\gamma_i.
+\]
+This implements exactly $K_i$ on ideal samples. When $g=1$ all outcomes are independent of the circuit. For $g<1$, let $P_U^V$ denote the target law and $Q_U^V$ the law obtained with the sliding-window sampler. Contractivity of TV distance under the common stochastic postprocessing and convexity over $S$ give
+\begin{equation}
+ \E_U\TV(P_U^V,Q_U^V)
+ \leq \E_{U',S}\TV(p_{U',T},q_{U',T,w})\leq\e .
+ \label{sm:obs-tv}
+\end{equation}
+The last inequality follows from Theorem~\ref{sm:thm:retained} at rate $g$, using the full-history cutoff of Sec.~\ref{sm:cost} when needed.
+
+\textit{Finite precision.}
+For a common rate $g$, first draw the independent outcomes of the three-way choice with weights $1-\gamma_i$, $\lambda_{\min}(M_{i,0})$, $1-\lambda_{\max}(M_{i,0})$. In the last two cases mark the qubit as part of the common mask with probability $g/\gamma_i$. Draw the ideal marginal on the complement of that mask, then overwrite all other flagged outputs. Equivalently one can split the two replacement weights into common and extra parts in proportion $g:\gamma_i-g$. At the sufficient noise rate $\gamma_i$ is at least inverse polynomial. The direct implementation thus avoids division by $1-g$. For approximate local effects, clip their spectra to $[0,1]$ after Hermitian approximation within $\nu/2$ in operator norm. The resulting effect differs by at most $\nu$, so the rate changes by at most $2\nu$. Replacing one binary measurement at a time changes the output law by at most $n\nu$ in TV, by conditioning on the other outcomes. Taking $\nu\leq\e/(16n)$ and allocating a constant fraction of the error budget to rounding as in Sec.~\ref{sm:cost} suffices after enlarging $K_d$. The classical sampling and evaluation errors can likewise be made smaller than any fixed fraction of $\e$.
+
+\textit{Estimation.}
+For a fixed circuit, draw $M=\lceil\e^{-2}\rceil$ independent strings from $Q_U^V$ and set $\widehat\mu_U=M^{-1}\sum_{s=1}^M f(x^{(s)})$. Since $\mu_U=\E_{P_U^V}f$ and $|f|\leq1$,
+\begin{align}
+ \big|\E_{Q_U^V} f-\mu_U\big|&\leq2\TV(P_U^V,Q_U^V),\\
+ \E_{\mathrm{alg}}\big|\widehat\mu_U-\E_{Q_U^V}f\big|
+ &\leq\sqrt{\operatorname{Var}_{Q_U^V}(f)/M}\leq\e .
+\end{align}
+Averaging over $U$ and using Eq.~\eqref{sm:obs-tv} proves the claim. A constant rescaling of the target accuracy accommodates rounding of $f$.
 \end{demonstration}
 
-\subsection{Bloch representation and examples}
-Writing a trace-preserving qubit channel in Bloch coordinates as $u\mapsto Au+t$ and setting $a=A^{\mathsf T}e_z$ along the readout axis $e_z$, we have
-\begin{equation}
- M_0=\tfrac12[(1+t_z)\I+a\cdot\bm{\sigma}],\qquad
- \gamma_{\rm eff}=1-\norm{a}_2,\qquad
- \gamma_{\rm eff}q=(\gamma_{\rm eff}+t_z)/2 .
- \label{sm:bloch}
-\end{equation}
-Positivity on opposite unit vectors implies $\norm{Au}_2^2+\norm{t}_2^2\le1$, so $\gamma_{\rm eff}\ge 1-\sqrt{1-\norm{t}_2^2}$. For amplitude damping along $Z$ ($K_0=\proj{0}+\sqrt{1-\gamma}\proj{1}$, $K_1=\sqrt{\gamma}\ket{0}\bra{1}$), $q=1$ and $\gamma_{\rm eff}=\gamma$; generalized amplitude damping with equilibrium population $s$ gives $q=s$ and $\gamma_{\rm eff}=\gamma$. Tilting the damping axis by angle $\theta$ from $Z$ yields
-\begin{equation}
- \gamma_{\rm eff}=1-\sqrt{(1-\gamma)\sin^2\theta+(1-\gamma)^2\cos^2\theta},
- \qquad t_z=\gamma\cos\theta ,
-\end{equation}
-so $\gamma/2\le\gamma_{\rm eff}\le\gamma$ for every axis. For Pauli noise, $\gamma_{\rm eff}=1-|1-2(p_X+p_Y)|$ and $t=0$, whereas pure $Z$-dephasing has $M_0=\proj{0}$ ($\gamma_{\rm eff}=0$) and leaves all computational-basis probabilities unchanged.
+\noindent\textbf{Dependence on the measurement basis.}
+For depolarization, $M_{i,0}=(1-\gamma)V_i^\dagger\proj{0}V_i+\gamma\I/2$. Its eigenvalue gap is $1-\gamma$ for every $V_i$. Thus $\gamma_{\min}=\gamma$. To obtain additive error $\e$ in Corollary~\paperref{cor:diagonal}{3}, apply Proposition~\ref{sm:obsprop} with accuracy $\e/3$. This requires $\gamma\geq K_d\log(3n/\e)/n$ and preserves polynomial running time. Since $\log(3n/\e)\leq 3\log(n/\e)$ for $n\geq 2$ and $0<\e<1$, we take the constant in the informal Theorem~\paperref{thm:main}{1} to be three times the one in Proposition~\ref{sm:obsprop}, so that the same hypothesis suffices for both results. For a general qubit channel with Bloch action $u\mapsto Au+t$, measuring along a unit vector $v$ gives the effect
+\[
+ M_0(v)=\tfrac12[(1+v\cdot t)\I+(A^{\mathsf T}v)\cdot\boldsymbol{\sigma}],
+ \qquad \gamma(v)=1-\|A^{\mathsf T}v\|_2 .
+\]
+Positivity implies $\|t\pm Au\|_2\leq1$ for all unit vectors $u$. Averaging the squared inequalities gives $\|A\|_{\rm op}^2\leq 1-\|t\|_2^2$. For any fixed nonunital channel $t\ne0$, so $\inf_v\gamma(v)\geq1-\sqrt{1-\|t\|_2^2}>0$. For amplitude damping, $A=\operatorname{diag}(\sqrt{1-\gamma},\sqrt{1-\gamma},1-\gamma)$, so the rate in every basis is at least $1-\sqrt{1-\gamma}\geq\gamma/2$. By contrast, pure dephasing in the computational basis leaves that basis's measurement probabilities invariant.
 
-\section{Numerical Methods and Formal Verification Scope}\label{sec:numerics}
-We test our sampler on open $4\times4$ grids with the matching order of Fig.~\ref{main:fig:window} over two cycles (depth $8$), generating Haar gates by $QR$ decomposition of $4\times4$ complex Gaussian matrices (multiplying the diagonal phases of $R$ into $Q$) and propagating the state vector in double precision across $\gamma\in\{0,1/16,1/8,1/4,1/2\}$ and $w\in\{0,1,2\}$.
-
-To evaluate the full mixture over masks without Monte Carlo mask sampling, introduce a ternary symbol $z_i\in\{0,1,*\}$ (with $*$ marking an erased site) and let $B_i(z)$ be the retained sites in the window of $i$. Defining
-\begin{equation}
- K_i(z)=
- \begin{cases}
- p_U(X_i=z_i\mid X_{B_i(z)}=z_{B_i(z)}) & z_i=0,1,\\
- 1 & z_i=* ,
- \end{cases}
- \qquad
- D_{\gamma,q}=
- \begin{pmatrix}
- 1-\gamma&0&\gamma q\\
- 0&1-\gamma&\gamma(1-q)
- \end{pmatrix},
-\end{equation}
-the exact sampler output distribution is
-\begin{equation}
- Q_U(x)=\sum_{z\in\{0,1,*\}^n}\prod_i K_i(z)D_{\gamma,q}(x_i,z_i).
- \label{sm:ternary}
-\end{equation}
-Our implementation (\texttt{verification.py}, NumPy \texttt{default\_rng} seed \texttt{20261215}) contracts row kernels sequentially and sums expired ternary rows into binary outputs, comparing against the independently evaluated noisy target distribution (error bars are sample standard deviation over 24 circuits divided by $\sqrt{24}$). The implementation is cross-checked against brute-force enumeration of all $3^4$ ternary strings on $2\times2$ grids and full-history reconstruction on $3\times3$ grids within $\ell^1$ tolerance $10^{-12}$.
-
-\paragraph{Scope of the accompanying Lean~4 proofs.}
-The Lean~4 development in \texttt{lean/Paper} proves the two-point estimate~\eqref{sm:pair} and the circuit-averaged TV bounds of Theorems~\ref{main:thm:retained} and~\ref{main:thm:channel} for the four-layer cycle in Fig.~\ref{main:fig:window}(a). It constructs the product Haar measure, the row sampler, and the single-site comparison, and represents qubit channels by Kraus operators. The bounds hold above a constant depth threshold for $w\le L/4$, with $L\ge1$ for the retained-site bound and $L\ge2$ for the general-channel bound. The formalization also covers the conditional second-moment bound, the clipping error budget, and the strip height $w+2d+1$. The tensor-network operation count and the bit complexity of implementing the sampler are derived analytically in Sec.~\ref{sec:single}.
+\noindent\textbf{Beyond tensor products.}
+A Hermitian product observable $\bigotimes_i O_i$ with $\|O_i\|_{\rm op}\leq1$ corresponds to the product of its local eigenvalues. For a nonfactorizing example let $n=2m$ and $f(x)=(-1)^{\sum_{j=1}^{m}x_jx_{m+j}}$. This function takes linear time to evaluate. Its matrix of values across the two halves is a Walsh--Hadamard matrix of rank $2^m$. Each product operator contributes a rank-one or zero matrix of diagonal entries in the chosen product basis. Write $N=2^m$ and denote this matrix by $H$. Since $HH^{\mathsf T}=N\I$, all $N$ singular values are $\sqrt N$. Suppose a sum of $r$ product operators approximates $O_f$ to operator-norm error $\eta<1$. Its diagonal entries form a matrix $A$ of rank at most $r$, and each entry of $H-A$ has magnitude at most $\eta$. The best rank-$r$ approximation bound in Frobenius norm therefore gives
+\[
+ N(N-r)\leq \|H-A\|_{\rm F}^2\leq N^2\eta^2.
+\]
+Thus $r\geq (1-\eta^2)2^{n/2}$, even if the individual product terms are not diagonal. This is a statement about representation size, not a lower bound on the complexity of other estimation algorithms.
 
 \bibliography{references}
 \end{document}
