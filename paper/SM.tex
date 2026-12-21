@@ -1,7 +1,7 @@
 % Compile SM.tex separately. The project latexmkrc supplies the main-text labels.
 \documentclass[aps,prl,reprint,onecolumn,superscriptaddress,amsmath,amssymb,longbibliography,nofootinbib,floatfix]{revtex4-2}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern,microtype,bm,booktabs,xcolor}
+\usepackage{lmodern,microtype,bm,booktabs,xcolor,graphicx}
 \definecolor{navy}{HTML}{234B7B}
 \usepackage{xr-hyper}
 \usepackage[colorlinks=true,citecolor=navy,linkcolor=navy,urlcolor=navy,filecolor=navy,
@@ -108,7 +108,7 @@ To relate the global sampling error to local predictions, order the retained sit
 \end{equation}
 where $\Delta_i=\E_p|\E_p[X_i\mid X_{B_i},X_{C_i}]-\E_p[X_i\mid X_{B_i}]|$ measures how much the discarded history $C_i$ shifts our prediction of $X_i$ given the local window $B_i$. This hybrid bound remains valid even when some approximate prefixes have zero probability under $p_{U,T}$, since only true prefixes are averaged at the step where two consecutive hybrids differ.
 
-Physically, we can track the influence of $C_i$ by revealing its bits $j\in C_i$ one at a time in a fixed order. Just before bit $j$ is revealed, let $F$ denote $B_i$ together with all previously revealed older sites. Since any function of a binary variable $X_j\in\{\pm1\}$ is affine in $X_j$, projecting $X_i$ onto $\mathrm{span}\{1,X_j\}$ under the distribution conditioned on $X_F$ gives Eq.~\eqref{main:eq:increment}. Taking the conditional expectation of the absolute shift over $X_j$ cancels the variance factor $1-b^2$, leaving simply the conditional covariance $c_{ij}(F)=\Cov(X_i,X_j\mid X_F)$:
+Physically, we can track the influence of $C_i$ by revealing its bits $j\in C_i$ one at a time in a fixed order. Just before bit $j$ is revealed, let $F$ denote $B_i$ together with all previously revealed older sites. Fix $X_F$ and write $a=\E_p[X_i\mid X_F]$, $b=\E_p[X_j\mid X_F]\in[-1,1]$, and $c_{ij}(F)=\Cov(X_i,X_j\mid X_F)$. Since any function of a binary variable $X_j\in\{\pm1\}$ is affine in $X_j$, we have $\E_p[X_i\mid X_F,X_j]=\alpha+\beta X_j$. Taking $\E_p[\,\cdot\mid X_F]$ gives $\alpha=a-\beta b$, so the prediction shift is $\beta(X_j-b)$. If $|b|=1$, then $X_j$ is conditionally deterministic and both the shift and $c_{ij}(F)$ vanish. For $|b|<1$, multiplying both sides by $(X_j-b)$, applying the tower property, and using $X_j^2=1$ yields $c_{ij}(F)=\beta\,\E_p[(X_j-b)^2\mid X_F]=\beta(1-b^2)$, giving $\beta=c_{ij}(F)/(1-b^2)$ and Eq.~\eqref{main:eq:increment}. Moreover, since $\Pr_p(X_j=\pm1\mid X_F)=(1\pm b)/2$, averaging $|X_j-b|$ over $X_j$ gives $\E_p[|X_j-b|\mid X_F]=\frac{1+b}{2}(1-b)+\frac{1-b}{2}(1+b)=1-b^2$, which cancels the denominator:
 \begin{align}
  \E_p\!\left[\left|\E_p[X_i\mid X_F,X_j]-\E_p[X_i\mid X_F]\right|\mid X_F\right]
  &= |c_{ij}(F)|,\label{sm:increment}\\
@@ -120,7 +120,7 @@ Here $F_j$ denotes the revealed set immediately before $j$ (which may depend on 
 \subsection{Eliminating the conditional denominator}
 Directly bounding $\E_p|c_{ij}(F)|$ is subtle because conditional probabilities divide by $p_U(X_F=z)$, which can be exponentially small when $|F|$ is large. We avoid any lower bound on $p_U(X_F=z)$ by passing to a two-copy determinant over the \emph{uniform} measure on $F$.
 
-Let $\Lambda=F\cup\{i,j\}$, set $f(x)=2^{|\Lambda|}p_{U,\Lambda}(x)$, and use the uniform probability measure for $L^p$ norms of densities. For a fixed conditioning string $z=x_F$, form the $2\times2$ nonnegative matrix $a_{st}=f(s,t,z)/4$ for $s,t\in\{\pm1\}$, and write $h_z=\sum_{s,t}a_{st}=2^{|F|}p_U(X_F=z)$. Normalized by $h_z$, $a_{st}/h_z$ is the conditional joint law of $(X_i,X_j)$ given $X_F=z$, so $c_{ij}(F;z)=4\det a / h_z^2$. Because $\max\{a_{++}a_{--},a_{+-}a_{-+}\}\le h_z^2/4$, we have $4|\det a|\le h_z^2$. When averaging over $X_F$ with Born weight $p_U(X_F=z)=2^{-|F|}h_z$, one power of $h_z$ cancels, and replacing the remaining $h_z$ in the denominator by $2\sqrt{|\det a|}$ yields
+Let $\Lambda=F\cup\{i,j\}$, set $f(x)=2^{|\Lambda|}p_{U,\Lambda}(x)$, and use the uniform probability measure for $L^p$ norms of densities. For a fixed conditioning string $z=x_F$, form the $2\times2$ nonnegative matrix $a_{st}=f(s,t,z)/4$ for $s,t\in\{\pm1\}$, and write $h_z=\sum_{s,t}a_{st}=2^{|F|}p_U(X_F=z)$. For $h_z>0$, the normalized entries $q_{st}=a_{st}/h_z$ form the conditional joint law of $(X_i,X_j)$ given $X_F=z$, satisfying $\sum_{s,t}q_{st}=1$. Multiplying $\E_p[X_iX_j\mid z]=q_{++}+q_{--}-q_{+-}-q_{-+}$ by $\sum_{s,t}q_{st}$ and subtracting $\E_p[X_i\mid z]\E_p[X_j\mid z]$ gives $c_{ij}(F;z)=4(q_{++}q_{--}-q_{+-}q_{-+})=4\det q=4\det a/h_z^2$. By AM--GM and nonnegativity of $a_{st}$, $\max\{a_{++}a_{--},a_{+-}a_{-+}\}\le h_z^2/4$, so $4|\det a|\le h_z^2$ (reflecting $|c_{ij}(F;z)|\le1$), i.e., $h_z\ge2\sqrt{|\det a|}$. When averaging over $X_F$ with Born weight $p_U(X_F=z)=2^{-|F|}h_z$, one power of $h_z$ cancels, turning the Born sum into a uniform average over $z\in\{\pm1\}^{|F|}$; replacing the remaining $h_z$ in the denominator by $2\sqrt{|\det a|}$ yields
 \begin{equation}
  c_{ij}(F;z)=\frac{4\det a}{h_z^2},\qquad
  \E_p|c_{ij}(F)|=\E_{z\ {\rm uniform}}\frac{4|\det a|}{h_z}
@@ -242,7 +242,70 @@ Let $J$ be the set of sites in $A_*$ never touched by $G$; any site at distance 
  \qquad w(H)\ge0 .
  \label{sm:swap}
 \end{equation}
-To restore the constraint from $\mathcal X$, note that in the Pauli picture a nonidentity two-site operator cannot become $\I\otimes\I$ under backward propagation. Every occupied cell away from the artificial sides is disjoint from $J$, so any surviving Pauli string in the restricted sum must intersect the $d$-neighborhood of each such cell. Let $\Rcal$ denote the family of sets $H$ meeting this condition. Expanding $\Fswap_H=2^{-|H|}\sum_{\supp P\subseteq H}P^{\otimes2}$, positivity of the Pauli update implies that every term $H\notin\Rcal$ can be dropped on the upper-bound side. Using $\Tr(\rho^{\otimes2}P^{\otimes2})=(\Tr\rho P)^2\ge0$ and $\norm{\Fswap_H Z_D^{\otimes2}}_\infty=1$, summing over $D\subseteq J$ gives
+We recover a necessary support condition by comparing Pauli coefficients at the input of $G$ (Fig.~\ref{fig:pauli-support}).
+\begin{figure}[!ht]
+ \centering
+ \includegraphics[width=0.96\linewidth]{Lemma2-Pauli.pdf}
+ \caption{\label{fig:pauli-support}\textbf{Which swap sets can contribute to a required Pauli string?}
+ (a) One backward path through four layers, shown near a corner of cell $u$. Shading marks the sites within $r$ lattice steps of $u$ after $r$ layers.
+ (b) Requiring both cells selects the two-site example $P$ and excludes the one-site example $Q$.
+ (c) Blue rings mark $H$ and orange dots mark $\supp(P)$. The coefficients shown are those of a single swap, before multiplication by $w(H)$.
+ (d) The two cases give the coefficient bound used in Eq.~\eqref{sm:marked}. Cells and their separation are schematic.}
+\end{figure}
+
+\textit{Comparing the two sums.}
+The gate locations fix $J$ and $B=A_*\setminus J$. Each summand is indexed by a set of output sites $X\in\mathcal X\subseteq 2^{A_*\cap\Lambda}$. Split it uniquely as $X=D\sqcup Y$, with $D=X\cap J$ and $Y=X\setminus J\subseteq B\cap\Lambda$.
+
+Group the summands by $D$. Within one group, $G$ leaves $Z_D$ unchanged. The relaxation allows every subset of $B$, including sets that miss a required cell. Thus
+\[
+ \mathcal Y_{\rm res}=\{X\setminus J:X\in\mathcal X,\ X\cap J=D\},
+ \qquad
+ \mathcal Y_{\rm rel}=2^B.
+\]
+Setting aside $Z_D^{\otimes2}$ for now, define the two coefficients for $\nu\in\{\mathrm{res},\mathrm{rel}\}$ by
+\[
+ \E_G (G^\dagger)^{\otimes2}
+ \Big(\sum_{Y\in\mathcal Y_\nu} Z_Y^{\otimes2}\Big)G^{\otimes2}
+ =\sum_T c_\nu(T)\,T^{\otimes2},
+\]
+where $T$ ranges over phase-free Pauli strings on $V\setminus J$, extended by the identity on $J$. At an edge $xy$, the same gate acts on $(x_1,y_1)$ and $(x_2,y_2)$ in the two copies. The swap $\Fswap_x$ exchanges $x_1$ and $x_2$ and fixes both $y$ factors. In the relaxed sum, including or omitting $x\in B$ gives $(2\Fswap_x-\I)/3+\I=\tfrac23(\I+\Fswap_x)$ after averaging the rotation. Thus the relaxed average is the swap sum in Eq.~\eqref{sm:swap}.
+
+Read the gates backward from $t=d$ to $t=0$. An identity pair stays fixed. Every other pair has 15 possible nonidentity successors, each of weight $1/15$. Thus $c_\nu(T)$ sums $15^{-m}$ over paths from allowed $Z_Y$ to $T$, where $m$ counts updates of nonidentity pairs along the path. Every restricted path is also a relaxed path, so $0\le c_{\rm res}(T)\le c_{\rm rel}(T)$.
+
+\textit{Following a nonidentity factor.}
+Each occupied cell $u$ that touches no artificial side is disjoint from $J$. Every restricted $Y$ therefore contains a site in $u$. Follow one nonidentity factor from that site. An idle site retains its label. If a gate acts on it, at least one endpoint remains nontrivial. Following such an endpoint moves us by at most one edge. After $r$ layers it lies in
+\[
+ N_r(u)=\{s\in V:\dist(s,u)\le r\}.
+\]
+Let $\Rcal$ consist of the sets $H\subseteq V\setminus J$ meeting $N_d(u)$ for every such $u$. Applying the argument to each cell gives $c_{\rm res}(T)>0\Rightarrow\supp(T)\in\Rcal$. Different cells need not have distinct descendants.
+
+In Fig.~\ref{fig:pauli-support}(a,b), $J=\varnothing$ and $A_*=u\cup v\subseteq\Lambda$ for two interior cells with disjoint four-step neighborhoods. The path $Z\to X\to Y\to X\to Z$ ends at $a$ for $u$ and at $b$ for $v$. Together these paths contribute $15^{-8}$ to $c_{\rm res}(P)$ for $P=Z_aZ_b$. Following just the first path contributes $15^{-4}$ to $c_{\rm rel}(Q)$ for $Q=Z_a$. Since $Q$ misses $N_4(v)$, $c_{\rm res}(Q)=0$.
+
+\textit{Which swaps can contribute?}
+Multiplying the single-site identities $2\Fswap_x=\sum_{\sigma\in\{\I,X,Y,Z\}}\sigma_x^{\otimes2}$ gives
+\[
+ \Fswap_H=\sum_T c_H(T)T^{\otimes2},\qquad
+ c_H(T)=2^{-|H|}\ind_{\{\supp(T)\subseteq H\}},\qquad
+ c_{\rm rel}(T)=\sum_H w(H)c_H(T).
+\]
+Figure~\ref{fig:pauli-support}(c) distinguishes meeting both neighborhoods from containing the actual support. Both four-site sets $H_A$ and $H_B$ belong to $\Rcal$. The first contains $a,b$, giving $c_{H_A}(P)=2^{-4}=1/16$. The second misses $b$, so $c_{H_B}(P)=0$. The two-site set $H_C$ misses all of $N_4(v)$ but contains $a$, giving $c_{H_C}(P)=0$ and $c_{H_C}(Q)=1/4$.
+
+If $c_{\rm res}(T)>0$, every $H$ containing $\supp(T)$ must meet all required neighborhoods. Thus each omitted $H\notin\Rcal$ has $c_H(T)=0$. If $c_{\rm res}(T)=0$, the retained sum is nonnegative. For example, dropping $H_C$ removes $w(H_C)/4$ from the coefficient of $Q$, but the remaining terms still bound $c_{\rm res}(Q)=0$. In either case [Fig.~\ref{fig:pauli-support}(d)],
+\[
+ 0\le c_{\rm res}(T)\le\sum_{H\in\Rcal}w(H)c_H(T)\le c_{\rm rel}(T).
+\]
+
+Finally, $T$ and $Z_D$ have disjoint supports, so $TZ_D$ is Hermitian. Multiply the coefficient bound by $(\Tr[\rho\,TZ_D])^2\ge0$ and sum over $T$ to obtain
+\[
+ \begin{aligned}
+ \E_G\!\!\sum_{\substack{X\in\mathcal X\\ X\cap J=D}}
+       \big(\Tr[\rho\,G^\dagger Z_X G]\big)^2
+ &=\sum_T c_{\rm res}(T)\big(\Tr[\rho\,TZ_D]\big)^2\\
+ &\le\sum_{H\in\Rcal}w(H)\Tr[\rho^{\otimes2}\Fswap_H Z_D^{\otimes2}]
+ \le\sum_{H\in\Rcal}w(H).
+ \end{aligned}
+\]
+The last inequality uses $\Tr\rho=1$ and $\norm{\Fswap_H Z_D^{\otimes2}}_\infty=1$. Restricting $H$ to $\Rcal$ costs no factor. Summing this uniform bound over the at most $2^{|J|}$ choices of $D\subseteq J$ gives
 \begin{equation}
  \E_G\sum_{X\in\mathcal X}\left(\Tr[\rho\,G^\dagger Z_X G]\right)^2
  \le 2^{|J|}\sum_{H\in\Rcal} w(H).
@@ -250,7 +313,8 @@ To restore the constraint from $\mathcal X$, note that in the Pauli picture a no
 \end{equation}
 
 \textit{3. Collision bound on the growing region.}
-Set $t_0=\lfloor d/2\rfloor$, propagate $O$ backward only through layers $d,\ldots,t_0+1$ of $G$, and let $Z_*$ be the sum of the resulting swap coefficients. Because $\Fswap_H$ has expectation $1$ on $\ket{0}^{\otimes |V|}$, $Z_*$ is upper-bounded by the mean normalized collision probability $Z=4^{|V'|}\sum a(H)$ of an auxiliary forward circuit starting from Haar-random pure states on the growing active sets $V_s=\{x\in V:\dist(x,P_*)>d-s\}$ ($s=t_0,t_0+4,\ldots$). At each step, purity $\E\Tr[\rho_{{\rm aux},Y}^2]\le1$ gives
+To decouple bounding the total swap weight from penalizing the support constraint $\Rcal$, we split the depth in half at $t_0=\lfloor d/2\rfloor$: the second half ($t=d,\ldots,t_0+1$) controls the total weight $Z_*$, while the first half ($t=t_0,\ldots,1$) suppresses trajectories in $\Rcal$.
+Propagate $O$ backward only through layers $d,\ldots,t_0+1$ of $G$, and let $Z_*$ be the sum of the resulting swap coefficients. Because $\Fswap_H$ has expectation $1$ on $\ket{0}^{\otimes |V|}$, $Z_*$ is upper-bounded by the mean normalized collision probability $Z=4^{|V'|}\sum a(H)$ of an auxiliary forward circuit starting from Haar-random pure states on the growing active sets $V_s=\{x\in V:\dist(x,P_*)>d-s\}$ ($s=t_0,t_0+4,\ldots$). At each step, purity $\E\Tr[\rho_{{\rm aux},Y}^2]\le1$ gives
 \begin{equation}
  \sum_H a(H)\,2^{-|H\triangle Y|}\le1, \qquad 0\le a(Y)\le1 .
  \label{sm:purity}
@@ -379,7 +443,7 @@ Equip $(S^2)^\ell$ with the product uniform probability measure. For any integer
 Every smaller positive $\eta$ also satisfies Eq.~\eqref{sm:sphere}.
 \end{lemma}
 \begin{demonstration}
-If $|\E g|\ge r\norm{g}_{L^1}$, contraction of $D_j$ suffices. Otherwise normalize $\norm{g}_{L^1}=1$. On one sphere, $\E|a+b\cdot v|\ge\max\{|a|,|b|/2\}$, so $\sup|a+b\cdot v|\le 3\E|a+b\cdot v|$; iterating over $\ell$ coordinates gives $\norm{g}_\infty\le 3^\ell$. Since $\E g_+,\E g_-\ge (1-r)/2$, both signs occur with probability at least $p_\ell=(1-r)/(2\cdot 3^\ell)$.
+If $|\E g|\ge r\norm{g}_{L^1}$, contraction of $D_j$ suffices. Otherwise normalize $\norm{g}_{L^1}=1$. On one sphere, $\E|a+b\cdot v|\ge |a|$ by Jensen's inequality and $\E|a+b\cdot v|\ge |b|/2$ by symmetry and the uniformity of $b\cdot v$ on $[-|b|,|b|]$; hence $\sup|a+b\cdot v|\le |a|+|b|\le 3\E|a+b\cdot v|$; iterating over $\ell$ coordinates gives $\norm{g}_\infty\le 3^\ell$. Since $\E g_+,\E g_-\ge (1-r)/2$, both signs occur with probability at least $p_\ell=(1-r)/(2\cdot 3^\ell)$.
 
 Next, starting from any point with $|g|\ge1$ and resampling coordinates one by one, reaching $|a+b\cdot v|<\delta u$ from $|a+b\cdot v_0|=u$ ($0<\delta\le1/2$) requires $2|b|\ge(1-\delta)u$, which happens with probability $\le\delta u/|b|\le 4\delta$. A union bound over $\ell$ steps gives $\Pr(|g|<\delta^\ell)\le 4\ell\delta$. Resampling all coordinates of a uniform point in sequence flips the sign of $g$ with probability $\ge 2p_\ell(1-p_\ell)\ge p_\ell$, so a random step $j$ flips sign with probability $\ge p_\ell/\ell$. Choosing $\delta=p_\ell/(16\ell^2)$ and $t=\delta^\ell$ leaves probability $\ge p_\ell/(2\ell)$ of opposite signs both having magnitude $\ge t$. At such a step, $\E_j|g|-|\E_j g|=2\min(\E_j g_+,\E_j g_-)\ge 2t p_+p_-$, yielding an average norm loss of at least $tp_\ell/(2\ell)$, so any $\eta\le \min_{1\le\ell\le M} \frac{p_\ell}{2\ell}\left(\frac{p_\ell}{16\ell^2}\right)^\ell$ works.
 \end{demonstration}
@@ -426,7 +490,7 @@ To compute the joint marginal on $B_i\cup\{i\}$, we trace out all other outputs,
 To account for finite precision (including small conditional denominators), approximate each joint probability $p(b,\pm)$ to additive error $\xi=\e 2^{-n}/(32n)$, clip negative entries to zero to form $v$, and normalize to $\widehat p(\cdot\mid b)$, using a fair bit if both entries vanish. By the triangle inequality, $p(b)\TV(p(\cdot\mid b),\widehat p(\cdot\mid b))\le \norm{p(b,\cdot)-v}_1\le 2\xi$; summing over $\le 2^n$ possible window strings and $n$ steps contributes at most $\e/16$ to the hybrid TV error. Rounding local gate entries to $O(nd+\log(1/\xi))$ fractional bits on dyadic rationals and sampling each Bernoulli draw within $\e/(16n)$ adds at most $3\e/16$ in TV, leaving room for the readout approximation in Sec.~\ref{sec:channels}.
 \end{demonstration}
 
-\section{Extension to General and Nonunital Channels (Proof of Theorem~2)}\label{sec:channels}
+\section{Extension to General and Nonunital Channels (Proof of Theorem~\ref{main:thm:channel})}\label{sec:channels}
 
 \subsection{POVM noise-content decomposition and proof of Theorem~\ref{main:thm:channel}}
 Physically, any noisy single-qubit readout can be decomposed into an ideal projective measurement in a rotated basis, mixed with a state-independent biased coin flip. Let $M_y=\Ncal^\dagger(\proj{y})$ ($y=0,1$) be the binary POVM effects. Since $0\le M_0\le \I$ and $M_1=\I-M_0$, they are diagonal in a common eigenbasis $\{\ket{v_0},\ket{v_1}\}$ ordered by decreasing eigenvalues $\lambda_+\ge\lambda_-$ of $M_0$:
