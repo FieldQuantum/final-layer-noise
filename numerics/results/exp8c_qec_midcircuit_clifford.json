@@ -1,0 +1,830 @@
+{
+  "depth": 10,
+  "w": 8,
+  "Ls": [
+    16,
+    20,
+    24,
+    28,
+    32,
+    40,
+    48,
+    64
+  ],
+  "c_tots": [
+    0.0,
+    0.4,
+    0.8,
+    1.2,
+    1.8,
+    2.5,
+    3.5,
+    5.0,
+    7.5,
+    11.0
+  ],
+  "noise_model": "Every 2Q gate has depolarizing Pauli error p_L (replacement 16/15 p_L to I_4/4) + readout bit-flip p_L (replacement 2 p_L)",
+  "elapsed_sec": 47.08191204071045,
+  "data": {
+    "L16": {
+      "L": 16,
+      "n_L": 256,
+      "depth": 10,
+      "w": 8,
+      "n_gates": 1200,
+      "p_gate_L_star_tv010": 0.0009858684362625341,
+      "curves": [
+        {
+          "c_scaled": 0.0,
+          "p_gate_L": 0.0,
+          "p_ro_flip_L": 0.0,
+          "expected_gate_faults": 0.0,
+          "tv_ub_mean": 0.3798828125,
+          "tv_ub_se": 0.017471364187425304,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 0.4,
+          "p_gate_L": 0.00015625,
+          "p_ro_flip_L": 0.00015625,
+          "expected_gate_faults": 0.1875,
+          "tv_ub_mean": 0.314453125,
+          "tv_ub_se": 0.016916765250241248,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 0.8,
+          "p_gate_L": 0.0003125,
+          "p_ro_flip_L": 0.0003125,
+          "expected_gate_faults": 0.375,
+          "tv_ub_mean": 0.2529296875,
+          "tv_ub_se": 0.015143082545659008,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 1.2,
+          "p_gate_L": 0.00046875,
+          "p_ro_flip_L": 0.00046875,
+          "expected_gate_faults": 0.5625,
+          "tv_ub_mean": 0.2158203125,
+          "tv_ub_se": 0.014940594955262848,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 1.8,
+          "p_gate_L": 0.000703125,
+          "p_ro_flip_L": 0.000703125,
+          "expected_gate_faults": 0.84375,
+          "tv_ub_mean": 0.1484375,
+          "tv_ub_se": 0.012243383219877857,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 2.5,
+          "p_gate_L": 0.0009765625,
+          "p_ro_flip_L": 0.0009765625,
+          "expected_gate_faults": 1.171875,
+          "tv_ub_mean": 0.1015625,
+          "tv_ub_se": 0.010747137797072127,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 3.5,
+          "p_gate_L": 0.0013671875,
+          "p_ro_flip_L": 0.0013671875,
+          "expected_gate_faults": 1.640625,
+          "tv_ub_mean": 0.05859375,
+          "tv_ub_se": 0.008118031856006841,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 5.0,
+          "p_gate_L": 0.001953125,
+          "p_ro_flip_L": 0.001953125,
+          "expected_gate_faults": 2.34375,
+          "tv_ub_mean": 0.0205078125,
+          "tv_ub_se": 0.004599391259062762,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 7.5,
+          "p_gate_L": 0.0029296875,
+          "p_ro_flip_L": 0.0029296875,
+          "expected_gate_faults": 3.515625,
+          "tv_ub_mean": 0.009765625,
+          "tv_ub_se": 0.003358550022719091,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 11.0,
+          "p_gate_L": 0.004296875,
+          "p_ro_flip_L": 0.004296875,
+          "expected_gate_faults": 5.15625,
+          "tv_ub_mean": 0.0009765625,
+          "tv_ub_se": 0.0009765625,
+          "n_circuits": 512
+        }
+      ]
+    },
+    "L20": {
+      "L": 20,
+      "n_L": 400,
+      "depth": 10,
+      "w": 8,
+      "n_gates": 1900,
+      "p_gate_L_star_tv010": 0.0006784118785321466,
+      "curves": [
+        {
+          "c_scaled": 0.0,
+          "p_gate_L": 0.0,
+          "p_ro_flip_L": 0.0,
+          "expected_gate_faults": 0.0,
+          "tv_ub_mean": 0.390625,
+          "tv_ub_se": 0.01674667632853867,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 0.4,
+          "p_gate_L": 0.0001,
+          "p_ro_flip_L": 0.0001,
+          "expected_gate_faults": 0.19,
+          "tv_ub_mean": 0.30078125,
+          "tv_ub_se": 0.01655208169125466,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 0.8,
+          "p_gate_L": 0.0002,
+          "p_ro_flip_L": 0.0002,
+          "expected_gate_faults": 0.38,
+          "tv_ub_mean": 0.23828125,
+          "tv_ub_se": 0.015692696731951863,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 1.2,
+          "p_gate_L": 0.0003,
+          "p_ro_flip_L": 0.0003,
+          "expected_gate_faults": 0.57,
+          "tv_ub_mean": 0.197265625,
+          "tv_ub_se": 0.014574675157810328,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 1.8,
+          "p_gate_L": 0.00045,
+          "p_ro_flip_L": 0.00045,
+          "expected_gate_faults": 0.855,
+          "tv_ub_mean": 0.17578125,
+          "tv_ub_se": 0.01384900415704163,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 2.5,
+          "p_gate_L": 0.000625,
+          "p_ro_flip_L": 0.000625,
+          "expected_gate_faults": 1.1875,
+          "tv_ub_mean": 0.107421875,
+          "tv_ub_se": 0.010813270392358054,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 3.5,
+          "p_gate_L": 0.000875,
+          "p_ro_flip_L": 0.000875,
+          "expected_gate_faults": 1.6625,
+          "tv_ub_mean": 0.080078125,
+          "tv_ub_se": 0.010199363626639821,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 5.0,
+          "p_gate_L": 0.00125,
+          "p_ro_flip_L": 0.00125,
+          "expected_gate_faults": 2.375,
+          "tv_ub_mean": 0.02734375,
+          "tv_ub_se": 0.0050291117935837345,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 7.5,
+          "p_gate_L": 0.001875,
+          "p_ro_flip_L": 0.001875,
+          "expected_gate_faults": 3.5625,
+          "tv_ub_mean": 0.0126953125,
+          "tv_ub_se": 0.004223726846590958,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 11.0,
+          "p_gate_L": 0.00275,
+          "p_ro_flip_L": 0.00275,
+          "expected_gate_faults": 5.225,
+          "tv_ub_mean": 0.001953125,
+          "tv_ub_se": 0.001379715931747459,
+          "n_circuits": 512
+        }
+      ]
+    },
+    "L24": {
+      "L": 24,
+      "n_L": 576,
+      "depth": 10,
+      "w": 8,
+      "n_gates": 2760,
+      "p_gate_L_star_tv010": 0.0004234202718505596,
+      "curves": [
+        {
+          "c_scaled": 0.0,
+          "p_gate_L": 0.0,
+          "p_ro_flip_L": 0.0,
+          "expected_gate_faults": 0.0,
+          "tv_ub_mean": 0.384765625,
+          "tv_ub_se": 0.01788629291396699,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 0.4,
+          "p_gate_L": 6.944444444444444e-05,
+          "p_ro_flip_L": 6.944444444444444e-05,
+          "expected_gate_faults": 0.19166666666666668,
+          "tv_ub_mean": 0.3076171875,
+          "tv_ub_se": 0.015369149545076441,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 0.8,
+          "p_gate_L": 0.0001388888888888889,
+          "p_ro_flip_L": 0.0001388888888888889,
+          "expected_gate_faults": 0.38333333333333336,
+          "tv_ub_mean": 0.26171875,
+          "tv_ub_se": 0.016053884825825062,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 1.2,
+          "p_gate_L": 0.00020833333333333332,
+          "p_ro_flip_L": 0.00020833333333333332,
+          "expected_gate_faults": 0.575,
+          "tv_ub_mean": 0.2265625,
+          "tv_ub_se": 0.015044722702697988,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 1.8,
+          "p_gate_L": 0.0003125,
+          "p_ro_flip_L": 0.0003125,
+          "expected_gate_faults": 0.8625,
+          "tv_ub_mean": 0.1513671875,
+          "tv_ub_se": 0.012897164451048044,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 2.5,
+          "p_gate_L": 0.00043402777777777775,
+          "p_ro_flip_L": 0.00043402777777777775,
+          "expected_gate_faults": 1.1979166666666665,
+          "tv_ub_mean": 0.0966796875,
+          "tv_ub_se": 0.010790723554223954,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 3.5,
+          "p_gate_L": 0.0006076388888888889,
+          "p_ro_flip_L": 0.0006076388888888889,
+          "expected_gate_faults": 1.6770833333333333,
+          "tv_ub_mean": 0.0576171875,
+          "tv_ub_se": 0.007953484012344407,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 5.0,
+          "p_gate_L": 0.0008680555555555555,
+          "p_ro_flip_L": 0.0008680555555555555,
+          "expected_gate_faults": 2.395833333333333,
+          "tv_ub_mean": 0.0263671875,
+          "tv_ub_se": 0.005830478269906421,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 7.5,
+          "p_gate_L": 0.0013020833333333333,
+          "p_ro_flip_L": 0.0013020833333333333,
+          "expected_gate_faults": 3.59375,
+          "tv_ub_mean": 0.0029296875,
+          "tv_ub_se": 0.0016881425318184858,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 11.0,
+          "p_gate_L": 0.0019097222222222222,
+          "p_ro_flip_L": 0.0019097222222222222,
+          "expected_gate_faults": 5.270833333333333,
+          "tv_ub_mean": 0.0009765625,
+          "tv_ub_se": 0.0009765625,
+          "n_circuits": 512
+        }
+      ]
+    },
+    "L28": {
+      "L": 28,
+      "n_L": 784,
+      "depth": 10,
+      "w": 8,
+      "n_gates": 3780,
+      "p_gate_L_star_tv010": 0.00034493998007701943,
+      "curves": [
+        {
+          "c_scaled": 0.0,
+          "p_gate_L": 0.0,
+          "p_ro_flip_L": 0.0,
+          "expected_gate_faults": 0.0,
+          "tv_ub_mean": 0.369140625,
+          "tv_ub_se": 0.016957315122207123,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 0.4,
+          "p_gate_L": 5.102040816326531e-05,
+          "p_ro_flip_L": 5.102040816326531e-05,
+          "expected_gate_faults": 0.19285714285714287,
+          "tv_ub_mean": 0.3037109375,
+          "tv_ub_se": 0.016877168495467634,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 0.8,
+          "p_gate_L": 0.00010204081632653062,
+          "p_ro_flip_L": 0.00010204081632653062,
+          "expected_gate_faults": 0.38571428571428573,
+          "tv_ub_mean": 0.2470703125,
+          "tv_ub_se": 0.01563974420158784,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 1.2,
+          "p_gate_L": 0.0001530612244897959,
+          "p_ro_flip_L": 0.0001530612244897959,
+          "expected_gate_faults": 0.5785714285714285,
+          "tv_ub_mean": 0.2294921875,
+          "tv_ub_se": 0.01561394765279545,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 1.8,
+          "p_gate_L": 0.0002295918367346939,
+          "p_ro_flip_L": 0.0002295918367346939,
+          "expected_gate_faults": 0.8678571428571429,
+          "tv_ub_mean": 0.1630859375,
+          "tv_ub_se": 0.013773264129263411,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 2.5,
+          "p_gate_L": 0.00031887755102040814,
+          "p_ro_flip_L": 0.00031887755102040814,
+          "expected_gate_faults": 1.2053571428571428,
+          "tv_ub_mean": 0.11328125,
+          "tv_ub_se": 0.011387922405306028,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 3.5,
+          "p_gate_L": 0.0004464285714285714,
+          "p_ro_flip_L": 0.0004464285714285714,
+          "expected_gate_faults": 1.6875,
+          "tv_ub_mean": 0.06640625,
+          "tv_ub_se": 0.008903932260989665,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 5.0,
+          "p_gate_L": 0.0006377551020408163,
+          "p_ro_flip_L": 0.0006377551020408163,
+          "expected_gate_faults": 2.4107142857142856,
+          "tv_ub_mean": 0.0322265625,
+          "tv_ub_se": 0.006833753058162719,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 7.5,
+          "p_gate_L": 0.0009566326530612245,
+          "p_ro_flip_L": 0.0009566326530612245,
+          "expected_gate_faults": 3.6160714285714284,
+          "tv_ub_mean": 0.0078125,
+          "tv_ub_se": 0.00336853747255567,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 11.0,
+          "p_gate_L": 0.0014030612244897958,
+          "p_ro_flip_L": 0.0014030612244897958,
+          "expected_gate_faults": 5.303571428571428,
+          "tv_ub_mean": 0.0009765625,
+          "tv_ub_se": 0.0009765625,
+          "n_circuits": 512
+        }
+      ]
+    },
+    "L32": {
+      "L": 32,
+      "n_L": 1024,
+      "depth": 10,
+      "w": 8,
+      "n_gates": 4960,
+      "p_gate_L_star_tv010": 0.00024343455812002104,
+      "curves": [
+        {
+          "c_scaled": 0.0,
+          "p_gate_L": 0.0,
+          "p_ro_flip_L": 0.0,
+          "expected_gate_faults": 0.0,
+          "tv_ub_mean": 0.375,
+          "tv_ub_se": 0.01647341896175861,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 0.4,
+          "p_gate_L": 3.90625e-05,
+          "p_ro_flip_L": 3.90625e-05,
+          "expected_gate_faults": 0.19375,
+          "tv_ub_mean": 0.30078125,
+          "tv_ub_se": 0.016377978039857237,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 0.8,
+          "p_gate_L": 7.8125e-05,
+          "p_ro_flip_L": 7.8125e-05,
+          "expected_gate_faults": 0.3875,
+          "tv_ub_mean": 0.2265625,
+          "tv_ub_se": 0.014127580975339511,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 1.2,
+          "p_gate_L": 0.0001171875,
+          "p_ro_flip_L": 0.0001171875,
+          "expected_gate_faults": 0.5812499999999999,
+          "tv_ub_mean": 0.2236328125,
+          "tv_ub_se": 0.015161804022603744,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 1.8,
+          "p_gate_L": 0.00017578125,
+          "p_ro_flip_L": 0.00017578125,
+          "expected_gate_faults": 0.871875,
+          "tv_ub_mean": 0.1552734375,
+          "tv_ub_se": 0.01367207975716815,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 2.5,
+          "p_gate_L": 0.000244140625,
+          "p_ro_flip_L": 0.000244140625,
+          "expected_gate_faults": 1.2109375,
+          "tv_ub_mean": 0.099609375,
+          "tv_ub_se": 0.011217187190989955,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 3.5,
+          "p_gate_L": 0.000341796875,
+          "p_ro_flip_L": 0.000341796875,
+          "expected_gate_faults": 1.6953125,
+          "tv_ub_mean": 0.064453125,
+          "tv_ub_se": 0.008931974893302589,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 5.0,
+          "p_gate_L": 0.00048828125,
+          "p_ro_flip_L": 0.00048828125,
+          "expected_gate_faults": 2.421875,
+          "tv_ub_mean": 0.0283203125,
+          "tv_ub_se": 0.005812525470752407,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 7.5,
+          "p_gate_L": 0.000732421875,
+          "p_ro_flip_L": 0.000732421875,
+          "expected_gate_faults": 3.6328125,
+          "tv_ub_mean": 0.0087890625,
+          "tv_ub_se": 0.0035029785007133665,
+          "n_circuits": 512
+        },
+        {
+          "c_scaled": 11.0,
+          "p_gate_L": 0.00107421875,
+          "p_ro_flip_L": 0.00107421875,
+          "expected_gate_faults": 5.328125,
+          "tv_ub_mean": 0.0009765625,
+          "tv_ub_se": 0.0009765625,
+          "n_circuits": 512
+        }
+      ]
+    },
+    "L40": {
+      "L": 40,
+      "n_L": 1600,
+      "depth": 10,
+      "w": 8,
+      "n_gates": 7800,
+      "p_gate_L_star_tv010": 0.000152585819915762,
+      "curves": [
+        {
+          "c_scaled": 0.0,
+          "p_gate_L": 0.0,
+          "p_ro_flip_L": 0.0,
+          "expected_gate_faults": 0.0,
+          "tv_ub_mean": 0.4140625,
+          "tv_ub_se": 0.02539798865695131,
+          "n_circuits": 256
+        },
+        {
+          "c_scaled": 0.4,
+          "p_gate_L": 2.5e-05,
+          "p_ro_flip_L": 2.5e-05,
+          "expected_gate_faults": 0.195,
+          "tv_ub_mean": 0.28515625,
+          "tv_ub_se": 0.021502819066066436,
+          "n_circuits": 256
+        },
+        {
+          "c_scaled": 0.8,
+          "p_gate_L": 5e-05,
+          "p_ro_flip_L": 5e-05,
+          "expected_gate_faults": 0.39,
+          "tv_ub_mean": 0.27734375,
+          "tv_ub_se": 0.023906410194260146,
+          "n_circuits": 256
+        },
+        {
+          "c_scaled": 1.2,
+          "p_gate_L": 7.5e-05,
+          "p_ro_flip_L": 7.5e-05,
+          "expected_gate_faults": 0.585,
+          "tv_ub_mean": 0.171875,
+          "tv_ub_se": 0.01812161902205187,
+          "n_circuits": 256
+        },
+        {
+          "c_scaled": 1.8,
+          "p_gate_L": 0.0001125,
+          "p_ro_flip_L": 0.0001125,
+          "expected_gate_faults": 0.8775,
+          "tv_ub_mean": 0.17578125,
+          "tv_ub_se": 0.019991513115833408,
+          "n_circuits": 256
+        },
+        {
+          "c_scaled": 2.5,
+          "p_gate_L": 0.00015625,
+          "p_ro_flip_L": 0.00015625,
+          "expected_gate_faults": 1.21875,
+          "tv_ub_mean": 0.095703125,
+          "tv_ub_se": 0.01459485194830958,
+          "n_circuits": 256
+        },
+        {
+          "c_scaled": 3.5,
+          "p_gate_L": 0.00021875,
+          "p_ro_flip_L": 0.00021875,
+          "expected_gate_faults": 1.70625,
+          "tv_ub_mean": 0.05859375,
+          "tv_ub_se": 0.010444394774220041,
+          "n_circuits": 256
+        },
+        {
+          "c_scaled": 5.0,
+          "p_gate_L": 0.0003125,
+          "p_ro_flip_L": 0.0003125,
+          "expected_gate_faults": 2.4375,
+          "tv_ub_mean": 0.033203125,
+          "tv_ub_se": 0.008723501048887352,
+          "n_circuits": 256
+        },
+        {
+          "c_scaled": 7.5,
+          "p_gate_L": 0.00046875,
+          "p_ro_flip_L": 0.00046875,
+          "expected_gate_faults": 3.65625,
+          "tv_ub_mean": 0.005859375,
+          "tv_ub_se": 0.0033696192981039286,
+          "n_circuits": 256
+        },
+        {
+          "c_scaled": 11.0,
+          "p_gate_L": 0.0006875,
+          "p_ro_flip_L": 0.0006875,
+          "expected_gate_faults": 5.3625,
+          "tv_ub_mean": 0.0,
+          "tv_ub_se": 0.0,
+          "n_circuits": 256
+        }
+      ]
+    },
+    "L48": {
+      "L": 48,
+      "n_L": 2304,
+      "depth": 10,
+      "w": 8,
+      "n_gates": 11280,
+      "p_gate_L_star_tv010": 0.0001011640036846181,
+      "curves": [
+        {
+          "c_scaled": 0.0,
+          "p_gate_L": 0.0,
+          "p_ro_flip_L": 0.0,
+          "expected_gate_faults": 0.0,
+          "tv_ub_mean": 0.373046875,
+          "tv_ub_se": 0.024637078827409266,
+          "n_circuits": 256
+        },
+        {
+          "c_scaled": 0.4,
+          "p_gate_L": 1.736111111111111e-05,
+          "p_ro_flip_L": 1.736111111111111e-05,
+          "expected_gate_faults": 0.19583333333333333,
+          "tv_ub_mean": 0.330078125,
+          "tv_ub_se": 0.02424042110360979,
+          "n_circuits": 256
+        },
+        {
+          "c_scaled": 0.8,
+          "p_gate_L": 3.472222222222222e-05,
+          "p_ro_flip_L": 3.472222222222222e-05,
+          "expected_gate_faults": 0.39166666666666666,
+          "tv_ub_mean": 0.216796875,
+          "tv_ub_se": 0.02079080466901733,
+          "n_circuits": 256
+        },
+        {
+          "c_scaled": 1.2,
+          "p_gate_L": 5.208333333333333e-05,
+          "p_ro_flip_L": 5.208333333333333e-05,
+          "expected_gate_faults": 0.5874999999999999,
+          "tv_ub_mean": 0.158203125,
+          "tv_ub_se": 0.018081537408631564,
+          "n_circuits": 256
+        },
+        {
+          "c_scaled": 1.8,
+          "p_gate_L": 7.8125e-05,
+          "p_ro_flip_L": 7.8125e-05,
+          "expected_gate_faults": 0.88125,
+          "tv_ub_mean": 0.1484375,
+          "tv_ub_se": 0.017441856754208073,
+          "n_circuits": 256
+        },
+        {
+          "c_scaled": 2.5,
+          "p_gate_L": 0.00010850694444444444,
+          "p_ro_flip_L": 0.00010850694444444444,
+          "expected_gate_faults": 1.2239583333333333,
+          "tv_ub_mean": 0.08984375,
+          "tv_ub_se": 0.014345181002136873,
+          "n_circuits": 256
+        },
+        {
+          "c_scaled": 3.5,
+          "p_gate_L": 0.00015190972222222222,
+          "p_ro_flip_L": 0.00015190972222222222,
+          "expected_gate_faults": 1.7135416666666667,
+          "tv_ub_mean": 0.060546875,
+          "tv_ub_se": 0.011283666562299437,
+          "n_circuits": 256
+        },
+        {
+          "c_scaled": 5.0,
+          "p_gate_L": 0.00021701388888888888,
+          "p_ro_flip_L": 0.00021701388888888888,
+          "expected_gate_faults": 2.4479166666666665,
+          "tv_ub_mean": 0.033203125,
+          "tv_ub_se": 0.008272856630236532,
+          "n_circuits": 256
+        },
+        {
+          "c_scaled": 7.5,
+          "p_gate_L": 0.0003255208333333333,
+          "p_ro_flip_L": 0.0003255208333333333,
+          "expected_gate_faults": 3.671875,
+          "tv_ub_mean": 0.00390625,
+          "tv_ub_se": 0.0027567145911410206,
+          "n_circuits": 256
+        },
+        {
+          "c_scaled": 11.0,
+          "p_gate_L": 0.00047743055555555554,
+          "p_ro_flip_L": 0.00047743055555555554,
+          "expected_gate_faults": 5.385416666666666,
+          "tv_ub_mean": 0.00390625,
+          "tv_ub_se": 0.00390625,
+          "n_circuits": 256
+        }
+      ]
+    },
+    "L64": {
+      "L": 64,
+      "n_L": 4096,
+      "depth": 10,
+      "w": 8,
+      "n_gates": 20160,
+      "p_gate_L_star_tv010": 6.742992795305697e-05,
+      "curves": [
+        {
+          "c_scaled": 0.0,
+          "p_gate_L": 0.0,
+          "p_ro_flip_L": 0.0,
+          "expected_gate_faults": 0.0,
+          "tv_ub_mean": 0.390625,
+          "tv_ub_se": 0.03182903509994767,
+          "n_circuits": 128
+        },
+        {
+          "c_scaled": 0.4,
+          "p_gate_L": 9.765625e-06,
+          "p_ro_flip_L": 9.765625e-06,
+          "expected_gate_faults": 0.196875,
+          "tv_ub_mean": 0.2890625,
+          "tv_ub_se": 0.03262684164938095,
+          "n_circuits": 128
+        },
+        {
+          "c_scaled": 0.8,
+          "p_gate_L": 1.953125e-05,
+          "p_ro_flip_L": 1.953125e-05,
+          "expected_gate_faults": 0.39375,
+          "tv_ub_mean": 0.19921875,
+          "tv_ub_se": 0.027917731312576962,
+          "n_circuits": 128
+        },
+        {
+          "c_scaled": 1.2,
+          "p_gate_L": 2.9296875e-05,
+          "p_ro_flip_L": 2.9296875e-05,
+          "expected_gate_faults": 0.590625,
+          "tv_ub_mean": 0.16015625,
+          "tv_ub_se": 0.024761158398661446,
+          "n_circuits": 128
+        },
+        {
+          "c_scaled": 1.8,
+          "p_gate_L": 4.39453125e-05,
+          "p_ro_flip_L": 4.39453125e-05,
+          "expected_gate_faults": 0.8859374999999999,
+          "tv_ub_mean": 0.17578125,
+          "tv_ub_se": 0.028055109875835045,
+          "n_circuits": 128
+        },
+        {
+          "c_scaled": 2.5,
+          "p_gate_L": 6.103515625e-05,
+          "p_ro_flip_L": 6.103515625e-05,
+          "expected_gate_faults": 1.23046875,
+          "tv_ub_mean": 0.12890625,
+          "tv_ub_se": 0.023689893474687206,
+          "n_circuits": 128
+        },
+        {
+          "c_scaled": 3.5,
+          "p_gate_L": 8.544921875e-05,
+          "p_ro_flip_L": 8.544921875e-05,
+          "expected_gate_faults": 1.72265625,
+          "tv_ub_mean": 0.0546875,
+          "tv_ub_se": 0.017742255123853936,
+          "n_circuits": 128
+        },
+        {
+          "c_scaled": 5.0,
+          "p_gate_L": 0.0001220703125,
+          "p_ro_flip_L": 0.0001220703125,
+          "expected_gate_faults": 2.4609375,
+          "tv_ub_mean": 0.01171875,
+          "tv_ub_se": 0.006712337857651081,
+          "n_circuits": 128
+        },
+        {
+          "c_scaled": 7.5,
+          "p_gate_L": 0.00018310546875,
+          "p_ro_flip_L": 0.00018310546875,
+          "expected_gate_faults": 3.69140625,
+          "tv_ub_mean": 0.0078125,
+          "tv_ub_se": 0.005502479644146988,
+          "n_circuits": 128
+        },
+        {
+          "c_scaled": 11.0,
+          "p_gate_L": 0.0002685546875,
+          "p_ro_flip_L": 0.0002685546875,
+          "expected_gate_faults": 5.4140625,
+          "tv_ub_mean": 0.01171875,
+          "tv_ub_se": 0.00870708639735497,
+          "n_circuits": 128
+        }
+      ]
+    }
+  }
+}

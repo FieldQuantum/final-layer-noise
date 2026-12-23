@@ -109,6 +109,9 @@ def plot_with_zero_markers(
     y_floor: float,
     zero_thresh: float = 1e-12,
     zero_dx: float = 0.0,
+    zero_label: str | None = None,
+    zero_label_offset: tuple[float, float] = (-3.8, 0.4),
+    zero_label_ha: str = "right",
 ):
     pos = ys > zero_thresh
     runs: list[list[int]] = []
@@ -133,10 +136,25 @@ def plot_with_zero_markers(
 
     zeros = ~pos
     if np.any(zeros):
+        zx = xs[zeros] + zero_dx
+        zy = np.full(int(np.sum(zeros)), y_floor)
         ax.scatter(
-            xs[zeros] + zero_dx, np.full(int(np.sum(zeros)), y_floor),
+            zx, zy,
             marker="v", s=22, facecolors="white", edgecolors=color, linewidths=1.05, zorder=6,
         )
+        if zero_label:
+            for xi, yi in zip(zx, zy):
+                ax.annotate(
+                    zero_label,
+                    xy=(xi, yi),
+                    xytext=zero_label_offset,
+                    textcoords="offset points",
+                    ha=zero_label_ha,
+                    va="center",
+                    fontsize=7.2,
+                    color=color,
+                    zorder=7,
+                )
 
 
 def _get_mechanism_block(ent: dict) -> tuple[dict, int]:
@@ -219,9 +237,11 @@ def main():
     ]:
         ys = np.array(d32["by_k"][str(k)]["tv_ub_mean"])
         ses = np.array(d32["by_k"][str(k)]["tv_ub_se"])
-        dx = 0.22 if k == 16 else 0.0
+        dx = -0.22 if k == 16 else 0.0
+        z_lbl = f"0/{d32['n_circuits']}" if k == 16 else None
         plot_with_zero_markers(ax, ws32, ys, ses, col, mk, hol, lbl,
-                               y_floor=2.9e-4, zero_thresh=1e-6, zero_dx=dx)
+                               y_floor=2.95e-4, zero_thresh=1e-6, zero_dx=dx,
+                               zero_label=z_lbl)
     ax.set_ylim(2.2e-4, 1.8)
     ax.set_xlim(0.5, 12.65)
     ax.set_xticks([2, 4, 6, 8, 10, 12])
