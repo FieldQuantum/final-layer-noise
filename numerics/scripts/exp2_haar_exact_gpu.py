@@ -181,7 +181,26 @@ def run_unit_test_channels(device: str = "cuda:0") -> None:
         print(f"  {name:26s} | gamma_eff={g_eff:.4f}, q={q_zero:.4f} | max_diff={max_diff:.2e}, TV_diff={tv_diff:.2e}")
         assert tv_diff < 1e-6, f"Channel mismatch for {name}: {tv_diff}"
 
-    print("[Unit Test 2.0] PASSED! Exact Kraus evolution matches Theorem 2 spectral decomposition across all 6 channels.")
+    # Also verify exact TV(p_{U,T}, q_{U,T,w}) <= 0.5 * sum_i Delta_i AND Delta_i == ||h||_1 (spin convention)!
+    p_ideal = (psi.real ** 2 + psi.imag ** 2).to(torch.float64).view((2,) * n)
+    kept_all = np.ones(n, dtype=bool)
+    rng_g = torch.Generator(device=device); rng_g.manual_seed(42)
+    tv_ex = exact_retained_tv_for_mask_gpu(p_ideal, kept_all, ny, nx, w=1)
+    tv_ub_est, _ = exact_delta_mc_histories_gpu(p_ideal, kept_all, ny, nx, [1], 8192, rng_g)[1]
+    assert tv_ex <= tv_ub_est + 1e-2, f"Haar TV bound violated: tv_exact={tv_ex} > tv_ub={tv_ub_est}"
+    # Verify exact last-site ||h||_1 == exact Delta_i = 2 * E|p1_full - p1_win| at w=1!
+    P_h = p_ideal.reshape(1 << nx, 1 << (2 * nx - 1), 2)
+    p_bs = P_h.sum(dim=0); p_b = p_bs.sum(dim=1, keepdim=True)
+    a_b = torch.where(p_b > 1e-30, (p_bs[:, 0:1] - p_bs[:, 1:2]) / p_b, torch.zeros_like(p_b))
+    h_norm = float(torch.abs((1.0 - a_b.T) * P_h[:, :, 0] + (-1.0 - a_b.T) * P_h[:, :, 1]).sum().item())
+    p_cb = P_h.sum(dim=2)
+    p1_cb = torch.where(p_cb > 1e-30, P_h[:, :, 1] / p_cb, torch.zeros_like(p_cb))
+    p1_b = torch.where(p_b[:, 0] > 1e-30, p_bs[:, 1] / p_b[:, 0], torch.zeros_like(p_b[:, 0]))
+    delta_last_exact = 2.0 * float((p_cb * torch.abs(p1_cb - p1_b.unsqueeze(0))).sum().item())
+    assert abs(h_norm - delta_last_exact) < 1e-12, f"||h||_1 != Delta_i: {h_norm} vs {delta_last_exact}"
+    print(f"  Exact TV={tv_ex:.5f} <= TV_ub={tv_ub_est:.5f}; exact ||h||_1={h_norm:.6f} == Delta_last={delta_last_exact:.6f}")
+
+    print("[Unit Test 2.0] PASSED! Exact Kraus evolution matches Theorem 2, TV <= 0.5*sum(Delta_i), and ||h||_1 == Delta_i.")
 
 
 # ---------------------------------------------------------------------------
@@ -288,7 +307,9 @@ def exact_delta_mc_histories_gpu(
     rng_gpu: torch.Generator,
     rows_to_eval: list[int] | None = None,
 ) -> dict[int, tuple[float, float]]:
-    """Compute local prediction error Delta_i = E_{x ~ p_{U,T}} |p_U(1_i|x_{B_i},x_{C_i}) - p_U(1_i|x_{B_i})|
+    """Compute local prediction error Delta_i = E_{x ~ p_{U,T}} |E[X_i|X_{B_i},X_{C_i}] - E[X_i|X_{B_i}]|
+                                             = 2 * E_{x ~ p_{U,T}} |p_U(1_i|x_{B_i},x_{C_i}) - p_U(1_i|x_{B_i})|
+    (spin convention X_i in {-1, +1}, matching paper eq:delta and Eq. (13) ||h||_1)
     using EXACT GPU marginalization of `probs` on `n_hist` i.i.d. exact samples x ~ p_U.
 
     Key trick: for each row r, FIRST marginalize out all future rows (> r) once,
@@ -392,7 +413,8 @@ def exact_delta_mc_histories_gpu(
                 erased_win = [j for j in range(q_start, target) if not kept_mask[j]]
                 p1_win = cond_prob_1(P_win_i, q_start, target, cond_win, erased_win)
 
-                delta_i = float(torch.abs(p1_full - p1_win).mean().item())
+                # Spin convention X_i in {-1,+1} (paper eq:delta): Delta_i = 2 * E|p_1(B,C) - p_1(B)|
+                delta_i = 2.0 * float(torch.abs(p1_full - p1_win).mean().item())
                 sum_delta[w] += delta_i
                 if r == ny - 1:
                     last_delta[w] += delta_i
@@ -400,7 +422,7 @@ def exact_delta_mc_histories_gpu(
     out = {}
     for w in windows:
         ld = (last_delta[w] / last_kept_cnt) if last_kept_cnt > 0 else 0.0
-        out[w] = (0.5 * sum_delta[w], ld)  # (TV_ub = 0.5*sum Delta_i, last_row mean Delta_i)
+        out[w] = (0.5 * sum_delta[w], ld)  # (TV_ub = 0.5*sum Delta_i = sum|p1_full-p1_win|, last_row mean Delta_i)
     return out
 
 

@@ -677,7 +677,7 @@ def _worker_exp3a(args):
                     sr = max(0, ny - 1 - w)
                     p_win = circ.last_row_cond_probs(x0, kept, start_row=sr)
                     valid = ~np.isnan(p_full)
-                    deltas_w[w].append(float(np.mean(np.abs(p_full[valid] - p_win[valid]))))
+                    deltas_w[w].append(2.0 * float(np.mean(np.abs(p_full[valid] - p_win[valid]))))
             recs_k.append({
                 "seed": seed, "k": k,
                 "last_delta": {str(w): float(np.mean(deltas_w[w])) for w in windows},
@@ -704,9 +704,9 @@ def _worker_exp3a(args):
                     pf_w = circ.last_row_cond_probs(x0, kept_w, start_row=0)
                     pf_iso = circ.last_row_cond_probs(x0, kept_iso, start_row=0)
                     pf_c = circ.last_row_cond_probs(x0, kept_c, start_row=0)
-                    d_whole.append(float(np.mean(np.abs(pf_w - p_win))))
-                    d_iso.append(float(np.mean(np.abs(pf_iso - p_win))))
-                    d_c.append(float(np.mean(np.abs(pf_c - p_win))))
+                    d_whole.append(2.0 * float(np.mean(np.abs(pf_w - p_win))))
+                    d_iso.append(2.0 * float(np.mean(np.abs(pf_iso - p_win))))
+                    d_c.append(2.0 * float(np.mean(np.abs(pf_c - p_win))))
                 recs_m.append({
                     "seed": seed, "m": m,
                     "whole_2x2": float(np.mean(d_whole)),

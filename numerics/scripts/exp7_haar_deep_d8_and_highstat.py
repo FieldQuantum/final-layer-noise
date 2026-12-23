@@ -470,7 +470,7 @@ def _worker_7a_deep_d8(args):
                         sr = max(0, ny - 1 - w)
                         cond_w = frozenset(j for j in range(sr * nx, target) if j not in erased)
                         p1_win = eval_p1(cond_w)
-                        d_by_w[w].append(abs(p1_full - p1_win))
+                        d_by_w[w].append(2.0 * abs(p1_full - p1_win))
 
             records.append({
                 "seed": seed, "k": k,

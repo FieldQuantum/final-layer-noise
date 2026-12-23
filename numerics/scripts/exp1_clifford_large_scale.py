@@ -36,7 +36,9 @@ from fq_common import four_matching_layers
 
 
 # ---------------------------------------------------------------------------
-# Fast bit-packed GF(2) exact Delta_i = (1/2) I(X_i : X_{C_i} | X_{B_i})
+# Fast bit-packed GF(2) exact Delta_i = I(X_i : X_{C_i} | X_{B_i}) (spin X_i in {-1, +1})
+# In paper eq:delta (spin convention), Delta_i = 2*E|p_1 - q_1| = I_bit in {0, 1},
+# and the telescoping TV upper bound is (1/2) * sum_i Delta_i = 0.5 * sum_i I_bit.
 # ---------------------------------------------------------------------------
 
 @nb.njit(cache=True)
@@ -67,7 +69,8 @@ def compute_exact_deltas_for_windows(
     nx: int,
     windows: np.ndarray,      # shape (num_w,) int64
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Compute exact Clifford local prediction errors Delta_i = 0.5 * I(X_i : X_{C_i} | X_{B_i})
+    """Compute exact Clifford local prediction errors Delta_i = I(X_i : X_{C_i} | X_{B_i})
+    (spin convention X_i in {-1, +1}, matching paper eq:delta: Delta_i = 2*E|p_1 - q_1| in {0, 1})
     for EVERY window width w in `windows`.
 
     Returns:
@@ -153,9 +156,9 @@ def compute_exact_deltas_for_windows(
                         if r >= half_r:
                             bottom_cmi += 1
 
-        sum_delta[wi] = 0.5 * total_cmi
-        last_delta[wi] = (0.5 * last_cmi / last_row_kept) if last_row_kept > 0 else 0.0
-        mid_delta[wi] = (0.5 * bottom_cmi / bottom_kept) if bottom_kept > 0 else 0.0
+        sum_delta[wi] = float(total_cmi)
+        last_delta[wi] = (float(last_cmi) / last_row_kept) if last_row_kept > 0 else 0.0
+        mid_delta[wi] = (float(bottom_cmi) / bottom_kept) if bottom_kept > 0 else 0.0
 
     return sum_delta, last_delta, mid_delta
 
@@ -225,7 +228,7 @@ def compute_last_row_only(
                 indep = _try_insert(tmp, basis_win, has_piv_win, n, n_words)
                 if indep == 1 and det_full[c] == 1:
                     cmi += 1
-        out[wi] = 0.5 * cmi / last_kept
+        out[wi] = float(cmi) / last_kept
     return out
 
 
@@ -441,7 +444,8 @@ def run_unit_tests() -> None:
                 with np.errstate(divide="ignore", invalid="ignore"):
                     p1_cb = np.where(p_cb > 1e-15, p_cbi[:, :, 1] / p_cb, 0.0)
                     p1_b = np.where(p_b > 1e-15, p_bi[:, 1] / p_b, 0.0)
-                delta_i = float(np.sum(p_cb * np.abs(p1_cb - p1_b[None, :])))
+                # Spin convention X_i in {-1,+1} (paper eq:delta): Delta_i = 2 * E|p(1|B,C) - p(1|B)|
+                delta_i = 2.0 * float(np.sum(p_cb * np.abs(p1_cb - p1_b[None, :])))
                 bf_sum += delta_i
                 if r == ny - 1:
                     bf_last += delta_i
@@ -449,7 +453,33 @@ def run_unit_tests() -> None:
             assert abs(sum_d[wi] - bf_sum) < 1e-10, f"Mismatch sum_delta w={w}: {sum_d[wi]} vs {bf_sum}"
             assert abs(last_d[wi] - bf_last) < 1e-10, f"Mismatch last_delta w={w}: {last_d[wi]} vs {bf_last}"
 
-    print(f"[Unit Test] PASSED! (FieldStabilizer == Stim == GF(2) rank == FieldStateVector 2^{n} exact, endian_x0={idx_x0}, max_err < 1e-10)")
+            # Also verify exact multi-qubit TV(p_{U,T}, q_{U,T,w}) <= 0.5 * sum_d[wi]!
+            kept_idx = [j for j in range(n) if kept[j] == 1]
+            if kept_idx:
+                drop_er = tuple(j for j in range(n) if kept[j] == 0)
+                p_T = p_tensor.sum(axis=drop_er) if drop_er else p_tensor
+                q_T = np.ones_like(p_T)
+                m_k = len(kept_idx)
+                for pos, site in enumerate(kept_idx):
+                    r_s = site // nx
+                    ws_s = max(0, r_s - int(w)) * nx
+                    win_pos = [p for p in range(pos) if kept_idx[p] >= ws_s]
+                    axes_keep = win_pos + [pos]
+                    axes_drop = tuple(a for a in range(m_k) if a not in axes_keep)
+                    marg = p_T.sum(axis=axes_drop) if axes_drop else p_T
+                    denom = marg.sum(axis=-1, keepdims=True)
+                    with np.errstate(divide="ignore", invalid="ignore"):
+                        cond = np.where(denom > 1e-15, marg / denom, 0.5)
+                    sh = [1] * m_k
+                    for a in axes_keep:
+                        sh[a] = 2
+                    q_T = q_T * cond.reshape(sh)
+                tv_exact = 0.5 * float(np.sum(np.abs(p_T - q_T)))
+                assert tv_exact <= 0.5 * sum_d[wi] + 1e-10, (
+                    f"TV bound violated w={w}: exact TV={tv_exact} > tv_ub={0.5 * sum_d[wi]}"
+                )
+
+    print(f"[Unit Test] PASSED! (FieldStabilizer == Stim == GF(2) rank == FieldStateVector 2^{n} exact, tv_exact <= 0.5*sum(Delta_i), endian_x0={idx_x0}, max_err < 1e-10)")
 
 
 # ---------------------------------------------------------------------------
