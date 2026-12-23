@@ -1,0 +1,13 @@
+{
+  "n_circuits": 128,
+  "E_norm_h": 0.39920513749713726,
+  "E_norm_h_se": 0.003233592451289851,
+  "E_norm_single": 0.3260403939955504,
+  "E_norm_single_se": 0.0026537387021352615,
+  "E_norm_2_in_V": 0.26486595016367076,
+  "E_norm_TV_full_block": 0.1893597483743778,
+  "E_norm_TV_se": 0.0020665058373413154,
+  "ratio_single_over_h": 0.8167239430827427,
+  "ratio_block_over_h": 0.47434196253482763,
+  "fraction_of_block_cancellation_captured_by_1_site": 0.3486602388903838
+}

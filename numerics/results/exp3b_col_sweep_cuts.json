@@ -1,0 +1,338 @@
+[
+  {
+    "depth": 4,
+    "w": 1,
+    "L": 6,
+    "n": 36,
+    "col_sweep_cut": 16,
+    "n_tensors": 158
+  },
+  {
+    "depth": 4,
+    "w": 1,
+    "L": 8,
+    "n": 64,
+    "col_sweep_cut": 16,
+    "n_tensors": 213
+  },
+  {
+    "depth": 4,
+    "w": 1,
+    "L": 10,
+    "n": 100,
+    "col_sweep_cut": 16,
+    "n_tensors": 268
+  },
+  {
+    "depth": 4,
+    "w": 1,
+    "L": 12,
+    "n": 144,
+    "col_sweep_cut": 16,
+    "n_tensors": 323
+  },
+  {
+    "depth": 4,
+    "w": 1,
+    "L": 16,
+    "n": 256,
+    "col_sweep_cut": 16,
+    "n_tensors": 433
+  },
+  {
+    "depth": 4,
+    "w": 1,
+    "L": 20,
+    "n": 400,
+    "col_sweep_cut": 16,
+    "n_tensors": 543
+  },
+  {
+    "depth": 4,
+    "w": 2,
+    "L": 6,
+    "n": 36,
+    "col_sweep_cut": 16,
+    "n_tensors": 164
+  },
+  {
+    "depth": 4,
+    "w": 2,
+    "L": 8,
+    "n": 64,
+    "col_sweep_cut": 16,
+    "n_tensors": 221
+  },
+  {
+    "depth": 4,
+    "w": 2,
+    "L": 10,
+    "n": 100,
+    "col_sweep_cut": 16,
+    "n_tensors": 278
+  },
+  {
+    "depth": 4,
+    "w": 2,
+    "L": 12,
+    "n": 144,
+    "col_sweep_cut": 16,
+    "n_tensors": 335
+  },
+  {
+    "depth": 4,
+    "w": 2,
+    "L": 16,
+    "n": 256,
+    "col_sweep_cut": 16,
+    "n_tensors": 449
+  },
+  {
+    "depth": 4,
+    "w": 2,
+    "L": 20,
+    "n": 400,
+    "col_sweep_cut": 16,
+    "n_tensors": 563
+  },
+  {
+    "depth": 4,
+    "w": 3,
+    "L": 6,
+    "n": 36,
+    "col_sweep_cut": 24,
+    "n_tensors": 250
+  },
+  {
+    "depth": 4,
+    "w": 3,
+    "L": 8,
+    "n": 64,
+    "col_sweep_cut": 24,
+    "n_tensors": 337
+  },
+  {
+    "depth": 4,
+    "w": 3,
+    "L": 10,
+    "n": 100,
+    "col_sweep_cut": 24,
+    "n_tensors": 424
+  },
+  {
+    "depth": 4,
+    "w": 3,
+    "L": 12,
+    "n": 144,
+    "col_sweep_cut": 24,
+    "n_tensors": 511
+  },
+  {
+    "depth": 4,
+    "w": 3,
+    "L": 16,
+    "n": 256,
+    "col_sweep_cut": 24,
+    "n_tensors": 685
+  },
+  {
+    "depth": 4,
+    "w": 3,
+    "L": 20,
+    "n": 400,
+    "col_sweep_cut": 24,
+    "n_tensors": 859
+  },
+  {
+    "depth": 6,
+    "w": 1,
+    "L": 6,
+    "n": 36,
+    "col_sweep_cut": 24,
+    "n_tensors": 178
+  },
+  {
+    "depth": 6,
+    "w": 1,
+    "L": 8,
+    "n": 64,
+    "col_sweep_cut": 24,
+    "n_tensors": 237
+  },
+  {
+    "depth": 6,
+    "w": 1,
+    "L": 10,
+    "n": 100,
+    "col_sweep_cut": 24,
+    "n_tensors": 300
+  },
+  {
+    "depth": 6,
+    "w": 1,
+    "L": 12,
+    "n": 144,
+    "col_sweep_cut": 24,
+    "n_tensors": 359
+  },
+  {
+    "depth": 6,
+    "w": 1,
+    "L": 16,
+    "n": 256,
+    "col_sweep_cut": 24,
+    "n_tensors": 481
+  },
+  {
+    "depth": 6,
+    "w": 1,
+    "L": 20,
+    "n": 400,
+    "col_sweep_cut": 24,
+    "n_tensors": 603
+  },
+  {
+    "depth": 6,
+    "w": 2,
+    "L": 6,
+    "n": 36,
+    "col_sweep_cut": 28,
+    "n_tensors": 194
+  },
+  {
+    "depth": 6,
+    "w": 2,
+    "L": 8,
+    "n": 64,
+    "col_sweep_cut": 28,
+    "n_tensors": 259
+  },
+  {
+    "depth": 6,
+    "w": 2,
+    "L": 10,
+    "n": 100,
+    "col_sweep_cut": 28,
+    "n_tensors": 328
+  },
+  {
+    "depth": 6,
+    "w": 2,
+    "L": 12,
+    "n": 144,
+    "col_sweep_cut": 28,
+    "n_tensors": 393
+  },
+  {
+    "depth": 6,
+    "w": 2,
+    "L": 16,
+    "n": 256,
+    "col_sweep_cut": 28,
+    "n_tensors": 527
+  },
+  {
+    "depth": 6,
+    "w": 2,
+    "L": 20,
+    "n": 400,
+    "col_sweep_cut": 28,
+    "n_tensors": 661
+  },
+  {
+    "depth": 8,
+    "w": 1,
+    "L": 6,
+    "n": 36,
+    "col_sweep_cut": 40,
+    "n_tensors": 314
+  },
+  {
+    "depth": 8,
+    "w": 1,
+    "L": 8,
+    "n": 64,
+    "col_sweep_cut": 40,
+    "n_tensors": 425
+  },
+  {
+    "depth": 8,
+    "w": 1,
+    "L": 10,
+    "n": 100,
+    "col_sweep_cut": 40,
+    "n_tensors": 536
+  },
+  {
+    "depth": 8,
+    "w": 1,
+    "L": 12,
+    "n": 144,
+    "col_sweep_cut": 40,
+    "n_tensors": 647
+  },
+  {
+    "depth": 8,
+    "w": 1,
+    "L": 16,
+    "n": 256,
+    "col_sweep_cut": 40,
+    "n_tensors": 869
+  },
+  {
+    "depth": 8,
+    "w": 1,
+    "L": 20,
+    "n": 400,
+    "col_sweep_cut": 40,
+    "n_tensors": 1091
+  },
+  {
+    "depth": 8,
+    "w": 2,
+    "L": 6,
+    "n": 36,
+    "col_sweep_cut": 40,
+    "n_tensors": 320
+  },
+  {
+    "depth": 8,
+    "w": 2,
+    "L": 8,
+    "n": 64,
+    "col_sweep_cut": 40,
+    "n_tensors": 433
+  },
+  {
+    "depth": 8,
+    "w": 2,
+    "L": 10,
+    "n": 100,
+    "col_sweep_cut": 40,
+    "n_tensors": 546
+  },
+  {
+    "depth": 8,
+    "w": 2,
+    "L": 12,
+    "n": 144,
+    "col_sweep_cut": 40,
+    "n_tensors": 659
+  },
+  {
+    "depth": 8,
+    "w": 2,
+    "L": 16,
+    "n": 256,
+    "col_sweep_cut": 40,
+    "n_tensors": 885
+  },
+  {
+    "depth": 8,
+    "w": 2,
+    "L": 20,
+    "n": 400,
+    "col_sweep_cut": 40,
+    "n_tensors": 1111
+  }
+]

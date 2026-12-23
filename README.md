@@ -1,6 +1,6 @@
 # Efficient Classical Simulation of Shallow Quantum Random Circuits
 
-[Manuscript (PDF)](paper/main.pdf) · [Supplemental Material (PDF)](paper/SM.pdf) · [LaTeX sources](paper/) · [Lean project](lean/) · [Verification log](lean/verification.txt) · [Concrete Lean formalization (`Paper`)](lean/Paper/README.md) · [Concrete verification log](lean/paper_verification.txt)
+[Manuscript (PDF)](paper/main.pdf) · [Supplemental Material (PDF)](paper/SM.pdf) · [LaTeX sources](paper/) · [Lean project](lean/) · [Verification log](lean/verification.txt) · [Concrete Lean formalization (`Paper`)](lean/Paper/README.md) · [Concrete verification log](lean/paper_verification.txt) · [Numerical verification](numerics/README.md)
 
 ## Manuscript
 
@@ -44,4 +44,12 @@ lake update
 lake exe cache get
 lake env python3 verify_paper.py   # Concrete `Paper` library (16 files, 55 headline axioms audited)
 lake env python3 verify.py         # Original `FinalLayer` library (410/410 theorems untouched)
+```
+
+## Numerical verification
+
+[`numerics/`](numerics/README.md) provides standalone simulation scripts, saved JSON outputs, and figures verifying Theorems 1–2, Corollaries 1–2, and Eqs. (5), (6), and (13) across Clifford circuits (up to 4,096 qubits) and exact Haar circuits (up to 200 qubits at $d=6$ and 64 qubits at $d=8$). Re-generate all figures from the saved data without a GPU:
+
+```sh
+python numerics/scripts/plot_figures.py
 ```
