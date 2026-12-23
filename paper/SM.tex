@@ -50,6 +50,7 @@
 \setlength{\emergencystretch}{1em}
 
 \input{Lemma2-figures}
+\input{SM-block-figures}
 \begin{document}
 \pdfbookmark[0]{Supplemental Material}{supplement}
 \begin{center}
@@ -59,10 +60,10 @@
 \end{center}
 \newcounter{smsec}
 \renewcommand{\thesmsec}{S\arabic{smsec}}
-\newcommand{\SMsection}[2]{\refstepcounter{smsec}\label{#2}\section*{\thesmsec.\ #1}}
+\newcommand{\SMsection}[2]{\refstepcounter{smsec}\section*{\thesmsec.\ #1}\label{#2}}
 \newcounter{smextension}[smsec]
 \renewcommand{\thesmextension}{\thesmsec\Alph{smextension}}
-\newcommand{\SMextension}[2]{\refstepcounter{smextension}\label{#2}\section*{\thesmextension.\ #1}}
+\newcommand{\SMextension}[2]{\refstepcounter{smextension}\section*{\thesmextension.\ #1}\label{#2}}
 \setcounter{equation}{0}
 \renewcommand{\theequation}{S\arabic{equation}}
 \renewcommand{\theHequation}{supp.\arabic{equation}}
@@ -207,7 +208,7 @@ In any nonzero summand of $D[1-g]$, $j\in A\triangle B$. Exchange $A$ and $B$ on
 
 Define $\mathcal L(g)=\E_{U,z\ {\rm uniform}}\sqrt{|D[g](z)|}$. This functional is subadditive and $\mathcal L(ag)=\sqrt{|a|}\mathcal L(g)$. We bound it by imposing local constraints on the supports before summing over their possible shapes.
 
-Section~\ref{sm:local-section} bounds a prescribed cell pattern in one copy. Section~\ref{sm:jointblocks} applies that estimate to the two supports in the determinant and completes the proof of Eq.~\eqref{sm:eq:hole}.
+Section~\ref{sm:local-section} bounds a prescribed cell pattern in one copy. Section~\ref{sm:jointblocks} combines the two copies into a bound on prescribed defects. Sections~\ref{sm:planar-section} and~\ref{sm:counting} locate these defects and sum their contributions to Eq.~\eqref{sm:eq:hole}.
 
 \SMextension{Local Haar suppression for prescribed Walsh supports}{sm:local-section}
 \setcounter{figure}{0}
@@ -620,102 +621,375 @@ The scalar multiplier is the joint square $(\Tr[\rho\,\bigotimes_i(T_i Z_{D_{0,i
 \]
 \hfill$\square$
 
-\SMextension{From local suppression to the two-point estimate}{sm:jointblocks}
-\subsection*{Joint constraints on the two copies}
-Call a block dense if at least $\tau K^2$ cells intersect $A\cup B$, with $\tau=1/100$, and sparse otherwise. For its closed 8-neighborhood $N_v$, let $B_v$ indicate that $N_v$ contains both dense and sparse blocks or that $v$ itself is sparse and occupied.
+\SMextension{From local suppression to joint defect estimates}{sm:jointblocks}
+
+The two copies in Eq.~\eqref{sm:walsh} can occupy quite different cells. We first locate an irregularity in their \emph{union}, then find a rectangle in \emph{one} copy on which Lemma~\ref{sm:local} is effective. The choice of copy can vary from one rectangle to the next.
+
+A block is \emph{dense} if at least $\tau K^2$ of its $K^2$ cells meet $A\cup B$, where $\tau=1/100$. All other blocks are \emph{sparse}, including empty blocks. Let $N_v$ contain $v$ and all its side and corner neighbors [Fig.~\ref{fig:defect-rectangles}(a)]. Write $B_v=1$ if either
+\begin{itemize}
+ \item $N_v$ contains both a dense and a sparse block, or
+ \item $v$ is sparse and occupied.
+\end{itemize}
+Otherwise set $B_v=0$. We call $v$ a \emph{defect} when $B_v=1$. For example, the interior of a one-block-wide sparse occupied path consists of defects. Deep inside a dense region a defect first appears when a nearby block becomes sparse. A block with $B_v=1$ can itself be empty in the first case.
 
 \begin{lemma}[Joint defect estimate]\label{sm:defect}
 For some absolute $c_1>0$ and all sufficiently large $d$, every block set $W$ satisfies
 \[
- \mathcal L\left(\prod_{v\in W}B_v\right)\leq 8q_0^{|W|},\qquad q_0=e^{-c_1d}.
+ \mathcal L\left(\prod_{v\in W} B_v\right)\leq 8q_0^{|W|},
+ \qquad q_0=e^{-c_1d}.
 \]
 \end{lemma}
+
+The product prescribes defects at the indicated blocks and leaves all other blocks free. It suffices to gain a factor $e^{-\Omega(d)}$ on a fixed fraction of $W$. The number of cell patterns per neighborhood grows as $e^{O(K^2)}$ and $K^2=o(d)$, so this gain survives summation over patterns.
+
+\subsection*{Finding a rectangle in one copy}
+Fix, for each cell in $N_v$, two bits recording whether it meets $A$ and whether it meets $B$. Once a copy is selected, the numbers $k$ and $b$ below refer to that copy alone. Recall that $b$ counts occupied cells touching an artificial side of $V$, with each corner cell counted at most once.
+
+\begin{auxlemma}[A rectangle at a defect]\label{aux:defect-rectangle}
+If $B_v=1$, the two-bit pattern determines a choice of copy and a rectangle $V\subseteq N_v$ of at most $3K$ cells on each axis. It contains $k\geq1$ occupied cells, at least $k/2$ empty cells, and satisfies $b\log d/k=o(1)$ uniformly over the patterns. In particular, $\E_U\|\Pi_V f\|_{L^1}\leq e^{-c_*d}$ for an absolute $c_*>0$ and sufficiently large $d$.
+\end{auxlemma}
+
+\begin{figure}[!ht]
+ \centering
+ \DefectRectangles
+ \caption{\label{fig:defect-rectangles}\textbf{Choosing where to apply local suppression.}
+ (a) The central block and its neighbors fix the local pattern. The insets show the two finer length scales.
+ (b) Copy $A$ occupies 23 cells of the dense block and one of the sparse block. For this copy $k=24$ and $b=2$ if all four sides are artificial.
+ (c) The clipped square gains two occupied cells at radius 17. The blue cell on the physical edge was already present at radius 16.
+ (d) The green centers share a residue class modulo five in both coordinates. Physical lengths are schematic.}
+\end{figure}
+
 \begin{demonstration}
-Fix the cell occupancies of both copies in $N_v$ with $B_v=1$. In a mixed neighborhood there is a side-adjacent dense--sparse pair. Take their union for $V$ and the copy occupying at least $\tau K^2/2$ cells in the dense block. Then $k\leq(1+\tau)K^2$, at least $(1-\tau)K^2\geq k/2$ cells are empty and $b\leq6K$. Thus $b\log d/k=o(1)$.
-
-Otherwise all blocks in $N_v$ are sparse. Choose one occupied cell of $v$ and a copy meeting it. Consider the radius-$j$ square in cell coordinates about that cell, clipped to the lattice, for $\lceil K/2\rceil\leq j\leq\lfloor3K/4\rfloor$. The square has at least $K^2/4$ cells, of which $1\leq k_j\leq9\tau K^2$ are occupied. Its $b_j$ occupied cells touching artificial sides are newly added, so
+\textit{Mixed neighborhood.}
+The clipped neighborhood $N_v$ is a rectangle of blocks. A side-sharing path from a dense block to a sparse one has a first change of type, even when the original two blocks touch only at a corner. Take the union of this side-adjacent pair for $V$ [Fig.~\ref{fig:defect-rectangles}(b)]. At least one of the two copies occupies at least $\tau K^2/2$ cells in the dense member, since the two counts add up to at least the size of their union. Choose this copy. The sparse member contributes fewer than $\tau K^2$ cells in either copy. Thus
 \[
- \sum_j b_j/k_j\leq\sum_j (k_j-k_{j-1})/k_j\leq\log(9K^2).
+ \frac{\tau K^2}{2}\le k\le (1+\tau)K^2,\qquad
+ 2K^2-k\ge (1-\tau)K^2\ge k/2 .
 \]
-For some $j$ this gives $b_j\log d/k_j=\mathcal O(\log K\log d/K)=o(1)$. In either case Lemma~\ref{sm:local} supplies a factor at most $e^{-cd}$.
-
-There are at most $4^{9K^2|W|}$ joint patterns $\omega$ in $\bigcup_{v\in W}N_v$. For one such pattern let $f_1,f_2$ be the densities projected onto the prescribed occupancies in each copy. Equation~\eqref{sm:walsh} gives
+The $2K$ by $K$ rectangle has at most $6K$ cells on its perimeter. Hence
 \[
- D[\ind_\omega]=f_1(+,+,z)f_2(-,-,z)-f_1(+,-,z)f_2(-,+,z),\qquad
- \mathcal L(\ind_\omega)\leq8\sqrt{\E_U\|f_1\|_{L^1}\,\E_U\|f_2\|_{L^1}} .
+ \frac{b\log d}{k}\le \frac{12\log d}{\tau K}=o(1).
 \]
-The inequality follows by separating the two products and applying Cauchy--Schwarz, as in Eq.~\papereq{eq:separate-copies}{7}. Select the largest residue class of block coordinates modulo five in each direction. At least $|W|/25$ neighborhoods remain, separated by more than $2d$ physical edges. Assign each chosen rectangle to the copy for which it supplies suppression. If $s_a$ rectangles are assigned to copy $a$, the other projections cost at most two each and $\E_U\|f_a\|_{L^1}\leq2^{9K^2|W|}e^{-cds_a}$. Summing over patterns gives $8\exp[(9K^2\log 8-cd/50)|W|]$, as required since $K^2=o(d)$.
+
+\textit{Entirely sparse neighborhood.}
+The remaining possibility is that $v$ is occupied and every block of $N_v$ is sparse. Choose an occupied cell $u$ in $v$ and a copy meeting $u$. Use a fixed ordering to break all ties. In cell coordinates take
+\[
+ V_j=\{u'\text{ in the lattice}:\dist_\infty(u',u)\le j\},\quad
+ j_0=\lceil K/2\rceil,\qquad j_1=\lfloor 3K/4\rfloor .
+\]
+For $j_0\le j\le j_1$, the square stays inside $N_v$ because $j<K$. Clipping to the lattice leaves a rectangle of side lengths between $K/2$ and $2j+1\le 3K$, even when $u$ is a corner cell. Let $k_j,b_j$ be the two counts for $V_j$. Since $N_v$ contains at most nine sparse blocks,
+\[
+ 1\le k_j\le9\tau K^2,\qquad
+ |V_j|_{\rm cells}-k_j\ge (1/4-9\tau)K^2\ge k_j/2 .
+\]
+Even the smaller square of radius $j_0-1$ contains $u$, so $k_{j_0-1}\ge1$. It remains to control the moving sides.
+
+Every cell on an artificial side of $V_j$ has distance exactly $j$ from $u$ in the maximum norm [Fig.~\ref{fig:defect-rectangles}(c)]. A cell on a fixed physical edge can persist through many radii, which explains why we count only artificial sides. Therefore $b_j\le k_j-k_{j-1}$. Using $1/t\ge1/k_j$ on $[k_{j-1},k_j]$ gives
+\[
+ \sum_{j=j_0}^{j_1}\frac{b_j}{k_j}
+ \le \sum_{j=j_0}^{j_1}\frac{k_j-k_{j-1}}{k_j}
+ \le \sum_{j=j_0}^{j_1}\int_{k_{j-1}}^{k_j}\frac{\mathrm dt}{t}
+ =\log\frac{k_{j_1}}{k_{j_0-1}}\le\log(9K^2).
+\]
+There are $\Theta(K)$ candidate radii. Choosing one with minimal $b_j/k_j$ gives
+$b_j\log d/k_j=O(\log K\log d/K)=o(1)$.
+
+\textit{Absorbing the boundary term.}
+In both constructions $b\le k/2$ for large $d$. Dividing the exponent in Eq.~\eqref{sm:localbound} by $dk$ exhibits the needed margin,
+\[
+ \frac{C(1+bd\log d)-cdk}{dk}
+ =\frac{C}{dk}+C\frac{b\log d}{k}-c\le -c/2.
+\]
+Taking $k\ge1$ proves the claim. All the choices used only the fixed cell pattern.
 \end{demonstration}
 
-\subsection*{Planar separation and the two-point estimate}
-Let $\mathcal B=\{v:B_v=1\}$ and let $\mathcal P$ consist of the $m$ unread blocks in distinct rows. Let $G_R$ be the event that $\mathcal B$ contains an 8-connected set of size at least $R$. For $p\in\mathcal P$ let $H_p$ be the event that some nonempty 8-connected $W\subseteq\mathcal B$ satisfies $\dist_\infty(p,W)\leq|W|$.
+\subsection*{Separating the two copies for a fixed pattern}
+Let $\mathcal U_W$ be the cells in $\bigcup_{v\in W}N_v$ and put $M=|\mathcal U_W|\le9K^2|W|$. A pattern $\omega$ specifies one of $00,10,01,11$ at each cell in $\mathcal U_W$. Denote by $\ind_\omega(A,B)$ the indicator of this prescription. For copy $a=1,2$, project $f$ by $D_u$ at every cell with bit zero and by $I-D_u$ at every cell with bit one in that copy. Write $f_a$ for the resulting function.
+
+\begin{auxlemma}[Cost of a joint pattern]\label{aux:defect-pattern}
+For a fixed $\omega$,
+\[
+ \mathcal L(\ind_\omega)
+ \le 8\left(\E_U\|f_1\|_{L^1}\,\E_U\|f_2\|_{L^1}\right)^{1/2}.
+\]
+\end{auxlemma}
+\begin{demonstration}
+Specifying two bits per cell lets us impose the restrictions independently in the two Walsh sums. Inserting the projections into Eq.~\eqref{sm:walsh} gives
+\[
+ D[\ind_\omega](z)=
+ f_1(+,+,z)f_2(-,-,z)-f_1(+,-,z)f_2(-,+,z).
+\]
+For each fixed endpoint pair $(s,t)$, $\E_z|f_a(s,t,z)|\le4\|f_a\|_{L^1}$, since the norm averages over all four endpoint pairs and uniform $z$. For example, Cauchy--Schwarz gives
+\[
+ \E_{U,z}\sqrt{|f_1(+,+,z)f_2(-,-,z)|}
+ \le\sqrt{\E_{U,z}|f_1(+,+,z)|\,\E_{U,z}|f_2(-,-,z)|}
+ \le4\sqrt{\E_U\|f_1\|_{L^1}\,\E_U\|f_2\|_{L^1}} .
+\]
+The second product gives the same bound. Subadditivity of the square root yields the factor eight. The two copies use the same $U$ throughout, as in Eq.~\papereq{eq:separate-copies}{7}.
+\end{demonstration}
+
+\noindent\textit{Proof of Lemma~\ref{sm:defect}.}
+For every pattern producing all the required defects, divide $W$ into the $5^2$ residue classes of the two block coordinates modulo five. A largest class $W'$ has size at least $|W|/25$. Two distinct centers in it differ by at least five in one coordinate. Removing one block on each side for their neighborhoods leaves at least two complete intervening blocks [Fig.~\ref{fig:defect-rectangles}(d)]. The chosen rectangles are thus separated by more than $2d$ physical edges.
+
+Apply Auxiliary Lemma~\ref{aux:defect-rectangle} at each $v\in W'$ and assign its rectangle to the selected copy. Write $s_a$ for the number assigned to copy $a$, so $s_1+s_2=|W'|$. Within each copy the projections commute. Apply the product estimate of Lemma~\ref{sm:local} to the assigned rectangles first, then use $\|D_u\|_{1\to1}\le1$ and $\|I-D_u\|_{1\to1}\le2$ for the remaining cells. This gives
+\[
+ \E_U\|f_a\|_{L^1}\le 2^M e^{-c_*ds_a},\qquad
+ \mathcal L(\ind_\omega)\le8\,2^M e^{-c_*d(s_1+s_2)/2}.
+\]
+Every pair $(A,B)$ satisfying the defect constraints belongs to exactly one of at most $4^M$ admissible patterns. Summing their bounds by subadditivity gives
+\[
+ \mathcal L\left(\prod_{v\in W}B_v\right)
+ \le 4^M\cdot 8\,2^M e^{-c_*d|W|/50}
+ \le 8\exp\!\left[\left(9K^2\log 8-\frac{c_*d}{50}\right)|W|\right].
+\]
+For sufficiently large $d$, $9K^2\log 8\le c_*d/100$. This proves the joint estimate with $c_1=c_*/100$.\hfill$\square$
+
+\SMextension{Planar separation and defect boundaries}{sm:planar-section}
+
+Lemma~\ref{sm:defect} bounds a prescribed set of defects. To use it, we need to locate enough defects in every support that connects $i$ to $j$. A thin occupied path has many exposed blocks. A path through a dense region may have no exposed blocks at all. In the latter case we start at an unread block and look for the boundary facing the path [Fig.~\paperref{fig:support}{2}(b)].
+
+All distances in this section are in block units. Let $\mathcal B=\{v:B_v=1\}$ and fix $m$ blocks $\mathcal P$ in distinct block rows, each disjoint from $\Lambda$. Such a block is necessarily unoccupied for both copies. Define two events on the support pair $(A,B)$,
+\[
+ \begin{aligned}
+ G_R &: \quad \text{some 8-connected } W\subseteq\mathcal B \text{ has } |W|\ge R,\\
+ H_p &: \quad \text{some nonempty 8-connected } W\subseteq\mathcal B
+                  \text{ has } \dist_\infty(p,W)\le |W| .
+ \end{aligned}
+\]
+Here $R$ is the maximum coordinate separation of the endpoint blocks. We may assume $R,m\ge1$, since $|c_{ij}(F)|\le1$ settles Eq.~\eqref{sm:eq:hole} otherwise.
 
 \begin{lemma}[Planar separation]\label{sm:planar}
-The event $\mathcal C_{ij}$ implies $G_R\cup\bigcap_{p\in\mathcal P}H_p$.
+If an occupied 8-path joins the endpoint blocks, then either $G_R$ holds or $H_p$ holds for every $p\in\mathcal P$. Equivalently,
+\[
+ \mathcal C_{ij}\ \subseteq\ G_R\ \cup\ \bigcap_{p\in\mathcal P}H_p .
+\]
 \end{lemma}
-\begin{demonstration}
-Fix an occupied 8-path joining the endpoints. For each $p$ let $U_0$ be its 4-component of unoccupied blocks and $V_0$ the 8-component of the complement containing the path. The inner boundary $W$ of $V_0$ consists of vertices with a 4-neighbor in $U_0$. Each is occupied, since otherwise it would lie in $U_0$, and is therefore a defect. Every 4-component left after deleting $U_0$ touches it, so the complement of $V_0$ is 4-connected. Adding noncrossing diagonals inside $V_0$ makes it connected while preserving this complement. The separating edge cut is then minimal and gives a single dual cycle, so $W$ is 8-connected.
 
-Rotate axes if necessary so the path spans at least $R$ rows. If $V_0$ contains no full row, each row it meets has a horizontal cut edge, giving $|W|\geq R$. If both $V_0$ and its complement contain a full row, each column has a vertical cut edge and again $|W|\geq R$. Otherwise $V_0$ contains a full row and meets every row. Both the row and the column through $p$ meet $W$. Joining these intersections by a path in $W$ of length at most $|W|-1$ gives $\dist_\infty(p,W)\leq|W|$. Thus whenever $G_R$ fails, every $H_p$ holds.
+\subsection*{Following the side of a boundary that faces the path}
+
+Fix an occupied 8-path $\pi$ from $i$ to $j$ and a particular $p\in\mathcal P$. Starting at $p$, move through unoccupied blocks across shared sides only. The set reached is the 4-component $U_0$ of $p$. Delete $U_0$, allow diagonal moves, and take the 8-component $V_0$ containing $\pi$. This time the search may pass through any remaining block, including an unoccupied one. Define
+\[
+ W=\{v\in V_0:\ v\text{ has a side neighbor in }U_0\}.
+\]
+These two searches select the part of the boundary relevant to $\pi$. For example, an occupied island enclosed by $U_0$ can be disconnected from the path and hence absent from $V_0$ [Fig.~\ref{fig:planar}(a)].
+
+\begin{figure}[!ht]
+ \centering
+ \PlanarBoundaries
+ \caption{\label{fig:planar}\textbf{From an occupied path to a connected set of defects.}
+ (a) Starting from $p$, the empty 4-component surrounds a separate island. Only the boundary on the path side contributes to $W$.
+ (b) Successive cut edges can have diagonally adjacent endpoints on the $V_0$ side. At a physical edge the boundary can end on the frame.
+ (c) A path spanning many rows forces distinct boundary blocks when each of these rows has a cut.
+ (d) When $V_0$ reaches the row and column through $p$, the two marked crossings bound the distance to $W$.
+ (e) A connected component of size $s$ can cover unread blocks in at most $3s$ rows. The shaded band is a necessary row condition for coverage.}
+\end{figure}
+
+\begin{auxlemma}[The path-side boundary]\label{aux:path-boundary}
+The set $W$ is a nonempty 8-connected subset of $\mathcal B$ on the finite grid with open boundaries.
+\end{auxlemma}
+
+\begin{demonstration}
+\textit{Every boundary block is a defect.}
+Each $v\in W$ is occupied, since an unoccupied side neighbor of $U_0$ would have been reached in the first search. If $v$ is sparse it is a sparse occupied block. If it is dense, its neighbor in $U_0$ is empty and hence sparse. Either case gives $B_v=1$.
+
+\textit{Both sides of the cut are connected.}
+Use the graph with one vertex per block and edges between side neighbors. Each 4-component remaining after deletion of $U_0$ touches $U_0$ by an edge. Indeed, follow a side-sharing path to $p$ up to its first visit to $U_0$. Each such component lies wholly in $V_0$ or wholly outside it. Thus $V_0^c$ is 4-connected, being the union of $U_0$ with components attached to it. Every edge from $V_0$ to $V_0^c$ ends in $U_0$, since any other side neighbor would belong to $V_0$.
+
+To connect $V_0$ in the drawing, add a diagonal in each elementary square whose only two vertices in $V_0$ are opposite corners. Any other diagonal step inside $V_0$ can already be made by two side steps there. These added edges lie inside distinct faces and join vertices on the same side of the cut. This yields a planar graph in which both sides are connected. The crossing edges are nonempty and form a minimal separating cut, since keeping even one crossing would join the two sides.
+
+\textit{Reading the cut in the dual graph.}
+Put one dual vertex in each face, including the exterior face. Draw a dual edge across each cut edge. Walking around a face changes sides an even number of times, so every dual degree is even. The dual edges therefore contain a simple cycle, allowing a two-edge cycle in the presence of parallel edges. Such a cycle separates the primal endpoints of every edge it crosses. By minimality of the cut the cycle uses all cut edges.
+
+Read successive cut edges around this cycle. When they share a bounded face, their endpoints in $V_0$ lie in one elementary square or triangle and are equal or 8-neighbors. If the cycle visits the exterior face, start immediately after that visit and stop just before returning to it. This gives an open sequence containing all cut edges with every successive pair sharing a bounded face [Fig.~\ref{fig:planar}(b)]. Their $V_0$ endpoints exhaust $W$, proving 8-connectivity.
 \end{demonstration}
 
-\noindent\textit{Proof of Eq.~\eqref{sm:eq:hole}.}
-We may take $R,m\geq1$ by the trivial covariance bound. Put $G=\ind_{G_R}$ and $H=\prod_{p\in\mathcal P}\ind_{H_p}$. Lemmas~\ref{sm:exchange} and \ref{sm:planar} give $D=D[G+H-GH]$. The Walsh summands have signs, so we implement this union by inclusion--exclusion. For either Boolean function $J$ write
-\[
- J(B)=\sum_W a_W\prod_{v\in W}B_v,\qquad
- a_W=\sum_{A\subseteq W}(-1)^{|W|-|A|}J(\ind_A).
-\]
-Then $|a_W|\leq2^{|W|}$ and $a_W=0$ if a nonempty component of $W$ can be removed from every $A\subseteq W$ without affecting $J(\ind_A)$. Let $z_0=\sqrt{2q_0}$ and $Z_J=\sum_{W:a_W\ne0} z_0^{|W|}$. By Lemma~\ref{sm:defect} and $|W\cup W'|\geq(|W|+|W'|)/2$,
-\[
- \mathcal L(G+H-GH)\leq8(Z_G+Z_H+Z_G Z_H).
-\]
-For $G$, each contributing component has size $s\geq R$. There are at most $8^{2s}$ 8-connected sets of size $s$ containing a specified vertex, by traversing a spanning tree. Summing over collections of components gives
-\[
- Z_G\leq\exp\left[N^2\sum_{s\geq R}(64z_0)^s\right]-1 .
-\]
-For $64z_0\leq1/2$ and $2N^2 2^{-R}\leq1$ this is at most $CN^2 2^{-R}$. Otherwise the trivial covariance bound suffices for large $d$.
+\subsection*{A long boundary or a boundary near each unread block}
 
-For $H$, a component of size $s$ covers $p$ when it lies within distance $s$ of $p$. Every contributing component must cover at least one $p$, and every $p$ must be covered. A component spans at most $s$ rows and therefore covers at most $3s$ unread blocks. Hence $|W|\geq m/3$. Assign each component to the first block it covers in a fixed order. There are at most $(2s+1)^2 64^s$ choices per assigned block. Using half the weight to impose the size bound gives
+\noindent\textit{Proof of Lemma~\ref{sm:planar}.}
+For this geometric argument interchange the two axes if needed so that $\pi$ visits at least $R+1$ rows. A \emph{full row} of a set means that all $N$ blocks in that row belong to the set. For the fixed $p$, consider three cases.
+
+\textit{Case 1. $V_0$ contains no full row.}
+Every row visited by $\pi$ contains a block of $V_0$ and a block of $V_0^c$. Walking along that row gives a horizontal cut edge. Its $V_0$ endpoint lies in $W$, and endpoints in different rows are distinct. Thus $|W|\ge R+1$ [Fig.~\ref{fig:planar}(c)].
+
+\textit{Case 2. Both sides contain a full row.}
+In each column, walk between the two full rows. There is a vertical cut edge, yielding a distinct member of $W$ in each column. Thus $|W|\ge N\ge R$.
+
+\textit{Case 3. $V_0$ contains a full row and $V_0^c$ contains none.}
+Now $V_0$ meets every column because it contains a full row, and every row because the complement contains no full row. The block $p$ lies outside $V_0$. Its row and column therefore have cut edges. Let $a\in W$ be the crossing on its row and $b\in W$ the crossing on its column [Fig.~\ref{fig:planar}(d)]. In coordinates $(\text{column},\text{row})$ write
 \[
- Z_H\leq z_0^{m/6}\exp\left[m\sum_{s\geq1}(2s+1)^2 64^s z_0^{s/2}\right]\leq e^{-cm}
+ p=(x_p,y_p),\qquad a=(x_a,y_p),\qquad b=(x_p,y_b).
 \]
-for sufficiently large $d$. Combining these estimates with Eq.~\eqref{sm:eq:det} proves Eq.~\eqref{sm:eq:hole}.\hfill$\square$
+An 8-path in $W$ from $a$ to $b$ can be chosen without repeated vertices and has at most $|W|-1$ steps. Thus
+\[
+ \dist_\infty(p,W)\le |x_a-x_p|\le \dist_\infty(a,b)\le |W|-1.
+\]
+This gives $H_p$. If $G_R$ fails, the first two cases are excluded for every $p$, so all $H_p$ hold. The same connected set may witness several of them. We count this overlap next.\hfill$\square$
+
+\SMextension{Inclusion--exclusion and the two-point estimate}{sm:counting}
+
+We now sum over all possible positions and shapes of the boundaries. The two terms in Eq.~\eqref{sm:eq:hole} enter at different points in the count. A long connected set can start anywhere on the $N\times N$ grid. For the other contribution the $m$ prescribed unread blocks supply the starting locations.
+
+\subsection*{An exact union for a signed expansion}
+Let $G=\ind_{G_R}$ and $H=\prod_{p\in\mathcal P}\ind_{H_p}$. These are functions of the union of the two supports. By Lemma~\ref{sm:planar}, $G+H-GH$ equals one on $\mathcal C_{ij}$. Lemma~\ref{sm:exchange} therefore gives the exact identity
+\[
+ D=D[G+H-GH].
+\]
+The order matters here. In Eq.~\eqref{sm:walsh} the Walsh terms have signs, so enlarging a set of allowed pairs can decrease the absolute value of their sum. We implement the union before taking absolute values. For two defect variables the elementary example is $\ind_{\{B_u=1\ {\rm or}\ B_v=1\}}=B_u+B_v-B_uB_v$. The subtraction corrects the double count at $(1,1)$.
+
+For $J=G$ or $H$, write $\mathbf B=(B_v)_v$ and $B_W=\prod_{v\in W}B_v$, with $B_\varnothing=1$. Evaluate $J$ on a binary vector $\ind_A$ by declaring exactly the blocks in $A$ defective. This defines $J$ even on patterns that need not arise from a pair of Walsh supports. The multilinear expansion is
+\[
+ J(\mathbf B)=\sum_W a_W(J) B_W,\qquad
+ a_W(J)=\sum_{A\subseteq W}(-1)^{|W|-|A|}J(\ind_A).
+\]
+To check it at $\mathbf B=\ind_S$, sum $a_W(J)$ over $W\subseteq S$. The coefficient of $J(\ind_A)$ is $\sum_{A\subseteq W\subseteq S}(-1)^{|W|-|A|}=(1-1)^{|S\setminus A|}$, which selects $A=S$.
+
+Two consequences reduce the cost of this expansion. First, $|a_W(J)|\le2^{|W|}$. Second, if a nonempty component $C$ of $W$ can be deleted from every $A\subseteq W$ without changing $J(\ind_A)$, then $a_W(J)=0$. Indeed, at fixed $A\setminus C$ the alternating sum over $A\cap C$ contains a factor $(1-1)^{|C|}$. Throughout this section components use 8-connectivity.
+
+\subsection*{Overlapping sets of defects}
+Define
+\[
+ z_0=\sqrt{2q_0},\qquad Z_J=\sum_{W:\,a_W(J)\ne0} z_0^{|W|}.
+\]
+The square root in $\mathcal L$ gives $\mathcal L(a_W B_W)=\sqrt{|a_W|}\,\mathcal L(B_W)$. By Lemma~\ref{sm:defect} each term is at most $8\,2^{|W|/2}q_0^{|W|}\le8z_0^{|W|}$. In the product $GH$ the two sets of imposed defects may overlap completely. We have $B_W B_{W'}=B_{W\cup W'}$ and $|W\cup W'|\ge (|W|+|W'|)/2$. Thus
+\[
+ \begin{aligned}
+ \mathcal L\big(a_W(G)a_{W'}(H) B_{W\cup W'}\big)
+ &\le 8\,2^{(|W|+|W'|)/2}q_0^{|W\cup W'|}\\
+ &\le 8 z_0^{|W|} z_0^{|W'|}.
+ \end{aligned}
+\]
+Subadditivity now gives $\mathcal L(G+H-GH)\le8(Z_G+Z_H+Z_GZ_H)$. This step is valid for arbitrary correlations between the two events.
+
+\subsection*{Counting the components that survive inclusion--exclusion}
+
+\textit{Two elementary counts.}
+A connected set of size $s$ containing a specified block admits a spanning tree rooted there. Traverse each tree edge once in each direction. The resulting $2(s-1)$ steps, each in at most eight directions, recover the visited set. Choosing a deterministic tree and traversal bounds the number of such sets by $8^{2(s-1)}\le64^s$.
+
+For a collection of allowed components $C$ with nonnegative weights $t_C$, the sum of products over nonempty families of mutually separated components is bounded by
+\[
+ \sum_{l\ge1}\frac{1}{l!}\left(\sum_C t_C\right)^l
+ =\exp\!\left(\sum_C t_C\right)-1 .
+\]
+Indeed each allowed family of $l$ distinct components occurs in all $l!$ orders. Dropping the separation and distinctness conditions in the ordered sum only increases it.
+
+\textit{The long connection.}
+If a component $C$ of $W$ has size $s<R$, no subset of $C$ can witness $G_R$, and no path in $W$ can join it to another component. Deleting it leaves every $G(\ind_A)$ unchanged for $A\subseteq W$. Consequently every component in a contributing $W$ has size at least $R$. The empty set has coefficient zero since $R\ge1$. Allowing any of $N^2$ roots gives
+\[
+ Z_G\le\exp\!\left[N^2\sum_{s\ge R}(64z_0)^s\right]-1 .
+\]
+Choose $d$ large enough that $64z_0\le 1/2$. If $2N^2 2^{-R}\le1$, the exponent is at most $2N^2 2^{-R}$ and $e^x-1\le2x$ on $[0,1]$ gives $Z_G\le4N^2 2^{-R}$. When $2N^2 2^{-R}>1$, the bound $|c_{ij}(F)|\le1$ already proves Eq.~\eqref{sm:eq:hole} with a larger prefactor.
+
+\textit{Covering all unread blocks.}
+Say that a component $C$ of $W$ of size $s$ covers $p$ if $\dist_\infty(p,C)\le s$. Any connected witness for $H_p$ inside $W$ lies in a component that also covers $p$. Conversely such a component can itself serve as the witness. For $a_W(H)\ne0$ two restrictions follow.
+\begin{itemize}
+ \item Every $p$ must be covered. Otherwise $H(\ind_A)=0$ for all $A\subseteq W$.
+ \item Every component must cover at least one $p$. A component covering none can be deleted in the alternating sum, since each connected subset of it is smaller and at least as far from every $p$.
+\end{itemize}
+An 8-connected component of $s$ blocks spans at most $s$ consecutive rows. A block it covers must lie within $s$ more rows above or below this interval [Fig.~\ref{fig:planar}(e)]. Since the prescribed blocks are in distinct rows, a component covers at most $3s$ of them. Even with overlapping coverage this gives
+\[
+ m\le \sum_{C\ {\rm component\ of}\ W}3|C|=3|W|.
+\]
+For example, the three diagonal blocks in Fig.~\ref{fig:planar}(e) cover all five crosses. Even this component can cover at most nine prescribed blocks. This count is where the distinct-row hypothesis enters.
+
+Order $\mathcal P$ and assign each component to the first $p$ it covers. A size-$s$ component assigned to $p$ has some root in the $(2s+1)\times(2s+1)$ square about $p$. This gives at most $(2s+1)^2 64^s$ choices for each assigned $p$. Several components may be assigned to the same $p$. To retain the gain from $|W|\ge m/3$ while summing their shapes, split the weight into two equal powers,
+\[
+ z_0^{|W|}\le z_0^{m/6}\prod_{C\ {\rm component\ of}\ W} z_0^{|C|/2}.
+\]
+Applying the family bound to the remaining weights, now allowing the empty family for an upper bound, yields
+\[
+ Z_H\le z_0^{m/6}\exp\!\left[m\sum_{s\ge1}(2s+1)^2(64\sqrt{z_0})^s\right]\le e^{-\beta m}.
+\]
+Indeed $z_0=\sqrt{2}e^{-c_1d/2}$. For all sufficiently large $d$, the series converges and is at most $|\log z_0|/12$, leaving a strictly positive decay rate $\beta$.
+
+\noindent\textit{Conclusion of the proof of Eq.~\eqref{sm:eq:hole}.}
+In the nontrivial range above, $Z_H\le1$ absorbs the mixed term into $Z_G$. Returning to the Born-weighted covariance by Eq.~\eqref{sm:eq:det} gives
+\[
+ \E_{U,X_F}|c_{ij}(F)|
+ \le \tfrac12\mathcal L(G+H-GH)
+ \le4(2Z_G+Z_H)
+ \le C\left(N^2e^{-cR}+e^{-\beta m}\right).
+\]
+Taking the smaller decay rate gives the stated form. We keep the notation $\beta$ for the exponent per unread block in the next section.\hfill$\square$
 
 \SMsection{Comparison with single-qubit losses}{sm:losses}
-There is an apparent mismatch between this argument and the noise strength in Theorem~\ref{sm:thm:retained}. If every block contains at least $b\ge2$ sites, the probability that even one block is entirely lost is at most $n\gamma^b$. At $\gamma=K_d\log(n/\e)/n$ with inverse-polynomial $\e$, this probability tends to zero. The last step of the sampler must therefore work even when the block estimate cannot exploit a single fully erased block.
 
-To make use of isolated losses, we return to the prediction error \emph{before} bounding it by a sum of absolute covariances. Fix the retained window $B=B_i$ and let $Y$ consist of all sites in rows preceding the window, including those subsequently erased. Write $a(b)=\E[X_i|X_B=b]$ and introduce the signed table
+Suppose every block contains at least $b\ge2$ sites. At $\gamma=K_d\log(n/\e)/n$ with inverse-polynomial $\e$, the chance of losing even one complete block is at most $n\gamma^b=o(1)$. At the last retained site, Eq.~\eqref{sm:eq:hole} may then have $m=0$. We first express the prediction error in a form that allows cancellation when a single outcome is lost. We will use the whole-block estimate only after the single-site comparison has been iterated.
+
+\SMextension{Signed prediction errors and random measurement axes}{sm:axes}
+
+\subsection*{Which records are combined by a loss?}
+Fix a retained target $i$ and the retained window $B=B_i$. Let $Y$ consist of \emph{all} sites in rows preceding the window, including those subsequently lost. Work with the ideal marginal on $\{i\}\cup B\cup Y$. Write $a(b)=\E[X_i\mid X_B=b]$, with $a(b)=0$ if $p_U(b)=0$, and set
 \begin{equation}
- h(b,y)=\sum_{s=\pm1}(s-a(b))\,p_U(s,b,y).
+ h(b,y)=\sum_{s=\pm1}(s-a(b))\,p_U(X_i=s,b,y).
  \label{sm:eq:residual}
 \end{equation}
-Each entry is the change in the predicted spin upon learning $y$, weighted by the probability of $(b,y)$. Losing one bit identifies pairs of records differing only in that bit. Their contributions add with their signs before we take the absolute value. Thus, if $T_E$ sums over the coordinates in $E\subseteq Y$, the prediction error after losing $E$ is exactly $\|T_Eh\|_1$. Further losses in $Y$ can only decrease this norm for fixed $B$.
+Because $X_i=1-2x_i$, this table equals $-2$ times the signed bit table in Eq.~\papereq{eq:signed-shift}{10} of the main text. Each row at fixed $b$ sums to zero. For $E\subseteq Y$, let $T_E$ sum a table over the coordinates in $E$ and take $T_\varnothing$ to be the identity. Writing $y'=y_{Y\setminus E}$, we obtain
+\[
+ \begin{aligned}
+ (T_E h)(b,y')&=\sum_{s=\pm1}(s-a(b))p_U(X_i=s,b,y')\\
+ &=p_U(b,y')\big(\E[X_i\mid b,y']-a(b)\big).
+ \end{aligned}
+\]
+A zero-mass record contributes zero. Hence for the actual losses $E=S\cap Y$, $\Delta_i=\|T_Eh\|_1$ in the spin convention of Eq.~\eqref{sm:eq:delta}. Here $\|\cdot\|_1$ sums absolute entries with counting measure, since the Born weights are inside $h$. For $E\subseteq E'\subseteq Y$, the triangle inequality gives $\|T_{E'}h\|_1\le\|T_Eh\|_1$ pointwise in $U$. Keeping $B$ fixed is essential, since changing the window can change $a(b)$.
 
-When $E$ contains $s$ whole blocks in distinct block rows, the covariance bound already gives
+\textit{A two-bit example.}
+Take a single window record of unit probability, uniform $y=(y_1,y_2)$, and $a(b)=0$. A possible table is
+\[
+\begin{array}{c|rr|r}
+ &y_2=0&y_2=1&\text{row sum}\\ \hline
+ y_1=0& 0.12&-0.08& 0.04\\
+ y_1=1&-0.06& 0.02&-0.04\\ \hline
+ \text{column sum}& 0.06&-0.06&0
+\end{array}
+\qquad
+\begin{aligned}
+ \|h\|_1&=0.28,\\
+ \|T_{\{1\}}h\|_1&=0.12,\\
+ \|T_{\{2\}}h\|_1&=0.08,\\
+ \|T_{\{1,2\}}h\|_1&=0 .
+\end{aligned}
+\]
+For instance losing $y_1$ combines $0.12$ and $-0.06$ before the absolute value is taken. The amount of cancellation depends on the table. A table with just two nonzero entries of opposite sign on the diagonal has no reduction under either single loss, even though losing both gives zero. To obtain a uniform comparison we will use the distribution of the measurement axes.
+
+\subsection*{The two estimates to be combined}
+
+\textit{Whole blocks.}
+Fix $E$ independently of the circuit and the outcomes. Suppose $E$ contains $s$ whole blocks in distinct block rows. In the telescoping argument of Eq.~\eqref{sm:eq:increment}, reveal the spins in $Y\setminus E$ one at a time. For every revealed $j$, the conditioning set $F_j$ consists of $B$ and the previously revealed sites. All $s$ blocks remain disjoint from $F_j\cup\{i,j\}$. Moreover $j$ lies at least $w+1$ physical rows away from $i$. Each block has height at most $40dK$, so the separation $R_{ij}$ in block units obeys $R_{ij}+1\ge(w+1)/(40dK)$. Applying Eq.~\eqref{sm:eq:hole} at each reveal yields
+\[
+ \E_U\|T_E h\|_1
+ \le\sum_{j\in Y\setminus E}\E_{U,X_{F_j}}|c_{ij}(F_j)|
+ \le C n\left(N^2 e^{c}e^{-cw/(40dK)}+e^{-\beta s}\right).
+\]
+Since $N^2\le n$, we can use the common prefactor $B_dn^2$ and a constant $\lambda_d>0$ to write
 \begin{equation}
  \E_U\|T_E h\|_1
  \le B_d n^2\big(e^{-\lambda_d w}+e^{-\beta s}\big).
  \label{sm:eq:whole}
 \end{equation}
-We now compare the cancellation obtained by summing over a block $V\subseteq Y$ with that obtained by summing over one uniformly chosen site $J\in V$. This comparison uses the randomness of the measurement axes. Independent single-qubit Haar rotations immediately before measurement on $V$ can be absorbed into the last gates touching those sites without changing the circuit distribution. They leave $a(b)$ invariant because $V$ is traced out in this prediction. In contrast, each entry of $h$ depends affinely on each local Bloch vector when the others are held fixed. The single-site estimate needed for the comparison is
+The same derivation works if some of the $s$ blocks are in future rows, since they too are absent from every reveal. For lattices too small to support the block partition, a larger constant $B_d$ covers the finitely many sizes at fixed $d$.
+
+\textit{One random site in a block.}
+Let $V\subseteq Y$ be a whole block and let $J$ be chosen uniformly in $V$, independently of $U$. We will prove
 \begin{align}
  \E_{U,J}\|T_{\{J\}}h\|_1
  &\le (1-\eta)\E_U\|h\|_1\nonumber\\
  &\quad+(\eta/r)\E_U\|T_Vh\|_1 .
  \label{sm:eq:single}
 \end{align}
-Here $e^{-\beta}<r<1$ and $\eta>0$ depends only on $r$ and the largest block size. If summing over the whole block leaves a fraction $\alpha<r$ of the mean norm, losing one random site reduces the mean norm by at least a fraction $\eta(1-\alpha/r)$. Crucially, the inequality continues to hold after summing over any set of sites in $Y$ outside $V$.
+Here $e^{-\beta}<r<1$ and $\eta>0$ depends only on $r$ and the largest block size. If summing over the whole block leaves a fraction $\alpha<r$ of the mean norm, losing one random site reduces it by at least a fraction $\eta(1-\alpha/r)$. For iteration we prove the same inequality with $h$ replaced by $T_Eh$ for every fixed $E\subseteq Y\setminus V$.
 
-\noindent\textit{Proof of the single-qubit comparison.}
-Fix a nonempty block $V\subseteq Y$ of size $\ell$ and a set $E\subseteq Y\setminus V$ of qubits already summed out. We identify $V$ with $[\ell]=\{1,\ldots,\ell\}$. Fix the circuit before the additional rotations on $V$ and fix the exterior spin outcomes $z=(b,y_{Y\setminus(E\cup V)})$ in the table $T_Eh$. We take $a(b)=0$ if $p_U(b)=0$. All sums below use the joint probabilities in Eq.~\eqref{sm:eq:residual}, so no further weighting by the probability of $z$ is needed.
+\subsection*{Proof of the single-qubit comparison}
+Insert independent single-qubit Haar rotations immediately before measurement on $V$. Move each rotation back to the last gate touching its site. If two rotations reach the same gate, their tensor product left-multiplies that gate. For fixed rotations the independent Haar laws are preserved. Such a last gate exists at every site for the depths considered here. Tracing over $V$ removes the rotations from both $p_U(b)$ and $p_U(X_i=s,b)$, so $a(b)$ stays fixed.
+
+Fix the circuit before these extra rotations, the set $E$ already summed out, and the exterior record $z_{\rm out}=(b,y_{Y\setminus(E\cup V)})$ in $T_Eh$. Identify $V$ with $[\ell]=\{1,\ldots,\ell\}$, $\ell=|V|$. All the joint probabilities already include the weight of $z_{\rm out}$.
 
 \textit{Averaging over measurement axes.}
 Let $\nu$ be the rotation-invariant probability measure on the unit sphere $S^2\subset\mathbb R^3$, with $\mathrm d\nu(v)=\mathrm d\Omega(v)/(4\pi)$ for surface area element $\mathrm d\Omega$. The independent axes $v=(v_1,\ldots,v_\ell)$ have law $\mu_\ell=\nu^{\otimes\ell}$ on $\mathcal V_\ell=(S^2)^\ell$. For spin outcomes $s\in\{-1,+1\}^\ell$, the local effects are $(\I+s_jv_j\cdot\boldsymbol{\sigma})/2$, where $\boldsymbol{\sigma}$ is the vector of Pauli matrices. Write $h_v$ for the table with these measurement axes. The Born rule gives
 \[
- (T_Eh_v)(z,s)=f(s_1v_1,\ldots,s_\ell v_\ell),
- \qquad f(v)=(T_Eh_v)(z,+1,\ldots,+1).
+ (T_Eh_v)(z_{\rm out},s)=f(s_1v_1,\ldots,s_\ell v_\ell),
+ \qquad f(v)=(T_Eh_v)(z_{\rm out},+1,\ldots,+1).
 \]
-The function $f$ depends on the fixed circuit, $E$ and $z$. It is real and affine in each $v_j$ separately because $a(b)$ is independent of all axes in $V$.
+The function $f$ depends on the fixed circuit, $E$ and $z_{\rm out}$. It is real and affine in each $v_j$ separately because $a(b)$ is independent of all axes in $V$.
 
 For $j\in[\ell]$, write $v^{j\gets u}$ for $v$ with $v_j$ replaced by $u$. Define the partial average
 \begin{equation}
@@ -729,7 +1003,7 @@ The integral defines $P_j$ on all integrable functions. The second equality hold
 For fixed remaining signs $s_{V\setminus R}$, summing over the $2^{|R|}$ lost outcomes gives $2^{|R|}(P_Rf)(s_1v_1,\ldots,s_\ell v_\ell)$ by Eq.~\eqref{sm:axis-average}. The choice of signs on $R$ is now immaterial. Each of the $2^{\ell-|R|}$ remaining sign patterns has the same integral by antipodal invariance of $\nu$. Consequently
 \begin{equation}
  \int_{\mathcal V_\ell}
- \sum_{s_{V\setminus R}}\left|\sum_{s_R}(T_Eh_v)(z,s)\right|
+ \sum_{s_{V\setminus R}}\left|\sum_{s_R}(T_Eh_v)(z_{\rm out},s)\right|
  \,\mathrm d\mu_\ell(v)
  =2^\ell\int_{\mathcal V_\ell}|(P_Rf)(v)|\,\mathrm d\mu_\ell(v).
  \label{sm:loss-integral}
@@ -745,46 +1019,145 @@ After division by $2^\ell$, the respective contributions for no additional loss,
 In the last line $P_Vf$ is constant. In particular, the absolute value is taken \emph{after} averaging the axes of the lost qubits.
 
 \textit{Equality case.}
-The triangle inequality gives $D(f)\leq B(f)\leq A(f)$. Suppose $B(f)=A(f)$. For each $j$ the nonnegative function $P_j|f|-|P_jf|$ then integrates to zero. Thus for almost every choice of the other axes the function $u\mapsto f(v^{j\gets u})$ is either nonnegative almost everywhere or nonpositive almost everywhere on $S^2$.
+The triangle inequality gives $D(f)\leq B(f)\leq A(f)$. More explicitly,
+\[
+ A(f)-B(f)=\frac1\ell\sum_{j=1}^\ell
+ \int\big(P_j|f|-|P_j f|\big)\,\mathrm d\mu_\ell .
+\]
+Suppose $B(f)=A(f)$. For each $j$ the nonnegative function $P_j|f|-|P_jf|$ then integrates to zero. Thus for almost every choice of the other axes the function $u\mapsto f(v^{j\gets u})$ is either nonnegative almost everywhere or nonpositive almost everywhere on $S^2$.
 
 To show that the sign is common to all coordinates, assume $f$ is not identically zero. Its zero set has $\mu_\ell$-measure zero. Indeed, for $\ell=1$ a nonzero affine function vanishes at most on the intersection of a plane with the sphere. For the induction step write $f(v)=a(v_{<\ell})+b(v_{<\ell})\cdot v_\ell$, where $v_{<\ell}=(v_1,\ldots,v_{\ell-1})$. At least one of the four scalar coefficients is not identically zero and is separately affine. By induction this coefficient is nonzero almost everywhere, so the one-coordinate result and Fubini's theorem give the claim.
 
 Now draw $v,v'$ independently from $\mu_\ell$ and replace the coordinates of $v$ by those of $v'$ one at a time. Each intermediate tuple has law $\mu_\ell$, so almost surely none of the $\ell+1$ values of $f$ vanishes. At each step the two values have the same sign by the equality case above. Hence independent draws cannot give opposite signs with positive probability. This proves $D(f)=A(f)$, also trivially true for $f=0$.
 
 \textit{Uniform comparison.}
-The real functions affine in each axis separately form a finite-dimensional space spanned by products of the coordinate functions and constants, with at most one coordinate function per axis. On this space $A$ is a norm and $B,D$ are continuous. For fixed $0<r<1$, compactness and the equality case imply
+The separately affine functions are spanned by products with one factor from $\{1,v_{j,x},v_{j,y},v_{j,z}\}$ for each $j$. This space has dimension at most $4^\ell$. On it $A$ is a norm and $B,D$ are continuous. Thus $B$ attains its maximum on the compact set $A(f)=1$, $D(f)\le r$. A maximum of one would imply $D(f)=A(f)=1$ by the equality case, contradicting $r<1$. It follows that
 \[
  \eta_\ell=1-\max\{B(f): A(f)=1,\ D(f)\leq r\}>0 .
 \]
-Take $\eta$ to be the minimum of these gaps over the finitely many possible block sizes at fixed depth. If $D(f)\leq rA(f)$, homogeneity gives $B(f)\leq(1-\eta)A(f)$. Otherwise $B(f)\leq A(f)$. In both cases
+Take $\eta$ to be the minimum of these gaps over the finitely many possible block sizes at fixed depth. If $D(f)\leq rA(f)$, homogeneity gives $B(f)\leq(1-\eta)A(f)$. If $D(f)>rA(f)$, the term $(\eta/r)D(f)$ exceeds $\eta A(f)$, so $B(f)\leq A(f)$ suffices. In both cases
 \[
  B(f)\leq(1-\eta)A(f)+\frac{\eta}{r}D(f).
 \]
-Multiplying by $2^\ell$, summing over $z$ in Eq.~\eqref{sm:loss-integral} and averaging over the circuit gives, for $J$ uniform in $V$ and independent of $U$,
+Multiplying by $2^\ell$, summing over $z_{\rm out}$ in Eq.~\eqref{sm:loss-integral} and averaging over the circuit gives, for $J$ uniform in $V$ and independent of $U$,
 \begin{equation}
  \E_{U,J}\|T_{E\cup\{J\}}h\|_1
  \leq(1-\eta)\E_U\|T_Eh\|_1
        +\frac{\eta}{r}\E_U\|T_{E\cup V}h\|_1 .
  \label{sm:prior-loss}
 \end{equation}
-Here Haar invariance absorbs the additional rotations. Taking $E=\varnothing$ recovers Eq.~\eqref{sm:eq:single}.
+Here Haar invariance absorbs the additional rotations. Taking $E=\varnothing$ recovers Eq.~\eqref{sm:eq:single}. The two-case argument above also works with any smaller positive $\eta$. We will use that freedom to control the window term.\hfill$\square$
 
-We can thus apply Eq.~\eqref{sm:prior-loss} successively in $m$ blocks in distinct block rows. Bounding the resulting terms by Eq.~\eqref{sm:eq:whole} gives two contributions, up to the common factor $B_dn^2$,
+\SMextension{Iteration over distinct blocks}{sm:iteration}
+
+Fix $m$ blocks $V_1,\ldots,V_m\subseteq Y$ in distinct block rows and independently choose $J_a$ uniformly from $V_a$. For $E\subseteq Y$ write
+\[
+ F(E)=\E_U\|T_Eh\|_1,\qquad u=1-\eta,\qquad v=\eta/r.
+\]
+The variables $u,v$ here are scalar coefficients. Equation~\eqref{sm:prior-loss} takes the form
+$\E_{J_a}F(E\cup\{J_a\})\le uF(E)+vF(E\cup V_a)$ for $E\cap V_a=\varnothing$. The weights sum to $1+\eta(1/r-1)>1$, so their growth must be tracked.
+
+\textit{Two blocks.}
+First fix $J_2$ and apply the comparison to $V_1$ with $E=\{J_2\}$. Then apply it to $V_2$ in each of the two resulting terms, once with $E=\varnothing$ and once with $E=V_1$. This gives the four leaves of Fig.~\ref{fig:row-losses}(d),
+\[
+ \begin{aligned}
+ \E_{J_1,J_2}F(\{J_1,J_2\})
+ &\le u\,\E_{J_2} F(\{J_2\})+v\,\E_{J_2} F(V_1\cup\{J_2\})\\
+ &\le u^2 F(\varnothing)+uv F(V_2)+vu F(V_1)+v^2 F(V_1\cup V_2).
+ \end{aligned}
+\]
+All four terms refer to the same retained window. A branch with coefficient $u$ leaves its block intact and one with coefficient $v$ sums out the entire block. The four values of $s$ in Eq.~\eqref{sm:eq:whole} are $0,1,1,2$. Thus the block-dependent term gives $u^2+2uv e^{-\beta}+v^2 e^{-2\beta}=(u+ve^{-\beta})^2$.
+
+\textit{Arbitrary $m$.}
+At each step, condition on the remaining site choices. The other losses consist of the previously selected whole blocks and the still unprocessed single sites, all outside the block being compared. Thus the argument applies inductively. For $I\subseteq[m]$, let $V_I=\bigcup_{a\in I}V_a$. The subset $I$ specifies exactly which branches summed out a whole block, giving
+\[
+ \begin{aligned}
+ \E_{J_1,\ldots,J_m} F(\{J_1,\ldots,J_m\})
+ &\le \sum_{I\subseteq[m]}u^{m-|I|}v^{|I|} F(V_I)\\
+ &\le B_dn^2\sum_{s=0}^m\binom{m}{s} u^{m-s} v^s
+           \big(e^{-\lambda_dw}+e^{-\beta s}\big)\\
+ &=B_dn^2\big[e^{-\lambda_dw}(u+v)^m+(u+ve^{-\beta})^m\big].
+ \end{aligned}
+\]
+Here distinct rows ensure that the second exponent counts all $s=|I|$ blocks on each branch. Substitution gives the two factors
 \begin{equation}
- e^{-\lambda_dw}(1-\eta+\eta/r)^m,\quad
- (1-\eta+\eta e^{-\beta}/r)^m .
+ e^{-\lambda_dw}\big(1-\eta+\eta/r\big)^m,\qquad
+ \big(1-\eta+\eta e^{-\beta}/r\big)^m .
  \label{sm:eq:two}
 \end{equation}
-The second decays exponentially in $m$ because $r>e^{-\beta}$. The first grows with $m$ at fixed $w$. Restricting $m$ to at most $w$ and taking $\eta$ sufficiently small preserves exponential decay in $w$.
 
-It remains to count the losses available for this comparison. For a target in the lower half of the lattice, $\Omega(N)$ complete block rows precede the window. Choose one representative uniformly and independently in each block. A block row contains an erased representative with probability $1-(1-\gamma)^N$. In each such row use the first erased representative in a fixed block order, stopping after $w$ successful rows. Selection depends only on the erasure flags, so the position within each selected block remains uniform. The other losses in $Y$ can only improve the bound.
-
-Let $H$ count the successful rows among $k=\Omega(N)$ eligible rows and put $p=1-(1-\gamma)^N$. Then $H$ is binomial with parameters $k,p$. For the second base $a=1-\eta+\eta e^{-\beta}/r<1$ in Eq.~\eqref{sm:eq:two},
+\textit{Why we stop at $w$ rows.}
+Choose $e^{-\beta}<r<1$ first. The second base $a=1-\eta(1-e^{-\beta}/r)$ is strictly below one for every $\eta>0$ allowed by Eq.~\eqref{sm:prior-loss}. Reduce $\eta$ if necessary so that $0<\eta<1$ and $\eta(1/r-1)\le\lambda_d/2$. For $m\le w$ the first term satisfies
 \[
- \E a^{\min(w,H)}\le a^w+(1-p+pa)^k
- \le a^w+\exp[-(1-a)kp].
+ e^{-\lambda_dw}(u+v)^m
+ \le \exp[-\lambda_dw+m\eta(1/r-1)]\le e^{-\lambda_dw/2}.
 \]
-Since $p\ge 1-e^{-\gamma N}$ and $N=\Theta_d(\sqrt n)$, we have $kp=\Omega_d(\min(\sqrt n,n\gamma))$. As $w\le L/4$, this gives exponential decay in $\min(w,n\gamma)$. Combining the two halves of the lattice and summing over the sampling steps gives Eq.~\eqref{sm:eq:main}.
+Thus the error for $m$ isolated uniform losses is at most $B_dn^2(e^{-\lambda_dw/2}+a^m)$. Any further losses in $Y$ decrease the norm or leave it unchanged. This allows us to stop the comparison after $w$ successful rows even if many more losses occur.
+
+\SMextension{Random losses and proof of Theorem S1}{sm:final-sweep}
+
+\noindent\textit{Proof of Theorem~\ref{sm:thm:retained}.}
+Fix a physical site $i$ in row $t$ and condition on it being retained and on the window mask. These events only involve $i$ and sites in the window. The erasure indicators in $Y$ are still independent Bernoulli variables of parameter $\gamma$, independent of $U$. We bound the two halves of the sweep separately [Fig.~\ref{fig:row-losses}(a,b)]. Throughout the argument $d$ is fixed. We may take $L$ sufficiently large depending on $d$, since $\TV\le1$ covers smaller lattices after enlarging the prefactor in Eq.~\eqref{sm:eq:main}.
+
+\begin{figure}[!ht]
+ \centering
+ \RowLosses
+ \caption{\label{fig:row-losses}\textbf{Which missing outcomes enter the bound?}
+ (a) Early in the sweep, complete block rows below the target are available for the whole-block estimate.
+ (b) Late in the sweep, use complete rows above the window. The shaded strip denotes the window rows and the retained prefix is shown schematically.
+ (c) Choose one representative per block. The first lost representative in each successful row is circled. Later losses in that row remain summed out in the actual transition.
+ (d) With two selected blocks the comparison produces four terms. Edge labels are coefficients in the inequality. The number of blocks summed out at a leaf determines the factor $e^{-\beta s}$.}
+\end{figure}
+
+\textit{Upper half.}
+For $t\le L/2$ there are at least $L/2$ future rows. Discarding a possible partial block row leaves $\Omega_d(L)$ complete block rows, since each has height at most $40dK$. Choose one block in each. All are disjoint from every reveal set and both endpoints, regardless of the losses in the past. The derivation of Eq.~\eqref{sm:eq:whole} gives an error bounded by $B_dn^2(e^{-\lambda_dw}+e^{-\Omega_d(L)})$. The second exponential is bounded by $e^{-\Omega_d(w)}$ since $w\le L/4$.
+
+\textit{Lower half.}
+When $t>L/2$, there are $t-w-1\ge L/4-1$ rows above the window. Keep $k$ complete block rows there, with $k=\Theta_d(L)=\Theta_d(N)$. We require uniform single-site losses in distinct rows in order to use Sec.~\ref{sm:iteration}. The following auxiliary choices enter only the error analysis. The sampler uses the original mask.
+
+In every eligible block $V$ choose one representative $J_V$ uniformly, independently across blocks and independently of the mask. Check only the flags $I_V=\ind_{\{J_V\in S\}}$. Within each row take the first block with $I_V=1$ in a fixed order. For each $x\in V$,
+\[
+ \Pr(J_V=x,I_V=1)=\frac{\gamma}{|V|},\qquad
+ \Pr(J_V=x,I_V=0)=\frac{1-\gamma}{|V|}.
+\]
+Thus $J_V$ and $I_V$ are independent. Disjoint blocks use disjoint mask variables, so conditioning on the entire array of flags leaves the representatives independent and uniform within their blocks. In particular this holds after selecting the first success in each row and keeping the first $w$ successful rows. Conditioning instead on all physical loss positions would restrict the selected representatives to a prescribed subset.
+
+Let $H$ count the successful rows before stopping and put $m=\min(w,H)$. Given the flags, let $E_{\rm sel}$ be the set of $m$ selected representatives. It is contained in $S\cap Y$, so the actual prediction error obeys
+\[
+ \Delta_i=\|T_{S\cap Y}h\|_1\le\|T_{E_{\rm sel}}h\|_1 .
+\]
+After taking this pointwise bound, we can average the right-hand side over the uniform representatives and $U$ at fixed flags. By Sec.~\ref{sm:iteration}, this gives at most $B_dn^2(e^{-\lambda_dw/2}+a^m)$, including $m=0$.
+
+\textit{Averaging the number of successful rows.}
+A row fails if all its $N$ representatives survive. Hence $H\sim{\rm Binomial}(k,p)$ with $p=1-(1-\gamma)^N$. For $0<a<1$,
+\[
+ \E\,a^{\min(w,H)}
+ =a^w\Pr(H\ge w)+\sum_{h'=0}^{w-1}a^{h'}\Pr(H=h')
+ \le a^w+(1-p+pa)^k\le a^w+e^{-(1-a)kp}.
+\]
+The elementary bound $1-e^{-x}\ge(1-e^{-1})\min\{x,1\}$ for $x\ge0$ gives
+\[
+ p\ge1-e^{-\gamma N}\ge(1-e^{-1})\min\{\gamma N,1\},
+ \qquad kp\ge c_d'\min\{n\gamma,\sqrt n\},
+\]
+where $N=\Theta_d(\sqrt n)$ and $k=\Theta_d(N)$. The union bound also gives $p\le\min\{\gamma N,1\}$. Thus $\E H=\Theta_d(n\gamma)$ for $\gamma N\le1$. Once $\gamma N\ge1$, a constant fraction of the eligible rows succeeds on average. In either regime,
+\[
+ e^{-(1-a)kp}\le e^{-c_d''n\gamma}+e^{-c_d''\sqrt n}
+ \le e^{-c_d''n\gamma}+e^{-c_d''w}.
+\]
+
+\textit{Summing the transitions.}
+Use the smaller decay rate from the two halves and remove the conditioning on the window mask. Since $\Delta_i=0$ on a lost target, the bound also holds after averaging the target flag. The spin convention gives
+\[
+ \begin{aligned}
+ \E_{U,S}\TV(p_{U,T},q_{U,T,w})
+ &\le \tfrac12\sum_{i=1}^n \E_{U,S}\Delta_i\\
+ &\le C_dn^3\left(e^{-c_dw}+e^{-c_dn\gamma}\right).
+ \end{aligned}
+\]
+One factor $n$ counts the sampling steps, one bounds the number of reveals at a step, and the third bounds $N^2$ possible roots in the long-connection term. Applying this common prefactor to both terms gives Eq.~\eqref{sm:eq:main}.
+
+For fixed $S$, adjoining the same independent fair bits on $S$ to the exact and approximate retained laws preserves TV. Convexity then gives the same bound after mixing over $S$. Choose $w_*=\lceil K_d\log(n/\e)\rceil$ and $n\gamma\ge K_d\log(n/\e)$. A sufficiently large $K_d$ absorbs the polynomial prefactor and the rounding allowance of Sec.~\ref{sm:cost}. If $w_*>L/4$, use the full history as there. The cost remains polynomial in $n$ and $1/\e$ for fixed $d$ in both cases.\hfill$\square$
 
 \SMsection{General readout channels}{sm:channels}
 \begin{theorem}[General final-layer noise]\label{sm:thm:channel}
