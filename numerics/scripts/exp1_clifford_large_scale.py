@@ -36,9 +36,9 @@ from fq_common import four_matching_layers
 
 
 # ---------------------------------------------------------------------------
-# Fast bit-packed GF(2) exact Delta_i = I(X_i : X_{C_i} | X_{B_i}) (spin X_i in {-1, +1})
-# In paper eq:delta (spin convention), Delta_i = 2*E|p_1 - q_1| = I_bit in {0, 1},
-# and the telescoping TV upper bound is (1/2) * sum_i Delta_i = 0.5 * sum_i I_bit.
+# Fast bit-packed GF(2) exact Delta_i (Overleaf main_12_21.tex Eq. (3), bit convention x_i in {0, 1}):
+# Delta_i = E|p_U(1_i | x_{B_i}, x_{C_i}) - p_U(1_i | x_{B_i})| = 0.5 * I_bit in {0, 0.5},
+# and the telescoping TV upper bound is sum_{i in T} Delta_i = 0.5 * sum_i I_bit.
 # ---------------------------------------------------------------------------
 
 @nb.njit(cache=True)
@@ -151,9 +151,9 @@ def compute_exact_deltas_for_windows(
                         if r >= half_r:
                             bottom_cmi += 1
 
-        sum_delta[wi] = float(total_cmi)
-        last_delta[wi] = float(last_cmi) / float(nx)
-        mid_delta[wi] = float(bottom_cmi) / float(bottom_total)
+        sum_delta[wi] = 0.5 * float(total_cmi)
+        last_delta[wi] = 0.5 * float(last_cmi) / float(nx)
+        mid_delta[wi] = 0.5 * float(bottom_cmi) / float(bottom_total)
 
     return sum_delta, last_delta, mid_delta
 
@@ -224,7 +224,7 @@ def compute_last_row_only(
                 indep = _try_insert(tmp, basis_win, has_piv_win, n, n_words)
                 if indep == 1 and det_full[c] == 1:
                     cmi += 1
-        out[wi] = float(cmi) / float(nx)
+        out[wi] = 0.5 * float(cmi) / float(nx)
     return out
 
 
@@ -439,8 +439,8 @@ def run_unit_tests() -> None:
                 with np.errstate(divide="ignore", invalid="ignore"):
                     p1_cb = np.where(p_cb > 1e-15, p_cbi[:, :, 1] / p_cb, 0.0)
                     p1_b = np.where(p_b > 1e-15, p_bi[:, 1] / p_b, 0.0)
-                # Spin convention X_i in {-1,+1} (SM Eq. (S6)): Delta_i = 2 * E|p(1|B,C) - p(1|B)|
-                delta_i = 2.0 * float(np.sum(p_cb * np.abs(p1_cb - p1_b[None, :])))
+                # Bit convention x_i in {0, 1} (Overleaf Eq. (3)): Delta_i = E|p(1|B,C) - p(1|B)|
+                delta_i = float(np.sum(p_cb * np.abs(p1_cb - p1_b[None, :])))
                 bf_sum += delta_i
                 if r == ny - 1:
                     bf_last += delta_i
@@ -448,7 +448,7 @@ def run_unit_tests() -> None:
             assert abs(sum_d[wi] - bf_sum) < 1e-10, f"Mismatch sum_delta w={w}: {sum_d[wi]} vs {bf_sum}"
             assert abs(last_d[wi] - bf_last) < 1e-10, f"Mismatch last_delta w={w}: {last_d[wi]} vs {bf_last}"
 
-            # Also verify exact multi-qubit TV(p_{U,T}, q_{U,T,w}) <= 0.5 * sum_d[wi]!
+            # Also verify exact multi-qubit TV(Q_{U,S}, p_{U,T}) <= sum_i Delta_i = sum_d[wi]!
             kept_idx = [j for j in range(n) if kept[j] == 1]
             if kept_idx:
                 drop_er = tuple(j for j in range(n) if kept[j] == 0)
@@ -470,11 +470,11 @@ def run_unit_tests() -> None:
                         sh[a] = 2
                     q_T = q_T * cond.reshape(sh)
                 tv_exact = 0.5 * float(np.sum(np.abs(p_T - q_T)))
-                assert tv_exact <= 0.5 * sum_d[wi] + 1e-10, (
-                    f"TV bound violated w={w}: exact TV={tv_exact} > tv_ub={0.5 * sum_d[wi]}"
+                assert tv_exact <= sum_d[wi] + 1e-10, (
+                    f"TV bound violated w={w}: exact TV={tv_exact} > tv_ub={sum_d[wi]}"
                 )
 
-    print(f"[Unit Test] PASSED! (FieldStabilizer == Stim == GF(2) rank == FieldStateVector 2^{n} exact, tv_exact <= 0.5*sum(Delta_i), endian_x0={idx_x0}, max_err < 1e-10)")
+    print(f"[Unit Test] PASSED! (FieldStabilizer == Stim == GF(2) rank == FieldStateVector 2^{n} exact, tv_exact <= sum(Delta_i), endian_x0={idx_x0}, max_err < 1e-10)")
 
 
 # ---------------------------------------------------------------------------
@@ -654,7 +654,7 @@ def main():
             md = np.vstack(raw_1a[(L, d)][2])
             exp1a_out["data"][f"L{L}_d{d}"] = {
                 "L": L, "depth": d,
-                "tv_ub": summarize_array(0.5 * sd),  # TV <= 0.5 * sum_i Delta_i
+                "tv_ub": summarize_array(sd),  # TV <= sum_{i in T} Delta_i (Overleaf Eq. (3))
                 "last_row_delta": summarize_array(ld),
                 "bottom_half_delta": summarize_array(md),
             }
@@ -714,12 +714,12 @@ def main():
             ld = np.vstack(agg[lbl][1])
             md = np.vstack(agg[lbl][2])
             exp1b_out["data"][f"L{L}"][lbl] = {
-                "tv_ub": summarize_array(0.5 * sd),
+                "tv_ub": summarize_array(sd),
                 "last_row_delta": summarize_array(ld),
                 "bottom_half_delta": summarize_array(md),
             }
             if lbl in ("fixed_k=0", "fixed_k=1", "fixed_k=4", "fixed_k=8", "fixed_k=16", "fixed_k=32", "bern_ng=16"):
-                print(f"    {lbl:12s} | TV_ub(w=4,8,12)=({0.5*sd[:,3].mean():.4f}, {0.5*sd[:,6].mean():.4f}, {0.5*sd[:,8].mean():.4f}) | "
+                print(f"    {lbl:12s} | TV_ub(w=4,8,12)=({sd[:,3].mean():.4f}, {sd[:,6].mean():.4f}, {sd[:,8].mean():.4f}) | "
                       f"last_Delta(w=4,8,12)=({ld[:,3].mean():.5f}, {ld[:,6].mean():.5f}, {ld[:,8].mean():.5f})")
 
     print(f"Exp 1B done in {time.time() - t2:.1f}s")
@@ -777,7 +777,7 @@ def main():
             md = np.vstack(agg[lbl][2])
             exp1c_out["data"][f"L{L}"]["regimes"][lbl] = {
                 "param": param,
-                "tv_ub": summarize_array(0.5 * sd),
+                "tv_ub": summarize_array(sd),
                 "last_row_delta": summarize_array(ld),
                 "bottom_half_delta": summarize_array(md),
             }

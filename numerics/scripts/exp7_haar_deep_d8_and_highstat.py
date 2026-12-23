@@ -510,7 +510,7 @@ def _worker_7a_deep_d8(args):
                             sr = max(0, ny - 1 - w)
                             cond_w = frozenset(j for j in range(sr * nx, target) if j not in erased)
                             p1_win = eval_p1(cond_w, target)
-                            delta_t = 2.0 * abs(p1_full - p1_win)
+                            delta_t = abs(p1_full - p1_win)
                             row_sum_w[w] += delta_t
                             if target == last_site:
                                 d_last_site_by_w[w].append(delta_t)
@@ -613,9 +613,9 @@ def _worker_7b_highstat_exact(args):
         probs = evolve_haar_2d_fsv(4, 5, 6, rng, device=device)
         P = probs.reshape(1 << 10, 1 << 9, 2)
         p_bs = P.sum(dim=0)
-        p_b = p_bs.sum(dim=1, keepdim=True)
-        a_b = torch.where(p_b > 1e-30, (p_bs[:, 0:1] - p_bs[:, 1:2]) / p_b, torch.zeros_like(p_b))
-        h = ((1.0 - a_b.T) * P[:, :, 0] + (-1.0 - a_b.T) * P[:, :, 1]).view((2,) * 10 + (512,))
+        p_b = p_bs.sum(dim=1)
+        p1_b = torch.where(p_b > 1e-30, p_bs[:, 1] / p_b, torch.zeros_like(p_b))
+        h = (P[:, :, 1] - p1_b.unsqueeze(0) * (P[:, :, 0] + P[:, :, 1])).view((2,) * 10 + (512,))
         nh = float(torch.abs(h).sum().item())
         ntv = float(torch.abs(h.sum(dim=tuple(V_sites))).sum().item())
         ns1 = float(np.mean([float(torch.abs(h.sum(dim=q)).sum().item()) for q in V_sites]))

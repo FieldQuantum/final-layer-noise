@@ -42,12 +42,11 @@ def clifford_two_point_cov(
     site_j: int,
     F_sites: np.ndarray,      # 1D int64 array of conditioned sites F
 ) -> float:
-    """Exact two-point conditional covariance E_{X_F} |Cov(X_i, X_j | X_F)| in a stabilizer state!
-    In a stabilizer state, I(X_i : X_j | X_F) in {0, 1}:
-      - If 0: X_i and X_j are independent given X_F -> |Cov(X_i, X_j | X_F)| = 0.
-      - If 1: X_i, X_j are uniform bits with X_i = X_j xor c(X_F), so for spin variables
-              X in {-1, +1}, Cov(X_i, X_j | X_F) = +-1 -> E|c_{ij}(F)| = 1.0
-              (or for {0,1} bits, 0.25; paper uses spin convention X_i = (-1)^{x_i}, so |c_{ij}| = 1!).
+    """Exact two-point conditional covariance E_z |Cov(x_i, x_j | z)| in a stabilizer state
+    (Overleaf main_12_21.tex Eqs. (5) & (12), bit convention x_i, x_j in {0, 1})!
+    In a stabilizer state, I(x_i : x_j | z) in {0, 1}:
+      - If 0: x_i and x_j are independent given z -> |Cov(x_i, x_j | z)| = 0.
+      - If 1: x_i, x_j are uniform bits with x_i = x_j xor c(z), so |Cov(x_i, x_j | z)| = 0.25.
     """
     n = cols_packed.shape[0]
     n_words = cols_packed.shape[1]
@@ -92,7 +91,7 @@ def clifford_two_point_cov(
     for k in range(n_words):
         tmp[k] = cols_packed[site_j, k]
     indep_j_F = _try_insert(tmp, basis2, has_piv2, n, n_words)
-    return 1.0 if indep_j_F == 1 else 0.0
+    return 0.25 if indep_j_F == 1 else 0.0
 
 
 def _worker_4a_highstat(args):
@@ -117,7 +116,7 @@ def _worker_4a_highstat(args):
             else:
                 sd, ld, _ = compute_exact_deltas_for_windows(cols, kept, L, L, win_arr)
                 res[k].append(ld)
-                res_tv[k].append(0.5 * sd)
+                res_tv[k].append(sd)
     out_ld = {k: np.array(v) for k, v in res.items()}
     out_tv = {k: np.array(v) for k, v in res_tv.items()} if not last_row_only else None
     return out_ld, out_tv
@@ -163,11 +162,9 @@ def exact_haar_two_point_cov_gpu(
     n_hist: int,
     rng_gpu: torch.Generator,
 ) -> float:
-    """Compute E_{x_F ~ p_{U,F}} |Cov(X_i, X_j | X_F)| (spin convention X in {-1, +1})
-    EXACTLY by GPU marginalization over all erased sites outside F U {i, j}!
-    Note: for spins X_i, X_j in {-1, +1},
-      Cov(X_i, X_j | z) = 4 * (p_{00} p_{11} - p_{01} p_{10}) / p(z)^2
-    where p_{ab} = p_U(x_i=a, x_j=b, x_F=z).
+    """Compute E_{z ~ p_{U,F}} |Cov(x_i, x_j | z)| (Overleaf Eqs. (5)-(6), (12), bit convention
+    x_i, x_j in {0, 1}) EXACTLY by GPU marginalization over all missing sites outside F U {i, j}!
+    For bits x_i, x_j in {0, 1}, Cov(x_i, x_j | z) = (p_{00} p_{11} - p_{01} p_{10}) / p_U(z)^2.
     """
     n = probs.ndim
     device = probs.device
@@ -183,9 +180,8 @@ def exact_haar_two_point_cov_gpu(
 
     p_z = P.sum(dim=(1, 2))  # (2^|F|,)
     det = P[:, 0, 0] * P[:, 1, 1] - P[:, 0, 1] * P[:, 1, 0]
-    # Exact sum over ALL z in {0,1}^|F|! Notice p_z cancels ONE power of p_z!
-    # E_{z ~ p_z} |4 det(z) / p_z(z)^2| = sum_z p_z(z) * 4 |det(z)| / p_z(z)^2 = 4 * sum_z |det(z)| / p_z(z)!
-    val = torch.where(p_z > 1e-30, 4.0 * torch.abs(det) / p_z, torch.zeros_like(p_z))
+    # Exact sum over ALL z in {0,1}^|F|: E_z |det(z) / p_z(z)^2| = sum_z |det(z)| / p_z(z)!
+    val = torch.where(p_z > 1e-30, torch.abs(det) / p_z, torch.zeros_like(p_z))
     return float(val.sum().item())
 
 

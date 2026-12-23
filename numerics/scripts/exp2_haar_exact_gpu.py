@@ -219,26 +219,25 @@ def run_unit_test_channels(device: str = "cuda:0") -> None:
         g2, q2, _ = channel_eff_params(fac128[cname](g))
         assert abs(g1 - g2) < 1e-6 and (g2 == 0.0 or abs(q1 - q2) < 1e-6), f"complex128 vs FDM mismatch for {cname}"
 
-    # Also verify exact TV(p_{U,T}, q_{U,T,w}) <= 0.5 * sum_i Delta_i AND Delta_i == ||h||_1 (spin convention)!
+    # Also verify exact TV(Q_{U,S}, p_{U,T}) <= sum_i Delta_i AND Delta_i == ||h||_1 (Overleaf Eqs. (3), (13)-(14))!
     p_ideal = (psi.real ** 2 + psi.imag ** 2).to(torch.float64).view((2,) * n)
     kept_all = np.ones(n, dtype=bool)
     rng_g = torch.Generator(device=device); rng_g.manual_seed(42)
     tv_ex = exact_retained_tv_for_mask_gpu(p_ideal, kept_all, ny, nx, w=1)
     tv_ub_est, _ = exact_delta_mc_histories_gpu(p_ideal, kept_all, ny, nx, [1], 8192, rng_g)[1]
     assert tv_ex <= tv_ub_est + 1e-2, f"Haar TV bound violated: tv_exact={tv_ex} > tv_ub={tv_ub_est}"
-    # Verify exact last-site ||h||_1 == exact Delta_i = 2 * E|p1_full - p1_win| at w=1!
+    # Verify exact last-site ||h||_1 == exact Delta_i = E|p1_full - p1_win| at w=1 (Overleaf Eqs. (3), (13)-(14))!
     P_h = p_ideal.reshape(1 << nx, 1 << (2 * nx - 1), 2)
     p_bs = P_h.sum(dim=0); p_b = p_bs.sum(dim=1, keepdim=True)
-    a_b = torch.where(p_b > 1e-30, (p_bs[:, 0:1] - p_bs[:, 1:2]) / p_b, torch.zeros_like(p_b))
-    h_norm = float(torch.abs((1.0 - a_b.T) * P_h[:, :, 0] + (-1.0 - a_b.T) * P_h[:, :, 1]).sum().item())
-    p_cb = P_h.sum(dim=2)
-    p1_cb = torch.where(p_cb > 1e-30, P_h[:, :, 1] / p_cb, torch.zeros_like(p_cb))
     p1_b = torch.where(p_b[:, 0] > 1e-30, p_bs[:, 1] / p_b[:, 0], torch.zeros_like(p_b[:, 0]))
-    delta_last_exact = 2.0 * float((p_cb * torch.abs(p1_cb - p1_b.unsqueeze(0))).sum().item())
+    p_cb = P_h.sum(dim=2)
+    h_norm = float(torch.abs(P_h[:, :, 1] - p1_b.unsqueeze(0) * p_cb).sum().item())
+    p1_cb = torch.where(p_cb > 1e-30, P_h[:, :, 1] / p_cb, torch.zeros_like(p_cb))
+    delta_last_exact = float((p_cb * torch.abs(p1_cb - p1_b.unsqueeze(0))).sum().item())
     assert abs(h_norm - delta_last_exact) < 1e-12, f"||h||_1 != Delta_i: {h_norm} vs {delta_last_exact}"
     print(f"  Exact TV={tv_ex:.5f} <= TV_ub={tv_ub_est:.5f}; exact ||h||_1={h_norm:.6f} == Delta_last={delta_last_exact:.6f}")
 
-    print("[Unit Test 2.0] PASSED! Exact Kraus evolution matches Theorem 2, TV <= 0.5*sum(Delta_i), and ||h||_1 == Delta_i.")
+    print("[Unit Test 2.0] PASSED! Exact Kraus evolution matches Cor. 2, TV <= sum(Delta_i), and ||h||_1 == Delta_i.")
 
 
 # ---------------------------------------------------------------------------
@@ -450,17 +449,17 @@ def exact_delta_mc_histories_gpu(
                 erased_win = [j for j in range(q_start, target) if not kept_mask[j]]
                 p1_win = cond_prob_1(P_win_i, q_start, target, cond_win, erased_win)
 
-                # Spin convention X_i in {-1,+1} (paper eq:delta): Delta_i = 2 * E|p_1(B,C) - p_1(B)|
-                delta_i = 2.0 * float(torch.abs(p1_full - p1_win).mean().item())
+                # Bit convention x_i in {0, 1} (Overleaf Eq. (3)): Delta_i = E|p_U(1_i|B,C) - p_U(1_i|B)|
+                delta_i = float(torch.abs(p1_full - p1_win).mean().item())
                 sum_delta[w] += delta_i
                 if r == ny - 1:
                     last_delta[w] += delta_i
 
     out = {}
     for w in windows:
-        # Unconditional per-site mean on the last row (Delta_i = 0 for erased sites i in S, SM Eq. (S6))
+        # Unconditional per-site mean on the last row (Delta_i = 0 for replaced sites i in S, Overleaf Eq. (3))
         ld = last_delta[w] / float(nx)
-        out[w] = (0.5 * sum_delta[w], ld)  # (TV_ub = 0.5*sum Delta_i, last_row unconditional mean Delta_i)
+        out[w] = (sum_delta[w], ld)  # (TV_ub = sum_{i in T} Delta_i, last_row unconditional mean Delta_i)
     return out
 
 
@@ -755,11 +754,10 @@ def _worker_exp2c_single_site_lemma(args):
         # Wait: sites 0..9 are Y, 10..18 are B, 19 is target i! Already contiguous!
         P = probs.reshape(1 << 10, 1 << 9, 2)
         p_b_s = P.sum(dim=0)  # (512, 2)
-        p_b = p_b_s.sum(dim=1, keepdim=True)  # (512, 1)
-        # a(b) = E[X_i | X_B = b] where X_i = (-1)^{x_i} = +1 for s=0, -1 for s=1
-        a_b = torch.where(p_b > 1e-30, (p_b_s[:, 0:1] - p_b_s[:, 1:2]) / p_b, torch.zeros_like(p_b))  # (512, 1)
-        # Signed residual table h(y, b) = (1 - a(b)) P(y, b, 0) + (-1 - a(b)) P(y, b, 1)
-        h = (1.0 - a_b.T) * P[:, :, 0] + (-1.0 - a_b.T) * P[:, :, 1]  # shape (1024, 512)
+        p_b = p_b_s.sum(dim=1)  # (512,)
+        p1_b = torch.where(p_b > 1e-30, p_b_s[:, 1] / p_b, torch.zeros_like(p_b))  # (512,)
+        # Signed shift table h(b, y) = p_U(1_i, b, y) - p_U(1_i | b) p_U(b, y) (Overleaf Eq. (13))
+        h = P[:, :, 1] - p1_b.unsqueeze(0) * (P[:, :, 0] + P[:, :, 1])  # shape (1024, 512)
         h_tensor = h.view((2,) * 10 + (512,))
 
         norm_h = float(torch.abs(h_tensor).sum().item())

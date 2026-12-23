@@ -44,7 +44,7 @@ def _worker_5a(args):
             else:
                 kept = (rng.random(n) >= float(param)).astype(np.uint8)
             sd, ld, _ = compute_exact_deltas_for_windows(cols, kept, L, L, win_arr)
-            res_tv[lbl].append(0.5 * sd)
+            res_tv[lbl].append(sd)
             res_ld[lbl].append(ld)
     return {lbl: (np.array(res_tv[lbl]), np.array(res_ld[lbl])) for lbl, _, _ in mask_specs}
 
