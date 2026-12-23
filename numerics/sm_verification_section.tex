@@ -1,102 +1,140 @@
-\SMsection{Numerical verification on connected two-dimensional circuits}{sm:verification}
+\SMsection{Finite-size tests of the sliding-window sampler on connected circuits}{sm:verification}
 
-The proofs in Secs.~\ref{sm:model}--\ref{sm:observables} establish asymptotic bounds with depth-dependent constants, while Fig.~\paperref{fig:patches}{3} tests disconnected hardware patch circuits with gate noise.
-Here we test the analytical predictions directly on connected open $L_y\times L_x$ lattices with the four-matching gate schedule of Sec.~\ref{sm:model}, noiseless two-qubit gates, and final-layer readout noise alone.
-Three questions guide the simulations: whether the threshold $\gamma=\Theta((\log n)/n)$ already separates $O(1)$ error from polynomial decay at accessible sizes and carries over to Haar-random $\mathrm{SU}(4)$ circuits; whether the non-obvious single-qubit cancellation mechanism of Sec.~\ref{sm:losses} operates quantitatively; and whether general nonunital readout channels, global observables, and strip contraction costs obey their predicted scaling.
+How much do earlier outcomes help predict the next bit? The Zuchongzhi 3.0 and Sycamore benchmarks in Fig.~\paperref{fig:patches}{3} of the main text use separate patches (Sec.~\ref{sm:numerics}). Here we keep the four-matching schedule of Sec.~\ref{sm:model} on connected open $L_y\times L_x$ lattices with noise only at readout. On 192-qubit Haar circuits, removing just eight older outcomes reduces the last-row prediction error by about a third even when the window is intact [Fig.~\ref{fig:sm-mechanisms}(b)].
 
-\noindent\textbf{Conventions and exact solvers.}
-To match the main-text Methods [Eqs.~\papereq{eq:delta}{3}, \papereq{eq:unobserved-blocks}{12}, and \papereq{eq:signed-shift}{13}--\papereq{eq:single-loss}{15}], we report all quantities in binary-bit notation: $\Delta_i=\E_{x\sim p_{U,T}}\abs{p_U(1_i\mid x_{B_i},x_{C_i})-p_U(1_i\mid x_{B_i})}$ for $i\in T$ ($\Delta_i=0$ for $i\in S$), telescoping bound $\TV(Q_{U,S},p_{U,T})\le\sum_{i\in T}\Delta_i$, conditional covariance $\abs{\Cov(x_i,x_j\mid z)}$, and weighted shift $h(b,y)=p_U(1_i,b,y)-p_U(1_i\mid b)\,p_U(b,y)$ with $\Delta_i=\norm{T_E h}_1$.
-As noted in Sec.~\ref{sm:blocks}, spin notation $X_i=(-1)^{x_i}$ scales $\Delta_i$ and $\norm{T_E h}_1$ by $2$ and the covariance by $4$, leaving $\sum_{i\in T}\Delta_i$ and all ratios unchanged.
-Clifford circuits up to $L=64$ ($n=4{,}096$) are solved exactly by bit-packed $\mathrm{GF}(2)$ rank evaluation on the stabilizer $X$-generator matrix.
-Haar-random $\mathrm{SU}(4)$ circuits are solved without truncation in double precision ($\mathrm{complex128}$) via full state-vector evolution ($n\le 28$), an exact mixed-state row-transfer engine ($d=6$, up to $20\times 10 = 200$ qubits), light-cone-pruned open-target double-layer tensor-network contraction ($d=8$, up to $16\times 4 = 64$ qubits), and direct Kraus density-matrix evolution for readout-channel cross-checks.
-Each solver is verified against exact $2^n$ Born probabilities to within $10^{-10}$.
+\noindent\textbf{What the curves measure.}
+For fixed $U,S$ and $i\in T$, we measure the mean absolute change in the probability of a one upon omitting $C_i$. In the bit convention of the main text, Eq.~\eqref{sm:eq:delta} gives
+\[
+ \delta_i=\E_{x\sim p_{U,T}}\big|p_U(x_i=1\mid x_{B_i},x_{C_i})-p_U(x_i=1\mid x_{B_i})\big|=\tfrac12\Delta_i .
+\]
+We set $\delta_i=0$ on lost sites and distinguish a bound on the full retained string from a mean over last-row targets,
+\[
+ \TV(p_{U,T},q_{U,T,w})\le \sum_{i\in T}\delta_i=\tfrac12\sum_{i\in T}\Delta_i,
+ \qquad
+ \bar\delta_{\rm last}=\frac{1}{L_x}\sum_{i\in\text{last row}}\E_{U,S}\delta_i .
+\]
+The last-row mean includes lost targets. Unless indicated, we choose $k$ missing sites uniformly without replacement from the lattice. Under Bernoulli losses $k$ fluctuates with mean $n\gamma$. Uncertainties give one standard error over circuits after averaging the records and masks for each circuit.
 
-\noindent\textbf{Two-term decay and scaling threshold.}
-Without readout noise ($\gamma=0$), open four-matching Clifford circuits undergo a measurement-induced transition near $d_c\approx 5$ and enter a volume-law hard phase for $d\ge 8$, where $\sum_{i\in T}\Delta_i$ stalls at an $O(1)$ plateau regardless of window width [Fig.~\ref{fig:sm-decay}(a), $k=0$].
-Omitting even a few outcomes breaks this plateau: on $32\times 32$ ($d=8$, $1{,}024$ circuits), $\sum_{i\in T}\Delta_i$ at $w=12$ falls from $0.372$ ($k=0$) to $0.0342$ ($k=4$) and $4.9\times 10^{-4}$ ($k=8$), with zero nonvanishing events at $k=16$.
+\noindent\textbf{Window width and number of missing outcomes.}
+For Clifford circuits we compute the sum of $\delta_i$ by binary stabilizer ranks. On $32\times32$ lattices at $w=12$, its mean falls from $0.372$ at $k=0$ to $0.0342$ at $k=4$ [Fig.~\ref{fig:sm-decay}(a)]. Only one of $1{,}024$ realizations contributes at $k=8$, and none at $k=16$. At fixed $w=8$ and $d=10$, the mean for $k=4$ ranges from $0.0269$ to $0.0327$ across sizes. For $\gamma=(\ln n)/n$ it falls from $0.0271$ at $n=256$ to $0.0059$ at $n=4{,}096$, with fluctuations in between [Fig.~\ref{fig:sm-decay}(b)]. Equation~\eqref{sm:eq:scale} gives a sufficient rate for Haar circuits. The fixed-width Clifford data do not establish a threshold.
 
-To separate constant from logarithmic loss rates directly, Fig.~\ref{fig:sm-decay}(b) tracks $L=16\text{--}64$ ($n=256\text{--}4{,}096$) at $d=10$, $w=8$.
-Both $\gamma=0$ and fixed constant loss counts ($k=1,4$) remain $O(1)$ across a $16$-fold increase in $n$.
-By contrast, Bernoulli replacement at $\gamma=c\,(\log n)/n$ ($c=1.0, 1.5$) and fixed-size omission $k=\lfloor\log n\rceil$ (Corollary~\ref{sm:cor:fixed}) decay polynomially with $n$, matching Theorem~\ref{sm:thm:retained}.
-Over the same sizes, the normalized last-row error follows $\E[\Delta_i(k)]/\E[\Delta_i(0)]\approx e^{-c_k k}$ with $c_k=0.56\text{--}0.63$ ($R^2\ge 0.993$), close to $2^{-k}$.
+For Haar-random $\mathrm{SU}(4)$ gates we evaluate conditional probabilities by tensor-network contraction at $d=8$ and row transfer at $d=6$, both without truncation. The last-row mean decreases with $k$ on all four strips [Fig.~\ref{fig:sm-decay}(c)]. Unweighted fits of $\ln\bar\delta_{\rm last}=a-ck$ give $c=0.28$ and $0.25$ for the narrow strips and about $0.08$ for both wider strips. Depth and window width also differ between the two groups.
 
-Crucially, the same exponential suppression holds for true Haar-random $\mathrm{SU}(4)$ circuits without Clifford structure [Fig.~\ref{fig:sm-decay}(c)].
-Using independent full-lattice masks per circuit and unconditional averaging over the full last row, $\E[\Delta_i]$ decays cleanly as $e^{-c_k k}$ both in the deep $d=8$ regime ($12\times 4$ and $16\times 4$, $c_k=0.28$ and $0.25$, $R^2\ge 0.997$) and across wide $d=6$ strips up to $20\times 10$ ($n=200$, $c_k=0.08$).
-
-\begin{figure}[!ht]
+\begingroup
+\setlength{\intextsep}{8pt plus 2pt minus 1pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\begin{figure}[!htbp]
  \centering
- \includegraphics[width=\linewidth]{fig_s9_decay_scaling.png}
+ \includegraphics[width=\linewidth]{fig_window.pdf}
  \caption{\label{fig:sm-decay}
- \textbf{Two-term error decay, asymptotic threshold, and transfer to exact Haar circuits.}
- \textbf{a}, Telescoping TV upper bound $\sum_{i\in T}\Delta_i$ versus window width $w$ on $32\times 32$ Clifford circuits ($d=8$, $1{,}024$ circuits), illustrating the noiseless plateau ($k=0$) and Eq.~\papereq{eq:main}{17}; the hollow triangle marks zero hits across $1{,}024$ circuits.
- \textbf{b}, System-size scaling from $n=256$ to $4{,}096$ ($d=10$, $w=8$): fixed $k$ stays $O(1)$, whereas $\gamma=\Theta((\log n)/n)$ and fixed $k=\lfloor\log n\rceil$ (Corollary~\paperref{cor:fixed}{1}) decay polynomially.
- \textbf{c}, Unconditional last-row mean $\E[\Delta_i]$ [Eq.~\papereq{eq:delta}{3}] versus missing outcomes $k$ in exact Haar-random $\mathrm{SU}(4)$ circuits, comparing deep $d=8$ ($32$ circuits $\times 2$ independent masks) and wide $d=6$ strips up to $20\times 10$ ($n=200$). Error bars show one standard error of the mean.}
+ \textbf{Prediction errors on connected circuits.}
+ \textbf{a}, Mean TV upper bound for $1{,}024$ Clifford circuits. The hollow triangle at the plotting floor denotes a sample mean of zero.
+ \textbf{b}, The same bound at fixed window width, with $2{,}048$ circuits per size for $L\le32$, $1{,}024$ for $L=40,48$, and $512$ for $L=64$. The dotted $n^{-1/2}$ line is a visual guide.
+ \textbf{c}, Last-row means for Haar circuits. For each $d=8$ geometry we use $32$ circuits, four ideal records per circuit and two masks per circuit for each $k>0$. At $d=6$ we draw a fresh mask per record, using $64$ circuits with $12$ records each on $24\times8$ and $32$ with six each on $20\times10$.}
 \end{figure}
 
-\noindent\textbf{Direct test of the proof mechanism.}
-Our bound rests on two mechanisms that might appear specific to the proof strategy: scattered losses suppress two-point conditional covariances even at large separation [Eq.~\papereq{eq:unobserved-blocks}{12}], and isolated single-qubit losses strictly outside the window already capture a substantial share of the cancellation produced by unread blocks [Eq.~\papereq{eq:single-loss}{15}].
-Figure~\ref{fig:sm-mechanisms} tests both directly in exact Haar circuits.
+\noindent\textbf{Losses outside an intact window.}
+For two sites five rows apart on $6\times4$ Haar circuits, omitting eight of the other $22$ outcomes lowers the mean absolute conditional covariance of the bits from $0.0570$ to $0.0071$ [Fig.~\ref{fig:sm-mechanisms}(a)]. We next measure how much the older records affect a prediction with an intact window.
 
-On $6\times 4$ ($d=8$, $128$ circuits), the exact binary conditional covariance $\E_{U,z}\abs{\Cov(x_i,x_j\mid z)}$ is nearly flat across vertical separation $R=1\text{--}5$ at $k=0$ ($0.0639$ to $0.0570$), yet drops by nearly an order of magnitude at $k=8$ ($0.0158$ to $0.0071$) [Fig.~\ref{fig:sm-mechanisms}(a)].
-The same suppression holds at large scale on $32\times 32$ Clifford circuits ($d=10$, $2{,}048$ circuits), where the covariance drops from $\approx 0.031$ ($k=0$) across $R=1\text{--}24$ to $\sim 10^{-4}$ at $k=8$.
+On the $24\times8$ lattice with $w=3$, the $20$ rows preceding the window form $Y$ in Sec.~\ref{sm:axes}. Removing outcomes on $E\subseteq Y$ leaves $C_i=Y\setminus E$ and keeps the window prediction fixed. We tile $Y$ with $2\times2$ squares and choose eight distinct squares uniformly [Fig.~\ref{fig:sm-mechanisms}(b)]. Removing one random outcome per square lowers $\bar\delta_{\rm last}$ from $0.1004\pm0.0011$ to $0.0640\pm0.0009$. Removing eight sites uniformly from $Y$ gives a similar value, $0.0646\pm0.0009$. Removing the eight squares entirely gives $0.0433\pm0.0007$ but costs $32$ outcomes.
 
-Figure~\ref{fig:sm-mechanisms}(b) isolates the role of losses strictly inside the older history $C_i$ on $24\times 8$ Haar circuits ($n=192$, $d=6$, $w=3$, so $C_i$ spans $20$ rows and is tiled without remainder by $2\times 2$ blocks; zero qubits in $B_i$ are lost).
-Even with the window completely intact, $m=8$ unread $2\times 2$ blocks lower $\E[\Delta_i]$ from $0.1004\pm 0.0011$ to $0.0433\pm 0.0007$.
-Losing only one random qubit per block ($m=8$ isolated qubits) already achieves $0.0640\pm 0.0009$, indistinguishable within $0.5\sigma$ from $m$ uniformly random losses in $C_i$ ($0.0646\pm 0.0009$).
-Evaluating the weighted shift table $h$ directly over $512$ exact $4\times 5$ ($d=6$) Haar circuits confirms the local inequality~\papereq{eq:single-loss}{15}: a single random loss reduces $\E\norm{h}_1$ from $0.201$ to $0.164$ ($81.6\%$), capturing $34.9\%$ of the total reduction achieved by omitting the full $4$-qubit block ($0.095$, $47.4\%$) [Fig.~\ref{fig:sm-mechanisms}(c)].
+A smaller system shows how a single loss can help. Summing over an unread bit combines signed errors before taking absolute values. For the last site of a $4\times5$ lattice, let $V$ be the upper-left $2\times2$ square. With $h$ from Eq.~\eqref{sm:eq:residual}, define
+\[
+ A_j=\E_{U,E}\|T_E h_{\rm bit}\|_1,\qquad h_{\rm bit}=-h/2,\qquad E\text{ uniform among the }j\text{-site subsets of }V .
+\]
+We find $A_0=0.2010$, $A_1=0.1641$ and $A_4=0.0952$ [Fig.~\ref{fig:sm-mechanisms}(c)]. One loss accounts for $(A_0-A_1)/(A_0-A_4)=34.9\%$ of the reduction from omitting the entire square. The ratio is specific to these small squares. It does not determine the uniform constant in Eq.~\eqref{sm:eq:single}.
 
-\begin{figure}[!ht]
+\begin{figure}[!htbp]
  \centering
- \includegraphics[width=\linewidth]{fig_s10_mechanisms.png}
+ \includegraphics[width=\linewidth]{fig_losses.pdf}
  \caption{\label{fig:sm-mechanisms}
- \textbf{Direct verification of the proof mechanisms in exact Haar circuits.}
- \textbf{a}, Exact two-point conditional covariance [Eq.~\papereq{eq:unobserved-blocks}{12}] versus vertical endpoint separation $R$ on $6\times 4$, $d=8$ ($128$ circuits).
- \textbf{b}, Unread $2\times 2$ blocks versus isolated single-qubit losses restricted strictly to $C_i$ (none in $B_i$, $w=3$) on $24\times 8$ Haar circuits ($n=192$, $d=6$, $64$ circuits $\times 12$ shots).
- \textbf{c}, Direct test of the single-qubit loss comparison [Eqs.~\papereq{eq:signed-shift}{13}--\papereq{eq:single-loss}{15}] on $4\times 5$, $d=6$ ($512$ circuits; the $2$-qubit bar averages uniformly over all $\binom{4}{2}=6$ pairs in $V$).}
+ \textbf{How missing records affect predictions in Haar circuits.}
+ \textbf{a}, For two sites in one column we average over the other recorded bits $z$ with their Born weights, using four masks per circuit for each $k>0$. Bit covariances are one quarter of spin covariances. Distances count physical rows.
+ \textbf{b}, Last-row predictions with an intact window ($12$ records per circuit). The three protocols remove $4m$, $m$ and $m$ outcomes in legend order.
+ \textbf{c}, Mean shift norms at $w=1$ from the full Born distribution, averaging all subsets of each size, including all six pairs for $j=2$. Percentages above bars give $A_j/A_0$.}
 \end{figure}
 
-\noindent\textbf{General readout channels and global observables.}
-Theorem~\ref{sm:thm:channel} reduces any single-qubit readout channel to its noise content $\gamma_{\rm eff}=1-(\lambda_+-\lambda_-)$ in the eigenbasis of $M_0=\Ncal^\dagger(\proj{0})$.
-We test six channels in exact $\mathrm{complex128}$ Kraus form on $4\times 4$ ($d=8$, $256$ circuits), applying the exact eigenbasis rotation $V^\dagger$ per circuit for the non-diagonal tilted amplitude-damping channel ($\theta=\pi/3$).
-Plotted against $n\gamma_{\rm eff}$, all six channels collapse onto a single curve, while pure $Z$ dephasing stays pinned at $\gamma_{\rm eff}=0$ [Fig.~\ref{fig:sm-applications}(a)].
-Because output mixing can cancel errors across fair replacements more strongly than across biased replacements, the output TV distances at $w=2$ obey $\TV_{\rm depol}<\TV_{\rm GAD}<\TV_{\rm AD}\le\TV_{\rm ret}$ across $n\gamma=0\text{--}8$ [Fig.~\ref{fig:sm-applications}(b)].
-An independent $32$-circuit check on $3\times 4$ ($d=6$) circuits evolving $\Ncal^{\otimes 12}(\proj{\psi})$ directly via Kraus operators reproduces the identical collapse and ordering.
+\begin{samepage}
+\noindent\textbf{From retained bits to noisy outputs.}
+In the eigenbasis of $M_0=\Ncal^\dagger(\proj{0})$, each site is replaced with probability $\gamma_{\rm eff}$ [Eq.~\eqref{sm:eq:eff}] and the replacement is zero with probability $q$. Let $D_{\rm ret}=\E_{U,S}\TV(p_{U,T},q_{U,T,w})$ in this basis. Let $D_{\rm out}$ be the mean TV distance between the exact and approximate noisy output laws after mixing over masks. Convexity gives $D_{\rm out}\le D_{\rm ret}$.
+\end{samepage}
 
-Finally, Fig.~\ref{fig:sm-applications}(c) tests Corollary~\paperref{cor:diagonal}{3} and Proposition~\ref{sm:obsprop} without shot noise on $4\times 4$ ($d=8$, $w=2$, $64$ circuits) for the nonfactorizing pair-parity observable $f_{\rm pair}(x)=(-1)^{\sum_{j=1}^{n/2}x_j x_{j+n/2}}$ and the exact tie-zero majority observable $O_{\rm maj}=\operatorname{sgn}(\sum_i Z_i)$.
-Across all $n\gamma$, exact estimation biases remain more than an order of magnitude below the $2\,\TV$ bound.
-Under nonunital amplitude damping at $n\gamma=8$, the expectation values remain large ($\abs{\mu_{\rm pair}}=0.339$, $\abs{\mu_{\rm maj}}=0.964$) while the exact biases drop to $6.6\times 10^{-4}$ and $2.4\times 10^{-4}$ (relative bias below $0.20\%$); under depolarization they drop to $9.0\times 10^{-5}$ and $1.8\times 10^{-4}$.
+On $4\times4$ Haar circuits the retained-site errors nearly coincide at matched $n\gamma_{\rm eff}$ [Fig.~\ref{fig:sm-applications}(a)]. Pure $Z$ dephasing leaves the measurement probabilities unchanged and contributes only at $\gamma_{\rm eff}=0$. After mixing, the replacement bias matters. At $w=2$ and zero noise, depolarization, generalized amplitude damping ($q=0.8$) and amplitude damping all give $D_{\rm out}=0.3290$. At each positive strength tested, their mean errors increase in that order [Fig.~\ref{fig:sm-applications}(b)]. A direct Kraus check on $32$ Haar circuits ($3\times4$, $d=6$, $w=1$) gives the same ordering.
 
-\begin{figure}[!ht]
+At $n\gamma=8$ under amplitude damping, the mean absolute biases for pair parity and majority are $6.6\times10^{-4}$ and $2.4\times10^{-4}$, respectively [Fig.~\ref{fig:sm-applications}(c)]. Both lie well below $2D_{\rm out}=0.0292$ (Sec.~\ref{sm:observables}).
+
+\begin{figure}[!htbp]
  \centering
- \includegraphics[width=\linewidth]{fig_s11_applications.png}
+ \includegraphics[width=\linewidth]{fig_channels.pdf}
  \caption{\label{fig:sm-applications}
- \textbf{General readout channels and global product-basis observables.}
- \textbf{a}, Collapse of retained-site $\E_{U,S}[\TV(Q_{U,S},p_{U,T})]$ onto $n\gamma_{\rm eff}$ across six readout channels on $4\times 4$ Haar circuits ($d=8$, $w=1$, $256$ circuits, Corollary~\paperref{cor:readout}{2}).
- \textbf{b}, Output TV hierarchy versus mean replacements $n\gamma$ at $w=2$ on the same ensemble; pure $Z$ dephasing ($\gamma_{\rm eff}=0$) is unaffected.
- \textbf{c}, Exact zero-shot-noise estimation bias for $f_{\rm pair}$ and tie-zero $O_{\rm maj}$ ($4\times 4$, $d=8$, $w=2$, $64$ circuits, Corollary~\paperref{cor:diagonal}{3} and Proposition~\ref{sm:obsprop}) compared against the $2\,\TV$ bound.}
+ \textbf{Readout channels and global observables on $4\times4$ Haar circuits.}
+ \textbf{a}, Retained-site TV at $w=1$ using $16$ masks per circuit and parameter point. Tilted amplitude damping (AD) uses the rotated measurement basis.
+ \textbf{b}, Output TV at $w=2$ after summing over replacements. Here $g$ is the channel strength ($g=2p$ for bit flips). The dashed curve gives $D_{\rm ret}$ for AD.
+ \textbf{c}, Mean absolute biases computed from the full laws for $f_{\rm pair}(x)=(-1)^{\sum_{j=1}^{n/2}x_jx_{j+n/2}}$ and $f_{\rm maj}(x)=\operatorname{sgn}(\sum_i(-1)^{x_i})$, with zero assigned to ties. The dashed curve gives $2D_{\rm out}$ for AD.}
 \end{figure}
 
-\noindent\textbf{Interior-bulk contraction width.}
-The runtime bound~\eqref{sm:eq:time} relies on the transverse tensor-network cut remaining independent of the lattice side $L$.
-Table~\ref{tab:sm-cuts} reports exact column-sweep cut widths (in double-layer binary legs, $\log_2\chi$) on open $L\times L$ lattices up to $L=20$ ($n=400$) for both worst-case interior-bulk rows ($r\approx L/2$, where the backward light cone extends on both sides of the window) and bottom-boundary rows ($r=L-1$), alongside measured per-site NVIDIA V100 contraction times (two scalar contractions per site for $x_i\in\{0,1\}$).
-Once $L$ exceeds the strip height, the interior-bulk cut saturates at a constant independent of $L$, and the per-site GPU time grows smoothly with $L$.
+\noindent\textbf{Contraction width and cost.}
+At fixed $d,w$, the interior cut width in Table~\ref{tab:sm-cuts} is constant for $L=10,12,16,20$, consistent with Eq.~\eqref{sm:eq:time}. For timing, \texttt{cotengra} optimizes the contraction order independently of the column sweep.
 
-\begin{table}[!ht]
+\begin{table}[!htbp]
 \centering
 \caption{\label{tab:sm-cuts}
-\textbf{Exact strip contraction cut widths and per-site V100 timings on $L\times L$ open lattices.}
-Cut widths count binary legs ($\log_2\chi$) across the worst column cut for interior-bulk ($r\approx L/2$) and boundary ($r=L-1$) target rows across $L=6\text{--}20$ ($n\le 400$). Timings measure two double-precision scalar contractions per interior-bulk site ($x_i\in\{0,1\}$) via \texttt{cotengra} on one V100 GPU; dashes indicate cuts above the direct-GPU memory threshold ($2^{27}$).}
+\textbf{Column cut widths and time per interior site on one NVIDIA V100.}
+\textbf{a}, Peak number of binary legs across a column cut for a central target column. We compare the larger width among central rows with a full window to the last-row width, common to all sizes.
+\textbf{b}, Timings (ms) equal twice the mean of three double-precision scalar contractions after warm-up. For $d=4$ and $L=16$, we obtain $47.8$, $52.7$ and $82.4$ ms at $w=1,2,3$, respectively.}
 \footnotesize
-\begin{tabular}{@{}cccccc@{}}
+\setlength{\tabcolsep}{5.5pt}
+\begin{tabular}[t]{@{}ccccc@{}}
 \toprule
-$(d, w)$ & Bulk cut ($\log_2\chi$) & Boundary cut ($\log_2\chi$) & $L=6$ (ms/site) & $L=10$ (ms/site) & $L=16$ (ms/site) \\
+\textbf{a}~~$(d,w)$ & $L=6$ & $L=8$ & $L\ge10$ & Last row \\
 \midrule
-$(4, 1)$ & $24$ & $16$ & $19.0$ & $30.8$ & $47.8$ \\
-$(4, 2)$ & $24$ & $16$ & $20.5$ & $38.5$ & $52.7$ \\
-$(4, 3)$ & $24\to 32$ ($L\ge 10$) & $24$ & $18.5$ & $48.1$ & $82.4$ \\
-$(6, 1)$ & $32$ & $24$ & $24.8$ & $147.7$ & --- \\
-$(6, 2)$ & $36$ & $28$ & $25.1$ & $469.2$ & --- \\
-$(8, 1)$ & $48\to 64$ ($L\ge 10$) & $40$ & --- & --- & --- \\
+$(4,1)$ & $24$ & $24$ & $24$ & $16$ \\
+$(4,2)$ & $24$ & $24$ & $24$ & $16$ \\
+$(4,3)$ & $24$ & $24$ & $32$ & $24$ \\
+$(6,1)$ & $32$ & $32$ & $32$ & $24$ \\
+$(6,2)$ & $36$ & $36$ & $36$ & $28$ \\
+$(8,1)$ & $48$ & $56$ & $64$ & $40$ \\
+\bottomrule
+\end{tabular}
+\hspace{2em}
+\begin{tabular}[t]{@{}ccccc@{}}
+\toprule
+\textbf{b}~~$(d,w)$ & $L=6$ & $L=8$ & $L=10$ & $L=12$ \\
+\midrule
+$(4,1)$ & $19.0$ & $25.7$ & $30.8$  & $40.4$ \\
+$(4,2)$ & $20.5$ & $25.5$ & $38.5$  & $41.3$ \\
+$(4,3)$ & $18.5$ & $26.2$ & $48.1$  & $53.1$ \\
+$(6,1)$ & $24.8$ & $33.5$ & $147.7$ & $418.2$ \\
+$(6,2)$ & $25.1$ & $31.8$ & $469.2$ & $177.7$ \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+Extending the single-GPU benchmark to $L=48$ ($n=2{,}304$) confirms that the time per site grows linearly with the strip length $L=\sqrt n$ once the transverse cut saturates ($R^2>0.999$ for $d=4$, $w=1,2,3$), adding $3.2$--$4.6$ ms per column [Fig.~\ref{fig:sm-runtime}]. Contracting each strip independently gives a full-sample time $n(t_0+\alpha\sqrt n)$, reaching $5.8$ and $7.1$ min at $n=2{,}304$ for $w=1$ and $2$ and extrapolating to $19$--$27$ min at $n=5{,}000$ across $w=1$--$3$ [Fig.~\ref{fig:sm-runtime}(b)]. Because transitions in one row share the same strip, reusing left and right column environments reduces each row to $2L$ column steps. The resulting linear estimate $2\alpha n$ stays below one minute at $n=5{,}000$.
+
+\begin{figure}[!htbp]
+ \centering
+ \includegraphics[width=0.95\linewidth]{fig_runtime_extrapolation.pdf}
+ \caption{\label{fig:sm-runtime}
+ \textbf{Single-GPU sampling time and extrapolation to $5{,}000$ qubits.}
+ \textbf{a}, Double-precision (\texttt{complex128}) runtime per $n$-qubit sample on one NVIDIA Tesla V100-SXM2-32GB up to $n=1{,}024$, obtained from measured per-site contractions and fitted by $n(t_0+\alpha\sqrt n)$ at constant contraction width.
+ \textbf{b}, Measurements extended to $L=48$ ($n=2{,}304$, vertical dotted line) and extrapolated on linear axes to $n=5{,}000$ at $d=4$. Solid and dashed curves contract each site independently; the dash-dotted band reuses column environments along each row ($2\alpha n$ for $w=1$--$3$).}
+\end{figure}
+
+\noindent\textbf{Error rates and physical-qubit overhead.}
+How low must error rates fall before small windows fail? Extending the $24\times8$ Haar row-transfer calculation to $w\le22$ determines by interpolation the window width $w^*(\gamma)$ needed for a target last-row error $\bar\delta_{\rm last}$. The corresponding column-sweep operation count is $2n\,2^{\chi(d,w^*)}$, where $\chi(d,w^*)$ interpolates the saturated cut width in binary legs [Fig.~\ref{fig:sm-qec}(a)]. At $\gamma\approx2.1\%$ ($k=4$ on $24\times8$ and $k=2$ on $16\times6$), comparable to calibrated superconducting readouts (Table~\ref{tab:sm-calibration}), reaching $\bar\delta_{\rm last}\le0.03$ requires $w^*\approx5.5$ at $d=4$ and $w^*\approx10.0$ at $d=6$. Lowering $\gamma$ to $0.52\%$ ($k=1$ on $24\times8$) raises $w^*$ to $16.5$ and $21.5$ for targets $0.03$ and $0.02$, respectively, increasing the column-sweep cost across many orders of magnitude.
+
+We finally include faults inside the circuit to estimate the logical error rates needed under quantum error correction~\cite{FujiiNoise,FTDepth}. In Clifford circuits of depth $d=10$ on $L\times L$ lattices up to $n_L=4{,}096$, we apply two-qubit depolarization of Pauli error probability $p_L$ [replacement probability $(16/15)p_L$] after every entangling gate together with readout bit-flip probability $p_L$ ($\gamma_{\rm eff}=2p_L$). Purifying each reset with a Bell pair keeps the mixed-state stabilizer rank exact. At fixed window width $w=8$, the mean TV upper bound conditioned on the fault locations crosses $0.10$ at $n_L p_L^*\approx0.255\pm0.015$ across $L=16$--$64$, giving $p_L^*\approx2.4\times10^{-4}$ at $n_L=1{,}024$ and $6.7\times10^{-5}$ at $n_L=4{,}096$ [Fig.~\ref{fig:sm-qec}(b)]. Modeling a rotated surface code of odd distance $d_{\rm code}$ by logical error $0.08\,\Lambda^{-(d_{\rm code}+1)/2}$ per operation and $2d_{\rm code}^2$ physical qubits per logical qubit maps $p_L^*$ to a physical-qubit count $N_{\rm phys}$ [Fig.~\ref{fig:sm-qec}(c)]. At $\Lambda=10$ ($p_{\rm phys}=10^{-3}$), keeping the $w=8$ bound above $0.10$ requires $d_{\rm code}=5$ ($N_{\rm phys}\approx5.1\times10^4$) at $n_L=1{,}024$ and $d_{\rm code}=7$ ($4.0\times10^5$) at $n_L=4{,}096$. At $\Lambda=2.14$, the required distances increase to $d_{\rm code}=15$ ($4.6\times10^5$) and $19$ ($3.0\times10^6$). Larger polynomial windows can only tighten the required logical error rate.
+
+\begin{figure}[!htbp]
+ \centering
+ \includegraphics[width=0.98\linewidth]{fig_cost_vs_error_qec.pdf}
+ \caption{\label{fig:sm-qec}
+ \textbf{Classical cost versus error rate and implied surface-code overhead.}
+ \textbf{a}, Column-sweep operation count $2n\,2^{\chi(d,w^*)}$ at the interpolated window width $w^*(\gamma)$ needed for the indicated $\bar\delta_{\rm last}$ on connected Haar circuits ($64$ circuits with $12$ records each on $24\times8$ for $w\le22$, and $32$ circuits with eight records each on $16\times6$). The shaded band marks calibrated readout rates $e_0+e_1$ in Table~\ref{tab:sm-calibration}; dotted lines indicate one minute at $750$ GFLOP/s (one V100) and one year at $1$ EFLOP/s.
+ \textbf{b}, Mean global TV upper bound at $w=8$ and $d=10$ when two-qubit gate depolarization and readout flips both occur at rate $p_L$ ($512$ circuits per point for $L\le32$, $256$ for $L=40,48$, and $128$ for $L=64$).
+ \textbf{c}, Physical qubits $N_{\rm phys}=2d_{\rm code}^2 n_L$ required for $0.08\,\Lambda^{-(d_{\rm code}+1)/2}\le p_L^*(n_L)$ across $L=16$--$64$ (markers) and the fitted scaling $p_L^*=0.255/n_L$ (solid curves). The dashed curve uses the readout-only threshold $\gamma_L^*\approx2.22/n_L$ at $\Lambda=10$.}
+\end{figure}
+\endgroup
+
+\clearpage
