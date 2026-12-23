@@ -9,8 +9,8 @@
 \usepackage[colorlinks=true,citecolor=navy,linkcolor=navy,urlcolor=navy,filecolor=navy,
             pdftitle={Supplemental Material for Fragility of quantum advantage in shallow random circuits}]{hyperref}
 % Prefer live main-text labels when both papers have been built locally.
-% Each second argument is the printed number in the December 21 manuscript
-% (Overleaf revision 243), for a standalone build without the other .aux file.
+% Standalone fallbacks follow the Methods in main_12_21.tex (23 December).
+% The named labels take precedence whenever the companion .aux is available.
 \IfFileExists{combined/main_12_21.aux}{%
   \externaldocument[main:][nocite]{combined/main_12_21}%
 }{\IfFileExists{main_12_21.aux}{\externaldocument[main:][nocite]{main_12_21}}{}}
@@ -81,8 +81,6 @@
 \SMsection{Sampling problem and main bound}{sm:model}
 We consider $n=L^2$ qubits initialized in $\ket{0^n}$ on a square lattice with open boundaries. The circuit $U$ consists of $d$ layers cycling through four nearest-neighbor matchings in a fixed order, one for each parity of the horizontal and vertical bonds [Fig.~\paperref{fig:window}{1}(a)]. Each two-qubit gate is drawn independently from the Haar measure on $\mathrm{SU}(4)$. We keep $d$ fixed as $L$ increases.
 
-Theorem~\ref{sm:thm:retained} gives the precise guarantee behind Theorem~\paperref{thm:main}{1}. Sections~\ref{sm:cost}--\ref{sm:losses} prove it. Theorem~\ref{sm:thm:channel} and Proposition~\ref{sm:obsprop} establish Corollaries~\paperref{cor:readout}{2} and \paperref{cor:diagonal}{3}, respectively.
-
 \begin{definition}[Final-layer sampling]\label{sm:def:model}
 Let $P_{U,\Ncal}$ be the distribution obtained by applying a known single-qubit channel $\Ncal$ independently to every output of $U$ and measuring in the computational basis. Given $U$ and $\Ncal$, the task is to generate a sample from a distribution $Q_U$ satisfying
 \begin{equation}
@@ -95,16 +93,23 @@ where $\TV$ denotes the total variation distance.
 
 The order of operations in Eq.~\eqref{sm:eq:task} is important. Averaging the ideal output probabilities over the Haar gates would give the uniform distribution once every site has participated in a gate. We require the sampler to reproduce the statistics of the particular circuit it is given, with the error averaged over circuits.
 
-Consider first the depolarizing channel $\Dcal_\gamma(\rho)=(1-\gamma)\rho+\gamma\Tr(\rho)\I/2$. Independently at each site, place the site in a set $S$ with probability $\gamma$. Write $T=[n]\setminus S$ and denote by $p_{U,T}$ the marginal of the ideal output distribution $p_U$ on $T$. Sampling $p_{U,T}$ and assigning outcomes of independent maximally mixed qubits to $S$ produces exactly $P_{U,\Dcal_\gamma}$ after averaging over $S$.
+Consider first the depolarizing channel $\Dcal_\gamma(\rho)=(1-\gamma)\rho+\gamma\Tr(\rho)\I/2$. Each site independently loses its ideal outcome with probability $\gamma$. The loss mask $S$ records the sites whose outcomes are replaced, and $T=[n]\setminus S$ is the retained set. Let $p_{U,T}$ be the marginal of the ideal output distribution $p_U$ on $T$. Expanding the product of the channels gives
+\[
+ P_{U,\Dcal_\gamma}(x)
+ =\sum_{S\subseteq[n]}
+ \underbrace{\gamma^{|S|}(1-\gamma)^{n-|S|}}_{\Pr(S)}
+ \,p_{U,T}(x_T)\,2^{-|S|}.
+\]
+Thus we can first draw the mask, sample the retained outcomes jointly, and fill the lost sites with independent fair bits. The factor $2^{-|S|}$ is the probability of the replacement string $x_S$ for that mask.
 
-Our algorithm generates the outcomes in $T$ row by row. It uses the preceding $w$ rows and the part of the current row already sampled. Let $q_{U,T,w}$ denote the resulting distribution. Our main result bounds the error in this intermediate sampling task.
+Our algorithm generates the outcomes in $T$ row by row using the preceding $w$ rows and the part of the current row already sampled. Write $q_{U,T,w}$ for the resulting law on $T$, denoted by $Q_{U,S}$ in Methods. The following precise version of Theorem~\paperref{thm:main}{1} bounds the error \emph{before} the replacements are added. The \hyperref[sm:outline]{proof outline} follows the statement.
 \begin{theorem}[Sampling retained outcomes]\label{sm:thm:retained}
 There is an absolute $d_0$ such that for each fixed $d\ge d_0$ the row sampler defined below satisfies
-\begin{align}
-     &\E_{U,S}\TV(p_{U,T},q_{U,T,w})\nonumber\\
-     &\qquad\le C_d n^3\big(e^{-c_dw}+e^{-c_dn\gamma}\big)
+\begin{equation}
+     \E_{U,S}\TV(p_{U,T},q_{U,T,w})
+     \le C_d n^3\big(e^{-c_dw}+e^{-c_dn\gamma}\big)
      \label{sm:eq:main}
-\end{align}
+\end{equation}
 for $1\le w\le L/4$ and $0\le\gamma\le1$. Here $c_d,C_d>0$ are independent of $L,w,\gamma$. Filling $S$ with outcomes of maximally mixed qubits gives the same bound for the depolarized distribution. For a sufficiently large $K_d$,
 \begin{equation}
      \gamma\ge K_d\frac{\log(n/\e)}{n}
@@ -113,17 +118,80 @@ for $1\le w\le L/4$ and $0\le\gamma\le1$. Here $c_d,C_d>0$ are independent of $L
 suffices for sampling in time $\poly_d(n,1/\e)$.
 \end{theorem}
 
-\begin{corollary}[A fixed number of missing outcomes]\label{sm:cor:fixed}
-Fix $0<\e<1$. Let $S$ be uniform among the $k$-element subsets of $[n]$, independently of $U$. If
-\[
- k\ge K_d\log\big(n(n+1)/\e\big),
-\]
-the conclusion of Theorem~\ref{sm:thm:retained} for sampling the retained marginal holds with mean error at most $\e$ and polynomial running time in $n,1/\e$ at fixed $d$.
-\end{corollary}
-\begin{demonstration}
-Apply the independent-loss statement with $\gamma=k/n$ and accuracy $\e/(n+1)$. The binomial count $|S|$ has a mode at $k$, so $\Pr(|S|=k)\ge 1/(n+1)$. Conditioned on this event the mask is uniform among the sets of size $k$. Since the error is nonnegative, conditioning increases its upper bound by at most $n+1$. Taking the mean error to be $n^{-(a+b)}$ and applying Markov's inequality at $n^{-a}$ gives Corollary~\paperref{cor:fixed}{1}. The algorithm receives the mask directly, and the increased accuracy requirement adds only $\mathcal O_d(\log n)$ rows to the window before the full-history cutoff.
-\end{demonstration}
+\clearpage
+\section*{Proof outline}\label{sm:outline}
 
+Why can the sampler forget the distant past even at the last retained qubit? We first derive the TV bound~\eqref{sm:eq:main} quoted in the \emph{Algorithm outline} of the main text. Combining it with the contraction cost gives the sufficient noise rate~\eqref{sm:eq:scale} in Theorem~\ref{sm:thm:retained}.
+
+\medskip
+\noindent\textbf{From one pair to a full sample.}
+Here $c_{ij}(F)$ is the spin covariance conditioned on $X_F$, and $\Delta_i$ is the mean absolute change in the prediction of $X_i=(-1)^{x_i}$ when the full past replaces the window. For a prescribed set $E$ of missing distant outcomes, $\|T_Eh\|_1$ measures that change. Constants may vary between bounds.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}
+\toprule
+Scope & Quantity & Upper bound & Reference\\
+\midrule
+One pair, fixed $F$ & $\E_{U,X_F}|c_{ij}(F)|$ &
+ $C_d(N^2e^{-c_dR}+e^{-\beta m})$ & Eq.~\eqref{sm:eq:hole}\\
+One target, $s$ whole blocks & $\E_U\|T_Eh\|_1$ &
+ $B_dn^2(e^{-\lambda_dw}+e^{-\beta s})$ & Eq.~\eqref{sm:eq:whole}\\
+One target, random losses & $\E_{U,S}\Delta_i$ &
+ $C_dn^2(e^{-c_dw}+e^{-c_dn\gamma})$ & Sec.~\ref{sm:final-sweep}\\
+All retained outcomes & $\E_{U,S}\TV(p_{U,T},q_{U,T,w})$ &
+ $C_dn^3(e^{-c_dw}+e^{-c_dn\gamma})$ & Eq.~\eqref{sm:eq:main}\\
+\bottomrule
+\end{tabular*}
+\end{center}
+
+\noindent\textbf{1. Reduce sampling error to a sequence of reveals (Secs.~\ref{sm:cost} and~\ref{sm:blocks}).}
+At target $i$ the sampler keeps the recent history $B_i$ and omits the older outcomes $C_i$.
+Compare its prediction with the exact one by revealing $C_i$ in a fixed order.
+Just before revealing $j$, let $F_j$ contain the window sites and the sites already revealed.
+For fixed gates and mask, the hybrid argument and the binary conditional-mean identity give
+\[
+ \TV(p_{U,T},q_{U,T,w})
+ \le \tfrac12\sum_{i\in T}\Delta_i
+ \le \tfrac12\sum_{i\in T}\sum_{j\in C_i}
+       \E_{X_{F_j}}\big|\Cov(X_i,X_j\mid X_{F_j})\big|.
+\]
+The factor $1/2$ converts a spin shift into a change in the probability of $x_i=1$. We need a bound uniform in the choice of the sites $F_j$, with their outcomes weighted by the Born rule.
+
+\medskip
+\noindent\textbf{2. Bound a single conditional covariance (Sec.~\ref{sm:blocks}).}
+Group $n=L^2$ sites into $N^2$ blocks. Let $R$ be the separation of the endpoint blocks and
+let $m$ count fully unobserved blocks in distinct block rows.
+The two-copy determinant cancels disconnected supports (Lemma~\ref{sm:exchange}).
+Haar averaging suppresses defects such as sparse occupied blocks and boundaries of dense regions (Secs.~\ref{sm:local-section} and~\ref{sm:jointblocks}).
+Planar separation forces a long connected defect set or defects near every prescribed unobserved block.
+Counting these alternatives gives the two terms of Eq.~\eqref{sm:eq:hole} (Secs.~\ref{sm:planar-section} and~\ref{sm:counting}).
+Only the long set needs a starting block chosen anywhere among $N^2$ possibilities.
+
+\medskip
+\noindent\textbf{3. Sum the reveals for one target (Sec.~\ref{sm:axes}).}
+A block has bounded height at fixed $d$, so every distant $j$ satisfies $e^{-c_dR}\le C_de^{-\lambda_dw}$. If $s$ whole blocks in distinct rows stay unread, each reveal retains the factor $e^{-\beta s}$. At most $n$ reveals and $N^2\le n$ give the common prefactor $n^2$ in Eq.~\eqref{sm:eq:whole}.
+
+\medskip
+\noindent\textbf{4. Recover suppression from isolated losses (Secs.~\ref{sm:axes}--\ref{sm:final-sweep}).}
+Early in the sweep, future rows supply whole unread blocks. At the last draw, even one is unlikely when $\gamma=\Theta(\log n/n)$.
+Summing over a lost bit \emph{before} taking absolute values permits cancellation. Averaging the measurement axes compares this gain with that of omitting a whole block [Eq.~\eqref{sm:eq:single}].
+Choose one representative per block above the window. In each row with a lost representative, use the first such loss. Iterating the comparison gives terms with $s$ whole blocks, to which step~3 applies.
+Each successful row contributes a factor $a<1$ to the block term [Eq.~\eqref{sm:eq:two}]. We stop after $w$ successes to preserve decay in $w$.
+The mean count before the cutoff is of order $\min\{n\gamma,\sqrt n\}$. Averaging gives decay in $n\gamma$ up to $\sqrt n$, where the window term suffices.
+
+\medskip
+\noindent\textbf{5. Sum the targets and choose the window (Secs.~\ref{sm:final-sweep} and~\ref{sm:cost}).}
+Summing over at most $n$ targets supplies the last factor of $n$.
+Methods Eq.~\papereq{eq:main}{17} bounds the sum of the bit prediction errors, which bounds the TV distance in Eq.~\eqref{sm:eq:main}.
+Appending identical independent replacements to both laws preserves TV for each mask, and mixing over masks can only decrease it.
+Take $w=\lceil K_d\log(n/\e)\rceil$ and $n\gamma\ge K_d\log(n/\e)$. For $w\le L/4$ and sufficiently large $K_d$ the bound is at most $2C_dn^3(n/\e)^{-c_d K_d}\le\e$. Equation~\eqref{sm:eq:time} gives polynomial cost at this width. If $w>L/4$, using the full history costs polynomial time and gives exact transitions.
+
+\medskip
+\noindent\textbf{Consequences.}
+Sections~\ref{sm:channels}--\ref{sm:observables} apply Theorem~\ref{sm:thm:retained} to general readout channels, ideal marginals (including Corollary~\ref{sm:cor:fixed} for $|S|=k$) and observables in a product basis.
+
+\clearpage
 \SMsection{Sequential sampler and contraction cost}{sm:cost}
 Consider a fixed set $T$ of retained sites. We visit these sites from left to right along successive rows, starting at the top of the lattice. At site $i$, split the previously sampled sites into two sets. The set $B_i$ contains the retained sites in the preceding $w$ rows and the retained prefix of the current row [Fig.~\paperref{fig:window}{1}(c)]. The remaining, earlier sites form $C_i$. The chain rule gives an exact sampler with transitions $p_U(x_i|x_{B_i},x_{C_i})$. Our sole approximation is to omit $C_i$ from each transition,
 \begin{equation}
@@ -145,38 +213,54 @@ p(b)\,\TV\big(p(\cdot|b),\tilde p(\cdot|b)\big)
 also for zero approximate mass with an arbitrary normalized transition. With exact prefixes in the hybrid argument below, an additive error at most $\e/(8n2^n)$ per joint probability therefore contributes at most $\e/4$ in total. This precision needs only $\mathcal O(n+\log(n/\e))$ fractional bits. For polynomial-time access to gate entries, one can round the tensors to dyadic entries and contract exactly over dyadic rationals. A network with $M=\mathcal O_d(n)$ bounded tensors has $2^{\mathcal O(M)}$ terms, each a product of $\mathcal O(M)$ entries. Telescoping each product shows that $\mathcal O_d(n+\log(n/\e))$ bits per entry suffice, with polynomial bit length for intermediate sums. Rounding each binary transition to within $\e/(4n)$ adds at most $\e/4$. The ideal arithmetic bound can be applied at tolerance $\e/2$ by enlarging the constants.
 
 \SMsection{Conditional covariance and unobserved blocks}{sm:blocks}
-The contraction width is bounded uniformly throughout the sweep. The amount of conditioning in the exact transition, however, changes dramatically. At the beginning of the sweep, all future outcomes are summed over in the exact marginal. At the last retained site, the only outcomes we can sum over in the exact transition are those that have been lost. To understand how these two cases are related, we quantify the information about $X_i$ supplied by $C_i$ once $B_i$ is known.
+Our goal in this section is the two-point estimate~\eqref{sm:eq:hole}. Fix a target $i$ and ask how much its predicted outcome changes when one previously omitted bit $j$ is revealed. The sites in the conditioning set can vary with the reveal order. At the beginning of the sweep many future sites are still unobserved. At the last retained site, only lost sites remain unobserved once the full history has been revealed.
 
+\subsection*{From bit probabilities to spin covariances}
 For fixed $U$ and $S$, define
 \begin{equation}
  \Delta_i=\E\big|\E[X_i|X_{B_i},X_{C_i}]
                  -\E[X_i|X_{B_i}]\big|
  \label{sm:eq:delta}
 \end{equation}
-for $i\in T$ and set $\Delta_i=0$ otherwise. Here $X_i=(-1)^{x_i}$, so this $\Delta_i$ is twice the bit prediction error in Eq.~\papereq{eq:delta}{2} and $c_{ij}$ below is four times the bit covariance. For a binary spin, the absolute difference between two means is twice the total variation distance between their distributions. Replacing one transition at a time while keeping the preceding transitions exact therefore gives
+for $i\in T$ and set $\Delta_i=0$ otherwise. The main text uses bits $x_i\in\{0,1\}$ and this supplement uses spins $X_i=1-2x_i$. For any conditioning record $z$ of positive probability,
+\[
+ \E[X_i\mid z]=1-2p_U(x_i=1\mid z),\qquad
+ \Cov(X_i,X_j\mid z)=4\Cov(x_i,x_j\mid z).
+\]
+The bit and spin records determine each other. Thus the bit prediction error in Methods Eq.~\papereq{eq:delta}{3} is $\Delta_i/2$ in our notation. This is exactly the mean TV distance of the two binary transitions. Replacing transitions from last to first keeps each preceding history exact, giving
 \[
  \TV(p_{U,T},q_{U,T,w})\le\tfrac12\sum_i\Delta_i .
 \]
-The expectation in Eq.~\eqref{sm:eq:delta} is consequently over histories drawn from the true distribution. A large change in the prediction on a rare history contributes only in proportion to its Born probability.
+The histories in Eq.~\eqref{sm:eq:delta} therefore have their true Born probabilities.
 
 \textit{The effect of revealing one outcome.}
-Reveal the spins in $C_i$ in a fixed order. Just before revealing $X_j$, let $F$ contain $B_i$ and the sites already revealed. Write $c_{ij}(F)=\Cov(X_i,X_j|X_F)$. Since a function of a binary variable is affine, the change in the conditional mean of $X_i$ upon learning $X_j$ is
+Reveal the spins in $C_i$ in a fixed order. Just before revealing $X_j$, let $F$ contain $B_i$ and the sites already revealed. Write $c_{ij}(F)=\Cov(X_i,X_j|X_F)$. The updated mean is affine in $X_j$, with slope given by the conditional covariance divided by the conditional variance. Whenever this variance is positive, the change in the mean is
 \begin{equation}
- \frac{c_{ij}(F)}{1-b^2}(X_j-b),\qquad b=\E[X_j|X_F].
+ \E[X_i\mid X_F,X_j]-\E[X_i\mid X_F]
+ =\frac{c_{ij}(F)}{1-b^2}(X_j-b),\qquad b=\E[X_j|X_F].
  \label{sm:eq:increment}
 \end{equation}
-Conditioned on $X_F$, the mean of $|X_j-b|$ is $1-b^2$. The average absolute change is thus exactly $\E|c_{ij}(F)|$, including the case $|b|=1$ in which the prediction is unchanged. The triangle inequality bounds $\Delta_i$ by the sum of these quantities over $j\in C_i$.
+For $|b|<1$ the conditional mean of $|X_j-b|$ is $1-b^2$, which cancels the denominator after taking absolute values. For $|b|=1$ the reveal is deterministic and both the shift and the covariance vanish. Writing $F_j$ for the sites known just before each reveal, the triangle inequality gives
+\[
+ \frac{\Delta_i}{2}
+ \le \frac12\sum_{j\in C_i}\E_{X_{F_j}}|c_{ij}(F_j)|
+ =2\sum_{j\in C_i}\E_{x_{F_j}}\big|\Cov(x_i,x_j\mid x_{F_j})\big|.
+\]
+This recovers Methods Eqs.~\papereq{eq:prediction-telescope}{4} and~\papereq{eq:prediction-shift}{5}. The factor $1/2$ converts a spin shift to a bit probability shift, and each spin covariance contributes a factor of four.
 
-\textit{The role of unobserved regions.}
-Every such $j$ is separated from $i$ by the window. What matters in addition to this separation is how much of the lattice remains unobserved. Partition the lattice into approximately square blocks of side length of order $d\lceil d^{1/4}\rceil$, allowing for integer rounding. Suppose that $m$ blocks in distinct block rows are disjoint from $\Lambda=F\cup\{i,j\}$. For any fixed $F$ chosen independently of the gates and outcomes, the block estimate needed below is
+\subsection*{Two-point estimate with unobserved blocks}
+Fix a pair $i,j$ and a set $F$ disjoint from the pair, independently of the gates and outcomes. Write $\Lambda=F\cup\{i,j\}$. Partition the lattice into $N\times N$ blocks of side length of order $d\lceil d^{1/4}\rceil$ as specified below. Let $R$ denote the maximum coordinate separation of the two endpoint blocks, in block units. If $m$ whole blocks in distinct block rows are disjoint from $\Lambda$, then for sufficiently large fixed depth
 \begin{equation}
  \E_{U,X_F}|c_{ij}(F)|
- \le C\big(N^2 e^{-c R}+e^{-cm}\big),
+ \le C_d\big(N^2 e^{-c_d R}+e^{-\beta m}\big),
  \label{sm:eq:hole}
 \end{equation}
-where $N$ is the number of blocks along one axis and $R$ is the maximum coordinate separation of the blocks containing $i$ and $j$. The outcomes $X_F$ are weighted by their Born probabilities. For a target in the upper half of the lattice, the future rows alone supply $m$ of order $N$. For a target in the last row, the same estimate may give no decay at all.
+uniformly in these choices. For each $U$ the average over $X_F$ uses the Born probabilities of the records $z=x_F$. This is the spin version of Methods Eq.~\papereq{eq:unobserved-blocks}{12}. Passing from bits to spins multiplies the covariance by four, which we absorb into $C_d$. The rates $c_d$ and $\beta$ measure decay per unit of block distance and per unread block, respectively.
 
-This is Eq.~\papereq{eq:unobserved-blocks}{9} in spin notation, with constant factors absorbed into $C$. The origin of the two terms in Eq.~\eqref{sm:eq:hole} can be seen from a two-copy representation of the covariance. For given outcomes $z=x_F$, the conditional probabilities of the endpoint spins form a $2\times2$ table. Independence is equivalent to the vanishing of its determinant. To avoid dividing by small probabilities, use the unnormalized table $f_{ab}=f(a,b,z)$ with $f=2^{|\Lambda|}p_{U,\Lambda}$ and set
+At this point $R$ and $m$ describe a fixed geometry. Section~\ref{sm:axes} relates $R$ to the physical window width $w$. Sections~\ref{sm:iteration} and~\ref{sm:final-sweep} explain how isolated random losses can suppress a prediction error even when the original mask has $m=0$ fully lost blocks. The expected number $n\gamma$ of lost \emph{sites} enters only after that comparison.
+
+\textit{Two copies and the normalization of the determinant.}
+For a record $z=x_F$, the conditional probabilities of the endpoint spins form a $2\times2$ table. Independence is equivalent to the vanishing of its determinant. To avoid dividing by small probabilities, use the unnormalized table $f_{ab}=f(a,b,z)$ with $f=2^{|\Lambda|}p_{U,\Lambda}$ and set
 \begin{equation}
  D(z)=f_{++}f_{--}-f_{+-}f_{-+}.
 \end{equation}
@@ -186,7 +270,16 @@ Let $h_z=\sum_{a,b}f_{ab}$. For $h_z>0$, the conditional table has entries $f_{a
  \tfrac12\E_{z\ {\rm uniform}}\sqrt{|D(z)|}.
  \label{sm:eq:det}
 \end{equation}
-The determinant here is $2^{2|\Lambda|}$ times the unnormalized determinant of Eq.~\papereq{eq:determinant}{5}. The useful feature of this representation is a cancellation between the two products in $D(z)$. Expand each copy of $f$ in Walsh functions with coefficients $\langle Z_A\rangle_U$. Distinct connected components of the blocks occupied by the union of the two supports have disjoint backward light cones. If the endpoints are in different components, exchanging the two copies in the component containing $j$ preserves the product of coefficients and reverses its sign in the determinant. A surviving term must therefore connect the endpoints.
+Write $D_{\rm bit}(z)$ for the determinant of joint probabilities in Methods Eq.~\papereq{eq:determinant}{6}. Each entry here is scaled by $2^{|\Lambda|}$. Since $|\Lambda|=|F|+2$,
+\[
+ D(z)=2^{2|\Lambda|}D_{\rm bit}(z),\qquad
+ \tfrac14\E_{z\ {\rm uniform}}\sqrt{|D(z)|}
+ =2^{|\Lambda|-|F|-2}\sum_z\sqrt{|D_{\rm bit}(z)|}
+ =\sum_z\sqrt{|D_{\rm bit}(z)|}.
+\]
+The $1/4$ combines the factor $1/2$ in Eq.~\eqref{sm:eq:det} with the conversion from a spin shift to a bit shift. The rightmost sum is precisely the bound for one reveal in Methods.
+
+Expand each copy of $f$ in Walsh functions with coefficients $\langle Z_A\rangle_U$. Distinct connected components of the blocks occupied by the union of the two supports have disjoint backward light cones. If the endpoints are in different components, exchanging the two copies in the component containing $j$ preserves the product of coefficients and reverses its sign in the determinant. A surviving term must therefore connect the endpoints.
 
 \subsection*{Connected supports}
 Write $K=\lceil d^{1/4}\rceil$ and $N=\lfloor L/(20dK)\rfloor$. For $N\geq2$ partition each axis into $NK$ consecutive intervals of nearly equal lengths in $[20d,40d]$. Their products are cells. Group $K\times K$ cells into each block, giving an $N\times N$ grid with at most $(40dK)^2$ qubits per block. For smaller lattices take one block, for which Eq.~\eqref{sm:eq:hole} is trivial. Use maximum coordinate distance for blocks. Blocks sharing a side are 4-neighbors and those sharing a side or corner are 8-neighbors.
@@ -607,7 +700,6 @@ For fixed midpoint labels $H$, use the fair-coin representation on the earlier g
 The last sum equals $Z_*(4/5)^{cdk}$ and already includes all possible paths.
 \end{demonstration}
 
-\clearpage
 \subsection*{Combining the estimates for one or more rectangles}
 
 \noindent\textit{Proof of Lemma~\ref{sm:local}.} For one rectangle, condition on the exterior as in Auxiliary Lemma~\ref{aux:local-cut}. Equations~\eqref{sm:parseval} and~\eqref{sm:restricted} give a uniform bound for each conditional density. Since the record probabilities sum to one, the two weight estimates give
@@ -737,7 +829,7 @@ For each fixed endpoint pair $(s,t)$, $\E_z|f_a(s,t,z)|\le4\|f_a\|_{L^1}$, since
  \le\sqrt{\E_{U,z}|f_1(+,+,z)|\,\E_{U,z}|f_2(-,-,z)|}
  \le4\sqrt{\E_U\|f_1\|_{L^1}\,\E_U\|f_2\|_{L^1}} .
 \]
-The second product gives the same bound. Subadditivity of the square root yields the factor eight. The two copies use the same $U$ throughout, as in Eq.~\papereq{eq:separate-copies}{7}.
+The second product gives the same bound. Subadditivity of the square root yields the factor eight. The two copies use the same $U$ throughout, as in Methods Eq.~\papereq{eq:separate-copies}{10}.
 \end{demonstration}
 
 \noindent\textit{Proof of Lemma~\ref{sm:defect}.}
@@ -919,9 +1011,9 @@ In the nontrivial range above, $Z_H\le1$ absorbs the mixed term into $Z_G$. Retu
  \E_{U,X_F}|c_{ij}(F)|
  \le \tfrac12\mathcal L(G+H-GH)
  \le4(2Z_G+Z_H)
- \le C\left(N^2e^{-cR}+e^{-\beta m}\right).
+ \le C_d\left(N^2e^{-c_dR}+e^{-\beta m}\right).
 \]
-Taking the smaller decay rate gives the stated form. We keep the notation $\beta$ for the exponent per unread block in the next section.\hfill$\square$
+This proves Eq.~\eqref{sm:eq:hole}. We keep $\beta$ separate because the single-site comparison in Sec.~\ref{sm:axes} uses the decay per unread block.\hfill$\square$
 
 \SMsection{Comparison with single-qubit losses}{sm:losses}
 
@@ -935,14 +1027,14 @@ Fix a retained target $i$ and the retained window $B=B_i$. Let $Y$ consist of \e
  h(b,y)=\sum_{s=\pm1}(s-a(b))\,p_U(X_i=s,b,y).
  \label{sm:eq:residual}
 \end{equation}
-Because $X_i=1-2x_i$, this table equals $-2$ times the signed bit table in Eq.~\papereq{eq:signed-shift}{10} of the main text. Each row at fixed $b$ sums to zero. For $E\subseteq Y$, let $T_E$ sum a table over the coordinates in $E$ and take $T_\varnothing$ to be the identity. Writing $y'=y_{Y\setminus E}$, we obtain
+Because $X_i=1-2x_i$, subtracting the conditional mean cancels the constant $1$. Thus $h$ here equals $-2$ times the signed bit table in Methods Eq.~\papereq{eq:signed-shift}{13}. Each row at fixed $b$ sums to zero. For $E\subseteq Y$, let $T_E$ sum a table over the coordinates in $E$ and take $T_\varnothing$ to be the identity. Writing $y'=y_{Y\setminus E}$, we obtain
 \[
  \begin{aligned}
  (T_E h)(b,y')&=\sum_{s=\pm1}(s-a(b))p_U(X_i=s,b,y')\\
  &=p_U(b,y')\big(\E[X_i\mid b,y']-a(b)\big).
  \end{aligned}
 \]
-A zero-mass record contributes zero. Hence for the actual losses $E=S\cap Y$, $\Delta_i=\|T_Eh\|_1$ in the spin convention of Eq.~\eqref{sm:eq:delta}. Here $\|\cdot\|_1$ sums absolute entries with counting measure, since the Born weights are inside $h$. For $E\subseteq E'\subseteq Y$, the triangle inequality gives $\|T_{E'}h\|_1\le\|T_Eh\|_1$ pointwise in $U$. Keeping $B$ fixed is essential, since changing the window can change $a(b)$.
+A zero-mass record contributes zero. The Born weights are already inside $h$, so $\|\cdot\|_1$ simply sums absolute entries. For the actual losses $E=S\cap Y$, the remaining distant sites are $C_i=Y\setminus E$. Thus $\Delta_i=\|T_Eh\|_1$ in Eq.~\eqref{sm:eq:delta}, and the bit prediction error in Methods Eq.~\papereq{eq:loss-norm}{14} is $\|T_Eh\|_1/2$. For $E\subseteq E'\subseteq Y$, the triangle inequality gives $\|T_{E'}h\|_1\le\|T_Eh\|_1$ pointwise in $U$. Keeping $B$ fixed is essential, since changing the window can change $a(b)$.
 
 \textit{A two-bit example.}
 Take a single window record of unit probability, uniform $y=(y_1,y_2)$, and $a(b)=0$. A possible table is
@@ -970,9 +1062,9 @@ Fix $E$ independently of the circuit and the outcomes. Suppose $E$ contains $s$ 
 \[
  \E_U\|T_E h\|_1
  \le\sum_{j\in Y\setminus E}\E_{U,X_{F_j}}|c_{ij}(F_j)|
- \le C n\left(N^2 e^{c}e^{-cw/(40dK)}+e^{-\beta s}\right).
+ \le C_d n\left(N^2 e^{c_d}e^{-c_dw/(40dK)}+e^{-\beta s}\right).
 \]
-Since $N^2\le n$, we can use the common prefactor $B_dn^2$ and a constant $\lambda_d>0$ to write
+Here $s$ plays the role of $m$ in Eq.~\eqref{sm:eq:hole} at every reveal. We kept the decay rate $\beta$ from Sec.~\ref{sm:counting}. The sum over $j$ costs at most $n$. Only the first term carries the extra $N^2\le n$ possible starting blocks. Using the larger prefactor for both terms gives, for some $\lambda_d>0$,
 \begin{equation}
  \E_U\|T_E h\|_1
  \le B_d n^2\big(e^{-\lambda_d w}+e^{-\beta s}\big).
@@ -988,7 +1080,7 @@ Let $V\subseteq Y$ be a whole block and let $J$ be chosen uniformly in $V$, inde
  &\quad+(\eta/r)\E_U\|T_Vh\|_1 .
  \label{sm:eq:single}
 \end{align}
-Here $e^{-\beta}<r<1$ and $\eta>0$ depends only on $r$ and the largest block size. If summing over the whole block leaves a fraction $\alpha<r$ of the mean norm, losing one random site reduces it by at least a fraction $\eta(1-\alpha/r)$. For iteration we prove the same inequality with $h$ replaced by $T_Eh$ for every fixed $E\subseteq Y\setminus V$.
+Dividing all three norms by two gives Methods Eq.~\papereq{eq:single-loss}{15} with exactly the same coefficients. Here $e^{-\beta}<r<1$ and $\eta>0$ depends only on $r$ and the largest block size. If summing over the whole block leaves a fraction $\alpha<r$ of the mean norm, losing one random site reduces it by at least a fraction $\eta(1-\alpha/r)$. For iteration we prove the same inequality with $h$ replaced by $T_Eh$ for every fixed $E\subseteq Y\setminus V$.
 
 \subsection*{Proof of the single-qubit comparison}
 Insert independent single-qubit Haar rotations immediately before measurement on $V$. Move each rotation back to the last gate touching its site. If two rotations reach the same gate, their tensor product left-multiplies that gate. For fixed rotations the independent Haar laws are preserved. Such a last gate exists at every site for the depths considered here. Tracing over $V$ removes the rotations from both $p_U(b)$ and $p_U(X_i=s,b)$, so $a(b)$ stays fixed.
@@ -1062,7 +1154,7 @@ Here Haar invariance absorbs the additional rotations. Taking $E=\varnothing$ re
 
 \SMextension{Iteration over distinct blocks}{sm:iteration}
 
-Fix $m$ blocks $V_1,\ldots,V_m\subseteq Y$ in distinct block rows and independently choose $J_a$ uniformly from $V_a$. For $E\subseteq Y$ write
+Fix $m$ blocks $V_1,\ldots,V_m\subseteq Y$ in distinct block rows and independently choose $J_a$ uniformly from $V_a$. Here $m$ counts \emph{single-site comparisons}. After expanding the comparisons, each term has its own number $s\le m$ of fully unobserved blocks. It is $s$ that enters the two-point estimate~\eqref{sm:eq:hole} through Eq.~\eqref{sm:eq:whole}. For $E\subseteq Y$ write
 \[
  F(E)=\E_U\|T_Eh\|_1,\qquad c_0=1-\eta,\qquad c_1=\eta/r.
 \]
@@ -1143,7 +1235,7 @@ Let $N_{\rm succ}$ count all successful rows before imposing the cap and put $m=
 After taking this pointwise bound, we can average the right-hand side over the uniform representatives and $U$ at fixed flags. By Sec.~\ref{sm:iteration}, this gives at most $B_dn^2(e^{-\lambda_dw/2}+a^m)$, including $m=0$.
 
 \textit{Averaging the number of successful rows.}
-A row fails if all its $N$ representatives survive. Different rows use disjoint sets of independent flags. Thus $N_{\rm succ}\sim\operatorname{Binomial}(m_{\rm rows},p)$ with $p=1-(1-\gamma)^N$. For $0<a<1$,
+A row fails if all its $N$ representatives survive. Different rows use disjoint sets of independent flags. Thus $N_{\rm succ}\sim\operatorname{Binomial}(m_{\rm rows},p)$ with $p=1-(1-\gamma)^N$. The eligible and successful row counts $m_{\rm rows}$ and $N_{\rm succ}$ are $k$ and $H$ in Methods Eq.~\papereq{eq:row-loss-average}{16}. For $0<a<1$,
 \[
  \begin{aligned}
  \E\,a^{\min(w,N_{\rm succ})}
@@ -1164,7 +1256,11 @@ where $N=\Theta_d(\sqrt n)$ and $m_{\rm rows}=\Theta_d(N)$. The union bound also
 \]
 
 \textit{Summing the transitions.}
-Use the smaller decay rate from the two halves and remove the conditioning on the window mask. Since $\Delta_i=0$ on a lost target, the bound also holds after averaging the target flag. The spin convention gives
+The bounds for both halves hold uniformly in the window mask. Average over it and use $\Delta_i=0$ on a lost target. Taking the smaller decay rate gives, for each physical site $i$,
+\[
+ \E_{U,S}\Delta_i\le C_d n^2\big(e^{-c_dw}+e^{-c_dn\gamma}\big).
+\]
+The factor $1/2$ below converts each spin shift to the TV distance between binary transitions. Thus the intermediate sum is exactly the left-hand side of Methods Eq.~\papereq{eq:main}{17} in bit notation. Applying the hybrid bound and summing over targets gives
 \[
  \begin{aligned}
  \E_{U,S}\TV(p_{U,T},q_{U,T,w})
@@ -1172,11 +1268,12 @@ Use the smaller decay rate from the two halves and remove the conditioning on th
  &\le C_dn^3\left(e^{-c_dw}+e^{-c_dn\gamma}\right).
  \end{aligned}
 \]
-One factor $n$ counts the sampling steps, one bounds the number of reveals at a step, and the third bounds $N^2$ possible roots in the long-connection term. Applying this common prefactor to both terms gives Eq.~\eqref{sm:eq:main}.
+The prefactor in Eq.~\eqref{sm:eq:main} accounts for at most $n$ targets, at most $n$ reveals per target and $N^2\le n$ possible roots for a long connection. The common constant $C_d$ may be enlarged from line to line.
 
 For fixed $S$, adjoining the same independent fair bits on $S$ to the exact and approximate retained laws preserves TV. Convexity then gives the same bound after mixing over $S$. Choose $w_*=\lceil K_d\log(n/\e)\rceil$ and $n\gamma\ge K_d\log(n/\e)$. A sufficiently large $K_d$ absorbs the polynomial prefactor and the rounding allowance of Sec.~\ref{sm:cost}. If $w_*>L/4$, use the full history as there. The cost remains polynomial in $n$ and $1/\e$ for fixed $d$ in both cases.\hfill$\square$
 
 \SMsection{General readout channels}{sm:channels}
+We now prove Corollary~\paperref{cor:readout}{2} of the main text.
 \begin{theorem}[General final-layer noise]\label{sm:thm:channel}
 Let $\Ncal$ be a known single-qubit channel independent of $U$. Let $\lambda_+\ge\lambda_-$ be the eigenvalues of $M_0=\Ncal^\dagger(\proj{0})$. Set
 \begin{equation}
@@ -1201,6 +1298,17 @@ If $\gamma_{\rm eff}=0$, the eigenvalues of $M_0$ must be one and zero. The chan
 \end{demonstration}
 
 \SMsection{Consequences for marginal distributions and ideal sampling}{sm:marginals}
+\begin{corollary}[A fixed number of missing outcomes]\label{sm:cor:fixed}
+Fix $0<\e<1$. Let $S$ be uniform among the $k$-element subsets of $[n]$, independently of $U$. If
+\[
+ k\ge K_d\log\big(n(n+1)/\e\big),
+\]
+the conclusion of Theorem~\ref{sm:thm:retained} for sampling the retained marginal holds with mean error at most $\e$ and polynomial running time in $n,1/\e$ at fixed $d$.
+\end{corollary}
+\begin{demonstration}
+Apply the independent-loss statement with $\gamma=k/n$ and accuracy $\e/(n+1)$. The binomial count $|S|$ has a mode at $k$, so $\Pr(|S|=k)\ge 1/(n+1)$. Conditioned on this event the mask is uniform among the sets of size $k$. Since the error is nonnegative, conditioning increases its upper bound by at most $n+1$. Taking the mean error to be $n^{-(a+b)}$ and applying Markov's inequality at $n^{-a}$ gives Corollary~\paperref{cor:fixed}{1}. The algorithm receives the mask directly, and the increased accuracy requirement adds only $\mathcal O_d(\log n)$ rows to the window before the full-history cutoff.
+\end{demonstration}
+
 To see how weakly the readout affects any prescribed part of the lattice, couple the ideal and depolarized samples by using the same ideal bit string before replacement. On a set $A$ the two strings agree whenever $S\cap A$ is empty. Hence, for \emph{every} circuit,
 \[
  \TV\big(p_{U,A},(P_{U,\Dcal_\gamma})_A\big)
