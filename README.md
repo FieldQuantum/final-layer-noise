@@ -48,7 +48,7 @@ lake env python3 verify.py         # Original `FinalLayer` library (410/410 theo
 
 ## Numerical verification
 
-[`numerics/`](numerics/README.md) provides standalone simulation scripts, saved JSON outputs, and figures verifying Theorems 1–2, Corollaries 1–2, and Eqs. (5), (6), and (13) across Clifford circuits (up to 4,096 qubits) and exact Haar circuits (up to 200 qubits at $d=6$ and 64 qubits at $d=8$). Re-generate all figures from the saved data without a GPU:
+[`numerics/`](numerics/README.md) provides standalone simulation scripts, saved JSON outputs, and Times New Roman figures verifying Theorem 1, Corollaries 1–3, and Eqs. (9), (12), and (14) (SM Thms. S1–S2, Cor. S1, Prop. S1, and Eqs. (S2), (S5), (S8), (S17)) across Clifford circuits (up to 4,096 qubits) and exact Haar circuits (up to 200 qubits at $d=6$ and 64 qubits at $d=8$). Re-generate all figures from the saved data without a GPU:
 
 ```sh
 python numerics/scripts/plot_figures.py

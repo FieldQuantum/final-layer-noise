@@ -75,8 +75,11 @@ def compute_exact_deltas_for_windows(
 
     Returns:
       sum_delta  : shape (num_w,) float64, sum_{i in T} Delta_i  (so TV <= 0.5 * sum_delta)
-      last_delta : shape (num_w,) float64, mean Delta_i over retained sites in last row (r=ny-1)
-      mid_delta  : shape (num_w,) float64, mean Delta_i over retained sites in bottom half (r >= ny//2)
+      last_delta : shape (num_w,) float64, unconditional mean Delta_i over ALL nx sites in
+                   the last row (r = ny - 1), with Delta_i = 0 for erased sites i in S
+                   (matching SM Eq. (S6))
+      mid_delta  : shape (num_w,) float64, unconditional mean Delta_i over ALL bottom-half
+                   sites (r >= ny // 2), with Delta_i = 0 for i in S
     """
     n = ny * nx
     n_words = cols_packed.shape[1]
@@ -101,16 +104,8 @@ def compute_exact_deltas_for_windows(
     last_delta = np.zeros(num_w, dtype=np.float64)
     mid_delta = np.zeros(num_w, dtype=np.float64)
 
-    last_row_kept = 0
-    for c in range(nx):
-        if kept[(ny - 1) * nx + c] == 1:
-            last_row_kept += 1
     half_r = ny // 2
-    bottom_kept = 0
-    for r in range(half_r, ny):
-        for c in range(nx):
-            if kept[r * nx + c] == 1:
-                bottom_kept += 1
+    bottom_total = (ny - half_r) * nx
 
     basis_win = np.zeros((n, n_words), dtype=np.uint64)
     has_piv_win = np.zeros(n, dtype=np.uint8)
@@ -157,8 +152,8 @@ def compute_exact_deltas_for_windows(
                             bottom_cmi += 1
 
         sum_delta[wi] = float(total_cmi)
-        last_delta[wi] = (float(last_cmi) / last_row_kept) if last_row_kept > 0 else 0.0
-        mid_delta[wi] = (float(bottom_cmi) / bottom_kept) if bottom_kept > 0 else 0.0
+        last_delta[wi] = float(last_cmi) / float(nx)
+        mid_delta[wi] = float(bottom_cmi) / float(bottom_total)
 
     return sum_delta, last_delta, mid_delta
 
@@ -171,7 +166,8 @@ def compute_last_row_only(
     nx: int,
     windows: np.ndarray,
 ) -> np.ndarray:
-    """Fast variant: compute exact mean Delta_i on the LAST row (r = ny - 1) only."""
+    """Fast variant: compute exact unconditional mean Delta_i on the LAST row (r = ny - 1),
+    with Delta_i = 0 for erased sites i in S (matching SM Eq. (S6))."""
     n = ny * nx
     n_words = cols_packed.shape[1]
     num_w = windows.shape[0]
@@ -228,7 +224,7 @@ def compute_last_row_only(
                 indep = _try_insert(tmp, basis_win, has_piv_win, n, n_words)
                 if indep == 1 and det_full[c] == 1:
                     cmi += 1
-        out[wi] = float(cmi) / last_kept
+        out[wi] = float(cmi) / float(nx)
     return out
 
 
@@ -410,12 +406,13 @@ def run_unit_tests() -> None:
     for mask_trial in range(5):
         kept = (rng.random(n) > 0.25).astype(np.uint8)
         sum_d, last_d, mid_d = compute_exact_deltas_for_windows(cols_packed, kept, ny, nx, windows)
+        last_only = compute_last_row_only(cols_packed, kept, ny, nx, windows)
+        assert np.allclose(last_d, last_only, atol=1e-12), f"last_row_only mismatch: {last_d} vs {last_only}"
 
-        # Brute-force exact Delta_i from p_tensor
+        # Brute-force exact Delta_i from p_tensor (with Delta_i = 0 for erased sites i in S)
         for wi, w in enumerate(windows):
             bf_sum = 0.0
             bf_last = 0.0
-            last_cnt = 0
             for i in range(n):
                 if kept[i] == 0:
                     continue
@@ -423,8 +420,6 @@ def run_unit_tests() -> None:
                 win_start = max(0, r - int(w)) * nx
                 B_i = [j for j in range(win_start, i) if kept[j] == 1]
                 C_i = [j for j in range(0, win_start) if kept[j] == 1]
-                if r == ny - 1:
-                    last_cnt += 1
                 if not C_i:
                     continue
                 # Marginal over everything outside C_i U B_i U {i}
@@ -444,12 +439,12 @@ def run_unit_tests() -> None:
                 with np.errstate(divide="ignore", invalid="ignore"):
                     p1_cb = np.where(p_cb > 1e-15, p_cbi[:, :, 1] / p_cb, 0.0)
                     p1_b = np.where(p_b > 1e-15, p_bi[:, 1] / p_b, 0.0)
-                # Spin convention X_i in {-1,+1} (paper eq:delta): Delta_i = 2 * E|p(1|B,C) - p(1|B)|
+                # Spin convention X_i in {-1,+1} (SM Eq. (S6)): Delta_i = 2 * E|p(1|B,C) - p(1|B)|
                 delta_i = 2.0 * float(np.sum(p_cb * np.abs(p1_cb - p1_b[None, :])))
                 bf_sum += delta_i
                 if r == ny - 1:
                     bf_last += delta_i
-            bf_last = (bf_last / last_cnt) if last_cnt > 0 else 0.0
+            bf_last = bf_last / float(nx)
             assert abs(sum_d[wi] - bf_sum) < 1e-10, f"Mismatch sum_delta w={w}: {sum_d[wi]} vs {bf_sum}"
             assert abs(last_d[wi] - bf_last) < 1e-10, f"Mismatch last_delta w={w}: {last_d[wi]} vs {bf_last}"
 
@@ -546,17 +541,20 @@ def _worker_1d(args):
     old_rows = L - 1 - w  # rows 0 .. old_rows-1 lie strictly in C_i for last-row targets!
     nb_r = old_rows // block_size
     nb_c = L // block_size
-    # Build all disjoint b x b blocks strictly inside older history C_i
+    # Anchor blocks against the window boundary so the closest rows in C_i are never omitted,
+    # and draw random_in_C from the EXACT union of sites covered by blocks!
+    r_offset = old_rows - nb_r * block_size
+    c_offset = (L - nb_c * block_size) // 2
     blocks = []
     for br in range(nb_r):
         for bc in range(nb_c):
             sites = []
             for dr in range(block_size):
                 for dc in range(block_size):
-                    sites.append((br * block_size + dr) * L + (bc * block_size + dc))
+                    sites.append((r_offset + br * block_size + dr) * L + (c_offset + bc * block_size + dc))
             blocks.append(sites)
     num_blocks = len(blocks)
-    old_sites = np.arange(old_rows * L, dtype=np.int64)
+    old_sites = np.array([q for b in blocks for q in b], dtype=np.int64)
 
     res = {
         "whole_blocks": {m: [] for m in m_list},
@@ -629,10 +627,11 @@ def main():
     tasks_1a = []
     for L in Ls_1a:
         for d in depths_1a:
-            # Split into 8 chunks per (L, d) for load balance
+            # Split into 8 chunks per (L, d) with strictly disjoint seed blocks (stride 500 > 128)
             for c_idx in range(8):
-                seeds = list(range(100000 + L * 1000 + d * 100 + c_idx * (n_trials_1a // 8),
-                                   100000 + L * 1000 + d * 100 + (c_idx + 1) * (n_trials_1a // 8)))
+                base_s = 100000 + L * 10000 + d * 500
+                seeds = list(range(base_s + c_idx * (n_trials_1a // 8),
+                                   base_s + (c_idx + 1) * (n_trials_1a // 8)))
                 tasks_1a.append((L, d, windows_1a, seeds))
 
     raw_1a = {}
@@ -801,7 +800,7 @@ def main():
     print(f"\n=== Running Exp 1D: Mechanism Checks (S subset C_i; Isolated vs Whole Blocks) at L=32, d={d_primary} ===")
     t4 = time.time()
     L_1d = 32
-    w_1d = 6
+    w_1d = 7  # old_rows = 32 - 1 - 7 = 24, divisible by BOTH b=2 and b=3 (100% of C_i tiled!)
     n_trials_1d = 512
     m_list_1d = [0, 1, 2, 3, 4, 6, 8, 12, 16, 20, 24]
     exp1d_out = {"L": L_1d, "depth": d_primary, "w": w_1d, "m_list": m_list_1d, "block_sizes": {}}

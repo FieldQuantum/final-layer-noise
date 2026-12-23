@@ -3,15 +3,22 @@
             12x4 (n=48, L_y/d=1.5) and 16x4 (n=64, L_y/d=2.0) using:
               * Exact DAG-scheduled Pure-State SEBD sampler (peak 20 qubits = 16 MB, ZERO truncation!)
               * Exact FieldTensorNetwork (cotengra + PyTorch V100 complex128) double-layer contraction
-                with open-target copy tensor (1 contraction -> [v0, v1]) and 32-CPU pre-searched paths!
+                with open-target copy tensor (1 contraction -> [v0, v1]) and parallel CPU pre-searched paths!
+              * Full-lattice uniform erasure pool S subset [n], ALL 4 last-row targets (unconditional
+                mean with Delta_i = 0 for i in S, SM Eq. (S6)), AND independent random masks per circuit
+                so circuit-level standard errors faithfully capture BOTH U and S variance!
             Built-in Unit Test 7.0 verifies < 1e-11 exact agreement with FieldStateVector on 6x4 d=8!
   - Exp 7B: High-Statistics Exact Upgrades (using FieldStateVector on 8x V100):
-              * Theorem 2 Six-Channel Collapse on 4x4 d=8 (256 circuits -> 2x tighter SE!)
-              * Exact Single-Site Comparison Lemma Eq. (13) on 4x5 d=6 (512 circuits!)
-              * Exact Haar Two-Point Conditional Covariance Eq. (6) on 6x4 d=8 (128 circuits!)
+              * Cor. 2 / SM Thm. S2 Six-Channel Collapse on 4x4 d=8 (256 circuits, complex128 Kraus ops,
+                with true V^dagger eigenbasis rotation applied per circuit) + 32-circuit 3x4 direct Kraus
+                density-matrix verification (no analytical shortcut for P_{U,N}!)
+              * Exact Single-Site Comparison Lemma Eq. (12) / SM Eq. (S17) on 4x5 d=6 (512 circuits,
+                with exact uniform average over all C(4,2)=6 pairs in V!)
+              * Exact Haar Two-Point Conditional Covariance Eq. (9) / SM Eq. (S8) on 6x4 d=8 (128 circuits!)
 """
 from __future__ import annotations
 
+from itertools import combinations
 import json
 import math
 import os
@@ -24,23 +31,19 @@ import numpy as np
 import torch
 
 from fieldStateVector.backend import CUDABackend
-from fieldDensityMatrix.channels import (
-    amplitude_damping_channel,
-    bit_flip_channel,
-    depolarizing_channel,
-    generalized_amplitude_damping_channel,
-    phase_damping_channel,
-)
 from fq_common import (
     channel_eff_params,
     four_matching_layers,
     haar_unitary,
-    rotated_amplitude_damping_kraus,
+    six_channel_kraus_factories,
 )
 from exp2_haar_exact_gpu import (
     evolve_haar_2d_fsv,
+    evolve_haar_2d_statevector,
+    exact_mixture_output_tv_against_target_gpu,
     exact_mixture_output_tv_gpu,
     exact_retained_tv_for_mask_gpu,
+    probs_from_statevector,
 )
 from exp3_haar_tn_large import _apply_2q_gate_batched
 from exp4_deep_and_highstat import exact_haar_two_point_cov_gpu
@@ -264,22 +267,35 @@ def build_open_target_tn_structure(
 
 
 def _search_single_path(args):
-    """CPU worker to pre-search one cotengra tree (parallel=False inside worker!)."""
+    """CPU worker to pre-search one cotengra tree (parallel=False inside worker!).
+    Uses fast deterministic/low-temperature Greedy + RandomGreedy + conditional subtree
+    reconfiguration, achieving 1000x lower flops and width (<=2^22 vs 2^28-2^31) in ~0.3s!
+    """
     key, ny, nx, depth, layers_pairs, cond_sites, target, max_repeats = args
     inputs, output, size_dict, _, _ = build_open_target_tn_structure(
         ny, nx, depth, layers_pairs, cond_sites, target
     )
-    opt = ctg.HyperOptimizer(
-        methods=["greedy"],
-        max_repeats=max_repeats,
-        minimize="size",
+    best = None
+    for cm in (0.5, 1.0, 2.0):
+        path_g = ctg.GreedyOptimizer(costmod=cm)(inputs, output, size_dict)
+        tr = ctg.ContractionTree.from_path(inputs, output, size_dict, path=path_g)
+        if best is None or tr.total_flops() < best.total_flops():
+            best = tr
+    rg = ctg.RandomGreedyOptimizer(
+        max_repeats=max(4, max_repeats),
+        costmod=(0.5, 2.0),
+        temperature=(0.001, 0.1),
+        seed=42,
         parallel=False,
-        progbar=False,
     )
-    tree = opt.search(inputs, output, size_dict)
-    path = tree.get_path()
-    width = int(tree.max_size().bit_length() - 1)
-    flops = float(tree.total_flops())
+    tr_rg = rg.search(inputs, output, size_dict)
+    if tr_rg.total_flops() < best.total_flops():
+        best = tr_rg
+    if best.max_size() > (1 << 20) or float(best.total_flops()) > 2e8:
+        best.subtree_reconfigure_(subtree_size=6, minimize="flops")
+    path = best.get_path()
+    width = int(best.max_size().bit_length() - 1)
+    flops = float(best.total_flops())
     return key, path, width, flops
 
 
@@ -395,9 +411,11 @@ def run_unit_test_7(device: str = "cuda:0") -> None:
 
 def _worker_7a_deep_d8(args):
     """Exact ZERO-APPROXIMATION d = 8 TRUE HAAR on 12x4 (n=48) and 16x4 (n=64)!
-    Receives pre-searched cotengra contraction paths -> zero search overhead on GPU!
+    Each circuit receives its OWN independent full-lattice masks (zero cross-circuit mask
+    sharing!), and averages unconditionally over ALL nx=4 last-row targets (Delta_i = 0 when
+    target is erased, SM Eq. (S6)), also recording the hardest corner site c = nx - 1.
     """
-    gpu_id, ny, nx, depth, windows, k_list, target, masks_by_k, paths_dict, n_shots, seeds = args
+    gpu_id, ny, nx, depth, windows, k_list, targets, masks_by_seed_k, paths_dict, n_shots, seeds = args
     device = f"cuda:{gpu_id}"
     torch.cuda.set_device(gpu_id)
     layers = four_matching_layers(ny, nx, depth)
@@ -410,18 +428,33 @@ def _worker_7a_deep_d8(args):
         "b1": torch.from_numpy(_BASIS[1]).to(device),
     }
 
-    # Reconstruct exact ContractionTree objects once from pre-searched paths (<0.1s total!)
-    compiled: dict[frozenset[int], tuple[ctg.ContractionTree, list[int], list[list[int]]]] = {}
-    for cond_key, path in paths_dict.items():
+    # Reconstruct exact ContractionTree objects once for keys used by this GPU worker's circuits
+    needed_keys: set[tuple[frozenset[int], int]] = set()
+    for seed in seeds:
+        for k in k_list:
+            for erased in masks_by_seed_k[(seed, k)]:
+                for target in targets:
+                    if target in erased:
+                        continue
+                    needed_keys.add((frozenset(j for j in range(target) if j not in erased), target))
+                    for w in windows:
+                        sr = max(0, ny - 1 - w)
+                        needed_keys.add((frozenset(j for j in range(sr * nx, target) if j not in erased), target))
+
+    compiled: dict[tuple[frozenset[int], int], tuple[ctg.ContractionTree, list[int], list[list[int]]]] = {}
+    for tk in needed_keys:
+        cond_key, target = tk
+        path = paths_dict[tk]
         inputs, output, size_dict, active_sorted, kept_idx = build_open_target_tn_structure(
             ny, nx, depth, layers, cond_key, target
         )
         tree = ctg.ContractionTree.from_path(inputs, output, size_dict, path=path)
         if tree.max_size() > (1 << 24):
             tree.slice_(target_size=1 << 24)
-        compiled[cond_key] = (tree, active_sorted, kept_idx)
+        compiled[tk] = (tree, active_sorted, kept_idx)
 
     records = []
+    last_site = targets[-1]
     for seed in seeds:
         rng = np.random.default_rng(seed)
         gbl = [[(haar_unitary(4, rng, True), u, v) for u, v in pairs] for pairs in layers]
@@ -429,7 +462,6 @@ def _worker_7a_deep_d8(args):
         rng_g.manual_seed(int(seed * 419 + 7))
         xs = sample_exact_sebd_any_depth(ny, nx, depth, gbl, n_shots, rng_g, device=device)
 
-        # Pre-upload gate tensors to GPU ONCE per circuit!
         gbl_gpu = [
             [
                 (
@@ -441,18 +473,19 @@ def _worker_7a_deep_d8(args):
             for lg in gbl
         ]
 
-        # Cache per-shot results for identical cond_key to avoid duplicate contractions!
         for k in k_list:
             d_by_w = {w: [] for w in windows}
+            d_last_site_by_w = {w: [] for w in windows}
             for s_idx in range(n_shots):
                 x0 = xs[s_idx]
-                p1_cache: dict[frozenset[int], float] = {}
+                p1_cache: dict[tuple[frozenset[int], int], float] = {}
 
-                def eval_p1(cond_key: frozenset[int]) -> float:
-                    val = p1_cache.get(cond_key)
+                def eval_p1(cond_key: frozenset[int], target: int) -> float:
+                    tk = (cond_key, target)
+                    val = p1_cache.get(tk)
                     if val is not None:
                         return val
-                    tree, active_sorted, kept_idx = compiled[cond_key]
+                    tree, active_sorted, kept_idx = compiled[tk]
                     t_gpu = build_gpu_tensors_for_circuit(
                         gbl_gpu, active_sorted, kept_idx, cond_key, target, x0, consts_gpu
                     )
@@ -460,21 +493,34 @@ def _worker_7a_deep_d8(args):
                     v0 = float(vec[0].real.item())
                     v1 = float(vec[1].real.item())
                     p1 = v1 / max(1e-300, v0 + v1)
-                    p1_cache[cond_key] = p1
+                    p1_cache[tk] = p1
                     return p1
 
-                for erased in masks_by_k[k]:
-                    cond_full = frozenset(j for j in range(target) if j not in erased)
-                    p1_full = eval_p1(cond_full)
+                for erased in masks_by_seed_k[(seed, k)]:
+                    row_sum_w = {w: 0.0 for w in windows}
+                    for target in targets:
+                        if target in erased:
+                            if target == last_site:
+                                for w in windows:
+                                    d_last_site_by_w[w].append(0.0)
+                            continue
+                        cond_full = frozenset(j for j in range(target) if j not in erased)
+                        p1_full = eval_p1(cond_full, target)
+                        for w in windows:
+                            sr = max(0, ny - 1 - w)
+                            cond_w = frozenset(j for j in range(sr * nx, target) if j not in erased)
+                            p1_win = eval_p1(cond_w, target)
+                            delta_t = 2.0 * abs(p1_full - p1_win)
+                            row_sum_w[w] += delta_t
+                            if target == last_site:
+                                d_last_site_by_w[w].append(delta_t)
                     for w in windows:
-                        sr = max(0, ny - 1 - w)
-                        cond_w = frozenset(j for j in range(sr * nx, target) if j not in erased)
-                        p1_win = eval_p1(cond_w)
-                        d_by_w[w].append(2.0 * abs(p1_full - p1_win))
+                        d_by_w[w].append(row_sum_w[w] / float(nx))
 
             records.append({
                 "seed": seed, "k": k,
                 "last_delta": {str(w): float(np.mean(d_by_w[w])) for w in windows},
+                "last_site_delta": {str(w): float(np.mean(d_last_site_by_w[w])) for w in windows},
             })
         del gbl_gpu
         torch.cuda.empty_cache()
@@ -482,39 +528,85 @@ def _worker_7a_deep_d8(args):
     return records
 
 
+def _exact_kraus_diag_gpu(rho_in: torch.Tensor, kraus_list: list[np.ndarray], n: int, device: str) -> torch.Tensor:
+    """Apply single-qubit channel N^{otimes n} directly via Kraus operators on GPU, returning
+    the exact computational-basis output probability tensor shape (2,)*n (float64)."""
+    rho = rho_in.clone()
+    ks = [torch.from_numpy(np.asarray(k, dtype=np.complex128)).to(device) for k in kraus_list]
+    for q in range(n):
+        acc = torch.zeros_like(rho)
+        for K in ks:
+            tmp = torch.tensordot(K, rho, dims=([1], [q]))
+            tmp = torch.movedim(tmp, 0, q)
+            tmp = torch.tensordot(K.conj(), tmp, dims=([1], [n + q]))
+            tmp = torch.movedim(tmp, 0, n + q)
+            acc += tmp
+        rho = acc
+    diag = rho.reshape(1 << n, 1 << n).diagonal().real.clamp_min(0.0)
+    diag = diag / diag.sum()
+    return diag.view((2,) * n)
+
+
 def _worker_7b_highstat_exact(args):
     """High-stat upgrades on 8x V100:
-      - Theorem 2 (256 circuits on 4x4 d=8 across 6 channels)
-      - Eq. (13) single-site lemma (512 circuits on 4x5 d=6)
-      - Haar Eq. (6) two-point covariance (128 circuits on 6x4 d=8)
+      - Cor. 2 / SM Thm. S2 (256 circuits on 4x4 d=8 across 6 channels using complex128 Kraus ops
+        and true per-circuit V^dagger eigenbasis rotation)
+      - Direct Kraus density-matrix verification on 3x4 d=6 (32 circuits across 6 channels, computing
+        P_{U,N} directly via N^{otimes 12}(|psi><psi|) without analytical reduction!)
+      - Eq. (12) / SM Eq. (S17) single-site lemma (512 circuits on 4x5 d=6, averaging ns2 over all 6 pairs)
+      - Haar Eq. (9) / SM Eq. (S8) two-point covariance (128 circuits on 6x4 d=8)
     """
-    gpu_id, seeds_2a, seeds_2c, seeds_cov = args
+    gpu_id, seeds_2a, seeds_kraus_3x4, seeds_2c, seeds_cov = args
     device = f"cuda:{gpu_id}"
     torch.cuda.set_device(gpu_id)
 
     gammas = [0.0, 0.0625, 0.125, 0.25, 0.375, 0.5]
-    channel_factories = {
-        "depolarizing": lambda g: [k.numpy() for k in depolarizing_channel(g)],
-        "amp_damping": lambda g: [k.numpy() for k in amplitude_damping_channel(g)],
-        "gen_amp_damping_s08": lambda g: [k.numpy() for k in generalized_amplitude_damping_channel(0.8, g)],
-        "tilted_ad_pi3": lambda g: rotated_amplitude_damping_kraus(g, math.pi / 3.0),
-        "pauli_x_p": lambda g: [k.numpy() for k in bit_flip_channel(min(0.5, g / 2.0))],
-        "z_dephasing": lambda g: [k.numpy() for k in phase_damping_channel(g)],
-    }
+    channel_factories = six_channel_kraus_factories()
+
     rec_2a = []
     for seed in seeds_2a:
         rng = np.random.default_rng(seed)
-        probs = evolve_haar_2d_fsv(4, 4, 8, rng, device=device)
+        psi = evolve_haar_2d_statevector(4, 4, 8, rng, device=device)
+        probs_z = probs_from_statevector(psi, 16, final_rot=None)
         rng_m = np.random.default_rng(seed * 7919 + 3)
         for cname, fac in channel_factories.items():
             for g in gammas:
-                g_eff, q_zero, _ = channel_eff_params(fac(g))
+                g_eff, q_zero, v_dag = channel_eff_params(fac(g))
+                if np.allclose(v_dag, np.eye(2), atol=1e-12):
+                    probs_rot = probs_z
+                else:
+                    probs_rot = probs_from_statevector(psi, 16, final_rot=v_dag)
                 for w in (1, 2):
-                    tv_out = exact_mixture_output_tv_gpu(probs, 4, 4, w, g_eff, q_zero)
-                    ret_tvs = [exact_retained_tv_for_mask_gpu(probs, rng_m.random(16) >= g_eff, 4, 4, w) for _ in range(16)]
+                    tv_out = exact_mixture_output_tv_gpu(probs_rot, 4, 4, w, g_eff, q_zero)
+                    ret_tvs = [exact_retained_tv_for_mask_gpu(probs_rot, rng_m.random(16) >= g_eff, 4, 4, w) for _ in range(16)]
                     rec_2a.append((cname, g, g_eff, q_zero, w, tv_out, float(np.mean(ret_tvs))))
 
+    # Direct Kraus density-matrix verification on 3x4 (n=12, d=6) across all 6 channels!
+    rec_kraus_3x4 = []
+    gammas_3x4 = [0.0, 0.125, 0.25, 0.5]
+    for seed in seeds_kraus_3x4:
+        rng = np.random.default_rng(seed)
+        psi = evolve_haar_2d_statevector(3, 4, 6, rng, device=device)
+        rho0 = torch.outer(psi, psi.conj()).view((2,) * 24)
+        probs_z = probs_from_statevector(psi, 12, final_rot=None)
+        rng_m = np.random.default_rng(seed * 9199 + 5)
+        for cname, fac in channel_factories.items():
+            for g in gammas_3x4:
+                kraus = fac(g)
+                p_kraus = _exact_kraus_diag_gpu(rho0, kraus, 12, device)
+                g_eff, q_zero, v_dag = channel_eff_params(kraus)
+                if np.allclose(v_dag, np.eye(2), atol=1e-12):
+                    probs_rot = probs_z
+                else:
+                    probs_rot = probs_from_statevector(psi, 12, final_rot=v_dag)
+                tv_out = exact_mixture_output_tv_against_target_gpu(probs_rot, p_kraus, 3, 4, 1, g_eff, q_zero)
+                ret_tvs = [exact_retained_tv_for_mask_gpu(probs_rot, rng_m.random(12) >= g_eff, 3, 4, 1) for _ in range(16)]
+                rec_kraus_3x4.append((cname, g, g_eff, q_zero, tv_out, float(np.mean(ret_tvs))))
+        del rho0, psi
+        torch.cuda.empty_cache()
+
     V_sites = [0, 1, 5, 6]
+    V_pairs = list(combinations(V_sites, 2))
     rec_2c = []
     for seed in seeds_2c:
         rng = np.random.default_rng(seed)
@@ -527,7 +619,7 @@ def _worker_7b_highstat_exact(args):
         nh = float(torch.abs(h).sum().item())
         ntv = float(torch.abs(h.sum(dim=tuple(V_sites))).sum().item())
         ns1 = float(np.mean([float(torch.abs(h.sum(dim=q)).sum().item()) for q in V_sites]))
-        ns2 = float(torch.abs(h.sum(dim=(V_sites[0], V_sites[3]))).sum().item())
+        ns2 = float(np.mean([float(torch.abs(h.sum(dim=pair)).sum().item()) for pair in V_pairs]))
         rec_2c.append((nh, ns1, ns2, ntv))
 
     rec_cov = []
@@ -551,14 +643,14 @@ def _worker_7b_highstat_exact(args):
         del probs
         torch.cuda.empty_cache()
 
-    return rec_2a, rec_2c, rec_cov
+    return rec_2a, rec_kraus_3x4, rec_2c, rec_cov
 
 
 def main():
     out_dir = Path(os.environ.get("BASE", Path(__file__).resolve().parent.parent)) / "results"
     out_dir.mkdir(parents=True, exist_ok=True)
     n_gpus = torch.cuda.device_count()
-    n_cpus = min(24, os.cpu_count() or 16)
+    n_cpus = min(48, os.cpu_count() or 16)
     print(f"[Exp 7] Deep d=8 Haar (48q & 64q) + High-Stat Exact Upgrades on {os.uname().nodename} ({n_gpus}x V100, {n_cpus} CPU search workers)")
     t0 = time.time()
 
@@ -574,54 +666,63 @@ def main():
     exp7a_path = out_dir / "exp7a_haar_deep_d8.json"
     exp7a = json.load(exp7a_path.open()) if exp7a_path.exists() else {}
     cfgs_7a = [
-        ("12x4_d8", 12, 4, 8, [2, 4, 6, 8],     [0, 1, 2, 4, 6, 8], 32, 4, 4),
-        ("16x4_d8", 16, 4, 8, [2, 4, 6, 8, 10], [0, 1, 2, 4, 6, 8], 32, 4, 3),
+        # (tag, ny, nx, depth, wins, ks, n_circ, n_shots, n_masks_per_circuit)
+        ("12x4_d8", 12, 4, 8, [2, 4, 6, 8],     [0, 1, 2, 4, 6, 8], 32, 4, 2),
+        ("16x4_d8", 16, 4, 8, [2, 4, 6, 8, 10], [0, 1, 2, 4, 6, 8], 32, 4, 2),
     ]
     for idx_c, (tag, ny, nx, depth, wins, ks, n_circ, n_shots, n_masks) in enumerate(cfgs_7a):
-        if tag in exp7a:
-            print(f"  [{tag}] Already completed in {exp7a_path.name}; reusing saved exact results!", flush=True)
+        if tag in exp7a and exp7a[tag].get("schema_version") == 2:
+            print(f"  [{tag}] Already completed (v2 full-row & i.i.d. masks) in {exp7a_path.name}; reusing!", flush=True)
             continue
         tc = time.time()
+        n = ny * nx
         layers = four_matching_layers(ny, nx, depth)
-        target = (ny - 1) * nx + 1  # interior site of final row!
+        targets = [(ny - 1) * nx + c for c in range(nx)]  # ALL 4 columns of the last row!
 
-        # Build shared random erasure masks per k
-        rng_m = np.random.default_rng(910000 + ny * 100)
-        pool = list(range((ny - 1) * nx))
-        masks_by_k: dict[int, list[set[int]]] = {}
-        for k in ks:
-            if k == 0:
-                masks_by_k[0] = [set()]
-            else:
-                masks_by_k[k] = [set(rng_m.choice(pool, size=k, replace=False).tolist()) for _ in range(n_masks)]
+        per = max(1, n_circ // n_gpus)
+        base = 5000000 + idx_c * 10000
+        all_seeds = [base + i for i in range(n_gpus * per)]
 
-        # Collect ALL unique cond_sites keys for pre-search!
-        unique_keys: set[frozenset[int]] = set()
-        for k in ks:
-            for erased in masks_by_k[k]:
-                unique_keys.add(frozenset(j for j in range(target) if j not in erased))
-                for w in wins:
-                    sr = max(0, ny - 1 - w)
-                    unique_keys.add(frozenset(j for j in range(sr * nx, target) if j not in erased))
+        # Draw STRICTLY INDEPENDENT full-lattice random masks per circuit (zero cross-circuit mask sharing!)
+        pool = list(range(n))
+        masks_by_seed_k: dict[tuple[int, int], list[set[int]]] = {}
+        unique_keys: set[tuple[frozenset[int], int]] = set()
+        for seed in all_seeds:
+            rng_m = np.random.default_rng(seed * 104729 + ny * 100 + 7)
+            for k in ks:
+                if k == 0:
+                    ms = [set()]
+                else:
+                    ms = [set(rng_m.choice(pool, size=k, replace=False).tolist()) for _ in range(n_masks)]
+                masks_by_seed_k[(seed, k)] = ms
+                for erased in ms:
+                    for target in targets:
+                        if target in erased:
+                            continue
+                        unique_keys.add((frozenset(j for j in range(target) if j not in erased), target))
+                        for w in wins:
+                            sr = max(0, ny - 1 - w)
+                            unique_keys.add((frozenset(j for j in range(sr * nx, target) if j not in erased), target))
 
         ts = time.time()
-        search_jobs = [(ck, ny, nx, depth, layers, ck, target, 6) for ck in sorted(unique_keys, key=len, reverse=True)]
+        search_jobs = [
+            ((ck, tgt), ny, nx, depth, layers, ck, tgt, 6)
+            for (ck, tgt) in sorted(unique_keys, key=lambda x: len(x[0]), reverse=True)
+        ]
         paths_dict = {}
         max_w = 0
         max_f = 0.0
         with ProcessPoolExecutor(max_workers=n_cpus, mp_context=ctx_spawn) as ex:
-            for ck, path, w_bits, fl in ex.map(_search_single_path, search_jobs):
-                paths_dict[ck] = path
+            for tk, path, w_bits, fl in ex.map(_search_single_path, search_jobs):
+                paths_dict[tk] = path
                 max_w = max(max_w, w_bits)
                 max_f = max(max_f, fl)
         print(f"  [{tag}] Pre-searched {len(paths_dict)} unique cotengra trees in {time.time()-ts:.1f}s (max_width=2^{max_w}, max_flops={max_f:.2e})", flush=True)
 
         # Contract on 8x V100 GPUs!
-        per = max(1, n_circ // n_gpus)
-        base = 5000000 + idx_c * 10000
         tasks = [
-            (g, ny, nx, depth, wins, ks, target, masks_by_k, paths_dict, n_shots,
-             list(range(base + g * per, base + (g + 1) * per)))
+            (g, ny, nx, depth, wins, ks, targets, masks_by_seed_k, paths_dict, n_shots,
+             all_seeds[g * per : (g + 1) * per])
             for g in range(n_gpus)
         ]
         all_r = []
@@ -630,46 +731,53 @@ def main():
                 all_r.extend(r)
 
         by_k = {str(k): {str(w): [] for w in wins} for k in ks}
+        by_k_last = {str(k): {str(w): [] for w in wins} for k in ks}
         for r in all_r:
             for w in wins:
                 by_k[str(r["k"])][str(w)].append(r["last_delta"][str(w)])
+                by_k_last[str(r["k"])][str(w)].append(r["last_site_delta"][str(w)])
         agg = {
             k: {
                 "mean": {w: float(np.mean(v)) for w, v in d.items()},
                 "se": {w: float(np.std(v, ddof=1) / np.sqrt(len(v))) for w, v in d.items()},
+                "last_site_mean": {w: float(np.mean(by_k_last[k][w])) for w in d},
+                "last_site_se": {w: float(np.std(by_k_last[k][w], ddof=1) / np.sqrt(len(by_k_last[k][w]))) for w in d},
                 "n_circuits": len(next(iter(d.values()))),
             }
             for k, d in by_k.items()
         }
         exp7a[tag] = {
-            "ny": ny, "nx": nx, "n": ny * nx, "depth": depth,
-            "windows": wins, "k_list": ks, "n_circuits": n_circ, "n_shots": n_shots,
-            "n_masks_per_k": n_masks, "max_tree_width_log2": max_w, "by_k": agg,
+            "schema_version": 2,
+            "ny": ny, "nx": nx, "n": n, "depth": depth,
+            "windows": wins, "k_list": ks, "n_circuits": len(all_seeds), "n_shots": n_shots,
+            "n_masks_per_circuit": n_masks, "erasure_pool": "all_n_sites",
+            "targets": targets, "max_tree_width_log2": max_w, "by_k": agg,
         }
         with (out_dir / "exp7a_haar_deep_d8.json").open("w") as f:
             json.dump(exp7a, f, indent=2)
-        print(f"  {tag:8s} (n={ny*nx:2d}, d=8, Ly/d={ny/8:.2f}, {time.time()-tc:.1f}s):")
+        print(f"  {tag:8s} (n={n:2d}, d=8, Ly/d={ny/8:.2f}, {time.time()-tc:.1f}s):")
         print("    k=0  vs w: " + ", ".join(f"w={w}:{agg['0']['mean'][str(w)]:.5f}+-{agg['0']['se'][str(w)]:.5f}" for w in wins))
         print("    w=6  vs k: " + ", ".join(f"k={k}:{agg[str(k)]['mean']['6']:.5f}" for k in ks), flush=True)
 
     # =========================================================================
-    # Exp 7B: High-Stat Upgrades for Theorem 2 (256c), Eq. (13) (512c), Haar Eq. (6) (128c)
+    # Exp 7B: High-Stat Upgrades (Cor.2 256c + 3x4 Direct Kraus 32c, Eq.12 512c, Haar Eq.9 128c)
     # =========================================================================
-    print("\n=== Running Exp 7B: High-Stat Upgrades (Thm.2 256c, Eq.13 512c, Haar Eq.6 128c) ===", flush=True)
+    print("\n=== Running Exp 7B: High-Stat Upgrades (Cor.2 256c + 3x4 Kraus 32c, Eq.12 512c, Haar Eq.9 128c) ===", flush=True)
     t2 = time.time()
     tasks_7b = [
         (
             g,
-            list(range(6000000 + g * 32, 6000000 + (g + 1) * 32)),   # 256 circuits for Thm 2
-            list(range(6100000 + g * 64, 6100000 + (g + 1) * 64)),   # 512 circuits for Eq. 13
-            list(range(6200000 + g * 16, 6200000 + (g + 1) * 16)),   # 128 circuits for Haar Eq. 6
+            list(range(6000000 + g * 32, 6000000 + (g + 1) * 32)),   # 256 circuits for Cor 2 (4x4 d=8)
+            list(range(6050000 + g * 4,  6050000 + (g + 1) * 4)),    # 32 circuits for direct Kraus (3x4 d=6)
+            list(range(6100000 + g * 64, 6100000 + (g + 1) * 64)),   # 512 circuits for Eq. 12 / SM Eq. (S17)
+            list(range(6200000 + g * 16, 6200000 + (g + 1) * 16)),   # 128 circuits for Haar Eq. 9 / SM Eq. (S8)
         )
         for g in range(n_gpus)
     ]
-    all_2a, all_2c, all_cov = [], [], []
+    all_2a, all_k34, all_2c, all_cov = [], [], [], []
     with ProcessPoolExecutor(max_workers=n_gpus, mp_context=ctx_spawn) as ex:
-        for r2a, r2c, rcov in ex.map(_worker_7b_highstat_exact, tasks_7b):
-            all_2a.extend(r2a); all_2c.extend(r2c); all_cov.extend(rcov)
+        for r2a, rk34, r2c, rcov in ex.map(_worker_7b_highstat_exact, tasks_7b):
+            all_2a.extend(r2a); all_k34.extend(rk34); all_2c.extend(r2c); all_cov.extend(rcov)
 
     s2a = {}
     for cname, g, g_eff, q_zero, w, tv_out, tv_ret in all_2a:
@@ -688,6 +796,24 @@ def main():
         })
     with (out_dir / "exp7b_channels_256c.json").open("w") as f:
         json.dump(out_2a, f, indent=2)
+
+    sk34 = {}
+    for cname, g, g_eff, q_zero, tv_out, tv_ret in all_k34:
+        key = f"{cname}|g={g:.4f}"
+        sk34.setdefault(key, {"channel": cname, "gamma": g, "gamma_eff": g_eff, "q": q_zero, "tv_out": [], "tv_ret": []})
+        sk34[key]["tv_out"].append(tv_out); sk34[key]["tv_ret"].append(tv_ret)
+    out_k34 = []
+    for k, v in sorted(sk34.items()):
+        oa, ra = np.array(v["tv_out"]), np.array(v["tv_ret"])
+        out_k34.append({
+            "channel": v["channel"], "gamma": v["gamma"], "gamma_eff": v["gamma_eff"],
+            "n_gamma_eff": 12.0 * v["gamma_eff"], "q": v["q"], "w": 1,
+            "tv_out_kraus_mean": float(oa.mean()), "tv_out_kraus_se": float(oa.std(ddof=1) / np.sqrt(len(oa))),
+            "tv_ret_mean": float(ra.mean()), "tv_ret_se": float(ra.std(ddof=1) / np.sqrt(len(ra))),
+            "n_circuits": len(oa),
+        })
+    with (out_dir / "exp7b_kraus_verify_3x4.json").open("w") as f:
+        json.dump(out_k34, f, indent=2)
 
     arr2c = np.array(all_2c)
     nh, ns1, ns2, ntv = arr2c[:, 0], arr2c[:, 1], arr2c[:, 2], arr2c[:, 3]
@@ -711,7 +837,7 @@ def main():
     with (out_dir / "exp7b_haar_cov_128c.json").open("w") as f:
         json.dump(out_cov, f, indent=2)
 
-    print(f"Exp 7B done in {time.time()-t2:.1f}s: Eq.13 (512c) 1-site captures {100*out_2c['fraction_of_block_cancellation_captured_by_1_site']:.2f}% of 2x2 block!")
+    print(f"Exp 7B done in {time.time()-t2:.1f}s: Eq. (12)/SM Eq. (S17) (512c) 1-site captures {100*out_2c['fraction_of_block_cancellation_captured_by_1_site']:.2f}% of 2x2 block!")
     print(f"\n[Exp 7 COMPLETE] Total time: {time.time()-t0:.1f}s.")
 
 

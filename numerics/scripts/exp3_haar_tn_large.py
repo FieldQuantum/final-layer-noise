@@ -37,7 +37,7 @@ import torch
 
 from fieldStateVector.backend import CUDABackend
 import ftncontract
-from fq_common import four_matching_layers, haar_unitary
+from fq_common import compute_column_sweep_cut, four_matching_layers, haar_unitary
 
 
 # ---------------------------------------------------------------------------
@@ -640,17 +640,21 @@ def _worker_exp3a(args):
     torch.cuda.set_device(gpu_id)
     n = ny * nx
 
-    # 2x2 blocks strictly in older history C_i for w_mech = 4
-    w_mech = 4
+    # 2x2 blocks strictly in older history C_i: pick w_mech = 3 (for even ny, old_rows = ny - 4 is EVEN,
+    # tiling 100% of C_i with ZERO dropped rows; also anchor against the window boundary for any ny!).
+    w_mech = 3 if (ny - 1 - 3) % 2 == 0 else 4
     old_rows = ny - 1 - w_mech
+    nb_r = old_rows // 2
+    nb_c = nx // 2
+    r_off = old_rows - nb_r * 2
     blocks_2x2 = []
-    for br in range(old_rows // 2):
-        for bc in range(nx // 2):
+    for br in range(nb_r):
+        for bc in range(nb_c):
             blocks_2x2.append([
-                (2 * br + dr) * nx + (2 * bc + dc)
+                (r_off + 2 * br + dr) * nx + (2 * bc + dc)
                 for dr in range(2) for dc in range(2)
             ])
-    old_sites = np.arange(old_rows * nx, dtype=np.int64)
+    old_sites = np.array([q for b in blocks_2x2 for q in b], dtype=np.int64)
 
     recs_k = []
     recs_m = []
@@ -663,21 +667,23 @@ def _worker_exp3a(args):
 
         for k in k_list:
             # Evaluate across all n_shots histories (each shot gets its own random mask S of size k -> unbiased E_{U,S}!)
+            # Unconditional last-row mean with Delta_i = 0 for erased sites i in S (matching SM Eq. (S6)).
             deltas_w = {w: [] for w in windows}
             for s_idx in range(n_shots):
                 x0 = xs[s_idx]
                 kept = np.ones(n, dtype=bool)
                 if k > 0:
                     kept[rng_m.choice(n, size=min(k, n), replace=False)] = False
-                # Ensure at least 1 site in last row kept (or handle naturally)
                 if not np.any(kept[-nx:]):
+                    for w in windows:
+                        deltas_w[w].append(0.0)
                     continue
                 p_full = circ.last_row_cond_probs(x0, kept, start_row=0)
+                valid = ~np.isnan(p_full)
                 for w in windows:
                     sr = max(0, ny - 1 - w)
                     p_win = circ.last_row_cond_probs(x0, kept, start_row=sr)
-                    valid = ~np.isnan(p_full)
-                    deltas_w[w].append(2.0 * float(np.mean(np.abs(p_full[valid] - p_win[valid]))))
+                    deltas_w[w].append(2.0 * float(np.sum(np.abs(p_full[valid] - p_win[valid]))) / float(nx))
             recs_k.append({
                 "seed": seed, "k": k,
                 "last_delta": {str(w): float(np.mean(deltas_w[w])) for w in windows},
@@ -721,10 +727,12 @@ def _worker_exp3a(args):
 
 def run_exp3b_tn_scaling(device: str = "cuda:0") -> list[dict]:
     """Exp 3B: Benchmark FieldTensorNetwork (cotengra + V100 GPU) strip contraction width,
-    FLOPs, and actual GPU contraction time for the paper's sliding-window sampler across
-    square grids L = 6, 8, 10, 12, 16 (n = 36 .. 256 qubits!) at d = 4, 6, 8 and w = 1, 2, 3!
-    Directly verifies Eq. (5) / SM Sec. 2: contraction width is INDEPENDENT of L, so total
-    sampling time scales polynomially in n = L^2!
+    FLOPs, exact column-sweep cut width (binary legs), and actual per-site GPU contraction
+    time (2 scalar contractions per site: x_i=0 and x_i=1) across square grids L = 6..16
+    at d = 4, 6, 8 and w = 1, 2, 3, for BOTH:
+      - `interior_bulk`: worst-case interior row (r in {L//2-1, L//2}, maximal two-sided cone),
+      - `last_row`: bottom boundary row (r = L - 1, one-sided cone clipped at bottom edge).
+    Directly verifies SM Eq. (S5).
     """
     print("\n=== Running Exp 3B: FieldTensorNetwork Strip Contraction Complexity Scaling (L = 6..16, n = 36..256) ===")
     results = []
@@ -743,44 +751,54 @@ def run_exp3b_tn_scaling(device: str = "cuda:0") -> list[dict]:
             for pairs in layers_pairs:
                 gates_by_layer.append([(haar_unitary(4, rng, special=True), u, v) for u, v in pairs])
             for w in ws:
-                # Evaluate a target in the middle of the last row (worst-case interior bulk light cone!)
-                r = L - 1
                 c = L // 2
-                target = r * L + c
-                start_row = max(0, r - w)
-                measured = {j: int(rng.integers(0, 2)) for j in range(start_row * L, target + 1)}
-                tensors, indices = build_lightcone_double_layer_tn(L, L, depth, gates_by_layer, measured)
-                # Find path & check contraction width first
-                inputs, size_dict = _encode_cotengra_inputs(tensors, indices)
-                opt = ctg.HyperOptimizer(methods=["greedy"], max_repeats=32, minimize="size", progbar=False)
-                tree = opt.search(inputs, (), size_dict)
-                width = float(tree.contraction_width())
-                cost_log10 = float(np.log10(max(1.0, float(tree.contraction_cost()))))
-                # Actually execute on V100 GPU if intermediate <= 2^27 elements (~2 GB complex128)!
-                gpu_ms = None
-                val_real = None
-                if width <= 27.0:
-                    t_gpu = [torch.from_numpy(np.ascontiguousarray(a)).to(device=device, dtype=torch.complex128) for a in tensors]
-                    # Warmup + 3 timed runs
-                    _ = tree.contract(t_gpu, backend="torch")
-                    torch.cuda.synchronize(device)
-                    t0 = time.perf_counter()
-                    for _ in range(3):
-                        v = tree.contract(t_gpu, backend="torch")
-                    torch.cuda.synchronize(device)
-                    gpu_ms = 1000.0 * (time.perf_counter() - t0) / 3.0
-                    val_real = float(v.real.item())
-                rec = {
-                    "depth": depth, "L": L, "n": n, "w": w,
-                    "n_active_tensors": len(tensors),
-                    "contraction_width_log2": width,
-                    "contraction_cost_log10": cost_log10,
-                    "gpu_time_ms": gpu_ms,
-                    "est_full_sample_sec": (2.0 * n * gpu_ms / 1000.0) if gpu_ms is not None else None,
-                }
-                results.append(rec)
-                gm_s = f"{gpu_ms:.2f}ms" if gpu_ms is not None else "path-only"
-                print(f"  d={depth} L={L:2d} (n={n:3d}) w={w} | tensors={len(tensors):4d} | width=2^{width:4.1f} | cost=10^{cost_log10:4.2f} | GPU={gm_s}")
+                # Identify worst-case interior bulk row near L // 2
+                cand_rows = sorted({max(w, L // 2 - 1), min(L - 1, L // 2)})
+                bulk_r = max(
+                    cand_rows,
+                    key=lambda rr: (
+                        compute_column_sweep_cut(L, depth, w, rr, c)["col_sweep_cut_bits"],
+                        compute_column_sweep_cut(L, depth, w, rr, c)["active_rows"],
+                    ),
+                )
+                for row_regime, r in [("interior_bulk", bulk_r), ("last_row", L - 1)]:
+                    target = r * L + c
+                    start_row = max(0, r - w)
+                    measured = {j: int(rng.integers(0, 2)) for j in range(start_row * L, target + 1)}
+                    tensors, indices = build_lightcone_double_layer_tn(L, L, depth, gates_by_layer, measured)
+                    cut_info = compute_column_sweep_cut(L, depth, w, r, c)
+                    inputs, size_dict = _encode_cotengra_inputs(tensors, indices)
+                    opt = ctg.HyperOptimizer(methods=["greedy"], max_repeats=32, minimize="size", progbar=False)
+                    tree = opt.search(inputs, (), size_dict)
+                    width = float(tree.contraction_width())
+                    cost_log10 = float(np.log10(max(1.0, float(tree.contraction_cost()))))
+                    single_gpu_ms = None
+                    if width <= 27.0:
+                        t_gpu = [torch.from_numpy(np.ascontiguousarray(a)).to(device=device, dtype=torch.complex128) for a in tensors]
+                        _ = tree.contract(t_gpu, backend="torch")
+                        torch.cuda.synchronize(device)
+                        t0 = time.perf_counter()
+                        for _ in range(3):
+                            _ = tree.contract(t_gpu, backend="torch")
+                        torch.cuda.synchronize(device)
+                        single_gpu_ms = 1000.0 * (time.perf_counter() - t0) / 3.0
+                    # Sampling one site requires 2 scalar contractions (x_i = 0 and x_i = 1)
+                    site_gpu_ms = (2.0 * single_gpu_ms) if single_gpu_ms is not None else None
+                    rec = {
+                        "row_regime": row_regime, "target_row": r,
+                        "depth": depth, "L": L, "n": n, "w": w,
+                        "n_active_tensors": len(tensors),
+                        "active_rows": cut_info["active_rows"],
+                        "col_sweep_cut_bits": cut_info["col_sweep_cut_bits"],
+                        "contraction_width_log2": width,
+                        "contraction_cost_log10": cost_log10,
+                        "gpu_time_ms": single_gpu_ms,
+                        "site_gpu_time_ms": site_gpu_ms,
+                        "est_full_sample_sec": (n * site_gpu_ms / 1000.0) if site_gpu_ms is not None else None,
+                    }
+                    results.append(rec)
+                    gm_s = f"{site_gpu_ms:.2f}ms/site" if site_gpu_ms is not None else "path-only"
+                    print(f"  [{row_regime:13s}] d={depth} L={L:2d} w={w} | rows={cut_info['active_rows']:2d} cut={cut_info['col_sweep_cut_bits']:2d}b | ctg_w=2^{width:4.1f} | {gm_s}")
     return results
 
 
@@ -852,9 +870,11 @@ def main():
                     fld: {"mean": float(np.mean(v)), "se": float(np.std(v, ddof=1) / np.sqrt(len(v)))}
                     for fld, v in d_m.items()
                 }
+        w_mech_cfg = 3 if (ny - 1 - 3) % 2 == 0 else 4
         exp3a_out[tag] = {
             "ny": ny, "nx": nx, "n": ny * nx, "depth": depth,
-            "windows": wins, "k_list": ks, "by_k": agg_k, "mechanism_w4": agg_m,
+            "windows": wins, "k_list": ks, "w_mech": w_mech_cfg,
+            "by_k": agg_k, f"mechanism_w{w_mech_cfg}": agg_m,
         }
         print(f"  {tag:8s} (n={ny*nx:3d}, {time.time()-tc:.1f}s):")
         print("    k=0  vs w: " + ", ".join(f"w={w}:{agg_k['0']['mean'][str(w)]:.5f}" for w in wins))

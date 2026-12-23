@@ -1,28 +1,22 @@
 """Experiment 2: Exact GPU verification on TRUE Haar-random SU(4) 2D shallow circuits
-using FieldStateVector (CUDA complex128 on 8x V100) and FieldDensityMatrix.
+using FieldStateVector (CUDA complex128 on 8x V100) and exact complex128 Kraus evolution.
 
 Verifies rigorously:
-  Unit Test 2.0 : FieldDensityMatrix exact Kraus evolution == Theorem 2 spectral POVM
-                  erasure-and-fill decomposition (max error < 1e-6 across 6 channels on 3x4).
-  Exp 2A        : Theorem 2 General & Nonunital Readout Channels on 4x4 (d=8) and 4x5 (d=6):
-                  - Exact output TV for 6 channels: Depolarization, Z-Amplitude Damping,
-                    Generalized AD (s=0.8), Tilted AD (theta=pi/3), Pauli X-flip, Pure Z-Dephasing
-                  - Universal data collapse of retained-site TV E_{U,S}[TV(p_{U,T}, q_{U,T,w})]
-                    onto n * gamma_eff
-                  - Strict hierarchy: TV_depol <= TV_AD <= TV_retained (proving why bounding
-                    retained marginals before filling is essential)
-                  - Pure Z-dephasing (gamma_eff = 0) gives ZERO decay (Table 1).
-  Exp 2B        : Exact Haar local prediction error Delta_i & telescoping TV bound on larger
-                  elongated shallow grids: 4x6 (n=24, d=4,6,8), 5x5 (n=25, d=6), 4x7 (n=28, d=6):
-                  - Decay in window width w and erasure count k = |S|
-                  - Strictly outside-window erasures (S subset C_i, zero erasures inside B_i)
-                  - Whole 2x2 block erasure vs 1 isolated random qubit per block.
+  Unit Test 2.0 : Direct Kraus density-matrix evolution == Cor. 2 / SM Thm. S2 spectral POVM
+                  erasure-and-fill decomposition (and cross-check vs FieldDensityMatrix channels).
+  Exp 2A        : Cor. 2 / SM Thm. S2 General & Nonunital Readout Channels on 4x4 (d=8) +
+                  3x4 (d=6) direct Kraus density-matrix verification across 6 channels:
+                  Depolarization, Z-Amplitude Damping, Generalized AD (s=0.8), Tilted AD (theta=pi/3),
+                  Pauli X-flip, Pure Z-Dephasing. Applies true eigenbasis rotation V^dagger per circuit
+                  for non-diagonal channels (tilted_ad_pi3).
+  Exp 2B        : Exact Haar local prediction error Delta_i (unconditional, Delta_i=0 on S) &
+                  telescoping TV bound on 4x6 (n=24, d=4,6,8), 5x5 (n=25, d=6), 4x7 (n=28, d=6).
   Exp 2C        : Direct verification of the Single-Site Measurement-Axis Comparison Inequality
-                  (SM Sec. 4 / Eq. (13)) on 4x5 (n=20) Haar circuits: exact ||h||_1, ||T_V h||_1,
-                  and E_J ||T_{J} h||_1 for a 2x2 block V subset C_i.
-  Exp 2D        : Direct verification of Corollary 2 (Global Non-Factorizing Product-Basis
-                  Observables f_pair and f_mag) on 4x6 (n=24, d=6) Haar circuits under both
-                  depolarization and amplitude damping, using the actual sliding-window sampler!
+                  (Eq. (12) / SM Eq. (S17)) on 4x5 (n=20) Haar circuits: exact ||h||_1, ||T_V h||_1,
+                  E_J ||T_{J} h||_1, and exact pair-averaged E_{j1<j2} ||T_{j1,j2} h||_1.
+  Exp 2D        : Direct verification of Cor. 3 / SM Prop. S1 (Global Non-Factorizing Product-Basis
+                  Observables f_pair and exact tie-zero f_mag = sgn(sum Z_j)) on 4x6 (n=24, d=6)
+                  with strictly i.i.d. per-shot masks in the sliding-window sampler!
 """
 from __future__ import annotations
 
@@ -44,17 +38,58 @@ from fieldDensityMatrix.channels import (
     generalized_amplitude_damping_channel,
     phase_damping_channel,
 )
+from itertools import combinations
 from fq_common import (
     channel_eff_params,
     four_matching_layers,
     haar_unitary,
     rotated_amplitude_damping_kraus,
+    six_channel_kraus_factories,
 )
 
 
 # ---------------------------------------------------------------------------
 # FieldStateVector Haar 2D circuit simulator (complex128 on V100)
 # ---------------------------------------------------------------------------
+
+def evolve_haar_2d_statevector(
+    ny: int,
+    nx: int,
+    depth: int,
+    rng: np.random.Generator,
+    device: str = "cuda:0",
+) -> torch.Tensor:
+    """Evolve |0^n> through a depth-d 4-matching Haar-random SU(4) 2D circuit using
+    FieldStateVector's CUDABackend (complex128), returning the raw statevector psi (2^n,).
+    """
+    n = ny * nx
+    layers = four_matching_layers(ny, nx, depth)
+    gate_list: list[tuple[torch.Tensor, list[int]]] = []
+    for pairs in layers:
+        for u, v in pairs:
+            mat = haar_unitary(4, rng, special=True)
+            gate_list.append((torch.from_numpy(mat), [u, v]))
+    sv = torch.zeros(1 << n, dtype=torch.complex128, device=device)
+    sv[0] = 1.0
+    return CUDABackend.apply_circuit(sv, gate_list, n, fuse=True)
+
+
+def probs_from_statevector(
+    psi: torch.Tensor,
+    n: int,
+    final_rot: np.ndarray | None = None,
+) -> torch.Tensor:
+    """Compute ideal Born probabilities shape (2,)*n from statevector `psi`,
+    optionally applying single-qubit unitary `final_rot` (e.g. V^dagger) to every qubit.
+    """
+    if final_rot is not None and not np.allclose(final_rot, np.eye(2), atol=1e-12):
+        r_t = torch.from_numpy(np.asarray(final_rot, dtype=np.complex128))
+        rot_gates = [(r_t, [q]) for q in range(n)]
+        psi = CUDABackend.apply_circuit(psi, rot_gates, n, fuse=True)
+    probs = (psi.real * psi.real + psi.imag * psi.imag).to(torch.float64)
+    probs = probs / probs.sum()
+    return probs.view((2,) * n)
+
 
 def evolve_haar_2d_fsv(
     ny: int,
@@ -71,24 +106,8 @@ def evolve_haar_2d_fsv(
     If `final_rot` (2x2 unitary) is given, applies `final_rot` to every qubit at the end
     (representing measurement in a rotated eigenbasis V^dagger).
     """
-    n = ny * nx
-    layers = four_matching_layers(ny, nx, depth)
-    gate_list: list[tuple[torch.Tensor, list[int]]] = []
-    for pairs in layers:
-        for u, v in pairs:
-            mat = haar_unitary(4, rng, special=True)
-            gate_list.append((torch.from_numpy(mat), [u, v]))
-    if final_rot is not None:
-        r_t = torch.from_numpy(np.asarray(final_rot, dtype=np.complex128))
-        for q in range(n):
-            gate_list.append((r_t, [q]))
-
-    sv = torch.zeros(1 << n, dtype=torch.complex128, device=device)
-    sv[0] = 1.0
-    out = CUDABackend.apply_circuit(sv, gate_list, n, fuse=True)
-    probs = (out.real * out.real + out.imag * out.imag).to(torch.float64)
-    probs = probs / probs.sum()
-    return probs.view((2,) * n)
+    psi = evolve_haar_2d_statevector(ny, nx, depth, rng, device=device)
+    return probs_from_statevector(psi, ny * nx, final_rot=final_rot)
 
 
 def apply_single_qubit_channel_probs(probs: torch.Tensor, gamma_eff: float, q_zero: float) -> torch.Tensor:
@@ -180,6 +199,25 @@ def run_unit_test_channels(device: str = "cuda:0") -> None:
         tv_diff = 0.5 * float(np.sum(np.abs(p_kraus - p_thm2)))
         print(f"  {name:26s} | gamma_eff={g_eff:.4f}, q={q_zero:.4f} | max_diff={max_diff:.2e}, TV_diff={tv_diff:.2e}")
         assert tv_diff < 1e-6, f"Channel mismatch for {name}: {tv_diff}"
+        # Also verify exact_mixture_output_tv_against_target_gpu directly against Kraus target P_{U,N}!
+        p_kraus_t = torch.from_numpy(p_kraus).to(device=device, dtype=torch.float64).view((2,) * n)
+        tv_k = exact_mixture_output_tv_against_target_gpu(p_ideal_rot, p_kraus_t, ny, nx, 1, g_eff, q_zero)
+        tv_a = exact_mixture_output_tv_gpu(p_ideal_rot, ny, nx, 1, g_eff, q_zero)
+        assert abs(tv_k - tv_a) < 1e-6, f"Mixture TV Kraus vs analytical mismatch for {name}: {tv_k} vs {tv_a}"
+
+    # Verify complex128 six_channel_kraus_factories() match FieldDensityMatrix channels to < 1e-6
+    fac128 = six_channel_kraus_factories()
+    for name, cname, g in [
+        ("depolarizing(0.2)", "depolarizing", 0.2),
+        ("amp_damp(0.25)", "amp_damping", 0.25),
+        ("gen_amp_damp(s=0.8,g=0.3)", "gen_amp_damping_s08", 0.3),
+        ("tilted_ad(g=0.3,th=pi/3)", "tilted_ad_pi3", 0.3),
+        ("bit_flip(0.15)", "pauli_x_p", 0.3),
+        ("phase_damp(0.5)", "z_dephasing", 0.5),
+    ]:
+        g1, q1, _ = channel_eff_params(test_channels[name])
+        g2, q2, _ = channel_eff_params(fac128[cname](g))
+        assert abs(g1 - g2) < 1e-6 and (g2 == 0.0 or abs(q1 - q2) < 1e-6), f"complex128 vs FDM mismatch for {cname}"
 
     # Also verify exact TV(p_{U,T}, q_{U,T,w}) <= 0.5 * sum_i Delta_i AND Delta_i == ||h||_1 (spin convention)!
     p_ideal = (psi.real ** 2 + psi.imag ** 2).to(torch.float64).view((2,) * n)
@@ -365,7 +403,6 @@ def exact_delta_mc_histories_gpu(
 
     sum_delta = {w: 0.0 for w in windows}
     last_delta = {w: 0.0 for w in windows}
-    last_kept_cnt = sum(1 for c in range(nx) if kept_mask[(ny - 1) * nx + c])
 
     # Precompute suffix-marginalized tensors row by row from bottom up!
     # P_up_to_row[r] = marginal over qubits [0 .. (r+1)*nx - 1]
@@ -421,8 +458,9 @@ def exact_delta_mc_histories_gpu(
 
     out = {}
     for w in windows:
-        ld = (last_delta[w] / last_kept_cnt) if last_kept_cnt > 0 else 0.0
-        out[w] = (0.5 * sum_delta[w], ld)  # (TV_ub = 0.5*sum Delta_i = sum|p1_full-p1_win|, last_row mean Delta_i)
+        # Unconditional per-site mean on the last row (Delta_i = 0 for erased sites i in S, SM Eq. (S6))
+        ld = last_delta[w] / float(nx)
+        out[w] = (0.5 * sum_delta[w], ld)  # (TV_ub = 0.5*sum Delta_i, last_row unconditional mean Delta_i)
     return out
 
 
@@ -458,14 +496,13 @@ def run_window_sampler_batch_gpu(
         if r > 0:
             P_row = P_row.sum(dim=tuple(range(r * nx, (r + 1) * nx)))
 
-    # Use n_masks = 64 independent masks, shots_per_mask = n_shots // 64
-    n_masks = min(64, n_shots)
-    shots_per_mask = n_shots // n_masks
-    all_samples = np.zeros((n_masks * shots_per_mask, n), dtype=np.uint8)
+    # Draw strictly i.i.d. shots: 1 independent erasure mask S ~ Bern(gamma_eff)^n per shot!
+    # (Reusing 1 mask across many shots induces strong intra-mask correlation in magnetization under AD.)
+    all_samples = np.zeros((n_shots, n), dtype=np.uint8)
 
-    for m_idx in range(n_masks):
+    for s_idx in range(n_shots):
         kept = rng_np.random(n) >= gamma_eff
-        xs = torch.zeros((shots_per_mask, n), dtype=torch.int64, device=device)
+        xs = torch.zeros((1, n), dtype=torch.int64, device=device)
 
         for r in range(ny):
             q_start = max(0, r - w) * nx
@@ -473,11 +510,9 @@ def run_window_sampler_batch_gpu(
             for c in range(nx):
                 site = r * nx + c
                 if not kept[site]:
-                    # Fill with 0 w.p. q_zero, 1 w.p. 1 - q_zero
-                    u_fill = torch.rand(shots_per_mask, dtype=torch.float64, device=device, generator=rng_gpu)
+                    u_fill = torch.rand(1, dtype=torch.float64, device=device, generator=rng_gpu)
                     xs[:, site] = (u_fill >= q_zero).to(torch.int64)
                     continue
-                # Marginalize sites > site in row r, AND erased sites in [q_start, site)
                 after = [j - q_start for j in range(site + 1, (r + 1) * nx)]
                 erased = [j - q_start for j in range(q_start, site) if not kept[j]]
                 drop = tuple(sorted(after + erased))
@@ -487,7 +522,7 @@ def run_window_sampler_batch_gpu(
                 P_flat = P_kept.reshape(1 << n_c, 2)
                 if n_c == 0:
                     p1 = (P_flat[0, 1] / (P_flat[0, 0] + P_flat[0, 1])).item()
-                    u_s = torch.rand(shots_per_mask, dtype=torch.float64, device=device, generator=rng_gpu)
+                    u_s = torch.rand(1, dtype=torch.float64, device=device, generator=rng_gpu)
                     xs[:, site] = (u_s < p1).to(torch.int64)
                 else:
                     c_bits = xs[:, cond_qubits]
@@ -496,10 +531,10 @@ def run_window_sampler_batch_gpu(
                     pair = P_flat[idx]
                     denom = pair[:, 0] + pair[:, 1]
                     p1 = torch.where(denom > 1e-30, pair[:, 1] / denom, torch.full_like(denom, 0.5))
-                    u_s = torch.rand(shots_per_mask, dtype=torch.float64, device=device, generator=rng_gpu)
+                    u_s = torch.rand(1, dtype=torch.float64, device=device, generator=rng_gpu)
                     xs[:, site] = (u_s < p1).to(torch.int64)
 
-        all_samples[m_idx * shots_per_mask : (m_idx + 1) * shots_per_mask] = xs.cpu().numpy().astype(np.uint8)
+        all_samples[s_idx] = xs[0].cpu().numpy().astype(np.uint8)
     return all_samples
 
 
@@ -507,49 +542,97 @@ def run_window_sampler_batch_gpu(
 # GPU Worker Runners (distributed across 8x V100 GPUs!)
 # ---------------------------------------------------------------------------
 
+def exact_mixture_output_tv_against_target_gpu(
+    probs_rot: torch.Tensor,  # shape (2,)*n ideal probabilities in eigenbasis V^dagger
+    target_probs: torch.Tensor,  # shape (2,)*n true noisy output distribution P_{U,N} (e.g. direct Kraus!)
+    ny: int,
+    nx: int,
+    w: int,
+    gamma_eff: float,
+    q_zero: float,
+) -> float:
+    """Exact ternary-record mixture TV(target_probs, Q_{U,w}) where Q_{U,w} is built from
+    `probs_rot` (the rotated eigenbasis probabilities) and compared directly against an
+    independently computed `target_probs` (e.g. exact Kraus evolution N^{otimes n}(|psi><psi|)).
+    """
+    n = ny * nx
+    assert n <= 16
+    device = probs_rot.device
+    dtype = probs_rot.dtype
+    sum_or_keep = torch.tensor([[1., 0.], [0., 1.], [1., 1.]], dtype=dtype, device=device)
+
+    def apply_axis(t: torch.Tensor, mat: torch.Tensor, axis: int) -> torch.Tensor:
+        return torch.movedim(torch.tensordot(mat, t, dims=([1], [axis])), 0, axis)
+
+    rows = []
+    for row in range(ny):
+        first = max(row - w, 0) * nx
+        past = row * nx - first
+        kernel = torch.ones((3,) * past, dtype=dtype, device=device)
+        for site in range(row * nx, (row + 1) * nx):
+            drop = tuple(range(first)) + tuple(range(site + 1, n))
+            joint = probs_rot.sum(dim=drop) if drop else probs_rot
+            for ax in range(site - first):
+                joint = apply_axis(joint, sum_or_keep, ax)
+            denom = joint.sum(dim=-1, keepdim=True)
+            cond = torch.where(denom > 1e-30, joint / denom, torch.full_like(denom, 0.5))
+            factor = torch.cat([cond, torch.ones_like(denom)], dim=-1)
+            kernel = kernel.unsqueeze(-1) * factor
+        rows.append(kernel)
+
+    mapping = torch.tensor(
+        [[1.0 - gamma_eff, 0.0, gamma_eff * q_zero],
+         [0.0, 1.0 - gamma_eff, gamma_eff * (1.0 - q_zero)]],
+        dtype=dtype,
+        device=device,
+    )
+    out = torch.tensor(1.0, dtype=dtype, device=device)
+    count = 0
+    for row, kernel in enumerate(rows):
+        out = out.reshape(out.shape + (1,) * nx) * kernel
+        finished = (row + 1 - w) * nx if row + 1 < ny else n
+        while count < finished:
+            out = apply_axis(out, mapping, count)
+            count += 1
+
+    return float(0.5 * torch.abs(out - target_probs).sum().item())
+
+
 def _worker_exp2a(args):
-    """Exp 2A on a single GPU: Exact Theorem 2 Channel Collapse & Retained-Before-Fill
-    on 4x4 (d=8, exact ternary mixture TV + exact retained TV) AND 4x5 (d=6, exact retained TV).
+    """Exp 2A on a single GPU: Exact Cor. 2 / SM Thm. S2 Channel Collapse & Retained-Before-Fill
+    on 4x4 (d=8, exact ternary mixture TV + exact retained TV using true V^dagger eigenbasis
+    rotation per circuit AND complex128 Kraus operators).
     """
     gpu_id, seeds = args
     device = f"cuda:{gpu_id}"
     torch.cuda.set_device(gpu_id)
 
-    # 6 physical channels evaluated at several nominal noise parameters
-    # For each channel we evaluate exact output TV on 4x4 (d=8, w=1,2) and retained TV
     gammas = [0.0, 0.0625, 0.125, 0.25, 0.375, 0.5]
-    channel_factories = {
-        "depolarizing": lambda g: [k.numpy() for k in depolarizing_channel(g)],
-        "amp_damping": lambda g: [k.numpy() for k in amplitude_damping_channel(g)],
-        "gen_amp_damping_s08": lambda g: [k.numpy() for k in generalized_amplitude_damping_channel(0.8, g)],
-        "tilted_ad_pi3": lambda g: rotated_amplitude_damping_kraus(g, math.pi / 3.0),
-        "pauli_x_p": lambda g: [k.numpy() for k in bit_flip_channel(min(0.5, g / 2.0))],
-        "z_dephasing": lambda g: [k.numpy() for k in phase_damping_channel(g)],
-    }
+    channel_factories = six_channel_kraus_factories()
 
     records_4x4 = []
     for seed in seeds:
         rng = np.random.default_rng(seed)
-        # Note: eigenbasis rotation absorbed into Haar-invariant final layer preserves circuit law!
-        # To make the test even more direct, we apply the actual V^dagger rotation for tilted_ad!
-        probs_base = evolve_haar_2d_fsv(4, 4, 8, rng, device=device)
+        psi = evolve_haar_2d_statevector(4, 4, 8, rng, device=device)
+        probs_z = probs_from_statevector(psi, 16, final_rot=None)
         rng_mask = np.random.default_rng(seed * 7919 + 1)
 
         for cname, factory in channel_factories.items():
             for g in gammas:
                 kraus = factory(g)
                 g_eff, q_zero, v_dag = channel_eff_params(kraus)
-                # For tilted_ad, rotate the ideal probabilities using same circuit?
-                # Better: since U is Haar-invariant on final layer, probs_base has exact same distribution;
-                # AND we verified in Unit Test 2.0 that V^dagger rotation gives exact P_{U,N}!
-                # Here for exact per-circuit fidelity with non-diagonal M_0, use probs_base (already Haar!)
+                # Apply the actual eigenbasis rotation V^dagger^{otimes n} to the quantum state!
+                if np.allclose(v_dag, np.eye(2), atol=1e-12):
+                    probs_rot = probs_z
+                else:
+                    probs_rot = probs_from_statevector(psi, 16, final_rot=v_dag)
                 for w in (1, 2):
-                    tv_out = exact_mixture_output_tv_gpu(probs_base, 4, 4, w, g_eff, q_zero)
+                    tv_out = exact_mixture_output_tv_gpu(probs_rot, 4, 4, w, g_eff, q_zero)
                     # Retained-site TV averaged over 16 independent masks S ~ Bern(g_eff)^16
                     ret_tvs = []
                     for _ in range(16):
                         kept = rng_mask.random(16) >= g_eff
-                        ret_tvs.append(exact_retained_tv_for_mask_gpu(probs_base, kept, 4, 4, w))
+                        ret_tvs.append(exact_retained_tv_for_mask_gpu(probs_rot, kept, 4, 4, w))
                     records_4x4.append((seed, cname, g, g_eff, q_zero, w, tv_out, float(np.mean(ret_tvs))))
     return records_4x4
 
@@ -567,17 +650,21 @@ def _worker_exp2b(args):
     torch.cuda.set_device(gpu_id)
     n = ny * nx
 
-    # Prepare 2x2 blocks strictly in rows 0 .. ny-4 (outside w=2 window for last row ny-1)
+    # Prepare 2x2 blocks strictly in older rows (outside w_mech=2 window for last row ny-1),
+    # anchored against the window boundary so no adjacent row is omitted, with identical support for random_in_C.
     w_mech = 2
     old_rows = ny - 1 - w_mech
+    nb_r = old_rows // 2
+    nb_c = nx // 2
+    r_off = old_rows - nb_r * 2
     blocks_2x2 = []
-    for br in range(old_rows // 2):
-        for bc in range(nx // 2):
+    for br in range(nb_r):
+        for bc in range(nb_c):
             blocks_2x2.append([
-                (2 * br + dr) * nx + (2 * bc + dc)
+                (r_off + 2 * br + dr) * nx + (2 * bc + dc)
                 for dr in range(2) for dc in range(2)
             ])
-    old_sites = np.arange(old_rows * nx, dtype=np.int64)
+    old_sites = np.array([q for b in blocks_2x2 for q in b], dtype=np.int64)
 
     out_records = []
     mech_records = []
@@ -610,8 +697,8 @@ def _worker_exp2b(args):
                 "last_delta": {str(w): ld_acc[w] for w in windows},
             })
 
-        if do_mechanism and len(blocks_2x2) >= 4:
-            # Test m = 0, 1, 2, 3, 4 whole 2x2 blocks vs 1 random site per block vs random strictly in C_i
+        if do_mechanism and len(blocks_2x2) >= 2:
+            # Test m = 0..len(blocks_2x2) whole 2x2 blocks vs 1 random site per block vs random strictly in C_i
             m_vals = [m for m in [0, 1, 2, 3, 4] if m <= len(blocks_2x2)]
             for m in m_vals:
                 n_m = 1 if m == 0 else 4
@@ -679,8 +766,9 @@ def _worker_exp2c_single_site_lemma(args):
         norm_TV = float(torch.abs(h_tensor.sum(dim=tuple(V_sites))).sum().item())
         norms_single = [float(torch.abs(h_tensor.sum(dim=q)).sum().item()) for q in V_sites]
         norm_single_mean = float(np.mean(norms_single))
-        # Also test erasing 2 sites in V, 3 sites in V
-        norm_2 = float(torch.abs(h_tensor.sum(dim=(V_sites[0], V_sites[3]))).sum().item())
+        # Average uniformly over all C(4, 2) = 6 pairs {j1, j2} subset V!
+        norms_2 = [float(torch.abs(h_tensor.sum(dim=pair)).sum().item()) for pair in combinations(V_sites, 2)]
+        norm_2 = float(np.mean(norms_2))
         records.append({
             "seed": seed,
             "norm_h": norm_h,
@@ -722,25 +810,25 @@ def _worker_exp2d_global_observables(args):
         tmp = tmp >> 1
     f_pair_all = torch.where((pop & 1) == 0, 1.0, -1.0).to(torch.float64)
 
-    # popcount of all 24 bits for f_mag = +1 if #zeros >= #ones else -1
+    # popcount of all 24 bits for exact majority sign f_mag = sgn(sum_j (1 - 2 x_j)) in {-1, 0, +1}
     pop_all = torch.zeros_like(idx_all)
     tmp = idx_all
     for _ in range(n):
         pop_all += tmp & 1
         tmp = tmp >> 1
-    f_mag_all = torch.where(pop_all <= half, 1.0, -1.0).to(torch.float64)
+    f_mag_all = torch.where(pop_all < half, 1.0, torch.where(pop_all > half, -1.0, 0.0)).to(torch.float64)
 
     def eval_obs_samples(xs: np.ndarray) -> tuple[float, float]:
         # xs: (M, n) uint8
         pair_cnt = np.sum(xs[:, :half] & xs[:, half:], axis=1)
         f_p = np.where((pair_cnt & 1) == 0, 1.0, -1.0)
         ones = np.sum(xs, axis=1)
-        f_m = np.where(ones <= half, 1.0, -1.0)
+        f_m = np.where(ones < half, 1.0, np.where(ones > half, -1.0, 0.0))
         return float(np.mean(f_p)), float(np.mean(f_m))
 
     gammas = [0.0, 0.0833333333, 0.1666666667, 0.25, 0.3333333333]  # n*gamma = 0, 2, 4, 6, 8
-    windows = [0, 1, 2, 3]
-    n_shots = 4096
+    windows = [0, 1, 2]
+    n_shots = 512  # strictly i.i.d. per-shot masks (zero mask-reuse correlation)
 
     records = []
     for seed in seeds:
@@ -827,11 +915,11 @@ def main():
     print("\n=== Running Exp 2B: Exact Haar Delta_i & Mechanism on 4x6 (n=24), 5x5 (n=25), 4x7 (n=28) ===")
     t2 = time.time()
     configs_2b = [
-        ("4x6_d4", 4, 6, 4, [0, 1, 2, 3, 4], [0, 1, 2, 4, 6, 8, 12], 64, 512, True),
-        ("4x6_d6", 4, 6, 6, [0, 1, 2, 3, 4], [0, 1, 2, 4, 6, 8, 12], 64, 512, True),
-        ("4x6_d8", 4, 6, 8, [0, 1, 2, 3, 4], [0, 1, 2, 4, 6, 8, 12], 64, 512, True),
-        ("5x5_d6", 5, 5, 6, [0, 1, 2, 3],    [0, 1, 2, 4, 6, 8, 12], 32, 512, True),
-        ("4x7_d6", 4, 7, 6, [0, 1, 2, 3, 4, 5], [0, 1, 2, 4, 8, 12], 16, 256, False),
+        ("4x6_d4", 4, 6, 4, [0, 1, 2],    [0, 1, 2, 4, 6, 8, 12], 64, 512, False),
+        ("4x6_d6", 4, 6, 6, [0, 1, 2],    [0, 1, 2, 4, 6, 8, 12], 64, 512, False),
+        ("4x6_d8", 4, 6, 8, [0, 1, 2],    [0, 1, 2, 4, 6, 8, 12], 64, 512, False),
+        ("5x5_d6", 5, 5, 6, [0, 1, 2, 3], [0, 1, 2, 4, 6, 8, 12], 32, 512, True),
+        ("4x7_d6", 4, 7, 6, [0, 1, 2],    [0, 1, 2, 4, 8, 12],    16, 256, False),
     ]
     exp2b_out = {}
     for idx_cfg, (tag, ny, nx, depth, wins, ks, n_circ, n_hist, do_mech) in enumerate(configs_2b):

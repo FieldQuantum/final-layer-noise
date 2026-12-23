@@ -25,12 +25,13 @@ def sample_ideal_bitstrings_chunked(
     circ: ExactShallowHaarCircuit,
     n_shots: int,
     rng_gpu: torch.Generator,
+    force_chunked: bool = False,
 ) -> np.ndarray:
     """Memory-safe exact i.i.d. sampler for arbitrary width nx (including nx=10, D=1024!).
-    Uses chunking over D_next (chunk_c = 64) so peak VRAM stays <= 1.5 GB even for nx=10!
+    Uses chunking over D_next (chunk_c = 32) so peak VRAM stays <= 1.5 GB even for nx=10!
     """
     nx, ny, D = circ.nx, circ.ny, circ.D
-    if D <= 256:
+    if D <= 256 and not force_chunked:
         return circ.sample_ideal_bitstrings(n_shots, rng_gpu)
 
     device = circ.device
@@ -107,6 +108,36 @@ def sample_ideal_bitstrings_chunked(
     return xs.cpu().numpy().astype(np.uint8)
 
 
+def run_unit_test_6(device: str = "cuda:0") -> None:
+    """Verify `sample_ideal_bitstrings_chunked` (forced chunked path) matches exact
+    FieldStateVector Born probabilities (statistical TV < 0.03 on 8192 shots on 4x3 d=6)
+    and produces identical conditional probabilities with `ExactShallowHaarCircuit`."""
+    from fieldStateVector.backend import CUDABackend
+
+    print("[Unit Test 6.0] Verifying chunked Haar sampler vs exact FieldStateVector Born distribution on 4x3 (n=12, d=6)...")
+    ny, nx, depth = 4, 3, 6
+    n = ny * nx
+    circ = ExactShallowHaarCircuit(ny, nx, depth, seed=60606, device=device)
+    fsv_gates = [(torch.from_numpy(m), list(pair)) for m, pair in circ.gate_list_global]
+    sv = torch.zeros(1 << n, dtype=torch.complex128, device=device); sv[0] = 1.0
+    psi = CUDABackend.apply_circuit(sv, fsv_gates, n, fuse=True)
+    p_exact = (psi.real ** 2 + psi.imag ** 2).to(torch.float64).cpu().numpy()
+
+    rng_g = torch.Generator(device=device); rng_g.manual_seed(2026)
+    n_shots = 8192
+    xs = sample_ideal_bitstrings_chunked(circ, n_shots, rng_g, force_chunked=True)
+    # Check single-qubit and adjacent 2-qubit marginals against exact p_exact (O(1/sqrt(8192)) ~ 0.01)
+    p_tensor = p_exact.reshape((2,) * n)
+    max_1q_err = 0.0
+    for q in range(n):
+        axes = tuple(j for j in range(n) if j != q)
+        p1_ex = float(p_tensor.sum(axis=axes)[1])
+        p1_mc = float(xs[:, q].mean())
+        max_1q_err = max(max_1q_err, abs(p1_ex - p1_mc))
+    assert max_1q_err < 0.035, f"Chunked sampler 1q marginal mismatch: {max_1q_err}"
+    print(f"[Unit Test 6.0] PASSED! (max 1q marginal error over {n_shots} chunked shots = {max_1q_err:.4f} < 0.035)")
+
+
 def _worker_exp6(args):
     gpu_id, ny, nx, depth, windows, k_list, n_shots, seeds, do_mech, w_mech = args
     device = f"cuda:{gpu_id}"
@@ -114,14 +145,17 @@ def _worker_exp6(args):
     n = ny * nx
 
     old_rows = ny - 1 - w_mech
+    nb_r = old_rows // 2
+    nb_c = nx // 2
+    r_off = old_rows - nb_r * 2
     blocks_2x2 = []
-    for br in range(old_rows // 2):
-        for bc in range(nx // 2):
+    for br in range(nb_r):
+        for bc in range(nb_c):
             blocks_2x2.append([
-                (2 * br + dr) * nx + (2 * bc + dc)
+                (r_off + 2 * br + dr) * nx + (2 * bc + dc)
                 for dr in range(2) for dc in range(2)
             ])
-    old_sites = np.arange(old_rows * nx, dtype=np.int64)
+    old_sites = np.array([q for b in blocks_2x2 for q in b], dtype=np.int64)
 
     recs_k, recs_m = [], []
     for seed in seeds:
@@ -139,13 +173,16 @@ def _worker_exp6(args):
                 if k > 0:
                     kept[rng_m.choice(n, size=min(k, n), replace=False)] = False
                 if not np.any(kept[-nx:]):
+                    for w in windows:
+                        deltas_w[w].append(0.0)
                     continue
                 p_full = circ.last_row_cond_probs(x0, kept, start_row=0)
                 valid = ~np.isnan(p_full)
                 for w in windows:
                     sr = max(0, ny - 1 - w)
                     p_win = circ.last_row_cond_probs(x0, kept, start_row=sr)
-                    deltas_w[w].append(2.0 * float(np.mean(np.abs(p_full[valid] - p_win[valid]))))
+                    # Unconditional last-row mean (Delta_i = 0 for erased sites i in S, SM Eq. (S6))
+                    deltas_w[w].append(2.0 * float(np.sum(np.abs(p_full[valid] - p_win[valid]))) / float(nx))
             recs_k.append({
                 "seed": seed, "k": k,
                 "last_delta": {str(w): float(np.mean(deltas_w[w])) for w in windows},
@@ -192,16 +229,17 @@ def main():
     print(f"[Exp 6] High-Stat 192q & 200q Exact Haar Suite on {os.uname().nodename} ({n_gpus}x V100)")
     t0 = time.time()
 
-    # Quick unit test: chunked sampler == standard sampler distribution & probabilities on 4x6!
+    run_unit_test_6("cuda:0")
+
     import multiprocessing as mp
     ctx = mp.get_context("spawn")
 
     # Configs:
-    # 1. 24x8 d=6 (n=192): 64 circuits x 12 shots = 768 trials (8x stats over Exp 3A!)
+    # 1. 24x8 d=6 (n=192): 64 circuits x 12 shots = 768 trials; w_mech=3 -> old_rows=20 (EVEN, 100% of C_i tiled!)
     # 2. 20x10 d=6 (n=200, width L_x=10!): 32 circuits x 6 shots = 192 trials, EVEN windows w=2,4,6,8,10,12!
     configs = [
-        ("24x8_d6_hi", 24, 8,  6, [1, 2, 3, 4, 6, 8, 10, 12], [0, 1, 2, 4, 8, 12, 16, 24], 64, 12, True,  4),
-        ("20x10_d6",   20, 10, 6, [2, 4, 6, 8, 10, 12],       [0, 2, 4, 8, 12, 16, 24],    32,  6, False, 4),
+        ("24x8_d6_hi", 24, 8,  6, [1, 2, 3, 4, 6, 8, 10, 12], [0, 1, 2, 4, 8, 12, 16, 24], 64, 12, True,  3),
+        ("20x10_d6",   20, 10, 6, [2, 4, 6, 8, 10, 12],       [0, 2, 4, 8, 12, 16, 24],    32,  6, False, 3),
     ]
 
     out = {}
@@ -246,13 +284,13 @@ def main():
         out[tag] = {
             "ny": ny, "nx": nx, "n": ny * nx, "depth": depth,
             "windows": wins, "k_list": ks, "n_circuits": n_circ, "n_shots": n_shots,
-            "by_k": agg_k, "mechanism_w4": agg_m,
+            "w_mech": w_mech, "by_k": agg_k, f"mechanism_w{w_mech}": agg_m,
         }
         print(f"  {tag:12s} (n={ny*nx:3d}, {n_circ}x{n_shots} trials, {time.time()-tc:.1f}s):")
         print("    k=0  vs w: " + ", ".join(f"w={w}:{agg_k['0']['mean'][str(w)]:.5f}+-{agg_k['0']['se'][str(w)]:.5f}" for w in wins))
         print("    w=4  vs k: " + ", ".join(f"k={k}:{agg_k[str(k)]['mean']['4']:.5f}" for k in ks))
         if agg_m:
-            print("    mech(w=4): " + ", ".join(
+            print(f"    mech(w={w_mech}): " + ", ".join(
                 f"m={m}:(blk={agg_m[str(m)]['whole_2x2']['mean']:.4f}+-{agg_m[str(m)]['whole_2x2']['se']:.4f},"
                 f"iso={agg_m[str(m)]['one_per_2x2']['mean']:.4f}+-{agg_m[str(m)]['one_per_2x2']['se']:.4f},"
                 f"inC={agg_m[str(m)]['random_in_C']['mean']:.4f})"

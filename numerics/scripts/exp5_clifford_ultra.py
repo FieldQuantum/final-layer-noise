@@ -3,8 +3,8 @@
             with 2048 circuits (L<=32), 1024 circuits (L=40,48), 512 circuits (L=64)!
             Cleanly resolves gamma = 0, fixed k = 1, 2, 4, and logarithmic gamma = c * log(n) / n
             (c = 0.5, 1.0, 1.5, 2.0) — both Bernoulli and fixed-k — with full TV upper bound!
-  - Exp 5B: Ultra-high-stat (2048 circuits!) Two-Point Conditional Covariance Eq. (6) on L = 32
-            at d = 6, 8, 10 across R = 1..24 and k = 0, 1, 2, 4, 8, 12!
+  - Exp 5B: Ultra-high-stat (2048 circuits!) Two-Point Conditional Covariance Eq. (9) / SM Eq. (S8)
+            on L = 32 at d = 6, 8, 10 across R = 1..24 and k = 0, 1, 2, 4, 8, 12 isolated erasures!
   - Exp 5C: Ultra-high-stat k-decay (2048/1024/512 circuits) on L = 32 (d=8), L = 48 (d=10), L = 64 (d=10)
             for smooth resolution of the 2^{-k} exponential tail!
 """

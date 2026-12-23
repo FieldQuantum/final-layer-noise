@@ -1,6 +1,7 @@
 """Experiment 4: High-Statistics Clifford (up to L=64 / n=4096 qubits!),
 Exact Haar Elongated Strips (ny=6,7 x nx=4 at d=4,6,8), Exact Two-Point Conditional
-Covariance E|c_{ij}(F)| (Eq. 6), and Zero-Shot-Noise Corollary 2 Global Observables!
+Covariance E|c_{ij}(F)| (Eq. (9) / SM Eq. (S8)), and Zero-Shot-Noise Corollary 3 /
+SM Prop. S1 Global Observables!
 
 Runs on multi-GPU / multi-core nodes (e.g., 64 CPU cores + 8x V100 GPUs).
 """
@@ -195,17 +196,22 @@ def _worker_4b_haar(args):
     torch.cuda.set_device(gpu_id)
     n = ny * nx
 
-    # 2x2 blocks strictly in C_i for w_mech = 2 (rows 0..ny-4 -> 3 or 4 rows!)
-    w_mech = 2
+    # 2x2 blocks strictly in C_i: choose w_mech so old_rows = ny - 1 - w_mech is EVEN
+    # (ny=6 -> w_mech=1, old_rows=4; ny=7 -> w_mech=2, old_rows=4) so 100% of C_i is tiled
+    # with ZERO dropped rows, and random_in_C uses the EXACT same support!
+    w_mech = 1 if (ny - 1 - 2) % 2 != 0 else 2
     old_rows = ny - 1 - w_mech
+    nb_r = old_rows // 2
+    nb_c = nx // 2
+    r_off = old_rows - nb_r * 2
     blocks_2x2 = []
-    for br in range(old_rows // 2):
-        for bc in range(nx // 2):
+    for br in range(nb_r):
+        for bc in range(nb_c):
             blocks_2x2.append([
-                (2 * br + dr) * nx + (2 * bc + dc)
+                (r_off + 2 * br + dr) * nx + (2 * bc + dc)
                 for dr in range(2) for dc in range(2)
             ])
-    old_sites = np.arange(old_rows * nx, dtype=np.int64)
+    old_sites = np.array([q for b in blocks_2x2 for q in b], dtype=np.int64)
 
     recs_k = []
     recs_m = []
@@ -364,7 +370,8 @@ def _worker_4c_exact_obs(args):
     for _ in range(n):
         pop_a += tmp & 1
         tmp = tmp >> 1
-    f_mag = torch.where(pop_a <= half, 1.0, -1.0).to(torch.float64)
+    # Exact majority sign O_maj = sgn(sum_j Z_j) in {-1, 0, +1} (ties pop_a == half map to 0.0!)
+    f_mag = torch.where(pop_a < half, 1.0, torch.where(pop_a > half, -1.0, 0.0)).to(torch.float64)
 
     gammas = [0.0, 0.0625, 0.125, 0.25, 0.5]
     records = []
@@ -539,16 +546,18 @@ def main():
                 by_rk.setdefault(key, []).append(r["cov"])
             agg_cov = {k: {"mean": float(np.mean(v)), "se": float(np.std(v, ddof=1) / np.sqrt(len(v)))} for k, v in sorted(by_rk.items())}
 
+        w_mech_cfg = 1 if (ny - 1 - 2) % 2 != 0 else 2
         exp4b_out[tag] = {
             "ny": ny, "nx": nx, "depth": depth, "windows": wins, "k_list": ks,
+            "w_mech": w_mech_cfg,
             "tv_ub_rows_evaluated": rows_eval_cfg,
             "tv_ub_is_partial_sum": is_partial,
-            "by_k": agg_k, "mechanism_w2": agg_m, "two_point_cov": agg_cov,
+            "by_k": agg_k, f"mechanism_w{w_mech_cfg}": agg_m, "two_point_cov": agg_cov,
         }
         print(f"  {tag:8s} ({time.time()-tc:.1f}s) | k=0 last_Delta vs w: " + ", ".join(f"w={w}:{agg_k['0']['last_delta_mean'][str(w)]:.4f}" for w in wins))
         print(f"           | w=3 last_Delta vs k: " + ", ".join(f"k={k}:{agg_k[str(k)]['last_delta_mean']['3']:.4f}" for k in ks))
         if agg_m and "2" in agg_m:
-            print(f"           | mech(w=2,m=2): whole_2x2={agg_m['2']['whole_2x2']['mean']:.4f}, one_per_2x2={agg_m['2']['one_per_2x2']['mean']:.4f}, in_C={agg_m['2']['random_in_C']['mean']:.4f}")
+            print(f"           | mech(w={w_mech_cfg},m=2): whole_2x2={agg_m['2']['whole_2x2']['mean']:.4f}, one_per_2x2={agg_m['2']['one_per_2x2']['mean']:.4f}, in_C={agg_m['2']['random_in_C']['mean']:.4f}")
         if agg_cov:
             print("           | E|c_ij(F)| R=5 vs k: " + ", ".join(f"k={k}:{agg_cov[f'R=5|k={k}']['mean']:.4f}" for k in [0, 1, 2, 4, 8]))
 
