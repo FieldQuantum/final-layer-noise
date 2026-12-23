@@ -49,8 +49,9 @@
 \newenvironment{demonstration}{\par\noindent\textit{Proof.}\enspace}{\unskip\nobreak\hfill$\square$\par}
 \setlength{\emergencystretch}{1em}
 
-\input{Lemma2-figures}
-\input{SM-block-figures}
+\graphicspath{{figures-SM/}}
+\input{figures-SM/Lemma2-figures}
+\input{figures-SM/SM-block-figures}
 \begin{document}
 \pdfbookmark[0]{Supplemental Material}{supplement}
 \begin{center}
@@ -1389,6 +1390,123 @@ A Hermitian product observable $\bigotimes_i O_i$ with $\|O_i\|_{\rm op}\leq1$ c
  N(N-r)\leq \|H-A\|_{\rm F}^2\leq N^2\eta^2.
 \]
 Thus $r\geq (1-\eta^2)2^{n/2}$, even if the individual product terms are not diagonal. This is a statement about representation size, not a lower bound on the complexity of other estimation algorithms.
+
+\SMsection{Finite-size tests of the sliding-window sampler on connected circuits}{sm:verification}
+
+How much do earlier outcomes help predict the next bit? The Zuchongzhi 3.0 and Sycamore benchmarks in Fig.~\paperref{fig:patches}{3} of the main text use separate patches. Here we keep the four-matching schedule of Sec.~\ref{sm:model} on connected open $L_y\times L_x$ lattices with noise only at readout. On 192-qubit Haar circuits, removing just eight older outcomes reduces the last-row prediction error by about a third even when the window is intact [Fig.~\ref{fig:sm-mechanisms}(b)].
+
+\noindent\textbf{What the curves measure.}
+For fixed $U,S$ and $i\in T$, we measure the mean absolute change in the probability of a one upon omitting $C_i$. In the bit convention of the main text, Eq.~\eqref{sm:eq:delta} gives
+\[
+ \delta_i=\E_{x\sim p_{U,T}}\big|p_U(x_i=1\mid x_{B_i},x_{C_i})-p_U(x_i=1\mid x_{B_i})\big|=\tfrac12\Delta_i .
+\]
+We set $\delta_i=0$ on lost sites and distinguish a bound on the full retained string from a mean over last-row targets,
+\[
+ \TV(p_{U,T},q_{U,T,w})\le \sum_{i\in T}\delta_i=\tfrac12\sum_{i\in T}\Delta_i,
+ \qquad
+ \bar\delta_{\rm last}=\frac{1}{L_x}\sum_{i\in\text{last row}}\E_{U,S}\delta_i .
+\]
+The last-row mean includes lost targets. Unless indicated, we choose $k$ missing sites uniformly without replacement from the lattice. Under Bernoulli losses $k$ fluctuates with mean $n\gamma$. Uncertainties give one standard error over circuits after averaging the records and masks for each circuit.
+
+\noindent\textbf{Window width and number of missing outcomes.}
+For Clifford circuits we compute the sum of $\delta_i$ by binary stabilizer ranks. On $32\times32$ lattices at $w=12$, its mean falls from $0.372$ at $k=0$ to $0.0342$ at $k=4$ [Fig.~\ref{fig:sm-decay}(a)]. Only one of $1{,}024$ realizations contributes at $k=8$, and none at $k=16$. At fixed $w=8$ and $d=10$, the mean for $k=4$ ranges from $0.0269$ to $0.0327$ across sizes. For $\gamma=(\ln n)/n$ it falls from $0.0271$ at $n=256$ to $0.0059$ at $n=4{,}096$, with fluctuations in between [Fig.~\ref{fig:sm-decay}(b)]. Equation~\eqref{sm:eq:scale} gives a sufficient rate for Haar circuits. The fixed-width Clifford data do not establish a threshold.
+
+For Haar-random $\mathrm{SU}(4)$ gates we evaluate conditional probabilities by tensor-network contraction at $d=8$ and row transfer at $d=6$, both without truncation. The last-row mean decreases with $k$ on all four strips [Fig.~\ref{fig:sm-decay}(c)]. Unweighted fits of $\ln\bar\delta_{\rm last}=a-ck$ give $c=0.28$ and $0.25$ for the narrow strips and about $0.08$ for both wider strips. Depth and window width also differ between the two groups.
+
+\begingroup
+\setlength{\intextsep}{8pt plus 2pt minus 1pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\begin{figure}[!htbp]
+ \centering
+ \includegraphics[width=\linewidth]{S8_window.pdf}
+ \caption{\label{fig:sm-decay}
+ \textbf{Prediction errors on connected circuits.}
+ \textbf{a}, Mean TV upper bound for $1{,}024$ Clifford circuits. The hollow triangle at the plotting floor denotes a sample mean of zero.
+ \textbf{b}, The same bound at fixed window width, with $2{,}048$ circuits per size for $L\le32$, $1{,}024$ for $L=40,48$, and $512$ for $L=64$. The dotted $n^{-1/2}$ line is a visual guide.
+ \textbf{c}, Last-row means for Haar circuits. For each $d=8$ geometry we use $32$ circuits, four ideal records per circuit and two masks per circuit for each $k>0$. At $d=6$ we draw a fresh mask per record, using $64$ circuits with $12$ records each on $24\times8$ and $32$ with six each on $20\times10$.}
+\end{figure}
+
+\noindent\textbf{Losses outside an intact window.}
+For two sites five rows apart on $6\times4$ Haar circuits, omitting eight of the other $22$ outcomes lowers the mean absolute conditional covariance of the bits from $0.0570$ to $0.0071$ [Fig.~\ref{fig:sm-mechanisms}(a)]. We next measure how much the older records affect a prediction with an intact window.
+
+On the $24\times8$ lattice with $w=3$, the $20$ rows preceding the window form $Y$ in Sec.~\ref{sm:axes}. Removing outcomes on $E\subseteq Y$ leaves $C_i=Y\setminus E$ and keeps the window prediction fixed. We tile $Y$ with $2\times2$ squares and choose eight distinct squares uniformly [Fig.~\ref{fig:sm-mechanisms}(b)]. Removing one random outcome per square lowers $\bar\delta_{\rm last}$ from $0.1004\pm0.0011$ to $0.0640\pm0.0009$. Removing eight sites uniformly from $Y$ gives a similar value, $0.0646\pm0.0009$. Removing the eight squares entirely gives $0.0433\pm0.0007$ but costs $32$ outcomes.
+
+A smaller system shows how a single loss can help. Summing over an unread bit combines signed errors before taking absolute values. For the last site of a $4\times5$ lattice, let $V$ be the upper-left $2\times2$ square. With $h$ from Eq.~\eqref{sm:eq:residual}, define
+\[
+ A_j=\E_{U,E}\|T_E h_{\rm bit}\|_1,\qquad h_{\rm bit}=-h/2,\qquad E\text{ uniform among the }j\text{-site subsets of }V .
+\]
+We find $A_0=0.2010$, $A_1=0.1641$ and $A_4=0.0952$ [Fig.~\ref{fig:sm-mechanisms}(c)]. One loss accounts for $(A_0-A_1)/(A_0-A_4)=34.9\%$ of the reduction from omitting the entire square. The ratio is specific to these small squares. It does not determine the uniform constant in Eq.~\eqref{sm:eq:single}.
+
+\begin{figure}[!htbp]
+ \centering
+ \includegraphics[width=\linewidth]{S8_losses.pdf}
+ \caption{\label{fig:sm-mechanisms}
+ \textbf{How missing records affect predictions in Haar circuits.}
+ \textbf{a}, For two sites in one column we average over the other recorded bits $z$ with their Born weights, using four masks per circuit for each $k>0$. Bit covariances are one quarter of spin covariances. Distances count physical rows.
+ \textbf{b}, Last-row predictions with an intact window ($12$ records per circuit). The three protocols remove $4m$, $m$ and $m$ outcomes in legend order.
+ \textbf{c}, Mean shift norms at $w=1$ from the full Born distribution, averaging all subsets of each size, including all six pairs for $j=2$. Percentages above bars give $A_j/A_0$.}
+\end{figure}
+
+\begin{samepage}
+\noindent\textbf{From retained bits to noisy outputs.}
+In the eigenbasis of $M_0=\Ncal^\dagger(\proj{0})$, each site is replaced with probability $\gamma_{\rm eff}$ [Eq.~\eqref{sm:eq:eff}] and the replacement is zero with probability $q$. Let $D_{\rm ret}=\E_{U,S}\TV(p_{U,T},q_{U,T,w})$ in this basis. Let $D_{\rm out}$ be the mean TV distance between the exact and approximate noisy output laws after mixing over masks. Convexity gives $D_{\rm out}\le D_{\rm ret}$.
+\end{samepage}
+
+On $4\times4$ Haar circuits the retained-site errors nearly coincide at matched $n\gamma_{\rm eff}$ [Fig.~\ref{fig:sm-applications}(a)]. Pure $Z$ dephasing leaves the measurement probabilities unchanged and contributes only at $\gamma_{\rm eff}=0$. After mixing, the replacement bias matters. At $w=2$ and zero noise, depolarization, generalized amplitude damping ($q=0.8$) and amplitude damping all give $D_{\rm out}=0.3290$. At each positive strength tested, their mean errors increase in that order [Fig.~\ref{fig:sm-applications}(b)]. A direct Kraus check on $32$ Haar circuits ($3\times4$, $d=6$, $w=1$) gives the same ordering.
+
+At $n\gamma=8$ under amplitude damping, the mean absolute biases for pair parity and majority are $6.6\times10^{-4}$ and $2.4\times10^{-4}$, respectively [Fig.~\ref{fig:sm-applications}(c)]. Both lie well below $2D_{\rm out}=0.0292$ (Sec.~\ref{sm:observables}).
+
+\begin{figure}[!htbp]
+ \centering
+ \includegraphics[width=\linewidth]{S8_channels.pdf}
+ \caption{\label{fig:sm-applications}
+ \textbf{Readout channels and global observables on $4\times4$ Haar circuits.}
+ \textbf{a}, Retained-site TV at $w=1$ using $16$ masks per circuit and parameter point. Tilted amplitude damping (AD) uses the rotated measurement basis.
+ \textbf{b}, Output TV at $w=2$ after summing over replacements. Here $g$ is the channel strength ($g=2p$ for bit flips). The dashed curve gives $D_{\rm ret}$ for AD.
+ \textbf{c}, Mean absolute biases computed from the full laws for $f_{\rm pair}(x)=(-1)^{\sum_{j=1}^{n/2}x_jx_{j+n/2}}$ and $f_{\rm maj}(x)=\operatorname{sgn}(\sum_i(-1)^{x_i})$, with zero assigned to ties. The dashed curve gives $2D_{\rm out}$ for AD.}
+\end{figure}
+
+\noindent\textbf{Contraction width and cost.}
+At fixed $d,w$, the interior cut width in Table~\ref{tab:sm-cuts} is constant for $L=10,12,16,20$, consistent with Eq.~\eqref{sm:eq:time}. For timing, \texttt{cotengra} optimizes the contraction order independently of the column sweep.
+
+\setcounter{table}{0}
+\renewcommand{\thetable}{S\arabic{table}}
+\providecommand{\theHtable}{}
+\renewcommand{\theHtable}{supp.\arabic{table}}
+\begin{table}[!htbp]
+\centering
+\caption{\label{tab:sm-cuts}
+\textbf{Column cut widths and time per interior site on one NVIDIA V100.}
+\textbf{a}, Peak number of binary legs across a column cut for a central target column. We compare the larger width among central rows with a full window to the last-row width, common to all sizes.
+\textbf{b}, Timings (ms) equal twice the mean of three double-precision scalar contractions after warm-up. For $d=4$ and $L=16$, we obtain $47.8$, $52.7$ and $82.4$ ms at $w=1,2,3$, respectively.}
+\footnotesize
+\setlength{\tabcolsep}{5.5pt}
+\begin{tabular}[t]{@{}ccccc@{}}
+\toprule
+\textbf{a}~~$(d,w)$ & $L=6$ & $L=8$ & $L\ge10$ & Last row \\
+\midrule
+$(4,1)$ & $24$ & $24$ & $24$ & $16$ \\
+$(4,2)$ & $24$ & $24$ & $24$ & $16$ \\
+$(4,3)$ & $24$ & $24$ & $32$ & $24$ \\
+$(6,1)$ & $32$ & $32$ & $32$ & $24$ \\
+$(6,2)$ & $36$ & $36$ & $36$ & $28$ \\
+$(8,1)$ & $48$ & $56$ & $64$ & $40$ \\
+\bottomrule
+\end{tabular}
+\hspace{2em}
+\begin{tabular}[t]{@{}ccccc@{}}
+\toprule
+\textbf{b}~~$(d,w)$ & $L=6$ & $L=8$ & $L=10$ & $L=12$ \\
+\midrule
+$(4,1)$ & $19.0$ & $25.7$ & $30.8$  & $40.4$ \\
+$(4,2)$ & $20.5$ & $25.5$ & $38.5$  & $41.3$ \\
+$(4,3)$ & $18.5$ & $26.2$ & $48.1$  & $53.1$ \\
+$(6,1)$ & $24.8$ & $33.5$ & $147.7$ & $418.2$ \\
+$(6,2)$ & $25.1$ & $31.8$ & $469.2$ & $177.7$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+\endgroup
 
 \bibliography{references}
 \end{document}
