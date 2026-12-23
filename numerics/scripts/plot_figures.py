@@ -1,15 +1,14 @@
-"""Redraw the Overleaf S8 vector figures (and matching 300-DPI PNG previews)
-from the saved JSON datasets in `numerics/results/`.
+"""Redraw the Overleaf connected-circuit vector figures (and matching 300-DPI
+PNG previews) from the saved JSON datasets in `numerics/results/`.
 
 Use BASE=/path/to/numerics to select the JSON inputs and figures directory.
-Panel labels follow Overleaf SM Section S8 notation, with delta_i for binary-bit
+Panel labels follow Overleaf SM notation, with delta_i for binary-bit
 prediction errors, Y for the pre-window history, and h_bit for the binary-bit
 weighted shift table. One-standard-error bars are clipped only by the axes.
 
 Outputs in `numerics/figures/`:
-  - Vector PDFs (for Overleaf SM.tex) : S8_window.pdf, S8_losses.pdf, S8_channels.pdf
-  - Raster PNGs (300 DPI previews)    : fig_s9_decay_scaling.png, fig_s10_mechanisms.png,
-                                        fig_s11_applications.png
+  - Vector PDFs (for Overleaf SM.tex) : fig_window.pdf, fig_losses.pdf, fig_channels.pdf
+  - Raster PNGs (300 DPI previews)    : fig_window.png, fig_losses.png, fig_channels.png
 """
 import json
 import os
@@ -308,11 +307,11 @@ def main():
     ax.set_ylabel(r"Last-row error $\bar{\delta}_{\rm last}$")
     ax.legend(loc="upper right", fontsize=8.15, **leg_clean)
 
-    _save_both(fig, fig_dir, "S8_window.pdf", "fig_s9_decay_scaling.png")
+    _save_both(fig, fig_dir, "fig_window.pdf", "fig_window.png")
     plt.close(fig)
 
     # =========================================================================
-    # FIG. S10 / S8_losses (1x3): Direct test of proof mechanisms in exact Haar
+    # fig_losses (1x3): Direct test of proof mechanisms in exact Haar
     # =========================================================================
     fig, axes = plt.subplots(1, 3, figsize=(11.4, 3.65))
     fig.subplots_adjust(wspace=0.28, top=0.80, bottom=0.17, left=0.07, right=0.985)
@@ -399,11 +398,11 @@ def main():
     ax.set_ylim(0, 0.268)
     ax.set_ylabel(r"Weighted shift norm $\mathbb{E}\|T_E h_{\rm bit}\|_1$")
 
-    _save_both(fig, fig_dir, "S8_losses.pdf", "fig_s10_mechanisms.png")
+    _save_both(fig, fig_dir, "fig_losses.pdf", "fig_losses.png")
     plt.close(fig)
 
     # =========================================================================
-    # FIG. S11 / S8_channels (1x3): General readout channels & global observables
+    # fig_channels (1x3): General readout channels & global observables
     # =========================================================================
     fig, axes = plt.subplots(1, 3, figsize=(11.4, 3.65))
     fig.subplots_adjust(wspace=0.28, top=0.80, bottom=0.17, left=0.07, right=0.985)
@@ -481,10 +480,10 @@ def main():
     ax.set_ylabel("Mean absolute bias and TV bound")
     ax.legend(loc="center left", bbox_to_anchor=(0.015, 0.64), fontsize=8.15, **leg_clean)
 
-    _save_both(fig, fig_dir, "S8_channels.pdf", "fig_s11_applications.png")
+    _save_both(fig, fig_dir, "fig_channels.pdf", "fig_channels.png")
     plt.close(fig)
 
-    print("Saved three vector PDFs (S8_window.pdf, S8_losses.pdf, S8_channels.pdf) and 300-DPI PNGs in", fig_dir)
+    print("Saved three vector PDFs (fig_window.pdf, fig_losses.pdf, fig_channels.pdf) and 300-DPI PNGs in", fig_dir)
 
 
 if __name__ == "__main__":
