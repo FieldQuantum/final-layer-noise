@@ -178,15 +178,15 @@ where $N$ is the number of blocks along one axis and $R$ is the maximum coordina
 
 This is Eq.~\papereq{eq:unobserved-blocks}{9} in spin notation, with constant factors absorbed into $C$. The origin of the two terms in Eq.~\eqref{sm:eq:hole} can be seen from a two-copy representation of the covariance. For given outcomes $z=x_F$, the conditional probabilities of the endpoint spins form a $2\times2$ table. Independence is equivalent to the vanishing of its determinant. To avoid dividing by small probabilities, use the unnormalized table $f_{ab}=f(a,b,z)$ with $f=2^{|\Lambda|}p_{U,\Lambda}$ and set
 \begin{equation}
- D=f_{++}f_{--}-f_{+-}f_{-+}.
+ D(z)=f_{++}f_{--}-f_{+-}f_{-+}.
 \end{equation}
-Writing $u=\sum_{a,b}f_{ab}$, the conditional covariance is $4D/u^2$ for $u>0$. The Born weight of $z$ relative to the uniform measure is $u/4$. One factor of $u$ thus cancels, and $u\ge 2\sqrt{|D|}$ gives
+Let $h_z=\sum_{a,b}f_{ab}$. For $h_z>0$, the conditional table has entries $f_{ab}/h_z$, so the conditional covariance is $4D(z)/h_z^2$. The Born weight of $z$ relative to the uniform measure is $h_z/4$. The weighted absolute covariance is therefore $|D(z)|/h_z$, with zero contribution if $h_z=0$. Since $h_z\ge 2\sqrt{|D(z)|}$, we obtain
 \begin{equation}
  \E_{X_F}|c_{ij}(F)|\le
  \tfrac12\E_{z\ {\rm uniform}}\sqrt{|D(z)|}.
  \label{sm:eq:det}
 \end{equation}
-The determinant here is $2^{2|\Lambda|}$ times the unnormalized determinant of Eq.~\papereq{eq:determinant}{5}. The useful feature of this representation is a cancellation between the two products in $D$. Expand each copy of $f$ in Walsh functions with coefficients $\langle Z_A\rangle_U$. Distinct connected components of the blocks occupied by the union of the two supports have disjoint backward light cones. If the endpoints are in different components, exchanging the two copies in the component containing $j$ preserves the product of coefficients and reverses its sign in the determinant. A surviving term must therefore connect the endpoints.
+The determinant here is $2^{2|\Lambda|}$ times the unnormalized determinant of Eq.~\papereq{eq:determinant}{5}. The useful feature of this representation is a cancellation between the two products in $D(z)$. Expand each copy of $f$ in Walsh functions with coefficients $\langle Z_A\rangle_U$. Distinct connected components of the blocks occupied by the union of the two supports have disjoint backward light cones. If the endpoints are in different components, exchanging the two copies in the component containing $j$ preserves the product of coefficients and reverses its sign in the determinant. A surviving term must therefore connect the endpoints.
 
 \subsection*{Connected supports}
 Write $K=\lceil d^{1/4}\rceil$ and $N=\lfloor L/(20dK)\rfloor$. For $N\geq2$ partition each axis into $NK$ consecutive intervals of nearly equal lengths in $[20d,40d]$. Their products are cells. Group $K\times K$ cells into each block, giving an $N\times N$ grid with at most $(40dK)^2$ qubits per block. For smaller lattices take one block, for which Eq.~\eqref{sm:eq:hole} is trivial. Use maximum coordinate distance for blocks. Blocks sharing a side are 4-neighbors and those sharing a side or corner are 8-neighbors.
@@ -257,7 +257,7 @@ The positive term in the exponent of Eq.~\eqref{sm:localbound} comes from $J$ an
 \subsection*{Isolating the gates that can still be averaged}
 
 Keep track of three disjoint parts of the record on $\Lambda$.
-Write $E=\Lambda\setminus V$ for the observed exterior, $R_*=A_*\cap\Lambda$ for the retained sites in occupied cells, and $M=(V\setminus A_*)\cap\Lambda$ for the sites in empty cells. The operators $D_u$ on empty cells sum out $M$. We condition on $x_{\rm ext}=x_E$, leaving the spins of $R_*$ variable. The determinant earlier used the record $z=x_F$. The support of a Walsh character on these spins is a subset of $R_*$.
+Write $E=\Lambda\setminus V$ for the observed exterior, $R_*=A_*\cap\Lambda$ for the retained sites in occupied cells, and $R_0=(V\setminus A_*)\cap\Lambda$ for the retained sites in empty cells. The operators $D_u$ on empty cells sum out $R_0$. We condition on $x_{\rm ext}=x_E$, leaving the spins of $R_*$ variable. The determinant earlier used the record $z=x_F$. The support of a Walsh character on these spins is a subset of $R_*$.
 
 Let $\partial_{\rm art}V$ consist of sites of $V$ with a nearest neighbor outside $V$ on the physical lattice. Use graph distance in the lattice and set $\dist(x,\varnothing)=\infty$. Define
 \[
@@ -292,9 +292,9 @@ For each record, $f_{\rm ext}$ is obtained by applying $G$ to a normalized state
 
 \begin{demonstration}
 \textit{Averaging the empty cells.}
-Write $r=x_{R_*}$. The factor $2^{|\Lambda|}$ in the density cancels the uniform averaging factor on $M$ to give
+Write $r=x_{R_*}$. The factor $2^{|\Lambda|}$ in the density cancels the uniform averaging factor on $R_0$ to give
 \[
- 2^{-|M|}\sum_{x_M} f(r,x_M,x_{\rm ext})
+ 2^{-|R_0|}\sum_{x_{R_0}} f(r,x_{R_0},x_{\rm ext})
  = 2^{|E|} p_{U,E}(x_{\rm ext})\, f_{\rm ext}(r),
  \qquad
  f_{\rm ext}(r)=2^{|R_*|}p_U(r\mid x_{\rm ext}).
@@ -333,7 +333,13 @@ Fix the other gates and $x_{\rm ext}$ as in Auxiliary Lemma~\ref{aux:local-cut}.
 \[
  \mathcal X=\{X\subseteq R_*: X\cap u\ne\varnothing\ \text{for every occupied cell }u\}.
 \]
-Here $X$ is one support and $\mathcal X$ is the family of allowed supports. If an occupied cell contains no retained site, the projection vanishes. Otherwise the Walsh coefficient indexed by $X$ is the conditional expectation of $\prod_{x\in X}X_x$, namely $\Tr(\rho G^\dagger Z_X G)$. The projection keeps precisely the coefficients in $\mathcal X$. Cauchy--Schwarz on the uniform measure, Jensen's inequality in the gates and Parseval's identity give
+Here $X$ is one support and $\mathcal X\subseteq 2^{R_*}$ is the family of allowed supports. If an occupied cell contains no retained site, the projection vanishes. Otherwise, for a bit string $r$ on $R_*$, $Z_x\ket r=(-1)^{r_x}\ket r$. The observed spin $X_x=(-1)^{r_x}$ is thus the eigenvalue of $Z_x$. Multiplying over $x\in X$ and averaging at fixed $x_{\rm ext}$ gives the Walsh coefficient
+\[
+ \widehat f_{\rm ext}(X)
+ =\sum_r p_U(r\mid x_{\rm ext})\prod_{x\in X}(-1)^{r_x}
+ =\Tr(\rho\,G^\dagger Z_X G).
+\]
+The projection keeps precisely the coefficients in $\mathcal X$. Cauchy--Schwarz on the uniform measure, Jensen's inequality in the gates and Parseval's identity give
 \begin{equation}
  \E_G\|\Pi_* f_{\rm ext}\|_{L^1}
  \le \left(\E_G\|\Pi_* f_{\rm ext}\|_{L^2}^2\right)^{1/2}
@@ -504,11 +510,17 @@ In particular $Z_*$ and $Z_{t_0}$ are different quantities. The first is evaluat
 Each of the $O(b)$ intervals making up $P_*$ has length $O(d)$. Its graph neighborhood of radius $r\le d$ is a strip with two triangular ends, clipped at the edges of $V$. Each distance shell has $O(d)$ sites, by counting the parallel segment and the two sloping ends. A distance shell of the union is contained in the union of the corresponding shells. Therefore $|V_{s+4}\setminus V_s|\le Cbd$. Also every edge between $V_s$ and its complement in $V$ has its outside endpoint at distance $d-s$ from $P_*$. At most $Cbd$ edges cross this cut. Removing these edges from the connected rectangle shows that $V_s$ has at most $1+Cbd$ connected components. For $P_*=\varnothing$ the active set is always $V$.
 
 \textit{Paying for disagreements even when they disappear.}
-Represent $H$ by the bits $h_x=\ind_{\{x\in H\}}$. An equal pair stays fixed. At an unequal pair, $01$ or $10$ becomes $00$ or $11$, with weight $2/5$ each. Equivalently, toss a fair coin for the common label and multiply the running mass by $4/5$. At a new site toss another fair coin and multiply by $4/3$. Thus for fixed initial labels and $q$ additions the sum of the weights of any family $\mathcal A$ of histories is exactly
+Represent $H$ by the bits $h_x=\ind_{\{x\in H\}}$. Fix the starting labels and give them unit mass. An equal pair stays fixed with weight one. An unequal pair becomes $00$ or $11$, each with weight $2/5$. Each new site receives label $0$ or $1$, each with weight $2/3$. A history $\pi$ with $q$ additions and $m(\pi)$ unequal updates therefore has weight
 \[
- (4/3)^q\,\E_{\rm coins}\!\left[(4/5)^{m}\ind_{\mathcal A}\right],
+ \omega(\pi)=(2/3)^q(2/5)^{m(\pi)}
+ =\underbrace{2^{-q-m(\pi)}}_{\Pr_{\rm coins}(\pi)}
+   (4/3)^q(4/5)^{m(\pi)} .
 \]
-where $m$ counts unequal gates along the sampled history. For a single unequal gate the two branches each weigh $(4/5)/2=2/5$. Summing over the coin restores their combined weight $4/5$. The same identity counts histories even when several paths end at the same labeling.
+Toss an independent fair coin at each addition and each unequal update to select the label. The probability of a given history is the product of its conditional branch probabilities, even when the number of tosses depends on earlier choices. Summing over a family $\mathcal A$ gives
+\[
+ \sum_{\pi\in\mathcal A}\omega(\pi)=(4/3)^q\,\E_{\rm coins}\!\left[(4/5)^{m(\pi)}\ind_{\mathcal A}\right].
+\]
+In particular, all paths ending at a given labeling contribute to its coefficient. In the backward expansion there are no additions. Each starting subset of $B_*$ in $O_*$ has weight $(2/3)^{|B_*|}$, so $w(H)=(2/3)^{|B_*|}\sum_{\pi:\,H_0=H}(2/5)^{m(\pi)}$, summing over all allowed starts. Below we write $m=m(\pi)$.
 
 Let $u_s(H)$ count the initially unequal edges internal to $V_s$. Each edge occurs once during the next four layers because $V_s$ stays active. Charge it to the first unequal gate touching either endpoint, up to and including its own update. Such a gate exists. If neither endpoint has changed earlier, the edge is still unequal when its gate is applied. A gate can be charged only by edges incident to its two endpoints, at most eight on the square lattice. Figure~\ref{fig:local-weight}(c) shows why charging only to the edge's own update would fail. Thus $m\ge u_s(H)/8$ on every history. The same counting argument applies in reverse order on any fixed region whose edges are all present for the four layers.
 
@@ -633,10 +645,10 @@ A block is \emph{dense} if at least $\tau K^2$ of its $K^2$ cells meet $A\cup B$
 Otherwise set $B_v=0$. We call $v$ a \emph{defect} when $B_v=1$. For example, the interior of a one-block-wide sparse occupied path consists of defects. Deep inside a dense region a defect first appears when a nearby block becomes sparse. A block with $B_v=1$ can itself be empty in the first case.
 
 \begin{lemma}[Joint defect estimate]\label{sm:defect}
-For some absolute $c_1>0$ and all sufficiently large $d$, every block set $W$ satisfies
+For some absolute $c_{\rm def}>0$ and all sufficiently large $d$, every block set $W$ satisfies
 \[
  \mathcal L\left(\prod_{v\in W} B_v\right)\leq 8q_0^{|W|},
- \qquad q_0=e^{-c_1d}.
+ \qquad q_0=e^{-c_{\rm def}d}.
 \]
 \end{lemma}
 
@@ -704,7 +716,7 @@ Taking $k\ge1$ proves the claim. All the choices used only the fixed cell patter
 \end{demonstration}
 
 \subsection*{Separating the two copies for a fixed pattern}
-Let $\mathcal U_W$ be the cells in $\bigcup_{v\in W}N_v$ and put $M=|\mathcal U_W|\le9K^2|W|$. A pattern $\omega$ specifies one of $00,10,01,11$ at each cell in $\mathcal U_W$. Denote by $\ind_\omega(A,B)$ the indicator of this prescription. For copy $a=1,2$, project $f$ by $D_u$ at every cell with bit zero and by $I-D_u$ at every cell with bit one in that copy. Write $f_a$ for the resulting function.
+Let $\mathcal U_W$ be the cells in $\bigcup_{v\in W}N_v$ and put $N_W=|\mathcal U_W|\le9K^2|W|$. A pattern $\omega$ specifies one of $00,10,01,11$ at each cell in $\mathcal U_W$. Denote by $\ind_\omega(A,B)$ the indicator of this prescription. For copy $a=1,2$, project $f$ by $D_u$ at every cell with bit zero and by $I-D_u$ at every cell with bit one in that copy. Write $f_a$ for the resulting function.
 
 \begin{auxlemma}[Cost of a joint pattern]\label{aux:defect-pattern}
 For a fixed $\omega$,
@@ -733,16 +745,16 @@ For every pattern producing all the required defects, divide $W$ into the $5^2$ 
 
 Apply Auxiliary Lemma~\ref{aux:defect-rectangle} at each $v\in W'$ and assign its rectangle to the selected copy. Write $s_a$ for the number assigned to copy $a$, so $s_1+s_2=|W'|$. Within each copy the projections commute. Apply the product estimate of Lemma~\ref{sm:local} to the assigned rectangles first, then use $\|D_u\|_{1\to1}\le1$ and $\|I-D_u\|_{1\to1}\le2$ for the remaining cells. This gives
 \[
- \E_U\|f_a\|_{L^1}\le 2^M e^{-c_*ds_a},\qquad
- \mathcal L(\ind_\omega)\le8\,2^M e^{-c_*d(s_1+s_2)/2}.
+ \E_U\|f_a\|_{L^1}\le 2^{N_W} e^{-c_*ds_a},\qquad
+ \mathcal L(\ind_\omega)\le8\,2^{N_W} e^{-c_*d(s_1+s_2)/2}.
 \]
-Every pair $(A,B)$ satisfying the defect constraints belongs to exactly one of at most $4^M$ admissible patterns. Summing their bounds by subadditivity gives
+Every pair $(A,B)$ satisfying the defect constraints belongs to exactly one of at most $4^{N_W}$ admissible patterns. Summing their bounds by subadditivity gives
 \[
  \mathcal L\left(\prod_{v\in W}B_v\right)
- \le 4^M\cdot 8\,2^M e^{-c_*d|W|/50}
+ \le 4^{N_W}\cdot 8\,2^{N_W} e^{-c_*d|W|/50}
  \le 8\exp\!\left[\left(9K^2\log 8-\frac{c_*d}{50}\right)|W|\right].
 \]
-For sufficiently large $d$, $9K^2\log 8\le c_*d/100$. This proves the joint estimate with $c_1=c_*/100$.\hfill$\square$
+For sufficiently large $d$, $9K^2\log 8\le c_*d/100$. This proves the joint estimate with $c_{\rm def}=c_*/100$.\hfill$\square$
 
 \SMextension{Planar separation and defect boundaries}{sm:planar-section}
 
@@ -899,7 +911,7 @@ Applying the family bound to the remaining weights, now allowing the empty famil
 \[
  Z_H\le z_0^{m/6}\exp\!\left[m\sum_{s\ge1}(2s+1)^2(64\sqrt{z_0})^s\right]\le e^{-\beta m}.
 \]
-Indeed $z_0=\sqrt{2}e^{-c_1d/2}$. For all sufficiently large $d$, the series converges and is at most $|\log z_0|/12$, leaving a strictly positive decay rate $\beta$.
+Indeed $z_0=\sqrt{2}e^{-c_{\rm def}d/2}$. For all sufficiently large $d$, the series converges and is at most $|\log z_0|/12$, leaving a strictly positive decay rate $\beta$.
 
 \noindent\textit{Conclusion of the proof of Eq.~\eqref{sm:eq:hole}.}
 In the nontrivial range above, $Z_H\le1$ absorbs the mixed term into $Z_G$. Returning to the Born-weighted covariance by Eq.~\eqref{sm:eq:det} gives
@@ -1052,31 +1064,31 @@ Here Haar invariance absorbs the additional rotations. Taking $E=\varnothing$ re
 
 Fix $m$ blocks $V_1,\ldots,V_m\subseteq Y$ in distinct block rows and independently choose $J_a$ uniformly from $V_a$. For $E\subseteq Y$ write
 \[
- F(E)=\E_U\|T_Eh\|_1,\qquad u=1-\eta,\qquad v=\eta/r.
+ F(E)=\E_U\|T_Eh\|_1,\qquad c_0=1-\eta,\qquad c_1=\eta/r.
 \]
-The variables $u,v$ here are scalar coefficients. Equation~\eqref{sm:prior-loss} takes the form
-$\E_{J_a}F(E\cup\{J_a\})\le uF(E)+vF(E\cup V_a)$ for $E\cap V_a=\varnothing$. The weights sum to $1+\eta(1/r-1)>1$, so their growth must be tracked.
+Equation~\eqref{sm:prior-loss} now reads
+$\E_{J_a}F(E\cup\{J_a\})\le c_0 F(E)+c_1 F(E\cup V_a)$ for $E\cap V_a=\varnothing$. The weights sum to $1+\eta(1/r-1)>1$, so their growth must be tracked.
 
 \textit{Two blocks.}
 First fix $J_2$ and apply the comparison to $V_1$ with $E=\{J_2\}$. Then apply it to $V_2$ in each of the two resulting terms, once with $E=\varnothing$ and once with $E=V_1$. This gives the four leaves of Fig.~\ref{fig:row-losses}(d),
 \[
  \begin{aligned}
  \E_{J_1,J_2}F(\{J_1,J_2\})
- &\le u\,\E_{J_2} F(\{J_2\})+v\,\E_{J_2} F(V_1\cup\{J_2\})\\
- &\le u^2 F(\varnothing)+uv F(V_2)+vu F(V_1)+v^2 F(V_1\cup V_2).
+ &\le c_0\,\E_{J_2} F(\{J_2\})+c_1\,\E_{J_2} F(V_1\cup\{J_2\})\\
+ &\le c_0^2 F(\varnothing)+c_0c_1 F(V_2)+c_1c_0 F(V_1)+c_1^2 F(V_1\cup V_2).
  \end{aligned}
 \]
-All four terms refer to the same retained window. A branch with coefficient $u$ leaves its block intact and one with coefficient $v$ sums out the entire block. The four values of $s$ in Eq.~\eqref{sm:eq:whole} are $0,1,1,2$. Thus the block-dependent term gives $u^2+2uv e^{-\beta}+v^2 e^{-2\beta}=(u+ve^{-\beta})^2$.
+All four terms refer to the same retained window. A branch with coefficient $c_0$ leaves its block intact and one with coefficient $c_1$ sums out the entire block. The four values of $s$ in Eq.~\eqref{sm:eq:whole} are $0,1,1,2$. Thus the block-dependent term gives $c_0^2+2c_0c_1 e^{-\beta}+c_1^2 e^{-2\beta}=(c_0+c_1 e^{-\beta})^2$.
 
 \textit{Arbitrary $m$.}
 At each step, condition on the remaining site choices. The other losses consist of the previously selected whole blocks and the still unprocessed single sites, all outside the block being compared. Thus the argument applies inductively. For $I\subseteq[m]$, let $V_I=\bigcup_{a\in I}V_a$. The subset $I$ specifies exactly which branches summed out a whole block, giving
 \[
  \begin{aligned}
  \E_{J_1,\ldots,J_m} F(\{J_1,\ldots,J_m\})
- &\le \sum_{I\subseteq[m]}u^{m-|I|}v^{|I|} F(V_I)\\
- &\le B_dn^2\sum_{s=0}^m\binom{m}{s} u^{m-s} v^s
+ &\le \sum_{I\subseteq[m]}c_0^{m-|I|}c_1^{|I|} F(V_I)\\
+ &\le B_dn^2\sum_{s=0}^m\binom{m}{s} c_0^{m-s} c_1^s
            \big(e^{-\lambda_dw}+e^{-\beta s}\big)\\
- &=B_dn^2\big[e^{-\lambda_dw}(u+v)^m+(u+ve^{-\beta})^m\big].
+ &=B_dn^2\big[e^{-\lambda_dw}(c_0+c_1)^m+(c_0+c_1 e^{-\beta})^m\big].
  \end{aligned}
 \]
 Here distinct rows ensure that the second exponent counts all $s=|I|$ blocks on each branch. Substitution gives the two factors
@@ -1089,7 +1101,7 @@ Here distinct rows ensure that the second exponent counts all $s=|I|$ blocks on 
 \textit{Why we stop at $w$ rows.}
 Choose $e^{-\beta}<r<1$ first. The second base $a=1-\eta(1-e^{-\beta}/r)$ is strictly below one for every $\eta>0$ allowed by Eq.~\eqref{sm:prior-loss}. Reduce $\eta$ if necessary so that $0<\eta<1$ and $\eta(1/r-1)\le\lambda_d/2$. For $m\le w$ the first term satisfies
 \[
- e^{-\lambda_dw}(u+v)^m
+ e^{-\lambda_dw}(c_0+c_1)^m
  \le \exp[-\lambda_dw+m\eta(1/r-1)]\le e^{-\lambda_dw/2}.
 \]
 Thus the error for $m$ isolated uniform losses is at most $B_dn^2(e^{-\lambda_dw/2}+a^m)$. Any further losses in $Y$ decrease the norm or leave it unchanged. This allows us to stop the comparison after $w$ successful rows even if many more losses occur.
@@ -1105,7 +1117,7 @@ Fix a physical site $i$ in row $t$ and condition on it being retained and on the
  \caption{\label{fig:row-losses}\textbf{Which missing outcomes enter the bound?}
  (a) Early in the sweep, complete block rows below the target are available for the whole-block estimate.
  (b) Late in the sweep, use complete rows above the window. The shaded strip denotes the window rows and the retained prefix is shown schematically.
- (c) Choose one representative per block. The first lost representative in each successful row is circled. Later losses in that row remain summed out in the actual transition.
+ (c) Choose one representative per block. Of $m_{\rm rows}=5$ eligible rows, $N_{\rm succ}=3$ contain a lost representative. The first lost representative in each successful row is circled. Later losses in that row remain summed out in the actual transition.
  (d) With two selected blocks the comparison produces four terms. Edge labels are coefficients in the inequality. The number of blocks summed out at a leaf determines the factor $e^{-\beta s}$.}
 \end{figure}
 
@@ -1113,7 +1125,9 @@ Fix a physical site $i$ in row $t$ and condition on it being retained and on the
 For $t\le L/2$ there are at least $L/2$ future rows. Discarding a possible partial block row leaves $\Omega_d(L)$ complete block rows, since each has height at most $40dK$. Choose one block in each. All are disjoint from every reveal set and both endpoints, regardless of the losses in the past. The derivation of Eq.~\eqref{sm:eq:whole} gives an error bounded by $B_dn^2(e^{-\lambda_dw}+e^{-\Omega_d(L)})$. The second exponential is bounded by $e^{-\Omega_d(w)}$ since $w\le L/4$.
 
 \textit{Lower half.}
-When $t>L/2$, there are $t-w-1\ge L/4-1$ rows above the window. Keep $k$ complete block rows there, with $k=\Theta_d(L)=\Theta_d(N)$. We require uniform single-site losses in distinct rows in order to use Sec.~\ref{sm:iteration}. The following auxiliary choices enter only the error analysis. The sampler uses the original mask.
+When $t>L/2$, there are $t-w-1\ge L/4-1$ rows above the window. Keep $m_{\rm rows}=\Theta_d(L)=\Theta_d(N)$ complete block rows there. To apply Sec.~\ref{sm:iteration}, we couple the actual losses to at most one uniformly located loss per selected row. Only the proof uses this coupling. The sampler uses the original mask.
+
+\textit{Auxiliary representatives.}
 
 In every eligible block $V$ choose one representative $J_V$ uniformly, independently across blocks and independently of the mask. Check only the flags $I_V=\ind_{\{J_V\in S\}}$. Within each row take the first block with $I_V=1$ in a fixed order. For each $x\in V$,
 \[
@@ -1122,27 +1136,30 @@ In every eligible block $V$ choose one representative $J_V$ uniformly, independe
 \]
 Thus $J_V$ and $I_V$ are independent. Disjoint blocks use disjoint mask variables, so conditioning on the entire array of flags leaves the representatives independent and uniform within their blocks. In particular this holds after selecting the first success in each row and keeping the first $w$ successful rows. Conditioning instead on all physical loss positions would restrict the selected representatives to a prescribed subset.
 
-Let $H$ count the successful rows before stopping and put $m=\min(w,H)$. Given the flags, let $E_{\rm sel}$ be the set of $m$ selected representatives. It is contained in $S\cap Y$, so the actual prediction error obeys
+Let $N_{\rm succ}$ count all successful rows before imposing the cap and put $m=\min(w,N_{\rm succ})$. Given the flags, let $E_{\rm sel}$ be the set of $m$ selected representatives. It is contained in $S\cap Y$, so the actual prediction error obeys
 \[
  \Delta_i=\|T_{S\cap Y}h\|_1\le\|T_{E_{\rm sel}}h\|_1 .
 \]
 After taking this pointwise bound, we can average the right-hand side over the uniform representatives and $U$ at fixed flags. By Sec.~\ref{sm:iteration}, this gives at most $B_dn^2(e^{-\lambda_dw/2}+a^m)$, including $m=0$.
 
 \textit{Averaging the number of successful rows.}
-A row fails if all its $N$ representatives survive. Hence $H\sim{\rm Binomial}(k,p)$ with $p=1-(1-\gamma)^N$. For $0<a<1$,
+A row fails if all its $N$ representatives survive. Different rows use disjoint sets of independent flags. Thus $N_{\rm succ}\sim\operatorname{Binomial}(m_{\rm rows},p)$ with $p=1-(1-\gamma)^N$. For $0<a<1$,
 \[
- \E\,a^{\min(w,H)}
- =a^w\Pr(H\ge w)+\sum_{h'=0}^{w-1}a^{h'}\Pr(H=h')
- \le a^w+(1-p+pa)^k\le a^w+e^{-(1-a)kp}.
+ \begin{aligned}
+ \E\,a^{\min(w,N_{\rm succ})}
+ &=a^w\Pr(N_{\rm succ}\ge w)+\sum_{j=0}^{w-1}a^j\Pr(N_{\rm succ}=j)\\
+ &\le a^w+(1-p+pa)^{m_{\rm rows}}
+ \le a^w+e^{-(1-a)m_{\rm rows}p}.
+ \end{aligned}
 \]
 The elementary bound $1-e^{-x}\ge(1-e^{-1})\min\{x,1\}$ for $x\ge0$ gives
 \[
  p\ge1-e^{-\gamma N}\ge(1-e^{-1})\min\{\gamma N,1\},
- \qquad kp\ge c_d'\min\{n\gamma,\sqrt n\},
+ \qquad m_{\rm rows}p\ge c_d'\min\{n\gamma,\sqrt n\},
 \]
-where $N=\Theta_d(\sqrt n)$ and $k=\Theta_d(N)$. The union bound also gives $p\le\min\{\gamma N,1\}$. Thus $\E H=\Theta_d(n\gamma)$ for $\gamma N\le1$. Once $\gamma N\ge1$, a constant fraction of the eligible rows succeeds on average. In either regime,
+where $N=\Theta_d(\sqrt n)$ and $m_{\rm rows}=\Theta_d(N)$. The union bound also gives $p\le\min\{\gamma N,1\}$. Thus $\E N_{\rm succ}=\Theta_d(n\gamma)$ for $\gamma N\le1$. Once $\gamma N\ge1$, a constant fraction of the eligible rows succeeds on average. In either regime,
 \[
- e^{-(1-a)kp}\le e^{-c_d''n\gamma}+e^{-c_d''\sqrt n}
+ e^{-(1-a)m_{\rm rows}p}\le e^{-c_d''n\gamma}+e^{-c_d''\sqrt n}
  \le e^{-c_d''n\gamma}+e^{-c_d''w}.
 \]
 
