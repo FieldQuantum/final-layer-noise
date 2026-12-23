@@ -509,10 +509,14 @@ def main():
             for w in wins:
                 by_k[str(r["k"])]["tv_ub"][str(w)].append(r["tv_ub"][str(w)])
                 by_k[str(r["k"])]["last_delta"][str(w)].append(r["last_delta"][str(w)])
+        rows_eval_cfg = list(range(ny)) if (ny * nx) <= 24 else list(range(ny - 3, ny))
+        is_partial = len(rows_eval_cfg) < ny
+        tv_mean_key = "tv_ub_partial_last3rows_mean" if is_partial else "tv_ub_mean"
+        tv_se_key = "tv_ub_partial_last3rows_se" if is_partial else "tv_ub_se"
         agg_k = {
             k: {
-                "tv_ub_mean": {w: float(np.mean(v)) for w, v in d["tv_ub"].items()},
-                "tv_ub_se": {w: float(np.std(v, ddof=1) / np.sqrt(len(v))) for w, v in d["tv_ub"].items()},
+                tv_mean_key: {w: float(np.mean(v)) for w, v in d["tv_ub"].items()},
+                tv_se_key: {w: float(np.std(v, ddof=1) / np.sqrt(len(v))) for w, v in d["tv_ub"].items()},
                 "last_delta_mean": {w: float(np.mean(v)) for w, v in d["last_delta"].items()},
                 "last_delta_se": {w: float(np.std(v, ddof=1) / np.sqrt(len(v))) for w, v in d["last_delta"].items()},
             }
@@ -535,7 +539,12 @@ def main():
                 by_rk.setdefault(key, []).append(r["cov"])
             agg_cov = {k: {"mean": float(np.mean(v)), "se": float(np.std(v, ddof=1) / np.sqrt(len(v)))} for k, v in sorted(by_rk.items())}
 
-        exp4b_out[tag] = {"ny": ny, "nx": nx, "depth": depth, "windows": wins, "k_list": ks, "by_k": agg_k, "mechanism_w2": agg_m, "two_point_cov": agg_cov}
+        exp4b_out[tag] = {
+            "ny": ny, "nx": nx, "depth": depth, "windows": wins, "k_list": ks,
+            "tv_ub_rows_evaluated": rows_eval_cfg,
+            "tv_ub_is_partial_sum": is_partial,
+            "by_k": agg_k, "mechanism_w2": agg_m, "two_point_cov": agg_cov,
+        }
         print(f"  {tag:8s} ({time.time()-tc:.1f}s) | k=0 last_Delta vs w: " + ", ".join(f"w={w}:{agg_k['0']['last_delta_mean'][str(w)]:.4f}" for w in wins))
         print(f"           | w=3 last_Delta vs k: " + ", ".join(f"k={k}:{agg_k[str(k)]['last_delta_mean']['3']:.4f}" for k in ks))
         if agg_m and "2" in agg_m:

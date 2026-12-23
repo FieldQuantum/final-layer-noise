@@ -1,6 +1,6 @@
 # Numerical Verification Supplement
 
-This folder provides independent numerical simulations and precomputed results verifying the main results of the manuscript on open 2D four-matching random quantum circuits. The manuscript sources in [`paper/`](../paper/) and Lean proofs in [`lean/`](../lean/) are untouched.
+This folder provides independent numerical simulations and precomputed results verifying the main results of the manuscript on open 2D four-matching random quantum circuits. All scripts use the spin convention $X_i=(-1)^{x_i}$ of `paper/SM.tex` (and `paper/main.tex`), where $\Delta_i = \mathbb{E}|\mathbb{E}[X_i\mid X_{B_i},X_{C_i}] - \mathbb{E}[X_i\mid X_{B_i}]| = 2\,\mathbb{E}|p_{\rm full}(1_i)-p_{\rm win}(1_i)|$ and the telescoping bound is $\mathrm{TV}(p_{U,T}, q_{U,T,w}) \le \frac{1}{2}\sum_{i\in T}\Delta_i$. The manuscript sources in [`paper/`](../paper/) and Lean proofs in [`lean/`](../lean/) are untouched.
 
 ## What is verified
 
