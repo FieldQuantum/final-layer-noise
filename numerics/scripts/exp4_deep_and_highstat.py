@@ -1,6 +1,6 @@
 """Experiment 4: High-Statistics Clifford (up to L=64 / n=4096 qubits!),
 Exact Haar Elongated Strips (ny=6,7 x nx=4 at d=4,6,8), Exact Two-Point Conditional
-Covariance E|c_{ij}(F)| (Eq. (9) / SM Eq. (S8)), and Zero-Shot-Noise Corollary 3 /
+Covariance E|Cov(x_i, x_j | z)| (binary-bit convention), and Zero-Shot-Noise Corollary 3 /
 SM Prop. S1 Global Observables!
 
 Runs on multi-GPU / multi-core nodes (e.g., 64 CPU cores + 8x V100 GPUs).
@@ -124,7 +124,7 @@ def _worker_4a_highstat(args):
 
 def _worker_4a_cov(args):
     """Direct Eq. (6) verification on L = 32 (d = 6 and d = 10) Clifford circuits:
-    Measure E_{U, x_F} |c_{ij}(F)| vs endpoint row separation R and erased sites/blocks m!
+    Measure E_{U, z} |Cov(x_i, x_j | z)| vs endpoint row separation R and erased sites/blocks m!
     """
     L, depth, R_list, k_list, seeds = args
     n = L * L
@@ -151,7 +151,7 @@ def _worker_4a_cov(args):
 
 # ---------------------------------------------------------------------------
 # Exp 4B: Exact Haar Elongated Strips (ny=6,7 rows x nx=4 cols at d=4,6,8)
-#         + Exact Haar Two-Point Conditional Covariance E|c_{ij}(F)| (Eq. 6)!
+#         + Exact Haar Two-Point Conditional Covariance E|Cov(x_i, x_j | z)|!
 # ---------------------------------------------------------------------------
 
 def exact_haar_two_point_cov_gpu(
@@ -262,7 +262,7 @@ def _worker_4b_haar(args):
                 ac += exact_delta_mc_histories_gpu(probs, kc, ny, nx, [w_mech], n_hist, rng_gpu, [ny - 1])[w_mech][1] / n_m
             recs_m.append({"seed": seed, "m": m, "whole_2x2": aw, "one_per_2x2": ai, "random_in_C": ac})
 
-        # 3. Exact Two-Point Conditional Covariance E_{U, X_F}|c_{ij}(F)| (Eq. 6!) on n <= 24 (exact sum over ALL 2^|F|!)
+        # 3. Exact Two-Point Conditional Covariance E_{U, z}|Cov(x_i, x_j | z)| on n <= 24 (exact sum over ALL 2^|F|!)
         if n <= 24:
             site_i = (ny - 1) * nx + 1
             for R in range(1, ny):
@@ -454,8 +454,8 @@ def main():
         w_ref_i = wins.index(8) if 8 in wins else -1
         print(f"    w={wins[w_ref_i]} last_Delta vs k: " + ", ".join(f"k={k}:{entry['by_k'][str(k)]['last_delta_mean'][w_ref_i]:.6f}" for k in ks))
 
-    # Exp 4A-2: Exact Clifford Two-Point Conditional Covariance E|c_{ij}(F)| (Eq. 6!) on L=32
-    print("\n=== Running Exp 4A-2: Exact Clifford Two-Point Conditional Covariance E|c_{ij}(F)| (Eq. 6) on L=32 ===")
+    # Exp 4A-2: Exact Clifford Two-Point Conditional Covariance E|Cov(x_i, x_j | z)| on L=32
+    print("\n=== Running Exp 4A-2: Exact Clifford Two-Point Conditional Covariance E|Cov(x_i, x_j | z)| on L=32 ===")
     t1b = time.time()
     R_list = [1, 2, 3, 4, 6, 8, 12, 16, 24]
     k_cov_list = [0, 1, 2, 4, 8, 16]

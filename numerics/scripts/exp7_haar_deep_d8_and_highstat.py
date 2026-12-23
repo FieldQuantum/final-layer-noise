@@ -671,8 +671,12 @@ def main():
         ("16x4_d8", 16, 4, 8, [2, 4, 6, 8, 10], [0, 1, 2, 4, 6, 8], 32, 4, 2),
     ]
     for idx_c, (tag, ny, nx, depth, wins, ks, n_circ, n_shots, n_masks) in enumerate(cfgs_7a):
-        if tag in exp7a and exp7a[tag].get("schema_version") == 2:
-            print(f"  [{tag}] Already completed (v2 full-row & i.i.d. masks) in {exp7a_path.name}; reusing!", flush=True)
+        if (
+            not os.environ.get("FORCE_RERUN_7A")
+            and tag in exp7a
+            and exp7a[tag].get("schema_version") == 2
+        ):
+            print(f"  [{tag}] Already completed (v2 full-row & i.i.d. masks) in {exp7a_path.name}; reusing! (Set FORCE_RERUN_7A=1 to recompute.)", flush=True)
             continue
         tc = time.time()
         n = ny * nx

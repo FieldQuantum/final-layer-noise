@@ -344,9 +344,8 @@ def exact_delta_mc_histories_gpu(
     rng_gpu: torch.Generator,
     rows_to_eval: list[int] | None = None,
 ) -> dict[int, tuple[float, float]]:
-    """Compute local prediction error Delta_i = E_{x ~ p_{U,T}} |E[X_i|X_{B_i},X_{C_i}] - E[X_i|X_{B_i}]|
-                                             = 2 * E_{x ~ p_{U,T}} |p_U(1_i|x_{B_i},x_{C_i}) - p_U(1_i|x_{B_i})|
-    (spin convention X_i in {-1, +1}, matching paper eq:delta and Eq. (13) ||h||_1)
+    """Compute local prediction error Delta_i = E_{x ~ p_{U,T}} |p_U(1_i|x_{B_i},x_{C_i}) - p_U(1_i|x_{B_i})|
+    (binary-bit convention x_i in {0, 1}, so TV(Q_{U,S}, p_{U,T}) <= sum_{i in T} Delta_i and Delta_i = ||h||_1)
     using EXACT GPU marginalization of `probs` on `n_hist` i.i.d. exact samples x ~ p_U.
 
     Key trick: for each row r, FIRST marginalize out all future rows (> r) once,

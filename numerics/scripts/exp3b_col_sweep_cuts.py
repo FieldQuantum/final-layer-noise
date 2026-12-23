@@ -4,8 +4,9 @@ Computes the exact light-cone-pruned double-layer column-sweep cut width (measur
 binary tensor legs crossing between adjacent columns, i.e., log2(bond dimension chi),
 with 4 binary legs per crossing two-qubit gate: ket-in, ket-out, bra-in, bra-out)
 for BOTH:
-  - worst-case interior bulk rows (max over row parities r = L//2 - 1 and r = L//2,
-    where the backward light cone expands both upward and downward up to w + 1 + 2d rows),
+  - worst-case interior bulk rows (max over all interior target rows r in [w, L-2],
+    preferring windows [r-w, r] centered near (L-1)/2, where the backward light cone
+    expands both upward and downward up to w + 1 + 2d rows),
   - bottom boundary row (r = L - 1, where the light cone is clipped on the bottom edge).
 
 Verifies SM Eq. (S5): cut width is strictly independent of lattice side L once L exceeds
@@ -134,15 +135,24 @@ def main() -> None:
         for L in Ls:
             # 1. Bottom boundary row (r = L - 1, light cone clipped on bottom edge)
             last_stats = compute_column_sweep_cut(L, depth, w, L - 1, L // 2)
-            # 2. Worst-case interior bulk row (check both parities near L // 2)
-            cand_rows = sorted({max(w, L // 2 - 1), min(L - 1, L // 2)})
+            # 2. Worst-case interior bulk row across all interior rows r in [w, L-2],
+            #    tie-breaking toward windows [r-w, r] centered near (L-1)/2.
+            cand_rows = list(range(w, L - 1)) or [min(w, L - 1)]
+            center_r = 0.5 * (L - 1 + w)
             bulk_best = None
             bulk_row = cand_rows[0]
             for r_c in cand_rows:
                 st = compute_column_sweep_cut(L, depth, w, r_c, L // 2)
-                if bulk_best is None or (st["col_sweep_cut_bits"], st["active_rows"]) > (
+                if bulk_best is None or (
+                    st["col_sweep_cut_bits"],
+                    st["active_rows"],
+                    st["n_tensors"],
+                    -abs(r_c - center_r),
+                ) > (
                     bulk_best["col_sweep_cut_bits"],
                     bulk_best["active_rows"],
+                    bulk_best["n_tensors"],
+                    -abs(bulk_row - center_r),
                 ):
                     bulk_best = st
                     bulk_row = r_c

@@ -730,7 +730,7 @@ def run_exp3b_tn_scaling(device: str = "cuda:0") -> list[dict]:
     FLOPs, exact column-sweep cut width (binary legs), and actual per-site GPU contraction
     time (2 scalar contractions per site: x_i=0 and x_i=1) across square grids L = 6..16
     at d = 4, 6, 8 and w = 1, 2, 3, for BOTH:
-      - `interior_bulk`: worst-case interior row (r in {L//2-1, L//2}, maximal two-sided cone),
+      - `interior_bulk`: worst-case interior row (max over r in [w, L-2], maximal two-sided cone),
       - `last_row`: bottom boundary row (r = L - 1, one-sided cone clipped at bottom edge).
     Directly verifies SM Eq. (S5).
     """
@@ -752,13 +752,16 @@ def run_exp3b_tn_scaling(device: str = "cuda:0") -> list[dict]:
                 gates_by_layer.append([(haar_unitary(4, rng, special=True), u, v) for u, v in pairs])
             for w in ws:
                 c = L // 2
-                # Identify worst-case interior bulk row near L // 2
-                cand_rows = sorted({max(w, L // 2 - 1), min(L - 1, L // 2)})
+                # Identify worst-case interior bulk row across all interior rows r in [w, L-2]
+                cand_rows = list(range(w, L - 1)) or [min(w, L - 1)]
+                center_r = 0.5 * (L - 1 + w)
                 bulk_r = max(
                     cand_rows,
                     key=lambda rr: (
                         compute_column_sweep_cut(L, depth, w, rr, c)["col_sweep_cut_bits"],
                         compute_column_sweep_cut(L, depth, w, rr, c)["active_rows"],
+                        compute_column_sweep_cut(L, depth, w, rr, c)["n_tensors"],
+                        -abs(rr - center_r),
                     ),
                 )
                 for row_regime, r in [("interior_bulk", bulk_r), ("last_row", L - 1)]:
@@ -768,8 +771,28 @@ def run_exp3b_tn_scaling(device: str = "cuda:0") -> list[dict]:
                     tensors, indices = build_lightcone_double_layer_tn(L, L, depth, gates_by_layer, measured)
                     cut_info = compute_column_sweep_cut(L, depth, w, r, c)
                     inputs, size_dict = _encode_cotengra_inputs(tensors, indices)
-                    opt = ctg.HyperOptimizer(methods=["greedy"], max_repeats=32, minimize="size", progbar=False)
-                    tree = opt.search(inputs, (), size_dict)
+                    tree = None
+                    for cm in (0.5, 1.0, 2.0):
+                        path_g = ctg.GreedyOptimizer(costmod=cm)(inputs, (), size_dict)
+                        tr = ctg.ContractionTree.from_path(inputs, (), size_dict, path=path_g)
+                        if tree is None or tr.max_size() < tree.max_size() or (
+                            tr.max_size() == tree.max_size() and tr.total_flops() < tree.total_flops()
+                        ):
+                            tree = tr
+                    rg = ctg.RandomGreedyOptimizer(
+                        max_repeats=32,
+                        costmod=(0.5, 2.0),
+                        temperature=(0.001, 0.1),
+                        seed=42,
+                        parallel=False,
+                    )
+                    tr_rg = rg.search(inputs, (), size_dict)
+                    if tr_rg.max_size() < tree.max_size() or (
+                        tr_rg.max_size() == tree.max_size() and tr_rg.total_flops() < tree.total_flops()
+                    ):
+                        tree = tr_rg
+                    if tree.max_size() > (1 << 20) or float(tree.total_flops()) > 2e8:
+                        tree.subtree_reconfigure_(subtree_size=6, minimize="size")
                     width = float(tree.contraction_width())
                     cost_log10 = float(np.log10(max(1.0, float(tree.contraction_cost()))))
                     single_gpu_ms = None

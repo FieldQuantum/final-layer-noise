@@ -7,7 +7,7 @@ Verifies:
   Exp 1A   : Pin down the noiseless (gamma=0) MIE phase transition depth d_c for the
              exact 4-matching open square lattice (L = 16, 24, 32; d = 2..12).
   Exp 1B   : Exponential decay of local prediction error Delta_i and telescoping TV bound
-             (1/2) sum_i Delta_i in BOTH window width w and erasure count k = n*gamma
+             sum_{i in T} Delta_i in BOTH window width w and erasure count k = n*gamma
              in the true d_c < d << L regime (L = 24, 32, 40, 48; d = 8, 10).
   Exp 1C   : Cross-size scaling across L = 16..48 (n = 256..2304):
              gamma=0 vs fixed k=1,2,4 vs logarithmic k=c*log(n) (gamma=c*log(n)/n) vs
@@ -69,12 +69,12 @@ def compute_exact_deltas_for_windows(
     nx: int,
     windows: np.ndarray,      # shape (num_w,) int64
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Compute exact Clifford local prediction errors Delta_i = I(X_i : X_{C_i} | X_{B_i})
-    (spin convention X_i in {-1, +1}, matching paper eq:delta: Delta_i = 2*E|p_1 - q_1| in {0, 1})
+    """Compute exact Clifford local prediction errors Delta_i = 0.5 * I(x_i : x_{C_i} | x_{B_i})
+    (binary-bit convention x_i in {0, 1}: Delta_i = E|p_1 - q_1| in {0, 0.5})
     for EVERY window width w in `windows`.
 
     Returns:
-      sum_delta  : shape (num_w,) float64, sum_{i in T} Delta_i  (so TV <= 0.5 * sum_delta)
+      sum_delta  : shape (num_w,) float64, sum_{i in T} Delta_i  (so TV(Q_{U,S}, p_{U,T}) <= sum_delta)
       last_delta : shape (num_w,) float64, unconditional mean Delta_i over ALL nx sites in
                    the last row (r = ny - 1), with Delta_i = 0 for erased sites i in S
                    (matching SM Eq. (S6))
@@ -371,6 +371,12 @@ def run_unit_tests() -> None:
     r_st = gf2_rank(gx_st)
     r_both = gf2_rank(np.vstack([gx_fs, gx_st]))
     assert r_fs == r_st == r_both, f"Tableau mismatch: {r_fs}, {r_st}, {r_both}"
+    # Non-vacuous column-subspace equivalence check (detects transposition even when r_fs == n):
+    for sub_sz in range(1, n):
+        sub_cols = rng.choice(n, size=sub_sz, replace=False)
+        assert gf2_rank(gx_fs[:, sub_cols]) == gf2_rank(gx_st[:, sub_cols]), (
+            f"Column-submatrix rank mismatch on {sub_cols}"
+        )
 
     # 2. Compute exact Born probabilities via FieldStateVector CUDA backend (complex128)
     sv = torch.zeros(1 << n, dtype=torch.complex128, device="cuda:0")

@@ -24,7 +24,7 @@ All three 300-DPI figures in [`figures/`](figures/) are styled to match main-tex
 
 - [`scripts/`](scripts/) — Simulation and plotting scripts (`fq_common.py`, `exp1`–`exp7`, `exp3b_col_sweep_cuts.py`, `plot_figures.py`). Built-in unit tests cross-check every large-scale engine against exact `FieldStateVector` statevectors and direct Kraus density-matrix evolution.
 - [`results/`](results/) — Saved JSON datasets from all experiment suites (bit convention matching `main_12_21.tex`).
-- [`figures/`](figures/) — Final 300-DPI Supplemental Material figures produced by `plot_figures.py`.
+- [`figures/`](figures/) — Overleaf vector PDFs (`S8_window.pdf`, `S8_losses.pdf`, `S8_channels.pdf`) and matching 300-DPI PNG previews (`fig_s9`–`fig_s11`) produced by `plot_figures.py`.
 - [`sm_verification_section.tex`](sm_verification_section.tex) — Ready-to-compile SM Section S8 (prose, captions for Figs. S9–S11, and Table S1).
 
 ## Reproducing the figures & exact cut widths (no GPU required)
