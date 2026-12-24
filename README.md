@@ -1,22 +1,28 @@
-# Efficient Classical Simulation of Shallow Quantum Random Circuits
+# Vanishing noise erases quantum sampling advantage
 
-[Manuscript (PDF)](paper/main.pdf) · [Supplemental Material (PDF)](paper/SM.pdf) · [LaTeX sources](paper/) · [Lean project](lean/) · [Verification log](lean/verification.txt) · [Concrete Lean formalization (`Paper`)](lean/Paper/README.md) · [Concrete verification log](lean/paper_verification.txt)
+[Manuscript (PDF)](paper/main.pdf) · [Supplemental Material (PDF)](paper/SM.pdf) · [Combined PDF](paper/combined/main_12_21.pdf) · [LaTeX sources](paper/) · [Version history](manuscript-versions/) · [Proof optimizations](proof-optimizations/) · [Lean project](lean/)
 
 ## Manuscript
 
-Build [main.tex](paper/main.tex) and [SM.tex](paper/SM.tex) separately with pdfLaTeX and BibTeX. Run these commands from the repository root.
+The working manuscript uses [main.tex](paper/main.tex) for the text maintained in Overleaf as `main_12_21.tex` and [SM.tex](paper/SM.tex) for the supplement. The [combined build](paper/combined/main_12_21.tex) reads these two sources and shares their figures. To build all three PDFs with pdfLaTeX and BibTeX, run the following from the repository root.
 
 ```sh
 cd paper
 latexmk -pdf main.tex
 latexmk -pdf SM.tex
+cd combined
+latexmk -pdf main_12_21.tex
 ```
 
-The [latexmkrc](paper/latexmkrc) file generates the manuscript labels when you build the supplement first. Keep both PDFs in the same folder so links from the supplement can open the manuscript.
+The separate builds use printed cross-references when auxiliary files are unavailable. The combined build checks the printed numbers and uses a single bibliography.
+
+The main text gives the single-site error estimate in Methods. Theorem S1 in the supplement also gives the stronger bound from two orders of comparison within a block row. At fixed accuracy and sufficiently large fixed depth, its sufficient mean number of independent replacements is constant in the lattice size.
 
 The [numerical verification script](paper/verification.py) and the figure data are in the same directory.
 
 ## Lean proofs
+
+[Verification log](lean/verification.txt) · [Concrete verification log](lean/paper_verification.txt) · [Band comparison and loss-count audit](proof-optimizations/2026-12-24_214417/#lean-handoff)
 
 Start with the [concrete proof guide](lean/Paper/README.md) and the [statement checks](lean/audit/Contracts.lean). The two error bounds for the physical Haar circuit and its noisy output are `Paper.MainTheorems.concrete_theorem1_retained` and `Paper.MainTheorems.concrete_theorem2_channel` in [MainTheorems.lean](lean/Paper/MainTheorems.lean). Both quantify over all sufficiently large depths. The proof supplies an existence threshold.
 
