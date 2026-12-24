@@ -1,0 +1,278 @@
+% Vector figures for the local suppression proof. Shared dimensions are in mm.
+% Cell and time scales are schematic. Layer tests and label changes are exact.
+\definecolor{lpInk}{HTML}{172B3F}
+\definecolor{lpBlue}{HTML}{234F81}
+\definecolor{lpGreen}{HTML}{007872}
+\definecolor{lpOrange}{HTML}{B2471D}
+\definecolor{lpGray}{HTML}{526472}
+\definecolor{lpRule}{HTML}{B9C9D0}
+\definecolor{lpGrid}{HTML}{D4DEE3}
+\definecolor{lpSky}{HTML}{E5EFF8}
+\definecolor{lpMint}{HTML}{DEF2EF}
+\definecolor{lpSand}{HTML}{FCECE1}
+\tikzset{
+  lp/base/.style={x=1mm,y=-1mm,font=\sffamily\fontsize{8.5}{10}\selectfont,
+    text=lpInk,inner sep=0pt,line cap=round,line join=round},
+  lp/head/.style={font=\sffamily\bfseries\fontsize{9.3}{11}\selectfont,anchor=west},
+  lp/key/.style={font=\sffamily\bfseries\fontsize{8.6}{10.5}\selectfont},
+  lp/small/.style={font=\sffamily\fontsize{7.8}{9.2}\selectfont},
+  lp/math/.style={font=\fontsize{9.4}{11}\selectfont},
+  lp/arrow/.style={-{Stealth[length=1.8mm,width=1.45mm]},line width=.72pt,draw=lpGray},
+  lp/line/.style={draw=lpRule,line width=.5pt},
+  lp/thin/.style={draw=lpGrid,line width=.35pt},
+  lp/zero/.style={circle,draw=lpBlue,fill=white,line width=.7pt,minimum size=3.8mm,
+    font=\sffamily\bfseries\fontsize{8}{9}\selectfont,text=lpBlue},
+  lp/one/.style={lp/zero,draw=lpOrange,fill=lpOrange,text=white},
+  lp/block/.style={line width=.6pt,rounded corners=1mm}
+}
+
+\newcommand{\LocalProofMap}{%
+\resizebox{.99\linewidth}{!}{%
+\begin{tikzpicture}[lp/base]
+ \path[use as bounding box] (0,0) rectangle (180,54);
+ \path[lp/block,fill=lpSky,draw=lpBlue!50] (.4,1) rectangle (50.4,34);
+ \node[lp/key,text=lpBlue] at (25.4,6) {\ref*{aux:local-cut}\quad Exterior record};
+ \node at (25.4,13) {Fix $x_{\rm ext}$ and the other gates};
+ \node at (25.4,19) {Average the fresh gates of $G$};
+ \node[lp/math] at (25.4,27) {$\mathbb E_G\|\Pi_* f_{\rm ext}\|_1\le\sqrt{\mathcal M(\rho)}$};
+ \draw[lp/arrow] (51.3,17.5)--(57.5,17.5);
+ \path[lp/block,fill=lpSky,draw=lpBlue!50] (58.5,1) rectangle (109,34);
+ \node[lp/key,text=lpBlue] at (83.75,6) {\ref*{aux:local-pauli}\quad Pauli support};
+ \node at (83.75,13) {Keep $H$ meeting each required};
+ \node at (83.75,19) {neighborhood at the input};
+ \node[lp/math] at (83.75,27) {$\mathcal M(\rho)\le 2^{|J|} W_{\mathcal R}$};
+ \draw[draw=lpGray,line width=.72pt] (110,17.5)--(114,17.5);
+ \draw[lp/arrow] (114,17.5)|-(119,8.5);
+ \draw[lp/arrow] (114,17.5)|-(119,26.5);
+ \path[lp/block,draw=lpGreen!60,fill=lpMint] (120,1) rectangle (179.6,16);
+ \node[lp/key,text=lpGreen] at (149.8,5.2) {\ref*{aux:local-mass}\quad Total weight at $t_0$};
+ \node[lp/math] at (149.8,11.4) {$\log Z_*\le C(1+bd\log d)$};
+ \path[lp/block,draw=lpOrange!60,fill=lpSand] (120,19) rectangle (179.6,34);
+ \node[lp/key,text=lpOrange] at (149.8,23.2) {\ref*{aux:local-cost}\quad Weight reaching $\mathcal R$};
+ \node[lp/math] at (149.8,29.3) {$W_{\mathcal R}\le Z_*(4/5)^{cdk}$};
+ \foreach \x in {25.4,83.75,149.8}{\draw[lp/arrow] (\x,35)--(\x,40);}
+ \path[fill=lpInk!5] (.4,41) rectangle (179.6,53.5);
+ \node[lp/key,text=lpInk,anchor=west] at (4.1,47.3) {Lemma~\ref*{sm:local}};
+ \node[lp/math] at (98,47.3)
+   {$\displaystyle \mathbb E_U\|\Pi_V f\|_1\ \le\
+      2^{|J|/2}\sqrt{\textcolor{lpGreen}{Z_*}}\,
+      \textcolor{lpOrange}{(4/5)^{cdk/2}}
+      \ \le\ \exp\!\left[C'(1+bd\log d)-c'dk\right]$};
+\end{tikzpicture}}}
+
+\newcommand{\LocalCutPicture}{%
+\resizebox{.99\linewidth}{!}{%
+\begin{tikzpicture}[lp/base]
+ \path[use as bounding box] (0,0) rectangle (180,60);
+ \node[lp/head] at (.4,2.4) {(a) The rectangle $V$};
+ \node[lp/head] at (60.2,2.4) {(b) The strict distance test};
+ \node[lp/head] at (119.5,2.4) {(c) Conditional input};
+ \draw[lp/line] (56.8,.8)--(56.8,58.8) (116.3,.8)--(116.3,58.8);
+ % Three occupied cells. Only the one on the right contributes to P_*.
+ \begin{scope}[shift={(2,11)}]
+  \fill[lpInk!4] (0,-4) rectangle (51,37);
+  \fill[white] (0,0) rectangle (40,32);
+  \foreach \x/\y in {0/1,2/2,4/1}{
+   \fill[lpMint] (8*\x,8*\y) rectangle ++(8,8);
+   \fill[lpGreen] (8*\x+4,8*\y+4) circle (.94);
+  }
+  \foreach \i in {1,...,4}{\draw[lp/line] (8*\i,0)--(8*\i,32);}
+  \foreach \i in {1,2,3}{\draw[lp/line] (0,8*\i)--(40,8*\i);}
+  \draw[lpBlue,very thick] (0,-4)--(0,37);
+  \draw[lpBlue,line width=.92pt,dash pattern=on 2pt off 1.4pt] (0,0)--(40,0)--(40,32)--(0,32);
+  \draw[lpOrange,line width=2pt] (40,7.1)--(40,16.9);
+  \node[text=lpOrange,anchor=west] at (42,12) {$P_*$};
+  \node[text=lpGray] at (46,26) {$E$};
+  \foreach \x/\y in {45/2.7,49/5,43/21,49/31,12/-2,26/34.5}{\fill[lpGray] (\x,\y) circle (.65);}
+  \node[lp/small,text=lpBlue] at (20,4) {$V$};
+  \node[lp/small,text=lpGreen,fill=white,inner sep=.55mm] at (19.5,28.2) {$k=3,\ b=1$};
+ \end{scope}
+ \fill[lpMint,draw=lpGreen] (1.5,51) rectangle (5,54.5);
+ \node[lp/small,anchor=west] at (7,52.8) {Occupied cell};
+ \fill[lpGreen] (30.5,52.8) circle (.92);
+ \node[lp/small,anchor=west] at (33,52.8) {$R_*$};
+ \fill[lpGray] (42,52.8) circle (.65);
+ \node[lp/small,anchor=west] at (44.5,52.8) {$E$};
+ \node[lp/small,text=lpGray,anchor=west] at (1.6,58) {Solid line at the physical boundary};
+ % A family of independent tests, not four gates on a common wire.
+ \node[lp/small,text=lpGray] at (86.4,8) {Distance $r$ from $P_*$};
+ \begin{scope}[shift={(69,42)}]
+  \foreach \t in {1,...,4}{
+   \pgfmathtruncatemacro{\cut}{4-\t}
+   \pgfmathsetmacro{\leftx}{11*(\t-1)}
+   \pgfmathsetmacro{\high}{-6*\cut-3}
+   \fill[lpMint] (\leftx,-30) rectangle ++(11,30+\high);
+   \fill[lpSand] (\leftx,\high) rectangle ++(11,-\high+3);
+   \foreach \r in {0,...,5}{\fill[lpRule] (\leftx+5.5,-6*\r) circle (.56);}
+   \node[lp/small] at (\leftx+5.5,6.8) {$t=\t$};
+  }
+  \foreach \r in {0,...,5}{\node[lp/small,text=lpGray] at (-3.4,-6*\r) {$\r$};}
+  \draw[lpGray,line width=.65pt] (0,-21)--(11,-21)--(11,-15)--(22,-15)--(22,-9)--(33,-9)--(33,-3)--(44,-3);
+  \foreach \x/\a/\col in {5.5/3/lpOrange,16.5/3/lpGreen,27.5/1/lpOrange,38.5/1/lpGreen}{
+    \draw[\col,line width=1.25pt] (\x,-6*\a)--++(0,-6);
+    \foreach \dy in {0,1}{\fill[\col] (\x,-6*\a-6*\dy) circle (1.02);}
+  }
+ \end{scope}
+ \node[lp/small,text=lpOrange] at (87,54) {Exclude if either $r\le d-t$};
+ \node[lp/small,text=lpGreen] at (87,58.4) {Keep if both $r>d-t$};
+ % Exterior record and an unmeasured quantum register.
+ \path[lp/block,fill=lpSky,draw=lpBlue!70] (122,18) rectangle (137,44);
+ \node[lp/math] at (129.5,31) {$U_{\rm ext}$};
+ \foreach \y in {21,25,36,40}{\draw[lpGray] (119,\y)--(122,\y);}
+ \draw[lpGray] (137,21)--(147,21) (137,25)--(147,25);
+ \path[lp/block,fill=lpInk!5,draw=lpGray] (147,17) rectangle (159,29);
+ \node[lp/math] at (153,23) {$Q_{\rm ext}$};
+ \draw[lp/arrow] (159,23)--(165,23);
+ \node[text=lpGray] at (172,23) {$x_{\rm ext}$};
+ \node[lp/small,text=lpGray] at (151,11) {Measure $E$};
+ \draw[lpGreen,line width=.8pt] (137,36)--(157,36) (137,40)--(157,40);
+ \draw[lpBlue,dashed] (144.3,31)--(144.3,46);
+ \node[text=lpBlue] at (144.3,49) {$\rho$};
+ \path[lp/block,fill=lpMint,draw=lpGreen] (157,32.5) rectangle (166,43.5);
+ \node[text=lpGreen] at (161.5,38) {$G$};
+ \draw[lp/arrow,draw=lpGreen] (166,38)--(171,38);
+ \node at (175.5,38) {$R_*$};
+ \node[lp/small,text=lpGray] at (149.5,56.5) {Average $G$ for fixed $x_{\rm ext}$};
+\end{tikzpicture}}}
+
+\newcommand{\LocalWeightPicture}{%
+\resizebox{.99\linewidth}{!}{%
+\begin{tikzpicture}[lp/base]
+ \path[use as bounding box] (0,0) rectangle (180,59);
+ \node[lp/head] at (.5,2.4) {(a) Two uses of the later gates};
+ \node[lp/head] at (69,2.4) {(b) Active sites};
+ \node[lp/head] at (122,2.4) {(c) Charging an erased edge};
+ \draw[lp/line] (65.8,.7)--(65.8,58) (119,.7)--(119,58);
+ \draw[lp/line] (5,15)--(60,15);
+ \foreach \x/\t in {5/0,32.5/t_0,60/d}{
+  \draw[lpGray] (\x,13.8)--(\x,16.2);
+  \node[lp/math] at (\x,10.6) {$\t$};}
+ \draw[lp/line,dashed] (32.5,16.7)--(32.5,46);
+ \draw[lp/arrow,draw=lpBlue,line width=1.25pt] (60,23)--(32.5,23);
+ \node[text=lpBlue] at (58.5,19.4) {$O_*$};
+ \node[text=lpBlue] at (35.1,19.4) {$Z_*$};
+ \node[lp/small,text=lpBlue] at (46.4,27.3) {All histories};
+ \draw[lp/arrow,draw=lpOrange,line width=1.25pt] (31.6,23)--(5,23);
+ \node[text=lpOrange] at (6.8,19.4) {$W_{\mathcal R}$};
+ \node[lp/small,text=lpOrange] at (17.7,27.3) {Require $H_0\in\mathcal R$};
+ \draw[lp/arrow,draw=lpGreen,line width=1.25pt] (32.5,41)--(60,41);
+ \node[lp/small,text=lpGreen] at (46.2,35.8) {Auxiliary state};
+ \node[text=lpGreen] at (32.5,47.3) {$Z_{t_0}$};
+ \node[text=lpGreen] at (60,46.7) {$Z_d$};
+ \node[lp/small,text=lpGray,align=center] at (14,41) {Prepare pure\\product inputs};
+ \draw[lp/arrow] (25,41)--(30,41);
+ \node[lp/key] at (32.7,55.2) {Final trace gives $Z_*\le Z_d$};
+ % Three consecutive layers, with unscaled distance in lattice steps.
+ \node[lp/small,text=lpGray] at (94,9) {Distance from $P_*$};
+ \foreach \r in {0,...,4}{
+   \node[lp/small] at (84.5+7*\r,14) {$\r$};
+ }
+ \foreach \y/\s/\m in {21/d-2/3,29/d-1/2,37/d/1}{
+   \node[lp/small,anchor=east] at (79,\y) {$\s$};
+   \draw[lp/line] (84.5,\y)--(112.5,\y);
+   \foreach \r in {0,...,4}{
+    \ifnum\r<\m
+      \filldraw[draw=lpRule,fill=white] (84.5+7*\r,\y) circle (1.3);
+    \else
+      \fill[lpGreen] (84.5+7*\r,\y) circle (1.3);
+    \fi
+   }
+ }
+ \foreach \x/\y in {98.5/29,91.5/37}{
+   \draw[lpOrange,line width=.8pt] (\x,\y) circle (2.3);
+ }
+ \draw[lpOrange,line width=.8pt] (75.5,46) circle (1.95);
+ \fill[lpGreen] (75.5,46) circle (1.1);
+ \node[lp/small,anchor=west] at (79.4,46) {New at this layer};
+ \node[lp/math] at (93,54.7) {$\frac23+\frac23=\frac43$};
+ % x-y is updated before y-z, setting y to zero.
+ \foreach \x/\t in {128/x,141/y,154/z}{
+    \node[lp/math] at (\x,10) {$\t$};
+ }
+ \foreach \y in {17.5,31,44.5}{
+   \draw[lp/line] (128,\y)--(154,\y);
+ }
+ \draw[lpOrange,line width=1.2pt] (128,17.5)--(154,17.5);
+ \foreach \x/\y in {128/17.5,154/17.5,128/31,141/31,154/31,128/44.5,141/44.5,154/44.5}{
+   \node[lp/zero] at (\x,\y) {0};
+ }
+ \node[lp/one] at (141,17.5) {1};
+ \draw[lp/arrow,draw=lpOrange] (134.5,19)--(134.5,26.2);
+ \draw[lp/arrow,draw=lpOrange] (147.5,19) to[out=-90,in=10] (137,25.3);
+ \draw[lp/arrow,draw=lpGray] (147.5,34.5)--(147.5,39.8);
+ \draw[lpOrange,lp/block,line width=.8pt] (124.4,27.7) rectangle (144.6,34.3);
+ \draw[lpGray,lp/block,line width=.8pt] (137.4,41.2) rectangle (157.6,47.8);
+ \node[lp/small,align=left,anchor=west,text=lpOrange] at (160,17.5) {Two unlike\\edges};
+ \node[lp/small,align=left,anchor=west] at (160,31) {Update $xy$\\$01\to00$};
+ \node[lp/small,align=left,anchor=west] at (160,44.5) {Update $yz$\\$00\to00$};
+ \node[lp/small,text=lpGray] at (150.4,55.2) {Both edges charge the first gate};
+\end{tikzpicture}}}
+
+\newcommand{\LocalWitnessPicture}{%
+\resizebox{.99\linewidth}{!}{%
+\begin{tikzpicture}[lp/base]
+ \path[use as bounding box] (0,0) rectangle (180,64);
+ \draw[lp/line] (60,.8)--(60,63) (120,.8)--(120,63);
+ \node[lp/head] at (.5,2.4) {(a) Witnesses at time $s\le t_0$};
+ \node[lp/head] at (63,2.4) {(b) At most four enlargements};
+ \node[lp/head] at (123,2.4) {(c) Incompatible full lines};
+ \node[lp/small,text=lpGray] at (30,9.5) {Trace a $1$ from $H_0$ toward $H_s$};
+ \fill[lpMint,draw=lpGreen] (2,16) rectangle (20,34);
+ \node[text=lpGreen] at (11,23) {$u$};
+ \node[lp/small,text=lpGreen] at (11,29) {Occupied};
+ \filldraw[lpSky,draw=lpBlue!60] (39,16) rectangle (57,34);
+ \node[lp/small,text=lpBlue] at (48,20) {Empty};
+ \node[lp/zero] at (48,25) {0};
+ \node[lp/small,text=lpBlue] at (48,30.5) {Center};
+ \draw[lpGreen,line width=.65pt,dashed] (20,25)--(27,25);
+ \draw[lp/arrow,draw=lpOrange] (27,25)--(31,25)--(31,28.8);
+ \fill[lpOrange] (27,25) circle (.95);
+ \node[text=lpOrange] at (27,20.7) {$x$};
+ \node[lp/one] at (31,31) {1};
+ \node[text=lpOrange] at (35,31) {$y$};
+ \draw[lp/line] (20,36)--(20,38.5) (20,37.5)--(31,37.5) (31,36)--(31,38.5);
+ \node[lp/small] at (25.5,41.6) {$\le d+s$};
+ \node[lp/small,text=lpOrange] at (29.8,49) {$x\in N_d(u),\quad\dist(x,y)\le s$};
+ \node[lp/small,text=lpBlue] at (29.8,56) {The empty center is beyond the reach};
+ \node[lp/small,text=lpBlue] at (29.8,60.6) {of all output swaps};
+ % The overlap of four enlarged cells. Distances around the corner are magnified.
+ \begin{scope}[shift={(71,10)}]
+  \draw[lp/line,draw=lpGray] (0,0) rectangle (38,38);
+  \fill[lpMint] (0,0) rectangle (19,19);
+  \fill[lpSky] (19,19) rectangle (38,38);
+  \draw[lp/line,draw=lpGray] (19,0)--(19,38) (0,19)--(38,19);
+  \fill[lpSand] (15,15) rectangle (23,23);
+  \draw[lpGreen,dashed,line width=.7pt] (-2,-2) rectangle (23,23);
+  \draw[lpGreen!85,dashed,line width=.7pt] (15,-2) rectangle (40,23);
+  \draw[lpBlue,dashed,line width=.7pt] (-2,15) rectangle (23,40);
+  \draw[lpBlue,dashed,line width=.7pt] (15,15) rectangle (40,40);
+  \draw[lpRule,line width=.38pt] (19,15)--(19,23) (15,19)--(23,19);
+  \node[lp/math,text=lpGreen] at (7.7,7.4) {$u_1$};
+  \node[lp/math,text=lpGreen] at (30.8,7.4) {$u_2$};
+  \node[lp/math,text=lpBlue] at (7.7,31.1) {$u_3$};
+  \node[lp/math,text=lpBlue] at (30.8,31.1) {$u_4$};
+  \draw[lpOrange,line width=1.5pt] (17.1,17.3)--(20.9,17.3);
+  \fill[lpOrange] (17.1,17.3) circle(.68) (20.9,17.3) circle(.68);
+ \end{scope}
+ \node[lp/small,text=lpGray] at (90,54.6) {Dashed outlines show $Q_{u_1},\ldots,Q_{u_4}$};
+ \node[lp/small,text=lpOrange] at (90,60.3) {One unequal edge lies in all four};
+ % A solid 1 rectangle and a solid 0 rectangle would force crossing lines.
+ \begin{scope}[shift={(125,9)}]
+  \fill[white] (0,0) rectangle (50,40);
+  \fill[lpSand] (4,4) rectangle (20,18);
+  \fill[lpSky] (31,22) rectangle (46,36);
+  \foreach \i in {1,...,9} \draw[lp/thin] (5*\i,0)--(5*\i,40);
+  \foreach \i in {1,...,7} \draw[lp/thin] (0,5*\i)--(50,5*\i);
+  \draw[lp/line,draw=lpGray] (0,0) rectangle (50,40);
+  \draw[lpOrange,line width=.64pt] (4,4) rectangle (20,18);
+  \draw[lpBlue,line width=.64pt] (31,22) rectangle (46,36);
+  \draw[lpOrange,line width=1.4pt] (0,12.5)--(50,12.5);
+  \draw[lpBlue,line width=1.4pt] (37.5,0)--(37.5,40);
+  \node[lp/one] at (12.5,12.5) {1};
+  \node[lp/zero] at (37.5,27.5) {0};
+  \filldraw[white,draw=lpInk,line width=.7pt] (37.5,12.5) circle (2.38);
+  \draw[lpInk,line width=.95pt] (36.4,11.4)--(38.6,13.6) (38.6,11.4)--(36.4,13.6);
+ \end{scope}
+ \node[lp/small,text=lpOrange] at (150,54.6) {A full row of ones};
+ \node[lp/small,text=lpBlue] at (150,60.3) {A full column of zeros};
+\end{tikzpicture}}}

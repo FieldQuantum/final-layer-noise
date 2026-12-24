@@ -214,8 +214,8 @@
  \path[use as bounding box] (0,0) rectangle (180,64);
  \draw[lp/line] (60,.8)--(60,63) (120,.8)--(120,63);
  \node[lp/head] at (.5,2.4) {(a) Witnesses at time $s\le t_0$};
- \node[lp/head] at (63,2.4) {(b) One of nine classes};
- \node[lp/head] at (123,2.4) {(c) A box at a physical corner};
+ \node[lp/head] at (63,2.4) {(b) At most four enlargements};
+ \node[lp/head] at (123,2.4) {(c) Incompatible full lines};
  \node[lp/small,text=lpGray] at (30,9.5) {Trace a $1$ from $H_0$ toward $H_s$};
  \fill[lpMint,draw=lpGreen] (2,16) rectangle (20,34);
  \node[text=lpGreen] at (11,23) {$u$};
@@ -235,48 +235,44 @@
  \node[lp/small,text=lpOrange] at (29.8,49) {$x\in N_d(u),\quad\dist(x,y)\le s$};
  \node[lp/small,text=lpBlue] at (29.8,56) {The empty center is beyond the reach};
  \node[lp/small,text=lpBlue] at (29.8,60.6) {of all output swaps};
- % Cell coordinates are zero based. The four highlighted cells agree mod 3.
- \begin{scope}[shift={(70.3,8.8)}]
-  \foreach \i in {0,...,6}{
-    \draw[lp/line] (6.5*\i,0)--(6.5*\i,39) (0,6.5*\i)--(39,6.5*\i);
-  }
-  \foreach \i in {0,...,5}{
-    \node[lp/small,text=lpGray] at (6.5*\i+3.25,-2.2) {\i};
-    \node[lp/small,text=lpGray] at (-2.7,6.5*\i+3.25) {\i};
-  }
-  \foreach \i/\j in {0/0,1/0,3/0,5/1,0/3,2/1,2/3,3/3,5/3,5/4,1/5,3/5}{
-   \fill[lpGray!55] (6.5*\i+3.25,6.5*\j+3.25) circle (.72);
-  }
-  \foreach \i/\j in {1/1,4/1,1/4,4/4}{
-    \fill[lpMint] (6.5*\i+.15,6.5*\j+.15) rectangle ++(6.2,6.2);
-    \draw[draw=lpOrange,fill=lpSand,line width=.68pt] (6.5*\i+1.55,6.5*\j+1.55) rectangle ++(3.4,3.4);
-    \fill[lpOrange] (6.5*\i+3.25,6.5*\j+3.25) circle (.73);
-  }
+ % The overlap of four enlarged cells. Distances around the corner are magnified.
+ \begin{scope}[shift={(71,10)}]
+  \draw[lp/line,draw=lpGray] (0,0) rectangle (38,38);
+  \fill[lpMint] (0,0) rectangle (19,19);
+  \fill[lpSky] (19,19) rectangle (38,38);
+  \draw[lp/line,draw=lpGray] (19,0)--(19,38) (0,19)--(38,19);
+  \fill[lpSand] (15,15) rectangle (23,23);
+  \draw[lpGreen,dashed,line width=.7pt] (-2,-2) rectangle (23,23);
+  \draw[lpGreen!85,dashed,line width=.7pt] (15,-2) rectangle (40,23);
+  \draw[lpBlue,dashed,line width=.7pt] (-2,15) rectangle (23,40);
+  \draw[lpBlue,dashed,line width=.7pt] (15,15) rectangle (40,40);
+  \draw[lpRule,line width=.38pt] (19,15)--(19,23) (15,19)--(23,19);
+  \node[lp/math,text=lpGreen] at (7.7,7.4) {$u_1$};
+  \node[lp/math,text=lpGreen] at (30.8,7.4) {$u_2$};
+  \node[lp/math,text=lpBlue] at (7.7,31.1) {$u_3$};
+  \node[lp/math,text=lpBlue] at (30.8,31.1) {$u_4$};
+  \draw[lpOrange,line width=1.5pt] (17.1,17.3)--(20.9,17.3);
+  \fill[lpOrange] (17.1,17.3) circle(.68) (20.9,17.3) circle(.68);
  \end{scope}
- \node[lp/small,text=lpGreen] at (90,52.2) {$(i,j)\equiv(1,1)\pmod{3}$};
- \node[lp/small,text=lpGray] at (90,57.5) {Disjoint boxes for one label};
- \node[lp/small,text=lpGray] at (90,61.6) {At least $k/18$ selected witnesses};
- % A real 6 by 6 clipped radius-5 box. All sites except the corner have label 0.
- \begin{scope}[shift={(130.5,11)}]
-  \fill[lpSky] (-2.25,-2.25) rectangle (24.75,24.75);
-  \draw[lpBlue,dashed,line width=.75pt] (-2.25,24.75)--(24.75,24.75)--(24.75,-2.25);
-  \draw[lpInk,line width=.88pt] (-2.25,33.75)--(-2.25,-2.25)--(38.25,-2.25);
-  \foreach \i in {0,...,7}{\draw[lp/thin] (0,4.5*\i)--(36,4.5*\i);}
-  \foreach \i in {0,...,8}{\draw[lp/thin] (4.5*\i,0)--(4.5*\i,31.5);}
-  \draw[lpGreen,line width=1.25pt] (0,18)--(37.2,18) (18,0)--(18,32.7);
-  \draw[lpOrange,line width=1.45pt] (0,4.5)--(0,0)--(4.5,0);
-  \foreach \i in {0,...,8}{
-   \foreach \j in {0,...,7}{
-    \filldraw[draw=lpBlue,fill=white,line width=.46pt] (4.5*\i,4.5*\j) circle (.69);
-   }
-  }
-  \node[lp/one] at (0,0) {1};
-  \draw[lp/arrow,draw=lpOrange] (-4.6,0)--(-4.6,18);
-  \node[lp/small,anchor=west,text=lpGreen] at (38.7,18) {Row};
-  \node[lp/small,text=lpGreen] at (18,36) {Column};
-  \node[lp/small,anchor=west,text=lpBlue,fill=white,inner sep=.45mm] at (28,8.5) {$Q_5$};
+ \node[lp/small,text=lpGray] at (90,54.6) {Dashed outlines show $Q_{u_1},\ldots,Q_{u_4}$};
+ \node[lp/small,text=lpOrange] at (90,60.3) {One unequal edge lies in all four};
+ % A solid 1 rectangle and a solid 0 rectangle would force crossing lines.
+ \begin{scope}[shift={(125,9)}]
+  \fill[white] (0,0) rectangle (50,40);
+  \fill[lpSand] (4,4) rectangle (20,18);
+  \fill[lpSky] (31,22) rectangle (46,36);
+  \foreach \i in {1,...,9} \draw[lp/thin] (5*\i,0)--(5*\i,40);
+  \foreach \i in {1,...,7} \draw[lp/thin] (0,5*\i)--(50,5*\i);
+  \draw[lp/line,draw=lpGray] (0,0) rectangle (50,40);
+  \draw[lpOrange,line width=.64pt] (4,4) rectangle (20,18);
+  \draw[lpBlue,line width=.64pt] (31,22) rectangle (46,36);
+  \draw[lpOrange,line width=1.4pt] (0,12.5)--(50,12.5);
+  \draw[lpBlue,line width=1.4pt] (37.5,0)--(37.5,40);
+  \node[lp/one] at (12.5,12.5) {1};
+  \node[lp/zero] at (37.5,27.5) {0};
+  \filldraw[white,draw=lpInk,line width=.7pt] (37.5,12.5) circle (2.38);
+  \draw[lpInk,line width=.95pt] (36.4,11.4)--(38.6,13.6) (38.6,11.4)--(36.4,13.6);
  \end{scope}
- \node[lp/small,text=lpGray] at (150,52.6) {Each green line has label $0$};
- \draw[lpOrange,line width=1.35pt] (129,59)--(134,59);
- \node[lp/small,anchor=west] at (136,59) {Two unequal edges};
+ \node[lp/small,text=lpOrange] at (150,54.6) {A full row of ones};
+ \node[lp/small,text=lpBlue] at (150,60.3) {A full column of zeros};
 \end{tikzpicture}}}
