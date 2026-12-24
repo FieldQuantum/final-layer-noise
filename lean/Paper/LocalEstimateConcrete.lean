@@ -29,7 +29,7 @@ This module completes the end-to-end concrete verification of Supplementary Mate
      using `CircuitDisintegration.terminal_disintegration` + `concrete_layer_input`.
    - Wires `CoarseGrid.select_mixed_rect`, `select_sparse_rect`, `separated_5_blocks_dist_gt_2d`,
      and `exists_d0_feasibility` into `StrictLayerBoxes` for all `d ≥ d₀` and `N_of_Ld L d ≥ 1`.
-5. **Concrete Proposition 1 (`concrete_two_point_estimate` & `concrete_pair_records`):**
+5. **Concrete Proposition 1 (`concrete_two_point_estimate`):**
    - Applies `FixedInterfaces.strict_local_pair` to obtain SM Eq. (S4) on actual `circuitBorn L d U`.
 -/
 

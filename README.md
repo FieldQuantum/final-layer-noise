@@ -18,30 +18,21 @@ The [numerical verification script](paper/verification.py) and the figure data a
 
 ## Lean proofs
 
-The main formal statement is [`FinalLayer.sampling_of_regions`](lean/FinalLayer/Chain.lean). It derives the sampling bound under explicit hypotheses on circuit geometry, measurement records and the sampling process. The [proof guide](lean/README.md) lists the hypotheses that still require a construction for the physical circuit.
+Start with the [concrete proof guide](lean/Paper/README.md) and the [statement checks](lean/audit/Contracts.lean). The two error bounds for the physical Haar circuit and its noisy output are `Paper.MainTheorems.concrete_theorem1_retained` and `Paper.MainTheorems.concrete_theorem2_channel` in [MainTheorems.lean](lean/Paper/MainTheorems.lean). Both quantify over all sufficiently large depths. The proof supplies an existence threshold.
 
-The project pins Lean and mathlib v4.19.0. With elan and Python 3 installed, run the following from the repository root.
+[Consequences.lean](lean/Paper/Consequences.lean) covers a fixed number of erasures and the large-grid limit for a fixed nonunital channel. Its sampler uses a finite array of uniform random words. [Readout.lean](lean/Paper/Readout.lean) includes rounding the erasure and fill probabilities. [SeedSampler.lean](lean/Paper/SeedSampler.lean) proves the output law of the integer sweep. [Strip.lean](lean/Paper/Strip.lean) bounds crossing gate counts and [IntegerQuery.lean](lean/Paper/IntegerQuery.lean) bounds integer magnitudes. The reference routine enumerates configurations. A polynomial-time contraction implementation and its running-time proof remain open.
 
-```sh
-cd lean
-lake update
-lake exe cache get
-lake env python3 verify.py
-```
+The [historical library](lean/README.md) includes conditional theorems. [VacuityAudit.lean](lean/Paper/VacuityAudit.lean) proves that some of their proposed inputs cannot exist. The concrete proofs use [repaired interfaces](lean/Paper/FixedInterfaces.lean). The audit keeps the historical sources fixed as a negative control.
 
-### Concrete end-to-end Lean formalization (`Paper`)
-
-For independent peer cross-checking of the concrete physical model, [`lean/Paper/`](lean/Paper/) provides a separate, self-contained 15-module Lean 4 library (`Paper`, 24,029 lines, zero `sorry`/custom axioms/`maxHeartbeats` overrides) while keeping `lean/FinalLayer/` completely unchanged:
-
-- **Vacuity audit of `FinalLayer/`** ([`Paper/VacuityAudit.lean`](lean/Paper/VacuityAudit.lean)): machine-checked counterexamples showing that `FinalLayer.LayerBoxes`, `FinalLayer.MarkedSweep`, and `FinalLayer.Forward.Round` (with interior points) are uninhabitable due to self-loops in `Boundary.side` and conflicting zero-layer constraints.
-- **Repaired interfaces & end-to-end concrete proofs** ([`Paper/README.md`](lean/Paper/README.md)): concrete $L \times L$ depth-$d$ 2D Haar-random circuits, light-cone factorization, sequential row sampler, general CPTP channels (including all 6 Table I channels, Bloch contraction, Weyl and entangled perturbations), spherical `AxisLaw`, single-site deletion & lower-half mask coupling, repaired Section II geometry/swap schedules with explicit depth threshold $d_0$, concrete Proposition 1, Main Text Theorems 1 & 2 (`Paper.MainTheorems.concrete_theorem1_retained`, `Paper.MainTheorems.concrete_theorem2_channel`), and SM Secs. VI.B–C bounds.
-
-To verify both libraries independently from `lean/`:
+With elan and Python 3.9 or later, run from the repository root. The project uses Lean 4.19.0 and the locked mathlib checkout.
 
 ```sh
 cd lean
-lake update
 lake exe cache get
-lake env python3 verify_paper.py   # Concrete `Paper` library (16 files, 55 headline axioms audited)
-lake env python3 verify.py         # Original `FinalLayer` library (410/410 theorems untouched)
+lake build
+lake env python3 -m unittest -v test_verify
+lake env lean -DwarningAsError=true --run audit/SweepSmoke.lean
+lake env python3 verify_paper.py
 ```
+
+The [joint verifier](lean/verify_paper.py) recompiles both libraries in a fresh directory, checks statement types and transitive dependencies, and replays the project declarations in the Lean kernel. The [verification guide](lean/README.md) describes the trusted inputs and the separate historical check. See the [joint log](lean/paper_verification.txt) and [historical log](lean/verification.txt).

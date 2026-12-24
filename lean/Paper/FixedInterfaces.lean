@@ -19,17 +19,18 @@ This module defines the strictly repaired, non-vacuous versions of all Section I
 - `strictAllSides`, `strictSpans`, `StrictRound`, `StrictForwardStep`, `StrictForward`,
   `StrictSchedule`, `StrictBoxes`, `StrictMarkedSweep`, `StrictRectanglePaths`,
   `StrictBoxSchedule`, `StrictRectangleData`,
-- `StrictProjectedMoment`, `StrictLocalProjection`, `StrictLayerInput` (with `e : Fin t → V × V`
-  and explicit `| empty` / `r = 0` handling), `StrictLayerEndpoint`, `StrictLayerPattern`,
+- `StrictProjectedMoment`, `StrictLocalProjection`, `StrictLayerInput` (with a separate
+  `empty` constructor when `r = 0`), `StrictLayerEndpoint`, `StrictLayerPattern`,
   `StrictLayerBoxes`, `StrictPairRecords`, `StrictRegionalHistory`, `StrictRegionalSite`.
 
 We prove:
 1. **Explicit Inhabitability** (direct contrast with `Paper.VacuityAudit`):
-   - `strict_nnEdges_allSides` & `strict_nnEdges_degree_le_four` on ANY finite subset `V ⊆ ℕ × ℕ`,
-   - `strictRound_inhabited` on ANY `V` (including 2D grids with interior points!),
-   - `strictMarkedSweep_inhabited` for EVERY `d ≥ 1, k ≥ 1` with `k ≤ 18 * d`,
-   - `strictLayerInput_zero_inhabited` & `strictLayerEndpoint_zero_inhabited` &
-     `strictLayerBoxes_empty_inhabited` at `r = 0` / `W = ∅`.
+   - `gridNNEdges_allSides` and `gridNNEdges_degree_le_four` on each finite `V ⊆ ℕ × ℕ`,
+   - `strictRound_inhabited` for any such `V`, including grids with interior points,
+   - `strictMarkedSweep_inhabited` for `d ≥ 1, k ≤ 18`. The separate charge bound
+     `strict_marked_charges` takes a sweep as input and allows `k ≤ 18 * d`,
+   - `strictLayerInput_zero_inhabited` at `r = 0` and `strictLayerBoxes_zero_grid_inhabited`
+     for a zero grid given the flip law and average norm bound.
 2. **Full Soundness Chain** feeding directly into `FinalLayer.joint_of_patterns`,
    `FinalLayer.pair_of_joint`, `FinalLayer.WholeData`, `FinalLayer.SiteData`, and
    `FinalLayer.sampling_of_records` (proving `strict_local_pair` and `strict_sampling_of_regions`).

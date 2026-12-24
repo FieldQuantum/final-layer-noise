@@ -9,9 +9,9 @@ concrete depth-`d` four-matching 2D quantum circuit (`Paper.Circuit`):
 
 1. **Product-state preservation:** `|0^n⟩` is a unit product state across any
    bipartition `(C, Cᶜ)`, preserved by gates wholly inside `C` or wholly outside `C`.
-2. **Causal gate cancellation (`innerState_coneLayers_eq`):** for any observable
+2. **Causal gate cancellation (`innerState_backwardCone_eq`):** for any observable
    `O` supported on `S`, deleting all gates outside the backward light cone
-   `coneLayers S layers` leaves `⟨ψ | O | ψ⟩` identically unchanged.
+   `backwardCone S layers` leaves `⟨ψ | O | ψ⟩` identically unchanged.
 3. **Exact light-cone factorization (`circuit_light_cone_factorization`):**
    whenever `gridDist a b > 2 * d` for all `a ∈ A, b ∈ B`,
    `walsh (circuitBorn L d U) (A ∪ B) = walsh (circuitBorn L d U) A * walsh (circuitBorn L d U) B`.
@@ -767,24 +767,9 @@ theorem circuitLayers_valid (L d : ℕ)
     rcases h2 with ⟨p₂, hp₂, rfl⟩
     exact matchingEdges_disjoint (hsub p₁ hp₁) (hsub p₂ hp₂) hne
 
-theorem applyLayers_circuitLayers (L d : ℕ)
-    (U : Fin (circuitEdges L d).length → Gate EdgeSpace) (ψ : State (Site L)) :
-    applyLayers (circuitLayers L d U) ψ =
-    applyGateList (zipGates (circuitEdges L d) U) ψ := by
-  -- `applyLayers ls ψ = applyGateList ls.flatten ψ`
-  have hfold_flat : ∀ (ls : List (List (Site L × Site L × Gate EdgeSpace))) (φ : State (Site L)),
-      applyLayers ls φ = applyGateList ls.flatten φ := by
-    intro ls
-    induction ls with
-    | nil => intro _; rfl
-    | cons l ls' ih =>
-      intro φ
-      change applyLayers ls' (applyGateList l φ) =
-        applyGateList (l ++ ls'.flatten) φ
-      rw [ih]
-      simp [applyGateList, List.foldl_append]
-  rw [hfold_flat]
-  apply congrArg (fun gs => applyGateList gs ψ)
+/-- Erasing the layer separators preserves the serial gate order, including multiplicities. -/
+theorem circuitLayers_flatten (L d : ℕ) (U : Fin (circuitEdges L d).length → Gate EdgeSpace) :
+    (circuitLayers L d U).flatten = zipGates (circuitEdges L d) U := by
   unfold circuitLayers
   rw [← List.map_flatten, splitByLayers_flatten]
   have hflat : ((List.range d).map fun t =>
@@ -802,6 +787,49 @@ theorem applyLayers_circuitLayers (L d : ℕ)
       congr 1
     rw [hget]
     rfl
+
+/-- The layer boundaries only record which gates can run in parallel. -/
+theorem applyLayers_flatten {L : ℕ} (ls : List (List (Site L × Site L × Gate EdgeSpace)))
+    (ψ : State (Site L)) : applyLayers ls ψ = applyGateList ls.flatten ψ := by
+  induction ls generalizing ψ with
+  | nil => rfl
+  | cons l ls ih =>
+    change applyLayers ls (applyGateList l ψ) = applyGateList (l ++ ls.flatten) ψ
+    rw [ih]
+    simp [applyGateList, List.foldl_append]
+
+theorem applyLayers_circuitLayers (L d : ℕ)
+    (U : Fin (circuitEdges L d).length → Gate EdgeSpace) (ψ : State (Site L)) :
+    applyLayers (circuitLayers L d U) ψ =
+    applyGateList (zipGates (circuitEdges L d) U) ψ := by
+  rw [applyLayers_flatten, circuitLayers_flatten]
+
+/-- The wiring of a layer is independent of the gate entries. In particular two
+circuits with the same encoded gates agree after encoding the layered lists. -/
+theorem circuitLayers_map_congr {L d : ℕ} {B : Type} (f : Gate EdgeSpace → B)
+    {U V : Fin (circuitEdges L d).length → Gate EdgeSpace} (h : ∀ k, f (U k) = f (V k)) :
+    (circuitLayers L d U).map (List.map fun g => (g.1, g.2.1, f g.2.2)) =
+    (circuitLayers L d V).map (List.map fun g => (g.1, g.2.1, f g.2.2)) := by
+  let extend (W : Fin (circuitEdges L d).length → Gate EdgeSpace) (k : ℕ) :=
+    if hk : k < (circuitEdges L d).length then W ⟨k, hk⟩ else 1
+  have he (k : ℕ) : f (extend U k) = f (extend V k) := by
+    unfold extend
+    split <;> [exact h _; rfl]
+  let pack (p : (Site L × Site L) × Gate EdgeSpace) := (p.1.1, p.1.2, f p.2)
+  have hs (ls : List (List (Site L × Site L))) (off : ℕ) :
+      (splitByLayers (extend U) ls off).map (List.map pack) =
+      (splitByLayers (extend V) ls off).map (List.map pack) := by
+    induction ls generalizing off with
+    | nil => rfl
+    | cons l ls ih =>
+      simp only [splitByLayers, List.map_cons, ih, List.map_map]
+      congr 1
+      apply List.map_congr_left
+      intro k _
+      simp only [Function.comp_apply, pack, he]
+  unfold circuitLayers
+  simp only [List.map_map, Function.comp_def]
+  exact hs _ _
 
 /-- **Concrete Light-Cone Factorization Theorem** for the depth-`d` four-matching
 2D quantum circuit (`Paper.Circuit.circuitBorn`):

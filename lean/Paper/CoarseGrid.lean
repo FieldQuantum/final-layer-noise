@@ -2,7 +2,7 @@ import Paper.FixedInterfaces
 import Paper.LightCone
 
 /-!
-# Concrete Coarse-Graining, SM Section III.A Rectangle Selection, and Explicit `d₀` Threshold
+# Concrete Coarse-Graining, SM Section III.A Rectangle Selection, and Existence of a Depth Threshold
 
 This module constructs the concrete multi-scale geometry of SM Sections I.B and III.A
 on the actual physical `L × L` lattice `Site L = Fin L × Fin L`:
@@ -21,9 +21,9 @@ on the actual physical `L × L` lattice `Site L = Fin L × Fin L`:
 4. Concrete SM Eq. (S23) defect indicator `defectBlocks` and concrete `BlockLayout`.
 5. Concrete SM Section III.A rectangle selection (`select_mixed_rect` and `select_sparse_rect`
    via `FinalLayer.shell_estimate`).
-6. **Explicit Asymptotic Feasibility Theorem (`exists_d0_feasibility`):**
+6. **Asymptotic Feasibility Theorem (`exists_d0_feasibility`):**
    proves `∃ d₀, ∀ d ≥ d₀`, BOTH `StrictLayerBoxes.scale` AND `StrictBoxSchedule.depth`
-   hold simultaneously in both mixed and sparse regimes!
+   hold simultaneously in both mixed and sparse regimes.
 -/
 
 set_option autoImplicit false

@@ -6,7 +6,7 @@ import Paper.SingleSiteConcrete
 /-!
 # End-to-End Concrete Verification of Theorems 1 & 2 and SM Section VI
 
-This module assembles the complete, vacuity-free, concrete verification of the paper
+This module establishes the exact-arithmetic error bounds of the paper
 *Classical Sampling of Shallow Two-Dimensional Random Circuits with Weak Final-Layer Noise*
 directly on the actual depth-`d` 2D Haar-random quantum circuit (`Paper.Circuit.circuitBorn L d U`),
 actual sequential row sampler (`Paper.Sampler.rowSampler`), and actual CPTP qubit channels
@@ -876,53 +876,10 @@ theorem rowSampler_nonneg {L : ℕ} {p : (Site L → Bool) → ℝ} (hp : ∀ x,
   prod_nonneg fun _ _ => condBitOn_nonneg hp _ _ _ _
 
 theorem rowSampler_sum_one {L : ℕ} {p : (Site L → Bool) → ℝ} (hp : ∀ x, 0 ≤ p x)
-    (hsum : ∑ x, p x = 1) (T : Finset (Site L)) (w : ℕ) :
+    (_hsum : ∑ x, p x = 1) (T : Finset (Site L)) (w : ℕ) :
     ∑ z : ↥T → Bool, rowSampler p T w z = 1 := by
-  have hsum_hyb : ∀ t ≤ L * L, ∑ z : ↥T → Bool, hybridDist p T w t z = 1 := by
-    intro t ht
-    -- At `t = L * L`, `hybridDist = marginalDist` which sums to `1`; each `PrefixChange` preserves sum!
-    have hstep : ∀ k < L * L,
-        (∑ z : ↥T → Bool, hybridDist p T w k z) = ∑ z : ↥T → Bool, hybridDist p T w (k + 1) z := by
-      intro k hk
-      rcases hybridDist_prefixChange hp hsum T w k hk with ⟨heq, _⟩ | ⟨m, μ, a, b, K, _, hK, hp1, hp2, _⟩
-      · rw [heq]
-      · rw [hp1, hp2]
-        simp only [push]
-        rw [Finset.sum_comm]
-        conv_rhs => rw [Finset.sum_comm]
-        apply sum_congr rfl; intro idx _
-        simp_rw [Finset.mul_sum]
-        rw [Finset.sum_comm]
-        conv_rhs => rw [Finset.sum_comm]
-        have h1 : ∀ c : ℝ, ∑ bitv : Bool, ∑ z : ↥T → Bool, μ idx * (bit c bitv * K idx bitv z) = μ idx := fun c => by
-          have hinner : ∀ bitv : Bool,
-              (∑ z : ↥T → Bool, μ idx * (bit c bitv * K idx bitv z)) = μ idx * bit c bitv := fun bitv => by
-            simp_rw [← mul_assoc]
-            rw [← Finset.mul_sum, (hK idx).2 bitv, mul_one]
-          simp_rw [hinner, ← Finset.mul_sum]
-          have : ∑ bitv : Bool, bit c bitv = 1 := by simp [bit]
-          rw [this, mul_one]
-        rw [h1 (a idx), h1 (b idx)]
-    have hfull : ∑ z : ↥T → Bool, hybridDist p T w (L * L) z = 1 := by
-      rw [hybridDist_full hp hsum]
-      unfold Paper.Sampler.marginalDist marginalOn
-      rw [← hsum]
-      rw [← Finset.sum_fiberwise_of_maps_to (g := Paper.Sampler.restrict T) (fun _ _ => mem_univ _)]
-      apply sum_congr rfl; intro z _
-      apply sum_congr _ (fun _ _ => rfl)
-      ext x; simp only [mem_filter, mem_univ, true_and, agreeOn_pad_iff Subset.rfl, funext_iff, Paper.Sampler.restrict]
-    -- Backward induction from `L * L` down to `t`:
-    generalize hrem : L * L - t = rem
-    induction rem generalizing t with
-    | zero =>
-      have ht_eq : t = L * L := by omega
-      rw [ht_eq]; exact hfull
-    | succ rem ih =>
-      have ht_lt : t < L * L := by omega
-      rw [hstep t ht_lt]
-      exact ih (t + 1) (by omega) (by omega)
-  rw [← hybridDist_zero]
-  exact hsum_hyb 0 (Nat.zero_le _)
+  -- Keep the original argument for callers. Normalization only needs the local bounds.
+  exact (WindowRule.exactRule hp).law_sum_one T w
 
 theorem sampler_marginalDist_nonneg {V : Type} [DecidableEq V] [Fintype V]
     {p : (V → Bool) → ℝ} (hp : ∀ x, 0 ≤ p x) (T : Finset V) (z : ↥T → Bool) :
@@ -1998,27 +1955,17 @@ private theorem site_delta_le_two {L d w : ℕ} {γ : ℝ} (hγ0 : 0 ≤ γ) (h�
           _ = 2 := by rw [← Finset.sum_mul, hmw_sum, one_mul]
     _ = 2 := by simp
 
-/-- **Concrete SM Section VI.B Conditional Second-Moment Bound (SM Eqs. 510–515):**
-For the actual depth-`d` 2D random circuit (`d ≥ d₀`), the normalized sum of conditional second
-moments `S = 9 E_{U, S} ∑_{i ∈ Sᶜ} ∑_{j < |C_i|} E_{p_U} [c_{ij}(F_j)^2]` satisfies
-`S ≤ C'_d n^3 (exp(-c_d w) + exp(-c_d n γ))` for all `L ≥ 1`, `w ≤ L / 4`, `γ ∈ [0, 1]`! -/
-theorem concrete_second_moment_bound :
+/-- Expected sum of absolute prediction errors before the final TV inequality.
+The factor 18 is the normalization used in the second-moment comparison below.
+Keeping the stronger intermediate result allows numerical errors to be charged
+against the true window probabilities. -/
+theorem concrete_prediction_bound :
     ∃ d₀ : ℕ, 16 ≤ d₀ ∧ ∀ d ≥ d₀, ∃ C' c : ℝ, 0 < C' ∧ 0 < c ∧
       ∀ (L w : ℕ) (γ : ℝ), 1 ≤ L → w ≤ L / 4 → 0 ≤ γ → γ ≤ 1 →
         let n := L * L
-        let secondMomentSite' (S : Finset (Site L)) (i : Site L)
-            (U : Fin (circuitEdges L d).length → Gate EdgeSpace) : ℝ :=
-          if i ∈ univ \ S then
-            let seq := (retainedOld (univ \ S) w i).toList
-            ∑ k ∈ range seq.length,
-              if hk : k < seq.length then
-                ∑ x : Site L → Bool, circuitBorn L d U x *
-                  (condCovOn (circuitBorn L d U) (retainedWindow (univ \ S) w i ∪ (seq.take k).toFinset)
-                    i (seq.get ⟨k, hk⟩) x) ^ 2
-              else 0
-          else 0
-        9 * (∑ S : Finset (Site L), maskWeight γ S *
-          ∑ i : Site L, ∫ U, secondMomentSite' S i U ∂circuitHaar (Fin (circuitEdges L d).length)) ≤
+        18 * (∑ i : Site L,
+          ∫ U, (∑ S : Finset (Site L), maskWeight γ S * deltaSite (circuitBorn L d U) (univ \ S) w i)
+            ∂circuitHaar (Fin (circuitEdges L d).length)) ≤
         C' * (n : ℝ) ^ 3 * (exp (-c * (w : ℝ)) + exp (-c * ((n : ℝ) * γ))) := by
   obtain ⟨d₀, hd₀16, hprop1_all⟩ := concrete_two_point_estimate
   refine ⟨d₀, hd₀16, fun d hd => ?_⟩
@@ -2039,48 +1986,7 @@ theorem concrete_second_moment_bound :
   let C' : ℝ := max (54 * B_const) (36 * exp (c * L_param))
   refine ⟨C', c, lt_of_lt_of_le (by dsimp only [B_const]; positivity) (le_max_left _ _), hc,
     fun L w γ hL1 hw hγ0 hγ1 => ?_⟩
-  intro n secondMomentSite'
-  have hmw_nn : ∀ S : Finset (Site L), 0 ≤ maskWeight γ S := fun S =>
-    mul_nonneg (pow_nonneg hγ0 _) (pow_nonneg (by linarith) _)
-  have hmain_le :
-      9 * (∑ S : Finset (Site L), maskWeight γ S *
-        ∑ i : Site L, ∫ U, secondMomentSite' S i U ∂circuitHaar (Fin (circuitEdges L d).length)) ≤
-      18 * ∑ i : Site L,
-        ∫ U, (∑ S : Finset (Site L), maskWeight γ S * deltaSite (circuitBorn L d U) (univ \ S) w i)
-          ∂circuitHaar (Fin (circuitEdges L d).length) := by
-    have hswap :
-        (∑ S : Finset (Site L), maskWeight γ S *
-          ∑ i : Site L, ∫ U, secondMomentSite L d w S i U ∂circuitHaar (Fin (circuitEdges L d).length)) ≤
-        2 * ∑ i : Site L,
-          ∫ U, (∑ S : Finset (Site L), maskWeight γ S * deltaSite (circuitBorn L d U) (univ \ S) w i)
-            ∂circuitHaar (Fin (circuitEdges L d).length) := by
-      calc ∑ S : Finset (Site L), maskWeight γ S *
-            ∑ i : Site L, ∫ U, secondMomentSite L d w S i U ∂circuitHaar (Fin (circuitEdges L d).length)
-          ≤ ∑ S : Finset (Site L), maskWeight γ S *
-              ∑ i : Site L, ∫ U, 2 * deltaSite (circuitBorn L d U) (univ \ S) w i
-                ∂circuitHaar (Fin (circuitEdges L d).length) :=
-            sum_le_sum fun S _ => mul_le_mul_of_nonneg_left
-              (sum_le_sum fun i _ => integral_mono (integrable_secondMomentSite L d w S i)
-                ((integrable_deltaSite (univ \ S) w i).const_mul 2) (secondMomentSite_le L d w S i)) (hmw_nn S)
-        _ = 2 * ∑ S : Finset (Site L), ∑ i : Site L,
-              maskWeight γ S * ∫ U, deltaSite (circuitBorn L d U) (univ \ S) w i
-                ∂circuitHaar (Fin (circuitEdges L d).length) := by
-            simp_rw [integral_const_mul]
-            rw [Finset.mul_sum]
-            apply sum_congr rfl; intro S _
-            rw [Finset.mul_sum, Finset.mul_sum]
-            apply sum_congr rfl; intro i _; ring
-        _ = 2 * ∑ i : Site L,
-              ∫ U, (∑ S : Finset (Site L), maskWeight γ S * deltaSite (circuitBorn L d U) (univ \ S) w i)
-                ∂circuitHaar (Fin (circuitEdges L d).length) := by
-            congr 1; rw [Finset.sum_comm]
-            apply sum_congr rfl; intro i _
-            rw [integral_finset_sum _ fun S _ => (integrable_deltaSite (univ \ S) w i).const_mul _]
-            exact sum_congr rfl fun S _ => (integral_const_mul _ _).symm
-    change 9 * (∑ S : Finset (Site L), maskWeight γ S *
-        ∑ i : Site L, ∫ U, secondMomentSite L d w S i U ∂circuitHaar (Fin (circuitEdges L d).length)) ≤ _
-    linarith
-  refine hmain_le.trans ?_
+  intro n
   by_cases hN8 : 8 ≤ N_of_Ld L d
   · set N := N_of_Ld L d
     set h := N / 8
@@ -2167,6 +2073,75 @@ theorem concrete_second_moment_bound :
           mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hC'_ge hnn3) (exp_pos _).le
       _ ≤ C' * (n : ℝ) ^ 3 * (exp (-c * (w : ℝ)) + exp (-c * ((n : ℝ) * γ))) :=
           mul_le_mul_of_nonneg_left (le_add_of_nonneg_right (exp_pos _).le) (mul_nonneg hC'_nn hnn3)
+
+/-- **Concrete SM Section VI.B Conditional Second-Moment Bound (SM Eqs. 510–515):**
+For the actual depth-`d` 2D random circuit (`d ≥ d₀`), the normalized sum of conditional second
+moments `S = 9 E_{U, S} ∑_{i ∈ Sᶜ} ∑_{j < |C_i|} E_{p_U} [c_{ij}(F_j)^2]` satisfies
+`S ≤ C'_d n^3 (exp(-c_d w) + exp(-c_d n γ))` for all `L ≥ 1`, `w ≤ L / 4`, `γ ∈ [0, 1]`! -/
+theorem concrete_second_moment_bound :
+    ∃ d₀ : ℕ, 16 ≤ d₀ ∧ ∀ d ≥ d₀, ∃ C' c : ℝ, 0 < C' ∧ 0 < c ∧
+      ∀ (L w : ℕ) (γ : ℝ), 1 ≤ L → w ≤ L / 4 → 0 ≤ γ → γ ≤ 1 →
+        let n := L * L
+        let secondMomentSite' (S : Finset (Site L)) (i : Site L)
+            (U : Fin (circuitEdges L d).length → Gate EdgeSpace) : ℝ :=
+          if i ∈ univ \ S then
+            let seq := (retainedOld (univ \ S) w i).toList
+            ∑ k ∈ range seq.length,
+              if hk : k < seq.length then
+                ∑ x : Site L → Bool, circuitBorn L d U x *
+                  (condCovOn (circuitBorn L d U) (retainedWindow (univ \ S) w i ∪ (seq.take k).toFinset)
+                    i (seq.get ⟨k, hk⟩) x) ^ 2
+              else 0
+          else 0
+        9 * (∑ S : Finset (Site L), maskWeight γ S *
+          ∑ i : Site L, ∫ U, secondMomentSite' S i U ∂circuitHaar (Fin (circuitEdges L d).length)) ≤
+        C' * (n : ℝ) ^ 3 * (exp (-c * (w : ℝ)) + exp (-c * ((n : ℝ) * γ))) := by
+  obtain ⟨d₀, h16, h⟩ := concrete_prediction_bound
+  refine ⟨d₀, h16, fun d hd => ?_⟩
+  obtain ⟨C', c, hC, hc, hb⟩ := h d hd
+  refine ⟨C', c, hC, hc, fun L w γ hL1 hw hγ0 hγ1 => ?_⟩
+  intro n secondMomentSite'
+  have hmw_nn : ∀ S : Finset (Site L), 0 ≤ maskWeight γ S := fun S =>
+    mul_nonneg (pow_nonneg hγ0 _) (pow_nonneg (by linarith) _)
+  have hmain_le :
+      9 * (∑ S : Finset (Site L), maskWeight γ S *
+        ∑ i : Site L, ∫ U, secondMomentSite' S i U ∂circuitHaar (Fin (circuitEdges L d).length)) ≤
+      18 * ∑ i : Site L,
+        ∫ U, (∑ S : Finset (Site L), maskWeight γ S * deltaSite (circuitBorn L d U) (univ \ S) w i)
+          ∂circuitHaar (Fin (circuitEdges L d).length) := by
+    have hswap :
+        (∑ S : Finset (Site L), maskWeight γ S *
+          ∑ i : Site L, ∫ U, secondMomentSite L d w S i U ∂circuitHaar (Fin (circuitEdges L d).length)) ≤
+        2 * ∑ i : Site L,
+          ∫ U, (∑ S : Finset (Site L), maskWeight γ S * deltaSite (circuitBorn L d U) (univ \ S) w i)
+            ∂circuitHaar (Fin (circuitEdges L d).length) := by
+      calc ∑ S : Finset (Site L), maskWeight γ S *
+            ∑ i : Site L, ∫ U, secondMomentSite L d w S i U ∂circuitHaar (Fin (circuitEdges L d).length)
+          ≤ ∑ S : Finset (Site L), maskWeight γ S *
+              ∑ i : Site L, ∫ U, 2 * deltaSite (circuitBorn L d U) (univ \ S) w i
+                ∂circuitHaar (Fin (circuitEdges L d).length) :=
+            sum_le_sum fun S _ => mul_le_mul_of_nonneg_left
+              (sum_le_sum fun i _ => integral_mono (integrable_secondMomentSite L d w S i)
+                ((integrable_deltaSite (univ \ S) w i).const_mul 2) (secondMomentSite_le L d w S i)) (hmw_nn S)
+        _ = 2 * ∑ S : Finset (Site L), ∑ i : Site L,
+              maskWeight γ S * ∫ U, deltaSite (circuitBorn L d U) (univ \ S) w i
+                ∂circuitHaar (Fin (circuitEdges L d).length) := by
+            simp_rw [integral_const_mul]
+            rw [Finset.mul_sum]
+            apply sum_congr rfl; intro S _
+            rw [Finset.mul_sum, Finset.mul_sum]
+            apply sum_congr rfl; intro i _; ring
+        _ = 2 * ∑ i : Site L,
+              ∫ U, (∑ S : Finset (Site L), maskWeight γ S * deltaSite (circuitBorn L d U) (univ \ S) w i)
+                ∂circuitHaar (Fin (circuitEdges L d).length) := by
+            congr 1; rw [Finset.sum_comm]
+            apply sum_congr rfl; intro i _
+            rw [integral_finset_sum _ fun S _ => (integrable_deltaSite (univ \ S) w i).const_mul _]
+            exact sum_congr rfl fun S _ => (integral_const_mul _ _).symm
+    change 9 * (∑ S : Finset (Site L), maskWeight γ S *
+        ∑ i : Site L, ∫ U, secondMomentSite L d w S i U ∂circuitHaar (Fin (circuitEdges L d).length)) ≤ _
+    linarith
+  exact hmain_le.trans (hb L w γ hL1 hw hγ0 hγ1)
 
 /-- **SM Section VI.C Finite-Precision Clipping TV Bound (SM Eqs. 526–529):**
 Given true binary joint probabilities `p0, p1 ≥ 0` (`pb = p0 + p1`) and finite-precision
