@@ -1,64 +1,6 @@
 #!/usr/bin/env python3
-"""
-Clean-room strict verification harness for the `Paper` Lean 4 formalization.
-
-Checks performed:
-  1. Static hygiene scan (comment/string-stripped) forbidding `sorry`, `admit`,
-     `axiom`, `unsafe`, `opaque`, `constant`, `maxHeartbeats`, `sorryAx`,
-     `implemented_by`, `extern`, `native_decide`, and `partial` in every
-     `Paper/*.lean` file and `Paper.lean`.
-  2. Integrity check ensuring `FinalLayer/` has zero local edits (when in git).
-  3. Strict compiler check (`lake env lean -DwarningAsError=true`) on every
-     `Paper/*.lean` file and `Paper.lean`, plus `lake build Paper`.
-  4. Kernel `#print axioms` audit across headline theorems from all 15 modules,
-     asserting that ONLY standard Lean axioms `{propext, Classical.choice, Quot.sound}`
-     appear (zero `sorryAx`, zero custom axioms).
-"""
-
-from __future__ import annotations
-
-import os
-import re
-import subprocess
-import sys
-from pathlib import Path
-
-LEAN_DIR = Path(__file__).resolve().parent
-PAPER_DIR = LEAN_DIR / "Paper"
-ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
-
-FORBIDDEN_WORDS = [
-    "sorry",
-    "admit",
-    "axiom",
-    "unsafe",
-    "opaque",
-    "constant",
-    "maxHeartbeats",
-    "sorryAx",
-    "implemented_by",
-    "extern",
-    "native_decide",
-    "partial",
-]
-
-MODULES = [
-    "VacuityAudit",
-    "HaarMeasure",
-    "Circuit",
-    "LightCone",
-    "Sampler",
-    "ChannelsConcrete",
-    "SphereAxis",
-    "SingleSiteConcrete",
-    "FixedInterfaces",
-    "CoarseGrid",
-    "LocalGeometry",
-    "SwapScheduleConcrete",
-    "CircuitDisintegration",
-    "LocalEstimateConcrete",
-    "MainTheorems",
-]
+"""Check both libraries in one isolated build. Run with lake env python3 verify_paper.py."""
+from verify import main
 
 HEADLINE_THEOREMS = [
     # 1. Vacuity audit of original FinalLayer/
@@ -125,208 +67,65 @@ HEADLINE_THEOREMS = [
     "Paper.MainTheorems.finite_precision_clipping_tv",
     "Paper.MainTheorems.finite_precision_total_budget",
     "Paper.MainTheorems.backward_cone_strip_height",
+    # 10. Windowing, fixed counts and stability under approximate transitions
+    "Paper.Sampler.WindowRule.law_sum_one",
+    "Paper.Sampler.WindowRule.law_tv_bound",
+    "Paper.MainTheorems.concrete_prediction_bound",
+    "Paper.AdaptiveWindow.full_history",
+    "Paper.AdaptiveWindow.strip_factor",
+    "Paper.AdaptiveWindow.adaptive_retained",
+    "Paper.AdaptiveWindow.adaptive_channel",
+    "Paper.FixedCount.mode_mass",
+    "Paper.FixedCount.condition_on_count",
+    "Paper.FixedCount.fixed_count_retained",
+    "Paper.FinitePrecision.weighted_rounding",
+    "Paper.FinitePrecision.dyadic_tv",
+    "Paper.FinitePrecision.dyadic_budget",
+    "Paper.FinitePrecision.integrable_dyadic_tv",
+    # 11. Actual query geometry and integer semantics
+    "Paper.FinitePrecision.local_of_joint",
+    "Paper.FinitePrecision.tv_of_local",
+    "Paper.Strip.joint_on_cone",
+    "Paper.Strip.query_inside",
+    "Paper.Strip.query_cut",
+    "Paper.Strip.query_cut_polynomial",
+    "Paper.GatePrecision.coeff_error",
+    "Paper.GatePrecision.gate_count",
+    "Paper.GatePrecision.amplitude_bounds",
+    "Paper.GatePrecision.estimate_error",
+    "Paper.GatePrecision.rule_accuracy",
+    "Paper.GatePrecision.rule_congr",
+    "Paper.GatePrecision.measurable_rule",
+    "Paper.IntegerQuery.run_eq",
+    "Paper.IntegerQuery.amplitude_size",
+    "Paper.IntegerQuery.numerator_eq",
+    "Paper.IntegerQuery.numerator_size",
+    "Paper.IntegerQuery.draw_kernel",
+    "Paper.IntegerQuery.output_iff",
+    "Paper.IntegerQuery.output_law",
+    # 12. Averages for rounded gates and finite seeds
+    "Paper.FinitePrecision.adaptive_prediction",
+    "Paper.FinitePrecision.integrable_gate_tv",
+    "Paper.FinitePrecision.roundedTV_le",
+    "Paper.FinitePrecision.concrete_dyadic_retained",
+    "Paper.FinitePrecision.dyadic_filled",
+    "Paper.FinitePrecision.dyadic_channel",
+    "Paper.Consequences.feasible_windows",
+    "Paper.Consequences.feasible_fixed_count",
+    "Paper.Consequences.eventual_nonunital",
+    "Paper.Consequences.maskTV_integrable",
+    "Paper.Consequences.fixed_count_dyadic",
+    "Paper.Consequences.concrete_fixed_count",
+    # 13. Rounding both mask and fill probabilities
+    "Paper.Readout.mask_tv",
+    "Paper.Readout.fill_tv",
+    "Paper.Readout.readout_tv",
+    "Paper.Readout.coin",
+    "Paper.Readout.readout_rounding",
+    "Paper.Readout.finite_channel",
+    "Paper.Readout.finite_nonunital",
 ]
 
 
-def strip_lean_comments_and_strings(src: str) -> str:
-    """Remove Lean `--` line comments, nested `/- ... -/` block comments, and string literals."""
-    out: list[str] = []
-    i = 0
-    n = len(src)
-    block_depth = 0
-    in_string = False
-    while i < n:
-        ch = src[i]
-        nxt = src[i + 1] if i + 1 < n else ""
-        if block_depth > 0:
-            if ch == "/" and nxt == "-":
-                block_depth += 1
-                i += 2
-            elif ch == "-" and nxt == "/":
-                block_depth -= 1
-                i += 2
-            else:
-                if ch == "\n":
-                    out.append("\n")
-                i += 1
-        elif in_string:
-            if ch == "\\" and i + 1 < n:
-                i += 2
-            elif ch == '"':
-                in_string = False
-                out.append(" ")
-                i += 1
-            else:
-                if ch == "\n":
-                    out.append("\n")
-                i += 1
-        else:
-            if ch == "-" and nxt == "-":
-                while i < n and src[i] != "\n":
-                    i += 1
-            elif ch == "/" and nxt == "-":
-                block_depth = 1
-                i += 2
-            elif ch == '"':
-                in_string = True
-                out.append(" ")
-                i += 1
-            else:
-                out.append(ch)
-                i += 1
-    return "".join(out)
-
-
-def check_hygiene(files: list[Path]) -> tuple[bool, int, int]:
-    print("=== [1/4] Static Hygiene Scan (zero sorry/admit/axiom/unsafe/maxHeartbeats) ===")
-    ok = True
-    total_lines = 0
-    total_decls = 0
-    word_re = re.compile(r"\b(" + "|".join(re.escape(w) for w in FORBIDDEN_WORDS) + r")\b")
-    decl_re = re.compile(r"^(?:private\s+)?(?:theorem|lemma|def|structure|inductive|abbrev)\s+", re.M)
-
-    for path in files:
-        raw = path.read_text(encoding="utf-8")
-        total_lines += len(raw.splitlines())
-        clean = strip_lean_comments_and_strings(raw)
-        total_decls += len(decl_re.findall(clean))
-        for lineno, line in enumerate(clean.splitlines(), start=1):
-            m = word_re.search(line)
-            if m:
-                print(f"  [FAIL] {path.relative_to(LEAN_DIR)}:{lineno}: forbidden token '{m.group(1)}'")
-                ok = False
-    if ok:
-        print(f"  [PASS] {len(files)} files, {total_lines} lines, {total_decls} declarations: ZERO forbidden tokens.")
-    return ok, total_lines, total_decls
-
-
-def check_finallayer_untouched() -> bool:
-    print("=== [2/4] Original FinalLayer/ Integrity Check ===")
-    repo_root = LEAN_DIR.parent
-    if not (repo_root / ".git").exists():
-        print("  [SKIP] Not a git repository.")
-        return True
-    res = subprocess.run(
-        ["git", "status", "--porcelain", "--", "lean/FinalLayer"],
-        cwd=repo_root,
-        capture_output=True,
-        text=True,
-    )
-    if res.returncode != 0:
-        print(f"  [FAIL] git status failed: {res.stderr.strip()}")
-        return False
-    if res.stdout.strip():
-        print(f"  [FAIL] lean/FinalLayer has modifications:\n{res.stdout}")
-        return False
-    print("  [PASS] lean/FinalLayer/ has ZERO modifications.")
-    return True
-
-
-def check_compilation(files: list[Path]) -> bool:
-    print("=== [3/4] Strict Compilation (`lake build Paper` + `lake env lean -DwarningAsError=true`) ===")
-    res = subprocess.run(["lake", "build", "Paper"], cwd=LEAN_DIR, capture_output=True, text=True)
-    if res.returncode != 0:
-        print(f"  [FAIL] lake build Paper failed (exit {res.returncode}):\n{res.stdout}\n{res.stderr}")
-        return False
-    print("  [PASS] lake build Paper succeeded.")
-
-    for path in files:
-        rel = str(path.relative_to(LEAN_DIR))
-        r = subprocess.run(
-            ["lake", "env", "lean", "-DwarningAsError=true", rel],
-            cwd=LEAN_DIR,
-            capture_output=True,
-            text=True,
-        )
-        if r.returncode != 0 or r.stdout.strip() or r.stderr.strip():
-            print(f"  [FAIL] {rel} failed strict -DwarningAsError=true check:")
-            if r.stdout.strip():
-                print(r.stdout)
-            if r.stderr.strip():
-                print(r.stderr)
-            return False
-        print(f"  [PASS] {rel} (0 errors, 0 warnings)")
-    return True
-
-
-def check_axioms() -> bool:
-    print(f"=== [4/4] Kernel `#print axioms` Audit ({len(HEADLINE_THEOREMS)} headline theorems) ===")
-    script_lines = ["import Paper"] + [f"#print axioms {thm}" for thm in HEADLINE_THEOREMS]
-    script = "\n".join(script_lines) + "\n"
-    r = subprocess.run(
-        ["lake", "env", "lean", "--stdin"],
-        input=script,
-        cwd=LEAN_DIR,
-        capture_output=True,
-        text=True,
-    )
-    if r.returncode != 0:
-        print(f"  [FAIL] Axiom audit command failed (exit {r.returncode}):\n{r.stdout}\n{r.stderr}")
-        return False
-
-    found: dict[str, set[str]] = {}
-    dep_re = re.compile(r"^'([^']+)' depends on axioms: \[([^\]]*)\]$")
-    none_re = re.compile(r"^'([^']+)' does not depend on any axioms$")
-    for line in r.stdout.splitlines():
-        line = line.strip()
-        if not line:
-            continue
-        m1 = dep_re.match(line)
-        m2 = none_re.match(line)
-        if m1:
-            thm = m1.group(1)
-            axs = {a.strip() for a in m1.group(2).split(",") if a.strip()}
-            found[thm] = axs
-        elif m2:
-            found[m2.group(1)] = set()
-        else:
-            print(f"  [WARN] Unexpected axiom output line: {line}")
-
-    ok = True
-    all_used: set[str] = set()
-    for thm in HEADLINE_THEOREMS:
-        if thm not in found:
-            print(f"  [FAIL] Missing axiom report for {thm}")
-            ok = False
-            continue
-        axs = found[thm]
-        all_used |= axs
-        disallowed = axs - ALLOWED_AXIOMS
-        if disallowed:
-            print(f"  [FAIL] {thm} depends on disallowed axioms: {sorted(disallowed)}")
-            ok = False
-        else:
-            print(f"  [OK] {thm}: {sorted(axs)}")
-    if ok:
-        print(
-            f"  [PASS] All {len(HEADLINE_THEOREMS)}/{len(HEADLINE_THEOREMS)} headline theorems "
-            f"verified. Axioms used: {sorted(all_used)} ⊆ {sorted(ALLOWED_AXIOMS)}."
-        )
-    return ok
-
-
-def main() -> int:
-    ver = subprocess.run(["lake", "env", "lean", "--version"], cwd=LEAN_DIR, capture_output=True, text=True)
-    if ver.returncode == 0 and ver.stdout.strip():
-        print(ver.stdout.strip())
-    files = [PAPER_DIR / f"{m}.lean" for m in MODULES] + [LEAN_DIR / "Paper.lean"]
-    for p in files:
-        if not p.exists():
-            print(f"[ERROR] Missing expected file: {p}")
-            return 1
-
-    ok1, _, _ = check_hygiene(files)
-    ok2 = check_finallayer_untouched()
-    ok3 = check_compilation(files)
-    ok4 = check_axioms()
-
-    print()
-    if ok1 and ok2 and ok3 and ok4:
-        print("ALL STRICT VERIFICATION CHECKS PASSED (100%).")
-        return 0
-    print("VERIFICATION FAILED.")
-    return 1
-
-
 if __name__ == "__main__":
-    sys.exit(main())
+    main(HEADLINE_THEOREMS)

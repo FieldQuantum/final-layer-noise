@@ -1,10 +1,59 @@
-# 二维浅随机线路末层噪声采样的 Lean 证明
+# 二维浅随机线路末层噪声采样的 Lean 验证
 
-对应论文 *Classical Sampling of Shallow Two-Dimensional Random Circuits with Weak Final-Layer Noise* 的补充材料。公式编号沿用 2026 年 12 月 15 日的本地稿件。2026 年 12 月 16 日在 Mac 上使用 Lean 4.19.0 和 mathlib v4.19.0 复核。
+具体物理模型的入口是 [Paper 证明指南](Paper/README.md)。[主定理](Paper/MainTheorems.lean)给出理想算术下的误差界，[有限精度推论](Paper/Consequences.lean)把形式化推进到使用有限随机字的保留位采样，[信道读出](Paper/Readout.lean)继续控制掩码和回填概率的取整误差。可以先读[独立类型检查](audit/Contracts.lean)，直接检查结论、量词顺序和假设。
 
-## 主定理的含义
+本目录另保留历史库 `FinalLayer`。其中的部分输入类型已被[证明不可构造](Paper/VacuityAudit.lean)。历史库中很多代数与概率引理仍被具体证明复用。下文的历史说明仅描述给定假设下的推导。
 
-从 `FinalLayer/Chain.lean` 中的 `FinalLayer.sampling_of_regions` 进入。定理量化了满足几何条件和概率记录条件的模型。对给定的几何参数和块大小上界，存在统一的 $c,K>0$，使得
+## 复现与审计
+
+在仓库根目录执行以下命令。需要 elan、Git 和 Python 3.9 以上版本，首次准备依赖时需要网络。保留 [Lake 锁文件](lake-manifest.json)，工具链为 Lean 4.19.0。
+
+```sh
+cd lean
+lake exe cache get
+lake build
+lake env python3 -m unittest -v test_verify
+lake env lean -DwarningAsError=true --run audit/SweepSmoke.lean
+lake env python3 verify_paper.py
+```
+
+`lake build` 的默认目标包括两个库。最后一条命令也单独覆盖两个库，支持 `-j 1` 限制同时编译的模块数。只需复查历史库时运行 `lake env python3 verify.py`。两个入口生成的日志分别见 [paper_verification.txt](paper_verification.txt) 和 [verification.txt](verification.txt)。并发构建时文件完成顺序可变。仓库提供了 [GitHub Actions 配置](../.github/workflows/lean.yml)。
+
+| 环节 | 自动检查内容 | 解读 |
+| --- | --- | --- |
+| 源码与依赖 | [verify.py](verify.py) 对照根文件和递归清单，检查重复、遗漏、依赖环、占位符、危险声明和选项。核对 Lean、mathlib 版本，各依赖的 Git 提交与受跟踪文件。联合检查另核对历史库相对 `a445848` 的固定摘要 | 旧库仅保留三个原有的有限心跳预算。新库不放宽预算。静态扫描只作为早期诊断 |
+| 独立编译 | 清空项目对象搜索路径，使用临时输出目录，按依赖顺序编译各文件，警告视为错误。结束时重新比较源码与验证配置 | 项目目录里的旧 `.olean` 不能补上漏编模块。外部依赖仍使用其编译缓存 |
+| 公开入口 | 检查历史库 410 条公开定理的完整、有序公理报告。对 [指定的 Paper 入口](verify_paper.py)做单项回归，再编译 [Contracts.lean](audit/Contracts.lean) | 定理名保留而结论变弱、额外要求一个前提等改动可能只在类型检查中暴露 |
+| 逻辑依赖 | [Replay.lean](audit/Replay.lean) 从导入模块拥有的声明枚举根，覆盖私有引理、定义和自动生成的安全声明。拒绝项目公理，传递公理限于 `propext`、`Classical.choice`、`Quot.sound`。九个入口另检查关键依赖并禁用特定旧接口和反例模块 | 入口清单不决定全库审计的覆盖率。依赖检查只能说明某个声明出现于依赖闭包中 |
+| 内核重放 | 从仅含外部导入的环境开始，逐模块调用 Lean 的 `Environment.replay`，复核归纳类型、构造器、递归器和证明项，并检查所有目标名称均已加入 | Lean 跳过 unsafe 和 partial 辅助声明。审计会报告其数量，并拒绝任何被安全声明的依赖闭包引用的此类项目声明。计数包括自动生成的声明 |
+| 负例与运行测试 | [test_verify.py](test_verify.py) 故意提供残缺报告、遗漏模块等输入，并把含私有公理、私有未完成证明的独立对象直接送入审计器。[SweepSmoke.lean](audit/SweepSmoke.lean) 在两比特 Bell 对上穷举四组联合种子和两组边缘种子 | 测试检查流程及运行行为，普遍的分布等式见 [SeedSampler.lean](Paper/SeedSampler.lean) |
+
+本地复核信任 Lean 工具链及内核、mathlib 等外部依赖的编译产物和本地运行环境。重放使用同一 Lean 内核。外部缓存未从源码逐项重放。源码摘要用于比较输入，无法替代对定义、物理模型及论文表述的人工核对。单元测试、示例和审计工具独立运行，不计入两个数学库的模块数。
+
+## 增加或复核一条证明
+
+1. 把新数学模块放在 `Paper/`，在 [Paper.lean](Paper.lean) 中直接列出。先运行 `lake build Paper`。联合检查会自行发现所有模块和安全声明，包括私有引理。
+2. 对关键结论，在 [Contracts.lean](audit/Contracts.lean) 中从论文的量词和概率空间独立写出预期类型，再用当前定理填充。优先检查先后量词、条件事件的质量、零概率分支、可积性和小尺寸例子。把新增的具名入口加入 [verify_paper.py](verify_paper.py)，便于单独检视它的公理。
+3. 若某条几何或概率构造是证明的关键，在 [Replay.lean](audit/Replay.lean) 的 `checkPath` 中列出应当出现的依赖。新增整条检查时同步调整 [verify.py](verify.py) 中预期的路径条数。重构导致路径变化时，先核对替代推导和定理陈述。
+4. 运行联合验证与单元测试。更新日志时先把标准输出写入临时文件，成功后再替换已知通过的记录。若失败，先查看首个出错模块。若只有内核重放失败，可对照日志的版本、输入摘要和报错的声明名，检查导入是否来自同一轮构建。
+
+只查看一个定理的类型和逻辑公理时，可在完成 `lake build Paper` 后运行下列命令。它读取当前构建产物，适合定位问题。
+
+```sh
+lake env lean --stdin <<'LEAN'
+import Paper
+#check Paper.Readout.finite_nonunital
+#print axioms Paper.Readout.finite_nonunital
+#check Paper.Consequences.concrete_fixed_count
+#print axioms Paper.Consequences.concrete_fixed_count
+LEAN
+```
+
+## 历史库的条件定理
+
+旧入口为 [FinalLayer.sampling_of_regions](FinalLayer/Chain.lean)。`PairRecords.region` 要求的 `LayerBoxes` 不可居住。该类型还有 `edge` 和 `mix` 分支，因此不能据此断言每个 `PairRecords` 都为空。具体模型使用 [FixedInterfaces.lean](Paper/FixedInterfaces.lean) 中的修复版本。以下保留旧推导的数学索引，公式编号来自早期稿件。
+
+定理量化了满足几何条件和概率记录条件的模型。对给定的几何参数和块大小上界，存在统一的 $c,K>0$，使得
 
 $$
 \mathbb E_U\,\mathrm{TV}_{\rm out}
@@ -39,7 +88,7 @@ $$
 
 ## 局部线路证明与独立推论
 
-主定理的 `PairRecords.region` 现在要求 `LayerBoxes`。它经过 `LayerEndpoint`、`LayerInput`、`BoxSchedule` 追溯到归一化输入向量、门的局部收缩、交换权重及路径记录。使用者还需证明同一个具体线路生成所有这些记录。
+历史入口的 `PairRecords.region` 要求 `LayerBoxes`。它经过 `LayerEndpoint`、`LayerInput`、`BoxSchedule` 追溯到归一化输入向量、门的局部收缩、交换权重及路径记录。原接口中的零区域分支有矛盾，具体构造需要采用修复版。
 
 | 文件 | 结果及输入 |
 | --- | --- |
@@ -71,7 +120,7 @@ $$
 
 ## 实际依赖与适用范围
 
-全工程有 75 个模块、410 条公开定理，较最初的 147 条增加 263 条。用 Lean 的 `CollectAxioms.collect` 从主定理回溯，访问到其中 373 条，计入主定理自身。其余 37 条包括单比特和交换基下的 Haar 公式、通道推论与复杂度不等式。例如主证明在 Pauli 表示中使用 `kernel_haar`，交换表示中使用给定的核与调度。`haar_swap_update` 单独证明了该核的局部物理来源。`separated_expansion` 对整个有限门表验证两种表示的一致性，这一步依赖 `LayerInput.run` 中每个门两端同属一个区域的几何条件。
+历史库在根文件之外有 75 个模块、410 条公开定理，较最初的 147 条增加 263 条。早期记录用 Lean 的 `CollectAxioms.collect` 从历史入口回溯，访问到其中 373 条，计入主定理自身。其余 37 条包括单比特和交换基下的 Haar 公式、通道推论与复杂度不等式。例如主证明在 Pauli 表示中使用 `kernel_haar`，交换表示中使用给定的核与调度。`haar_swap_update` 单独证明了该核的局部物理来源。`separated_expansion` 对整个有限门表验证两种表示的一致性，这一步依赖 `LayerInput.run` 中每个门两端同属一个区域的几何条件。
 
 ## 对照 S8 时要检查的数值条件
 
@@ -82,25 +131,3 @@ j\log 2+F+2\ell \le \frac{\log(5/4)}{144}\,gk.
 $$
 
 若每个缺陷块最多涉及 $L_0$ 个细分单元格，`LayerBoxes.scale` 还要求 $\ell\ge 50(3L_0+49)$。这两条是形式化证明中采用的充分条件。前者须由实际的正反向传播和几何估计给出，后者吸收模式计数、额外投影及后续连通族求和的开销。仅从 $g$ 随深度线性增长，尚不能推出它们同时成立。
-
-## 具体二维线路仍需验证的内容
-
-1. 从四层周期的门匹配、产品输入和 Born 规则构造概率表与布尔记录。用光锥分离证明 `LocalMoments`，生成 `BlockLayout`，把每个缺陷模式分配给实际矩形并验证 `LayerBoxes.localize`。
-2. 证明所选后缀门与外部条件记录的独立性，构造 `LayerEndpoint` 的坐标翻转和条件化恒等式。须将 Walsh 系数平方和表示为初始 Pauli 权重与实际双副本期望的配对。`HaarPass` 需要每个门前后的剩余线路能用同一个可积加性测试描述。目前门表按单边串行给出，还要验证并行匹配的串行化、传播半径与网络收缩的一致性。
-3. 从实际几何构造 `BoxSchedule`。须将由 `localWeight` 计算的允许交换权重与 `RectanglePaths` 的路径分支对应，验证与后半段碰撞概率对应的前向调度，给出初末质量、覆盖、见证方框和层数控制。还需证明 `BoxSchedule.depth` 与 `LayerBoxes.scale` 对全部充分大的深度统一成立。这些条件承担了 S8 中从具体电路到数值界的关键部分。
-4. 从物理旋转、球面测度和末次接触每根线的门，推出 `AxisLaw` 与 `SingleData.gates` 的 `hb`。从物理掩码生成成功行、均匀代表及 `RegionalSite` 中的误差控制，构造 `PrefixChange` 和真实采样器的前缀分布。
-5. 对一般通道构造共同测量本征基。对完整程序证明条带收缩宽度、舍入误差、数值位复杂度与总运行时间。
-
-## 本地复查
-
-安装支持 `lean-toolchain` 的 elan 后，在解压出的项目目录中运行以下命令。首次运行需要取得固定版本的依赖及缓存。
-
-```sh
-lake update
-lake exe cache get
-lake env python3 verify.py
-```
-
-本次复核直接使用相同版本的本地 Lean 和 mathlib 缓存，通过 `LEAN_PATH` 指向依赖。`verify.py` 在临时空目录逐模块重建本工程的编译对象，检查文件清单，将警告视为错误，检查源码占位符并核对每个公开定理的 `#print axioms` 输出。它接受无公理依赖的定理，其他定理的依赖限于 `propext`、`Classical.choice` 与 `Quot.sound`。`verification.txt` 保存本次重编译和公理检查的输出，末尾附上从主定理回溯到的工程内公开定理清单。
-
-公理依赖审计检查 Lean 的逻辑依赖。写在形式化定理参数中的物理假设仍然需要逐项证明。定理总数包含辅助引理、不同入口和独立推导。

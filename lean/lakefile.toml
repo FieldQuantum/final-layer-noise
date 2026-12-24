@@ -1,6 +1,6 @@
 name = "final_layer"
 version = "0.2.0"
-defaultTargets = ["FinalLayer"]
+defaultTargets = ["FinalLayer", "Paper"]
 
 [[require]]
 name = "mathlib"

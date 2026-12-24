@@ -363,14 +363,75 @@ def deltaSite {L : ℕ} (p : (Site L → Bool) → ℝ) (T : Finset (Site L)) (w
       |condSpinOn p (T ∩ pastOf i) i x - condSpinOn p (retainedWindow T w i) i x|
   else 0
 
-/-- The suffix transitions of `rowSampler` from step `t` onwards sum to `1` over all extensions
+/-! ### Arbitrary normalized window transitions
+
+The true prefix in the hybrid must still come from p. The suffix may use rounded
+tables, provided it only reads the window. The exact sampler is a specialization. -/
+structure WindowRule (L : ℕ) where
+  prob : Finset (Site L) → Site L → (Site L → Bool) → ℝ
+  bounds : ∀ A i x, 0 ≤ prob A i x ∧ prob A i x ≤ 1
+  congr : ∀ {A i x y}, agreeOn A x y → prob A i x = prob A i y
+
+namespace WindowRule
+variable {L : ℕ} (q : WindowRule L)
+
+def exactRule {p : (Site L → Bool) → ℝ} (hp : ∀ x, 0 ≤ p x) : WindowRule L where
+  prob := condFalseOn p
+  bounds := condFalseOn_bounds hp
+  congr := condFalseOn_congr
+
+def kernel (A : Finset (Site L)) (i : Site L) (x : Site L → Bool) := bit (q.prob A i x)
+
+theorem kernel_nonneg (A : Finset (Site L)) (i : Site L) (x : Site L → Bool) (b : Bool) :
+    0 ≤ q.kernel A i x b := by
+  obtain ⟨h₀, h₁⟩ := q.bounds A i x
+  cases b <;> simp [kernel, bit] <;> linarith
+
+theorem kernel_sum (A : Finset (Site L)) (i : Site L) (x : Site L → Bool) :
+    ∑ b, q.kernel A i x b = 1 := by simp [kernel, bit]
+
+theorem kernel_congr {A : Finset (Site L)} {i : Site L} {x y : Site L → Bool}
+    (h : agreeOn A x y) : q.kernel A i x = q.kernel A i y := by
+  unfold kernel
+  rw [q.congr h]
+
+def law (T : Finset (Site L)) (w : ℕ) (z : ↥T → Bool) : ℝ :=
+  ∏ s ∈ T, q.kernel (retainedWindow T w s) s (pad T z) (pad T z s)
+
+theorem law_nonneg (T : Finset (Site L)) (w : ℕ) (z : ↥T → Bool) : 0 ≤ q.law T w z :=
+  prod_nonneg fun _ _ => q.kernel_nonneg _ _ _ _
+
+def hybrid (p : (Site L → Bool) → ℝ) (T : Finset (Site L)) (w t : ℕ) (z : ↥T → Bool) : ℝ :=
+  ∏ s ∈ T, if ((rowMajor L).symm s).1 < t then
+    condBitOn p (T ∩ pastOf s) s (pad T z) (pad T z s)
+  else q.kernel (retainedWindow T w s) s (pad T z) (pad T z s)
+
+def delta (p : (Site L → Bool) → ℝ) (T : Finset (Site L)) (w : ℕ) (i : Site L) : ℝ :=
+  if i ∈ T then
+    ∑ x : Site L → Bool, p x *
+      |condSpinOn p (T ∩ pastOf i) i x - (2 * q.prob (retainedWindow T w i) i x - 1)|
+  else 0
+
+theorem hybrid_zero (p : (Site L → Bool) → ℝ) (T : Finset (Site L)) (w : ℕ) :
+    q.hybrid p T w 0 = q.law T w := by funext z; simp [hybrid, law]
+
+theorem hybrid_full {p : (Site L → Bool) → ℝ} (hp : ∀ x, 0 ≤ p x)
+    (hsum : ∑ x, p x = 1) (T : Finset (Site L)) (w : ℕ) :
+    q.hybrid p T w (L * L) = marginalDist p T := by
+  rw [← hybridDist_full hp hsum T w]
+  funext z
+  apply prod_congr rfl
+  intro s _
+  rw [if_pos ((rowMajor L).symm s).2, if_pos ((rowMajor L).symm s).2]
+
+/-- The suffix transitions of a window rule from step `t` onwards sum to `1` over all extensions
 agreeing with a fixed prefix `x0` on `T ∩ prefixSites L t`. -/
-private lemma suffix_sum_one {L : ℕ} (p : (Site L → Bool) → ℝ)
+private lemma suffix_sum_one
     (T : Finset (Site L)) (w : ℕ) :
     ∀ (t : ℕ) (_ht : t ≤ L * L) (x0 : Site L → Bool),
       ∑ z ∈ univ.filter (fun z : ↥T → Bool => agreeOn (T ∩ prefixSites L t) x0 (pad T z)),
         (∏ s ∈ T.filter (fun u => t ≤ ((rowMajor L).symm u).1),
-          condBitOn p (retainedWindow T w s) s (pad T z) (pad T z s)) = 1 := by
+          q.kernel (retainedWindow T w s) s (pad T z) (pad T z s)) = 1 := by
   intro t ht
   generalize hk : L * L - t = k
   induction k generalizing t with
@@ -452,15 +513,15 @@ private lemma suffix_sum_one {L : ℕ} (p : (Site L → Bool) → ℝ)
       have hbranch : ∀ b : Bool,
           ∑ z ∈ univ.filter (fun z : ↥T → Bool => agreeOn (T ∩ prefixSites L (t + 1)) (Function.update x0 s₀ b) (pad T z)),
             (∏ s ∈ T.filter (fun u => t ≤ ((rowMajor L).symm u).1),
-              condBitOn p (retainedWindow T w s) s (pad T z) (pad T z s)) =
-          condBitOn p (retainedWindow T w s₀) s₀ x0 b := by
+              q.kernel (retainedWindow T w s) s (pad T z) (pad T z s)) =
+          q.kernel (retainedWindow T w s₀) s₀ x0 b := by
         intro b
         have hterm : ∀ z ∈ univ.filter (fun z : ↥T → Bool => agreeOn (T ∩ prefixSites L (t + 1)) (Function.update x0 s₀ b) (pad T z)),
             (∏ s ∈ T.filter (fun u => t ≤ ((rowMajor L).symm u).1),
-              condBitOn p (retainedWindow T w s) s (pad T z) (pad T z s)) =
-            condBitOn p (retainedWindow T w s₀) s₀ x0 b *
+              q.kernel (retainedWindow T w s) s (pad T z) (pad T z s)) =
+            q.kernel (retainedWindow T w s₀) s₀ x0 b *
             (∏ s ∈ T.filter (fun u => t + 1 ≤ ((rowMajor L).symm u).1),
-              condBitOn p (retainedWindow T w s) s (pad T z) (pad T z s)) := by
+              q.kernel (retainedWindow T w s) s (pad T z) (pad T z s)) := by
           intro z hz
           rw [hfilt_split, prod_insert hs₀_not_tail]
           congr 1
@@ -474,10 +535,10 @@ private lemma suffix_sum_one {L : ℕ} (p : (Site L → Bool) → ℝ)
             have hvne : v ≠ s₀ := fun h => hnot (h ▸ hvt)
             have := hza v (by rw [hins]; exact mem_insert_of_mem hvt)
             rwa [Function.update_of_ne hvne] at this
-          rw [hzb, condBitOn_congr hzw]
+          rw [hzb, q.kernel_congr hzw]
         rw [sum_congr rfl hterm, ← Finset.mul_sum, ih (t + 1) ht1 (by omega), mul_one]
       rw [hpart, sum_union hdj, hbranch false, hbranch true]
-      have hcs := condBitOn_sum p (retainedWindow T w s₀) s₀ x0
+      have hcs := q.kernel_sum (retainedWindow T w s₀) s₀ x0
       simpa [Fintype.sum_bool, add_comm] using hcs
     · have hsame : T ∩ prefixSites L (t + 1) = T ∩ prefixSites L t := by
         rw [prefixSites_succ ht_lt, inter_insert_of_not_mem hs₀]
@@ -497,12 +558,17 @@ private lemma suffix_sum_one {L : ℕ} (p : (Site L → Bool) → ℝ)
       rw [← hsame, hfilt_eq]
       exact ih (t + 1) ht1 (by omega) x0
 
+
+theorem law_sum_one (T : Finset (Site L)) (w : ℕ) : ∑ z, q.law T w z = 1 := by
+  simpa [prefixSites_zero, agreeOn, law] using
+    q.suffix_sum_one T w 0 (Nat.zero_le _) (fun _ => false)
+
 /-- **Concrete instantiation of `FinalLayer.PrefixChange`** for every step `t < L * L`
-of the concrete sequential row sampler! -/
-theorem hybridDist_prefixChange {L : ℕ} {p : (Site L → Bool) → ℝ} (hp : ∀ x, 0 ≤ p x)
+of a normalized window rule. -/
+theorem hybrid_prefixChange {p : (Site L → Bool) → ℝ} (hp : ∀ x, 0 ≤ p x)
     (hsum : ∑ x, p x = 1) (T : Finset (Site L)) (w t : ℕ) (ht : t < L * L) :
-    PrefixChange (hybridDist p T w t) (hybridDist p T w (t + 1))
-      (deltaSite p T w (rowMajor L ⟨t, ht⟩)) := by
+    PrefixChange (q.hybrid p T w t) (q.hybrid p T w (t + 1))
+      (q.delta p T w (rowMajor L ⟨t, ht⟩)) := by
   let s₀ : Site L := rowMajor L ⟨t, ht⟩
   by_cases hs₀ : s₀ ∈ T
   · right
@@ -519,22 +585,22 @@ theorem hybridDist_prefixChange {L : ℕ} {p : (Site L → Bool) → ℝ} (hp : 
     let eZ : Fin (Fintype.card Z) ≃ Z := (Fintype.equivFin Z).symm
     let rep (idx : Fin (Fintype.card Z)) : Site L → Bool := pad Pset (eZ idx)
     let μ (idx : Fin (Fintype.card Z)) : ℝ := marginalOn p Pset (rep idx)
-    let a (idx : Fin (Fintype.card Z)) : ℝ := condFalseOn p (retainedWindow T w s₀) s₀ (rep idx)
+    let a (idx : Fin (Fintype.card Z)) : ℝ := q.prob (retainedWindow T w s₀) s₀ (rep idx)
     let b (idx : Fin (Fintype.card Z)) : ℝ := condFalseOn p Pset s₀ (rep idx)
     let K (idx : Fin (Fintype.card Z)) (bitv : Bool) (z : ↥T → Bool) : ℝ :=
       if agreeOn (T ∩ prefixSites L (t + 1)) (Function.update (rep idx) s₀ bitv) (pad T z) then
         ∏ s ∈ T.filter (fun u => t + 1 ≤ ((rowMajor L).symm u).1),
-          condBitOn p (retainedWindow T w s) s (pad T z) (pad T z s)
+          q.kernel (retainedWindow T w s) s (pad T z) (pad T z s)
       else 0
     refine ⟨Fintype.card Z, μ, a, b, K, ?_, ?_, ?_, ?_, ?_⟩
     · intro idx; exact marginalOn_nonneg hp _ _
     · intro idx
       refine ⟨fun bitv z => ?_, fun bitv => ?_⟩
       · unfold K; split_ifs
-        · exact prod_nonneg fun s _ => condBitOn_nonneg hp _ _ _ _
+        · exact prod_nonneg fun s _ => q.kernel_nonneg _ _ _ _
         · exact le_rfl
       · unfold K; rw [← Finset.sum_filter]
-        exact suffix_sum_one p T w (t + 1) (Nat.succ_le_of_lt ht) (Function.update (rep idx) s₀ bitv)
+        exact q.suffix_sum_one T w (t + 1) (Nat.succ_le_of_lt ht) (Function.update (rep idx) s₀ bitv)
     · -- Helper: characterize the unique `(idx, bitv)` matching a given `z : ↥T → Bool`
       funext z
       let x := pad T z
@@ -567,7 +633,7 @@ theorem hybridDist_prefixChange {L : ℕ} {p : (Site L → Bool) → ℝ} (hp : 
         intro v hv; simp [rep, idx0, pad, restrict, hv]
       have hwin0 : agreeOn (retainedWindow T w s₀) (rep idx0) x :=
         fun v hv => hag0 v (hwin_sub hv)
-      -- Split `hybridDist p T w t z` into `< t`, `= t`, `≥ t + 1`
+      -- Split `q.hybrid p T w t z` into `< t`, `= t`, `≥ t + 1`
       have hT_split : T = insert s₀ (Pset ∪ T.filter (fun u => t + 1 ≤ ((rowMajor L).symm u).1)) := by
         ext u; simp only [mem_insert, mem_union, mem_inter, mem_filter, Pset, prefixSites, mem_univ, true_and]
         constructor
@@ -590,14 +656,14 @@ theorem hybridDist_prefixChange {L : ℕ} {p : (Site L → Bool) → ℝ} (hp : 
           simp only [K, μ, a]
           rw [if_pos (show agreeOn (T ∩ prefixSites L (t + 1)) (Function.update (rep idx0) s₀ (x s₀)) (pad T z) from hm0)]
           rw [marginalOn_congr hag0, ← exact_prefix_prod hp hsum T t (Nat.le_of_lt ht) x,
-              condFalseOn_congr hwin0]
-          unfold hybridDist
+              q.congr hwin0]
+          unfold hybrid
           rw [Finset.prod_congr hT_split (fun _ _ => rfl), prod_insert hs₀_notU, prod_union hdj_PU]
           rw [if_neg (by simp [s₀])]
           have hlt_eq :
               (∏ s ∈ Pset, if ((rowMajor L).symm s).1 < t then
                 condBitOn p (T ∩ pastOf s) s x (x s)
-              else condBitOn p (retainedWindow T w s) s x (x s)) =
+              else q.kernel (retainedWindow T w s) s x (x s)) =
               ∏ s ∈ Pset, condBitOn p (T ∩ pastOf s) s x (x s) := by
             apply prod_congr rfl; intro s hs
             have h1 : ((rowMajor L).symm s).1 < t := by simpa [Pset, prefixSites] using (mem_inter.mp hs).2
@@ -606,14 +672,14 @@ theorem hybridDist_prefixChange {L : ℕ} {p : (Site L → Bool) → ℝ} (hp : 
               (∏ s ∈ T.filter (fun u => t + 1 ≤ ((rowMajor L).symm u).1),
                 if ((rowMajor L).symm s).1 < t then
                   condBitOn p (T ∩ pastOf s) s x (x s)
-                else condBitOn p (retainedWindow T w s) s x (x s)) =
+                else q.kernel (retainedWindow T w s) s x (x s)) =
               ∏ s ∈ T.filter (fun u => t + 1 ≤ ((rowMajor L).symm u).1),
-                condBitOn p (retainedWindow T w s) s x (x s) := by
+                q.kernel (retainedWindow T w s) s x (x s) := by
             apply prod_congr rfl; intro s hs
             have h1 := (mem_filter.mp hs).2
             rw [if_neg (by omega)]
           rw [hlt_eq, hge_eq]
-          simp only [condBitOn, x, Pset]
+          simp only [condBitOn, kernel, x, Pset]
           ring
         · intro bitv _ hne
           have hneg : ¬ agreeOn (T ∩ prefixSites L (t + 1)) (Function.update (rep idx0) s₀ bitv) x :=
@@ -628,7 +694,7 @@ theorem hybridDist_prefixChange {L : ℕ} {p : (Site L → Bool) → ℝ} (hp : 
             simp [K, x, if_neg hneg]
         rw [hz0, mul_zero]
       · intro h; exact absurd (mem_univ _) h
-    · -- Same calculation for `hybridDist p T w (t + 1)` with `b idx`
+    · -- Same calculation for `q.hybrid p T w (t + 1)` with `b idx`
       funext z
       let x := pad T z
       let idx0 : Fin (Fintype.card Z) := eZ.symm (restrict Pset x)
@@ -681,13 +747,13 @@ theorem hybridDist_prefixChange {L : ℕ} {p : (Site L → Bool) → ℝ} (hp : 
           rw [if_pos (show agreeOn (T ∩ prefixSites L (t + 1)) (Function.update (rep idx0) s₀ (x s₀)) (pad T z) from hm0)]
           rw [marginalOn_congr hag0, ← exact_prefix_prod hp hsum T t (Nat.le_of_lt ht) x,
               condFalseOn_congr hag0]
-          unfold hybridDist
+          unfold hybrid
           rw [Finset.prod_congr hT_split (fun _ _ => rfl), prod_insert hs₀_notU, prod_union hdj_PU]
           rw [if_pos (by simp [s₀]), hpast]
           have hlt_eq :
               (∏ s ∈ Pset, if ((rowMajor L).symm s).1 < t + 1 then
                 condBitOn p (T ∩ pastOf s) s x (x s)
-              else condBitOn p (retainedWindow T w s) s x (x s)) =
+              else q.kernel (retainedWindow T w s) s x (x s)) =
               ∏ s ∈ Pset, condBitOn p (T ∩ pastOf s) s x (x s) := by
             apply prod_congr rfl; intro s hs
             have h1 : ((rowMajor L).symm s).1 < t := by simpa [Pset, prefixSites] using (mem_inter.mp hs).2
@@ -696,14 +762,14 @@ theorem hybridDist_prefixChange {L : ℕ} {p : (Site L → Bool) → ℝ} (hp : 
               (∏ s ∈ T.filter (fun u => t + 1 ≤ ((rowMajor L).symm u).1),
                 if ((rowMajor L).symm s).1 < t + 1 then
                   condBitOn p (T ∩ pastOf s) s x (x s)
-                else condBitOn p (retainedWindow T w s) s x (x s)) =
+                else q.kernel (retainedWindow T w s) s x (x s)) =
               ∏ s ∈ T.filter (fun u => t + 1 ≤ ((rowMajor L).symm u).1),
-                condBitOn p (retainedWindow T w s) s x (x s) := by
+                q.kernel (retainedWindow T w s) s x (x s) := by
             apply prod_congr rfl; intro s hs
             have h1 := (mem_filter.mp hs).2
             rw [if_neg (by omega)]
           rw [hlt_eq, hge_eq]
-          simp only [condBitOn, x, Pset]
+          simp only [condBitOn, kernel, x, Pset]
           ring
         · intro bitv _ hne
           have hneg : ¬ agreeOn (T ∩ prefixSites L (t + 1)) (Function.update (rep idx0) s₀ bitv) x :=
@@ -718,8 +784,8 @@ theorem hybridDist_prefixChange {L : ℕ} {p : (Site L → Bool) → ℝ} (hp : 
             simp [K, x, if_neg hneg]
         rw [hz0, mul_zero]
       · intro h; exact absurd (mem_univ _) h
-    · -- `deltaSite p T w s₀ = ∑ idx, μ idx * |(2 * a idx - 1) - (2 * b idx - 1)|`
-      unfold deltaSite
+    · -- `q.delta p T w s₀ = ∑ idx, μ idx * |(2 * a idx - 1) - (2 * b idx - 1)|`
+      unfold delta
       rw [if_pos hs₀, hpast]
       rw [← Finset.sum_fiberwise_of_maps_to (g := fun x : Site L → Bool => eZ.symm (restrict Pset x))
         (fun _ _ => mem_univ _)]
@@ -735,19 +801,19 @@ theorem hybridDist_prefixChange {L : ℕ} {p : (Site L → Bool) → ℝ} (hp : 
         · intro h; funext v; have := h v.1 v.2; simpa [rep, pad, restrict, v.2] using this
       rw [hfilt_eq]
       have hconst : ∀ x ∈ univ.filter (agreeOn Pset (rep idx)),
-          p x * |condSpinOn p Pset s₀ x - condSpinOn p (retainedWindow T w s₀) s₀ x| =
+          p x * |condSpinOn p Pset s₀ x - (2 * q.prob (retainedWindow T w s₀) s₀ x - 1)| =
           p x * |(2 * a idx - 1) - (2 * b idx - 1)| := by
         intro x hx
         have hxa : agreeOn Pset (rep idx) x := (mem_filter.mp hx).2
         have hxw : agreeOn (retainedWindow T w s₀) (rep idx) x := fun v hv => hxa v (hwin_sub hv)
-        rw [← condSpinOn_congr hxa, ← condSpinOn_congr hxw, abs_sub_comm]
+        rw [← condSpinOn_congr hxa, ← q.congr hxw, abs_sub_comm]
         rfl
       rw [sum_congr rfl hconst, ← Finset.sum_mul]
       rfl
   · left
     constructor
     · funext z
-      unfold hybridDist
+      unfold hybrid
       apply prod_congr rfl
       intro s hs
       have hne : ((rowMajor L).symm s).1 ≠ t := by
@@ -756,21 +822,21 @@ theorem hybridDist_prefixChange {L : ℕ} {p : (Site L → Bool) → ℝ} (hp : 
         exact hs₀ (this ▸ hs)
       have hiff : ((rowMajor L).symm s).1 < t ↔ ((rowMajor L).symm s).1 < t + 1 := by omega
       simp [hiff]
-    · unfold deltaSite; rw [if_neg hs₀]
+    · unfold delta; rw [if_neg hs₀]
 
-/-- **Concrete Hybrid TV Bound (SM Eq. S1)** for the actual sequential row sampler
-`rowSampler p T w` on any probability distribution `p` (in particular `circuitBorn L d U`). -/
-theorem rowSampler_tv_bound {L : ℕ} {p : (Site L → Bool) → ℝ} (hp : ∀ x, 0 ≤ p x)
+/-- **Concrete Hybrid TV Bound (SM Eq. S1)** for any window rule
+`q.law T w` on any probability distribution `p` (in particular `circuitBorn L d U`). -/
+theorem law_tv_bound {p : (Site L → Bool) → ℝ} (hp : ∀ x, 0 ≤ p x)
     (hsum : ∑ x, p x = 1) (T : Finset (Site L)) (w : ℕ) :
-    tv (marginalDist p T) (rowSampler p T w) ≤ (∑ i : Site L, deltaSite p T w i) / 2 := by
-  have hhyb := tv_hybrid (hybridDist p T w)
-    (fun t => if h : t < L * L then deltaSite p T w (rowMajor L ⟨t, h⟩) else 0) (L * L)
+    tv (marginalDist p T) (q.law T w) ≤ (∑ i : Site L, q.delta p T w i) / 2 := by
+  have hhyb := tv_hybrid (q.hybrid p T w)
+    (fun t => if h : t < L * L then q.delta p T w (rowMajor L ⟨t, h⟩) else 0) (L * L)
     (fun t ht => by
       dsimp only
       rw [dif_pos ht]
-      exact prefix_change (hybridDist_prefixChange hp hsum T w t ht))
-  rw [hybridDist_zero, hybridDist_full hp hsum] at hhyb
-  have hsymm : tv (marginalDist p T) (rowSampler p T w) = tv (rowSampler p T w) (marginalDist p T) := by
+      exact prefix_change (q.hybrid_prefixChange hp hsum T w t ht))
+  rw [hybrid_zero, hybrid_full q hp hsum] at hhyb
+  have hsymm : tv (marginalDist p T) (q.law T w) = tv (q.law T w) (marginalDist p T) := by
     unfold tv; congr 1; apply sum_congr rfl; intro x _; exact abs_sub_comm _ _
   rw [hsymm]
   apply hhyb.trans
@@ -780,6 +846,23 @@ theorem rowSampler_tv_bound {L : ℕ} {p : (Site L → Bool) → ℝ} (hp : ∀ 
   apply sum_congr rfl
   intro k _
   rw [dif_pos k.2]
+
+end WindowRule
+
+/-- **Concrete instantiation of `FinalLayer.PrefixChange`** for every step `t < L * L`
+of the concrete sequential row sampler! -/
+theorem hybridDist_prefixChange {L : ℕ} {p : (Site L → Bool) → ℝ} (hp : ∀ x, 0 ≤ p x)
+    (hsum : ∑ x, p x = 1) (T : Finset (Site L)) (w t : ℕ) (ht : t < L * L) :
+    PrefixChange (hybridDist p T w t) (hybridDist p T w (t + 1))
+      (deltaSite p T w (rowMajor L ⟨t, ht⟩)) :=
+  (WindowRule.exactRule hp).hybrid_prefixChange hp hsum T w t ht
+
+/-- **Concrete Hybrid TV Bound (SM Eq. S1)** for the actual sequential row sampler
+`rowSampler p T w` on any probability distribution `p` (in particular `circuitBorn L d U`). -/
+theorem rowSampler_tv_bound {L : ℕ} {p : (Site L → Bool) → ℝ} (hp : ∀ x, 0 ≤ p x)
+    (hsum : ∑ x, p x = 1) (T : Finset (Site L)) (w : ℕ) :
+    tv (marginalDist p T) (rowSampler p T w) ≤ (∑ i : Site L, deltaSite p T w i) / 2 :=
+  (WindowRule.exactRule hp).law_tv_bound hp hsum T w
 
 /-! ## 4. Signed Residual Table `h(b, y)` (Eq. 10 / S38–S39) and Monotonicity -/
 

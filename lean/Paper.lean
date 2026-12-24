@@ -3,10 +3,8 @@ Root library module for the strict, concrete Lean 4 formalization of
 *Classical Sampling of Shallow Two-Dimensional Random Circuits with Weak Final-Layer Noise*
 (`paper/main.tex` and `paper/SM.tex`).
 
-Every module below compiles cleanly under `lake env lean -DwarningAsError=true`
-with zero `sorry`, `admit`, custom `axiom`, `unsafe`, `opaque`, `constant`,
-or `maxHeartbeats` overrides, and depends exclusively on the standard Lean axioms
-`{propext, Classical.choice, Quot.sound}`.
+Run `lake env python3 verify_paper.py` to rebuild both libraries, check statement
+regressions and replay the project declarations. See Paper/README.md for scope.
 -/
 import Paper.VacuityAudit
 import Paper.HaarMeasure
@@ -23,3 +21,13 @@ import Paper.SwapScheduleConcrete
 import Paper.CircuitDisintegration
 import Paper.LocalEstimateConcrete
 import Paper.MainTheorems
+import Paper.AdaptiveWindow
+import Paper.FixedCount
+import Paper.FinitePrecision
+import Paper.Strip
+import Paper.GatePrecision
+import Paper.IntegerQuery
+import Paper.SeedSampler
+import Paper.PrecisionBounds
+import Paper.Consequences
+import Paper.Readout

@@ -1,82 +1,126 @@
 Lean (version 4.19.0, arm64-apple-darwin23.6.0, commit 6caaee842e94, Release)
-=== [1/4] Static Hygiene Scan (zero sorry/admit/axiom/unsafe/maxHeartbeats) ===
-  [PASS] 16 files, 24029 lines, 814 declarations: ZERO forbidden tokens.
-=== [2/4] Original FinalLayer/ Integrity Check ===
-  [PASS] lean/FinalLayer/ has ZERO modifications.
-=== [3/4] Strict Compilation (`lake build Paper` + `lake env lean -DwarningAsError=true`) ===
-  [PASS] lake build Paper succeeded.
-  [PASS] Paper/VacuityAudit.lean (0 errors, 0 warnings)
-  [PASS] Paper/HaarMeasure.lean (0 errors, 0 warnings)
-  [PASS] Paper/Circuit.lean (0 errors, 0 warnings)
-  [PASS] Paper/LightCone.lean (0 errors, 0 warnings)
-  [PASS] Paper/Sampler.lean (0 errors, 0 warnings)
-  [PASS] Paper/ChannelsConcrete.lean (0 errors, 0 warnings)
-  [PASS] Paper/SphereAxis.lean (0 errors, 0 warnings)
-  [PASS] Paper/SingleSiteConcrete.lean (0 errors, 0 warnings)
-  [PASS] Paper/FixedInterfaces.lean (0 errors, 0 warnings)
-  [PASS] Paper/CoarseGrid.lean (0 errors, 0 warnings)
-  [PASS] Paper/LocalGeometry.lean (0 errors, 0 warnings)
-  [PASS] Paper/SwapScheduleConcrete.lean (0 errors, 0 warnings)
-  [PASS] Paper/CircuitDisintegration.lean (0 errors, 0 warnings)
-  [PASS] Paper/LocalEstimateConcrete.lean (0 errors, 0 warnings)
-  [PASS] Paper/MainTheorems.lean (0 errors, 0 warnings)
-  [PASS] Paper.lean (0 errors, 0 warnings)
-=== [4/4] Kernel `#print axioms` Audit (55 headline theorems) ===
-  [OK] Paper.VacuityAudit.layerInput_zero_false: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.VacuityAudit.layerEndpoint_zero_false: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.VacuityAudit.layerBoxes_false: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.VacuityAudit.round_with_interior_false: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.VacuityAudit.markedSweep_false: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.VacuityAudit.rectanglePaths_forced_zero: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.HaarMeasure.concrete_haar_qubit: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.HaarMeasure.concrete_haar_pauli_update: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.HaarMeasure.concrete_haar_swap_update: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.Circuit.walsh_bornProb_eq_expectZ: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.Circuit.circuitState_absorb_singles: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.LightCone.circuit_light_cone_factorization: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.LightCone.circuit_localMoments: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.Sampler.rowSampler_tv_bound: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.Sampler.revelation_history: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.Sampler.deltaSite_le_sum_cov: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.ChannelsConcrete.concrete_effects_decomposition: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.ChannelsConcrete.nonunital_gammaEff_pos: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.ChannelsConcrete.noisyBorn_eq_mask_mixture: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.ChannelsConcrete.noisyCircuit_tv_reduction: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.ChannelsConcrete.bloch_contraction_and_S55: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.ChannelsConcrete.table1_depolarizing: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.ChannelsConcrete.table1_amplitudeDamping: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.ChannelsConcrete.table1_genAmplitudeDamping: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.ChannelsConcrete.table1_pauli: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.ChannelsConcrete.table1_z_dephasing: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.ChannelsConcrete.table1_unitary: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.ChannelsConcrete.tilted_damping_bounds: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.ChannelsConcrete.weyl_gammaEff_perturbation: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.ChannelsConcrete.noisyBorn_tv_perturbation: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.SphereAxis.concreteAxisLaw: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.SingleSiteConcrete.concrete_block_singleData: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.SingleSiteConcrete.symBlockErr_singleData: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.SingleSiteConcrete.lower_half_mask_coupling: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.FixedInterfaces.strict_sampling_of_regions: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.FixedInterfaces.strictRound_inhabited: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.FixedInterfaces.strictMarkedSweep_inhabited: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.FixedInterfaces.strictLayerBoxes_zero_grid_inhabited: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.CoarseGrid.exists_d0_feasibility: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.LocalGeometry.terminalG_causal_separation: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.LocalGeometry.concrete_forward_round: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.LocalGeometry.black_witness_boxes: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.LocalGeometry.white_witness_boxes: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.SwapScheduleConcrete.concrete_box_schedule: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.CircuitDisintegration.terminal_disintegration: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.CircuitDisintegration.output_twirl_selected: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.LocalEstimateConcrete.concrete_two_point_estimate: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.MainTheorems.pairMean_eq_integral_condCovOn: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.MainTheorems.step_error_strictRegionalSite: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.MainTheorems.concrete_theorem1_retained: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.MainTheorems.concrete_theorem2_channel: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.MainTheorems.concrete_second_moment_bound: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.MainTheorems.finite_precision_clipping_tv: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.MainTheorems.finite_precision_total_budget: ['Classical.choice', 'Quot.sound', 'propext']
-  [OK] Paper.MainTheorems.backward_cone_strip_height: ['Classical.choice', 'Quot.sound', 'propext']
-  [PASS] All 55/55 headline theorems verified. Axioms used: ['Classical.choice', 'Quot.sound', 'propext'] ⊆ ['Classical.choice', 'Quot.sound', 'propext'].
-
-ALL STRICT VERIFICATION CHECKS PASSED (100%).
+Checked 9 dependency revisions and tracked files.
+Historical FinalLayer sources match a445848.
+Scanned 102 files. Lean source SHA256 4391ca14e054866999441e23a1a637df3598da9bb7e2b07783579c2f77d8aca8
+Verifier and environment SHA256 7f43ef1ca8af168df57ad9556e07b1a4d9831027b95bbafff57942b9f4ec8d28
+[1/102] FinalLayer.Decay
+[2/102] FinalLayer.Finite
+[3/102] FinalLayer.Masks
+[4/102] FinalLayer.Channels
+[5/102] FinalLayer.Resampling
+[6/102] FinalLayer.Exchange
+[7/102] FinalLayer.Hybrid
+[8/102] FinalLayer.Bound
+[9/102] FinalLayer.Moments
+[10/102] FinalLayer.Product
+[11/102] FinalLayer.Window
+[12/102] FinalLayer.Revelation
+[13/102] FinalLayer.Layers
+[14/102] FinalLayer.Sampling
+[15/102] FinalLayer.Pair
+[16/102] FinalLayer.Axes
+[17/102] FinalLayer.Mobius
+[18/102] FinalLayer.Rotations
+[19/102] FinalLayer.Flip
+[20/102] FinalLayer.Cost
+[21/102] FinalLayer.Links
+[22/102] FinalLayer.Coupling
+[23/102] FinalLayer.Animals
+[24/102] FinalLayer.Averaging
+[25/102] FinalLayer.Crossings
+[26/102] FinalLayer.Pauli
+[27/102] FinalLayer.Potential
+[28/102] FinalLayer.Records
+[29/102] FinalLayer.Activities
+[30/102] FinalLayer.Boundary
+[31/102] FinalLayer.Families
+[32/102] FinalLayer.Deletion
+[33/102] FinalLayer.Separation
+[34/102] FinalLayer.Born
+[35/102] FinalLayer.JointPair
+[36/102] FinalLayer.Evidence
+[37/102] FinalLayer.Pattern
+[38/102] FinalLayer.SwapLabels
+[39/102] FinalLayer.Charges
+[40/102] FinalLayer.Joint
+[41/102] FinalLayer.TensorSwap
+[42/102] FinalLayer.Packing
+[43/102] FinalLayer.Collision
+[44/102] FinalLayer.Haar
+[45/102] FinalLayer.Forward
+[46/102] FinalLayer.Boxes
+[47/102] FinalLayer.GateUpdate
+[48/102] FinalLayer.Backward
+[49/102] FinalLayer.Walsh
+[50/102] FinalLayer.Rectangles
+[51/102] FinalLayer.Transfer
+[52/102] FinalLayer.LocalPair
+[53/102] FinalLayer.Generated
+[54/102] Paper.HaarMeasure
+[55/102] FinalLayer.Parseval
+[56/102] FinalLayer.PauliPaths
+[57/102] FinalLayer.Trajectories
+[58/102] FinalLayer.CellFilters
+[59/102] FinalLayer.GatePass
+[60/102] FinalLayer.Schedules
+[61/102] FinalLayer.Restriction
+[62/102] FinalLayer.PauliComparison
+[63/102] FinalLayer.ManySwap
+[64/102] FinalLayer.Entangled
+[65/102] FinalLayer.Purification
+[66/102] Paper.Circuit
+[67/102] FinalLayer.EdgeCoefficients
+[68/102] FinalLayer.BasisChange
+[69/102] Paper.LightCone
+[70/102] FinalLayer.SwapSeed
+[71/102] Paper.Sampler
+[72/102] FinalLayer.SwapFlow
+[73/102] FinalLayer.Partition
+[74/102] FinalLayer.PartEdge
+[75/102] FinalLayer.Factoring
+[76/102] FinalLayer.MarkedRegion
+[77/102] FinalLayer.LayerInput
+[78/102] FinalLayer.LayerBoxes
+[79/102] FinalLayer.Chain
+[80/102] Paper.FixedInterfaces
+[81/102] Paper.ChannelsConcrete
+[82/102] Paper.SphereAxis
+[83/102] Paper.CoarseGrid
+[84/102] Paper.SingleSiteConcrete
+[85/102] Paper.VacuityAudit
+[86/102] Paper.LocalGeometry
+[87/102] FinalLayer
+[88/102] Paper.CircuitDisintegration
+[89/102] Paper.SwapScheduleConcrete
+[90/102] Paper.LocalEstimateConcrete
+[91/102] Paper.MainTheorems
+[92/102] Paper.AdaptiveWindow
+[93/102] Paper.FixedCount
+[94/102] Paper.FinitePrecision
+[95/102] Paper.Strip
+[96/102] Paper.GatePrecision
+[97/102] Paper.IntegerQuery
+[98/102] Paper.SeedSampler
+[99/102] Paper.PrecisionBounds
+[100/102] Paper.Consequences
+[101/102] Paper.Readout
+[102/102] Paper
+FinalLayer public theorem reports: 410
+Paper named regression checks: 108
+Statement and boundary checks passed.
+Integer sweep passed all four joint seeds and both marginal seeds.
+Auditing declarations and replaying proofs in the kernel...
+102 modules, 4807 constants, 3494 theorem constants
+Compiler helpers excluded from replay: 1710
+Axioms: #[Quot.sound, Classical.choice, propext]
+Dependency check: Paper.MainTheorems.concrete_theorem1_retained uses #[Paper.LocalEstimateConcrete.concrete_two_point_estimate, Paper.FixedInterfaces.strict_sampling_of_regions, Paper.Sampler.hybridDist_prefixChange, Paper.MainTheorems.step_error_strictRegionalSite, Paper.SphereAxis.concreteAxisLaw]
+Dependency check: Paper.FixedCount.fixed_count_retained uses #[Paper.AdaptiveWindow.full_history, Paper.MainTheorems.concrete_theorem1_retained, Paper.FixedCount.mode_mass]
+Dependency check: Paper.MainTheorems.concrete_theorem2_channel uses #[Paper.MainTheorems.concrete_theorem1_retained, Paper.ChannelsConcrete.noisyCircuit_tv_reduction]
+Dependency check: Paper.Strip.query_cut_polynomial uses #[Paper.Strip.query_cut, Paper.Strip.query_inside, Paper.Strip.query_sublist, Paper.MainTheorems.backward_cone_strip_height, Paper.AdaptiveWindow.strip_factor]
+Dependency check: Paper.GatePrecision.estimate_error uses #[Paper.Strip.joint_on_backwardCone, Paper.GatePrecision.amplitude_bounds, Paper.GatePrecision.coeff_error, Paper.GatePrecision.gate_count]
+Dependency check: Paper.IntegerQuery.output_law uses #[Paper.IntegerQuery.output_iff, Paper.IntegerQuery.draw_kernel, Paper.IntegerQuery.run_eq, Paper.IntegerQuery.numerator_eq]
+Dependency check: Paper.Consequences.eventual_nonunital uses #[Paper.FinitePrecision.concrete_dyadic_retained, Paper.FinitePrecision.dyadic_channel, Paper.MainTheorems.concrete_prediction_bound, Paper.Sampler.WindowRule.law_tv_bound, Paper.GatePrecision.estimate_error, Paper.IntegerQuery.output_law, Paper.ChannelsConcrete.nonunital_gammaEff_pos, FinalLayer.transition_precision]
+Dependency check: Paper.Consequences.concrete_fixed_count uses #[Paper.FixedCount.mode_mass, Paper.Consequences.maskTV_integrable, Paper.IntegerQuery.output_law, Paper.GatePrecision.estimate_error, Paper.LocalEstimateConcrete.concrete_two_point_estimate]
+Dependency check: Paper.Readout.finite_nonunital uses #[Paper.Readout.mask_tv, Paper.Readout.fill_tv, Paper.Readout.finite_channel, Paper.FinitePrecision.dyadic_channel, Paper.GatePrecision.estimate_error, Paper.IntegerQuery.output_law, Paper.Consequences.feasible_windows]
+Kernel replay passed for 4807 constants
+Verified FinalLayer + Paper in an empty project output directory.
