@@ -214,40 +214,53 @@ def main() -> None:
         return Ls, ns, tws, t_ms, t_full_min
 
     # =========================================================================
-    # FIGURE 1 (1x2): (a) Measured t_site vs L; (b) Independent-strip bound to 5,000q
+    # FIGURE 1 (1x2): (a) Measured t_site vs L; (b) Independent-strip estimate to 5,000q
+    # Styled to match main-text Fig. 3–4 and sized for ~1:1 printing at 0.95\linewidth in SM.tex
     # =========================================================================
-    fig, axes = plt.subplots(1, 2, figsize=(8.65, 4.30))
-    fig.subplots_adjust(wspace=0.25, top=0.83, bottom=0.145, left=0.082, right=0.982)
+    fig, axes = plt.subplots(1, 2, figsize=(7.25, 3.45))
+    fig.subplots_adjust(wspace=0.255, top=0.895, bottom=0.155, left=0.082, right=0.985)
     for a in axes:
-        a.set_box_aspect(0.86)
+        a.set_box_aspect(0.88)
 
-    # Panel (a): Directly measured per-site contraction time t_site (ms) vs strip length L
+    rt_panel_font = {"family": "sans-serif", "weight": "bold", "size": 11.6, "color": "#111111"}
+
+    def style_rt_ax(ax_i, panel_letter: str, title_str: str):
+        for sp in ("top", "right", "bottom", "left"):
+            ax_i.spines[sp].set_visible(True)
+            ax_i.spines[sp].set_color("#1F2328")
+            ax_i.spines[sp].set_linewidth(0.88)
+        ax_i.tick_params(
+            axis="both", which="major", direction="in",
+            top=True, right=True, bottom=True, left=True,
+            length=3.9, width=0.82, labelsize=9.3, pad=3.7, colors="#1A1A1A",
+        )
+        ax_i.tick_params(
+            axis="both", which="minor", direction="in",
+            top=True, right=True, bottom=True, left=True,
+            length=2.0, width=0.62, colors="#1A1A1A",
+        )
+        ax_i.minorticks_on()
+        ax_i.grid(True, which="major", color="#ECEFF3", linewidth=0.58, linestyle="-", zorder=0)
+        ax_i.set_axisbelow(True)
+        ax_i.text(-0.020, 1.044, panel_letter, transform=ax_i.transAxes,
+                  ha="left", va="bottom", fontdict=rt_panel_font)
+        ax_i.text(0.50, 1.044, title_str, transform=ax_i.transAxes,
+                  ha="center", va="bottom", fontsize=10.5, fontweight="normal", color="#111111")
+
+    leg_rt = dict(frameon=False, handlelength=1.85, labelspacing=0.25, handletextpad=0.48)
+
+    # Panel (a): Directly measured per-site contraction time t_site (ms) vs strip length L (d = 4)
     ax = axes[0]
-    style_ax(
-        ax, "a", r"Measured per-site time to $L = 48$",
-        r"1 $\times$ NVIDIA Tesla V100-SXM2-32GB (FP64)",
-        log_y=False, log_x=False,
-    )
+    style_rt_ax(ax, "a", r"Measured per-site time on one V100")
 
     fits_d4: dict[tuple[str, int], tuple[float, float, float]] = {}
 
-    # d = 6, w = 1 (bulk cut 32): row-shortcut ramp L=6..12 (tw <= 2^22) -> linear 2^26 regime L=16..32
-    Ls_61, _, tws_61, tms_61, _ = get_all_measured("interior_bulk", 6, 1)
-    m61_lin = Ls_61 >= 16
-    alpha_61, t0_61, r2_61 = fit_line_r2(Ls_61[m61_lin], tms_61[m61_lin])
-    m61_ramp = Ls_61 <= 16
-    ax.plot(Ls_61[m61_ramp], tms_61[m61_ramp], color=NAVY, linestyle=":", linewidth=1.0, alpha=0.72)
-    L61_grid = np.linspace(16.0, float(Ls_61[-1]), 60)
-    ax.plot(L61_grid, t0_61 + alpha_61 * L61_grid, color=NAVY, linestyle="-.", linewidth=1.25)
-    ax.plot(Ls_61, tms_61, label=r"$d = 6, w = 1$ (bulk cut $32$)",
-            **mk_kwargs(NAVY, "v", hollow=True, ls="none", ms=4.6))
-
     # d = 4, w = 1, 2, 3 interior bulk + d = 4, w = 1 last row (all measured to L = 48)
     d4_series = [
-        ("interior_bulk", 3, ORANGE, "s", False, "-",  r"$d = 4, w = 3$ (bulk cut $32$)"),
-        ("interior_bulk", 2, TEAL,   "^", True,  "--", r"$d = 4, w = 2$ (bulk cut $24$)"),
-        ("interior_bulk", 1, BLUE,   "o", False, "-",  r"$d = 4, w = 1$ (bulk cut $24$)"),
-        ("last_row",      1, PLUM,   "D", True,  ":",  r"$d = 4, w = 1$ (last row, cut $16$)"),
+        ("interior_bulk", 3, ORANGE, "s", False, "-",  r"$d = 4,\ w = 3$ (bulk, cut $32$)"),
+        ("interior_bulk", 2, TEAL,   "^", True,  "--", r"$d = 4,\ w = 2$ (bulk, cut $24$)"),
+        ("interior_bulk", 1, BLUE,   "o", False, "-",  r"$d = 4,\ w = 1$ (bulk, cut $24$)"),
+        ("last_row",      1, PLUM,   "D", True,  ":",  r"$d = 4,\ w = 1$ (last row, cut $16$)"),
     ]
     for regime, w, col, mk, hol, ls, lbl in d4_series:
         Ls, ns, tws, tms, _ = get_all_measured(regime, 4, w)
@@ -255,37 +268,28 @@ def main() -> None:
         alpha_ms, t0_ms, r2 = fit_line_r2(Ls[m_fit], tms[m_fit])
         fits_d4[(regime, w)] = (alpha_ms, t0_ms, r2)
 
-        L_grid = np.linspace(float(Ls[0]), float(Ls[-1]), 100)
-        ax.plot(L_grid, t0_ms + alpha_ms * L_grid, color=col, linestyle=ls, linewidth=1.25)
-        ax.plot(Ls, tms, label=lbl, **mk_kwargs(col, mk, hollow=hol, ls="none", ms=4.5))
+        L_grid = np.linspace(10.0, float(Ls[-1]), 100)
+        ax.plot(L_grid, t0_ms + alpha_ms * L_grid, color=col, linestyle=ls, linewidth=1.4)
+        ax.plot(Ls, tms, **mk_kwargs(col, mk, hollow=hol, ls="none", ms=4.65))
+        ax.plot([], [], label=lbl, **mk_kwargs(col, mk, hollow=hol, ls=ls, ms=4.65, lw=1.4))
 
-    ax.annotate(
-        r"$2^{26}$ linear regime",
-        xy=(26.0, float(t0_61 + alpha_61 * 26.0)), xytext=(31.2, 248.0),
-        fontsize=7.0, color=NAVY, ha="left", va="center",
-        arrowprops=dict(arrowstyle="->", color=NAVY, lw=0.8),
-    )
-
-    ax.set_xlim(3, 50.5)
-    ax.set_ylim(0, 325)
+    ax.set_xlim(3.5, 50.5)
+    ax.set_ylim(0, 260)
     ax.set_xticks([6, 12, 20, 30, 40, 48])
-    ax.set_xlabel(r"Lattice side / strip length $L = \sqrt{n}$")
-    ax.set_ylabel(r"Measured time per site $t_{\rm site}$ (ms)")
-    ax.legend(loc="upper left", fontsize=7.15, **leg_clean)
+    ax.set_yticks([0, 50, 100, 150, 200, 250])
+    ax.set_xlabel(r"Lattice side / strip length $L = \sqrt{n}$", fontsize=10.3, labelpad=3.8)
+    ax.set_ylabel(r"Measured time per site $t_{\rm site}$ (ms)", fontsize=10.3, labelpad=3.8)
+    ax.legend(loc="upper left", fontsize=8.55, **leg_rt)
 
     # Panel (b): Independent-strip sample-time estimate n * t_site(sqrt(n)) extrapolated to 5,000 qubits
     ax = axes[1]
-    style_ax(
-        ax, "b", r"Independent-strip bound to $5{,}000$ qubits",
-        r"1 $\times$ NVIDIA Tesla V100-SXM2-32GB ($d = 4$, FP64)",
-        log_y=False, log_x=False,
-    )
+    style_rt_ax(ax, "b", r"Independent-strip estimate to $5{,}000$ qubits")
     n_ext = np.linspace(36.0, 5000.0, 300)
     ext_cfg = [
-        ("interior_bulk", 3, ORANGE, "s", False, "-",  r"$d = 4, w = 3$ (bulk, to $2{,}304$q)"),
-        ("interior_bulk", 2, TEAL,   "^", True,  "--", r"$d = 4, w = 2$ (bulk, to $2{,}304$q)"),
-        ("interior_bulk", 1, BLUE,   "o", False, "-",  r"$d = 4, w = 1$ (bulk, to $2{,}304$q)"),
-        ("last_row",      1, PLUM,   "D", True,  ":",  r"$d = 4, w = 1$ (last-row ref.)"),
+        ("interior_bulk", 3, ORANGE, "s", False, "-",  r"$d = 4,\ w = 3$ (bulk)"),
+        ("interior_bulk", 2, TEAL,   "^", True,  "--", r"$d = 4,\ w = 2$ (bulk)"),
+        ("interior_bulk", 1, BLUE,   "o", False, "-",  r"$d = 4,\ w = 1$ (bulk)"),
+        ("last_row",      1, PLUM,   "D", True,  ":",  r"$d = 4,\ w = 1$ (last-row ref.)"),
     ]
     t_ext_curves: dict[tuple[str, int], np.ndarray] = {}
     for regime, w, col, mk, hol, ls, lbl in ext_cfg:
@@ -293,8 +297,9 @@ def main() -> None:
         alpha_ms, t0_ms, _ = fits_d4[(regime, w)]
         t_curve_min = (n_ext * (t0_ms + alpha_ms * np.sqrt(n_ext)) / 1000.0) / 60.0
         t_ext_curves[(regime, w)] = t_curve_min
-        ax.plot(n_ext, t_curve_min, color=col, linestyle=ls, linewidth=1.3)
-        ax.plot(ns, tf_min, label=lbl, **mk_kwargs(col, mk, hollow=hol, ls="none", ms=4.4))
+        ax.plot(n_ext, t_curve_min, color=col, linestyle=ls, linewidth=1.4)
+        ax.plot(ns, tf_min, **mk_kwargs(col, mk, hollow=hol, ls="none", ms=4.55))
+        ax.plot([], [], label=lbl, **mk_kwargs(col, mk, hollow=hol, ls=ls, ms=4.55, lw=1.4))
 
     # Shade envelope between w=1 last-row reference and w=1 interior-bulk upper bound
     ax.fill_between(
@@ -302,30 +307,32 @@ def main() -> None:
         color=BLUE, alpha=0.08,
     )
 
-    ax.plot([2304, 2304], [0, 17.2], color=SLATE, linestyle=":", linewidth=0.9, alpha=0.75)
-    ax.text(2220, 13.0, "Per-site timing\nto $2{,}304$q", ha="right", va="center", fontsize=7.1, color=SLATE)
+    ax.plot([2304, 2304], [0, 13.6], color=SLATE, linestyle=":", linewidth=1.0, alpha=0.82)
+    ax.text(2200, 11.2, "Measured\nto $2{,}304$q", ha="right", va="center", fontsize=8.35, color=SLATE)
 
     t5k_w1 = float(t_ext_curves[("interior_bulk", 1)][-1])
     t5k_w3 = float(t_ext_curves[("interior_bulk", 3)][-1])
-    y_arrow_w3 = float(np.interp(4380.0, n_ext, t_ext_curves[("interior_bulk", 3)]))
+    y_arrow_w3 = float(np.interp(4420.0, n_ext, t_ext_curves[("interior_bulk", 3)]))
     ax.annotate(
-        "Uncached strips ($R^2 > 0.9995$)\n"
-        + rf"$n\,(t_0 + \alpha\sqrt{{n}})$: ${t5k_w1:.1f}$–${t5k_w3:.1f}\,$min at $5{{,}}000$q",
-        xy=(4380, y_arrow_w3), xytext=(280, 19.0),
-        fontsize=7.0, color="#8A3F00",
-        bbox=dict(boxstyle="round,pad=0.24", facecolor="#FFF8F1", edgecolor=ORANGE, lw=0.75),
-        arrowprops=dict(arrowstyle="->", color=ORANGE, lw=0.85),
+        rf"$n\,(t_0 + \alpha\sqrt{{n}}),\ R^2 > 0.9995$" + "\n"
+        + rf"${t5k_w1:.1f}$–${t5k_w3:.1f}\,$min at $5{{,}}000$q",
+        xy=(4420, y_arrow_w3), xytext=(250, 16.2),
+        fontsize=8.3, color="#8A3F00",
+        bbox=dict(boxstyle="round,pad=0.22", facecolor="#FFF8F1", edgecolor=ORANGE, lw=0.82),
+        arrowprops=dict(arrowstyle="->", color=ORANGE, lw=0.92),
     )
 
-    ax.set_xlim(0, 5150)
-    ax.set_ylim(0, 30.0)
+    ax.set_xlim(0, 5180)
+    ax.set_ylim(0, 31.2)
     ax.set_xticks([0, 1000, 2000, 3000, 4000, 5000])
     ax.set_xticklabels(["0", "1,000", "2,000", "3,000", "4,000", "5,000"])
-    ax.set_xlabel(r"Number of qubits $n = L^2$")
-    ax.set_ylabel(r"Estimated sample time $n\,t_{\rm site}$ (min)")
-    ax.legend(loc="upper left", fontsize=7.15, **leg_clean)
+    ax.set_yticks([0, 5, 10, 15, 20, 25, 30])
+    ax.set_xlabel(r"Number of qubits $n = L^2$", fontsize=10.3, labelpad=3.8)
+    ax.set_ylabel(r"Estimated sample time $n\,t_{\rm site}$ (min)", fontsize=10.3, labelpad=3.8)
+    ax.legend(loc="upper left", fontsize=8.55, **leg_rt)
 
     fig.savefig(fig_dir / "fig_runtime_extrapolation.pdf", bbox_inches="tight", facecolor="white")
+    fig.savefig(fig_dir / "fig_runtime_v100.pdf", bbox_inches="tight", facecolor="white")
     fig.savefig(fig_dir / "fig_runtime_extrapolation.png", dpi=300, bbox_inches="tight", facecolor="white")
     plt.close(fig)
 

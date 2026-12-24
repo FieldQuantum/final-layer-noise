@@ -74,14 +74,14 @@ At $n\gamma=8$ under amplitude damping, the mean absolute biases for pair parity
 \end{figure}
 
 \noindent\textbf{Contraction width and cost.}
-At fixed $d,w$, the interior cut width in Table~\ref{tab:sm-cuts} is constant for $L=10,12,16,20$, consistent with Eq.~\eqref{sm:eq:time}. For timing, \texttt{cotengra} minimizes contraction FLOPs subject to a $2^{26}$-element ($1$~GiB) single-tensor cap independently of the column sweep.
+At fixed $d,w$, the interior cut width in Table~\ref{tab:sm-cuts} is constant for $L=10,12,16,20$, consistent with Eq.~\eqref{sm:eq:time}. For the timings, \texttt{cotengra} searches for low-FLOP contraction orders independently of the column sweep. The search targets at most $2^{26}$ entries ($1$~GiB in \texttt{complex128}) in the largest intermediate tensor. The GPU timing step uses a separate limit of $2^{27}$ entries.
 
 \begin{table}[!htbp]
 \centering
 \caption{\label{tab:sm-cuts}
 \textbf{Column cut widths and time per interior site on one NVIDIA V100.}
 \textbf{a}, Peak number of binary legs across a column cut for a central target column. We compare the larger width among central rows with a full window to the last-row width, common to all sizes.
-\textbf{b}, Timings (ms) equal twice the mean of three double-precision scalar contractions after warm-up. For $d=4$ and $L=16$, we obtain $52.6$, $62.8$ and $78.1$ ms at $w=1,2,3$, respectively; the dash at $(6,2),L=12$ marks a heuristic tree of width $2^{28}$ exceeding the $2^{27}$ single-GPU benchmark cutoff.}
+\textbf{b}, Timings (ms) equal twice the mean of three double-precision scalar contractions after warm-up. For $d=4$ and $L=16$, we obtain $52.6$, $62.8$ and $78.1$ ms at $w=1,2,3$, respectively.}
 \footnotesize
 \setlength{\tabcolsep}{5.5pt}
 \begin{tabular}[t]{@{}ccccc@{}}
@@ -105,20 +105,22 @@ $(4,1)$ & $19.2$ & $23.9$ & $33.4$ & $38.2$ \\
 $(4,2)$ & $19.9$ & $27.3$ & $38.8$ & $47.0$ \\
 $(4,3)$ & $20.2$ & $37.7$ & $49.6$ & $58.6$ \\
 $(6,1)$ & $23.7$ & $28.7$ & $40.8$ & $43.5$ \\
-$(6,2)$ & $25.4$ & $35.1$ & $42.9$ & --- \\
+$(6,2)$ & $25.4$ & $35.1$ & $42.9$ & \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Extending the single-GPU benchmark to $L=48$ ($n=2{,}304$) confirms that once the transverse cut saturates ($L\ge10$), the measured time per interior site grows linearly with the strip length $L=\sqrt n$ at consistent heuristic treewidth ($\le2^{17}$ for $w=1$, $\le2^{18}$ for $w=2$ and $\le2^{20}$ for $w=3$ at $d=4$, $R^2>0.9995$), adding $\alpha=3.26$, $3.99$ and $4.80$ ms per column [Fig.~\ref{fig:sm-runtime}(a)]. At $d=6,w=1$, once finite-size boundary shortcuts saturate into the $2^{26}$ bulk treewidth ($L\ge16$), $t_{\rm site}$ likewise grows linearly up to $L=32$ ($\alpha=10.54$ ms per column, $R^2>0.9999$). Multiplying the interior-bulk timing by $n$ bounds the time to contract all $n$ strips independently, reaching $6.0$, $7.3$ and $8.9$ min directly at $n=2{,}304$ for $w=1,2,3$ (versus $4.7$ min from the clipped last-row strip at $w=1$) and extrapolating via $n(t_0+\alpha\sqrt n)$ to $19.3$--$28.4$ min at $n=5{,}000$ across $w=1$--$3$ [Fig.~\ref{fig:sm-runtime}(b)]. Because transitions in one row share the same strip, reusing left and right column environments reduces each row to $2L$ column steps at the full transverse cut width, requiring $256$ MiB for the running left environment at cut $24$ ($w=1,2$) but $64$ GiB at cut $32$ ($w=3$, exceeding the $32$ GiB memory of one V100).
+At $d=4$ we extended the single-GPU benchmark to $L=48$ ($n=2{,}304$). For $L\ge10$ the transverse cut width saturates, and the measured time per interior site is well fitted by $t_{\rm site}=t_0+\alpha L$ with $L=\sqrt n$ and $R^2>0.9995$ [Fig.~\ref{fig:sm-runtime}(a)]. For $w=1,2,3$ the fitted slopes are $3.26$, $3.99$ and $4.80$ ms per column, respectively. The largest intermediate tensors in the heuristic contraction orders have at most $2^{17}$, $2^{18}$ and $2^{20}$ entries, respectively.
+
+For independent strip contractions we estimate the time per sample as $n\,t_{\rm site}$, using the measured interior-site time as a proxy for each target. At $n=2{,}304$ this gives $6.0$, $7.3$ and $8.9$ min for $w=1,2,3$, respectively. Using the shorter strip at the last row instead gives $4.7$ min for $w=1$. Extrapolating the interior-site fit via $n(t_0+\alpha\sqrt n)$ gives $19.3$--$28.4$ min at $n=5{,}000$ for $w=1$--$3$ [Fig.~\ref{fig:sm-runtime}(b)]. Because transitions in one row share the same strip, reusing left and right column environments reduces each row to $2L$ column steps at the full transverse cut width, requiring $256$ MiB for the running left environment at cut $24$ ($w=1,2$) but $64$ GiB at cut $32$ ($w=3$, exceeding the $32$ GiB memory of one V100).
 
 \begin{figure}[!htbp]
  \centering
- \includegraphics[width=0.95\linewidth]{fig_runtime_extrapolation.pdf}
+ \includegraphics[width=0.95\linewidth]{fig_runtime_v100.pdf}
  \caption{\label{fig:sm-runtime}
- \textbf{Single-GPU per-site contraction time and independent-strip sample bound to $5{,}000$ qubits.}
- \textbf{a}, Directly measured double-precision (\texttt{complex128}) contraction time per site $t_{\rm site}$ versus lattice side $L=\sqrt n$ on one NVIDIA Tesla V100-SXM2-32GB up to $L=48$ ($n=2{,}304$) at $d=4$ (treewidth $\le2^{20}$; solid, dashed and dotted lines show linear fits $t_0+\alpha L$ over $L\ge10$) and up to $L=32$ ($n=1{,}024$) at $d=6,w=1$ (dotted finite-size ramp over $L\le16$; dash-dotted linear fit in the $2^{26}$-treewidth regime $L\ge16$).
- \textbf{b}, Corresponding independent-strip sample-time estimate $n\,t_{\rm site}$ measured to $n=2{,}304$ and extrapolated on linear axes to $n=5{,}000$ at $d=4$. For $w=1$, the shaded band brackets the worst-case interior-bulk bound and the clipped last-row reference.}
+ \textbf{Single-GPU contraction time per site and estimated time per sample for independent strips up to $5{,}000$ qubits.}
+ \textbf{a}, Measured double-precision (\texttt{complex128}) contraction time per site $t_{\rm site}$ versus $L=\sqrt n$ on one NVIDIA Tesla V100-SXM2-32GB. At $d=4$ we measured up to $L=48$ ($n=2{,}304$). Solid, dashed and dotted lines show linear fits $t_0+\alpha L$ over $L\ge10$.
+ \textbf{b}, At $d=4$, the estimated time per sample $n\,t_{\rm site}$ uses measured site times up to $n=2{,}304$ and the linear fits in \textbf{a} for extrapolation to $n=5{,}000$. For $w=1$ the shaded band spans the estimates based on an interior strip and on a clipped last-row strip.}
 \end{figure}
 \endgroup
 
