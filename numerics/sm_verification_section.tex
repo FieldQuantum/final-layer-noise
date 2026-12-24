@@ -74,14 +74,14 @@ At $n\gamma=8$ under amplitude damping, the mean absolute biases for pair parity
 \end{figure}
 
 \noindent\textbf{Contraction width and cost.}
-At fixed $d,w$, the interior cut width in Table~\ref{tab:sm-cuts} is constant for $L=10,12,16,20$, consistent with Eq.~\eqref{sm:eq:time}. For timing, \texttt{cotengra} optimizes the contraction order independently of the column sweep.
+At fixed $d,w$, the interior cut width in Table~\ref{tab:sm-cuts} is constant for $L=10,12,16,20$, consistent with Eq.~\eqref{sm:eq:time}. For timing, \texttt{cotengra} minimizes contraction FLOPs subject to a $2^{26}$-element ($1$~GiB) single-tensor cap independently of the column sweep.
 
 \begin{table}[!htbp]
 \centering
 \caption{\label{tab:sm-cuts}
 \textbf{Column cut widths and time per interior site on one NVIDIA V100.}
 \textbf{a}, Peak number of binary legs across a column cut for a central target column. We compare the larger width among central rows with a full window to the last-row width, common to all sizes.
-\textbf{b}, Timings (ms) equal twice the mean of three double-precision scalar contractions after warm-up. For $d=4$ and $L=16$, we obtain $47.8$, $52.7$ and $82.4$ ms at $w=1,2,3$, respectively.}
+\textbf{b}, Timings (ms) equal twice the mean of three double-precision scalar contractions after warm-up. For $d=4$ and $L=16$, we obtain $52.6$, $62.8$ and $78.1$ ms at $w=1,2,3$, respectively; the dash at $(6,2),L=12$ marks a heuristic tree of width $2^{28}$ exceeding the $2^{27}$ single-GPU benchmark cutoff.}
 \footnotesize
 \setlength{\tabcolsep}{5.5pt}
 \begin{tabular}[t]{@{}ccccc@{}}
@@ -101,39 +101,39 @@ $(8,1)$ & $48$ & $56$ & $64$ & $40$ \\
 \toprule
 \textbf{b}~~$(d,w)$ & $L=6$ & $L=8$ & $L=10$ & $L=12$ \\
 \midrule
-$(4,1)$ & $19.0$ & $25.7$ & $30.8$  & $40.4$ \\
-$(4,2)$ & $20.5$ & $25.5$ & $38.5$  & $41.3$ \\
-$(4,3)$ & $18.5$ & $26.2$ & $48.1$  & $53.1$ \\
-$(6,1)$ & $24.8$ & $33.5$ & $147.7$ & $418.2$ \\
-$(6,2)$ & $25.1$ & $31.8$ & $469.2$ & $177.7$ \\
+$(4,1)$ & $19.2$ & $23.9$ & $33.4$ & $38.2$ \\
+$(4,2)$ & $19.9$ & $27.3$ & $38.8$ & $47.0$ \\
+$(4,3)$ & $20.2$ & $37.7$ & $49.6$ & $58.6$ \\
+$(6,1)$ & $23.7$ & $28.7$ & $40.8$ & $43.5$ \\
+$(6,2)$ & $25.4$ & $35.1$ & $42.9$ & --- \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Extending the single-GPU benchmark to $L=48$ ($n=2{,}304$) confirms that the time per site grows linearly with the strip length $L=\sqrt n$ once the transverse cut saturates ($R^2>0.999$ for $d=4$, $w=1,2,3$), adding $3.2$--$4.6$ ms per column [Fig.~\ref{fig:sm-runtime}]. Contracting each strip independently gives a full-sample time $n(t_0+\alpha\sqrt n)$, reaching $5.8$ and $7.1$ min at $n=2{,}304$ for $w=1$ and $2$ and extrapolating to $19$--$27$ min at $n=5{,}000$ across $w=1$--$3$ [Fig.~\ref{fig:sm-runtime}(b)]. Because transitions in one row share the same strip, reusing left and right column environments reduces each row to $2L$ column steps. The resulting linear estimate $2\alpha n$ stays below one minute at $n=5{,}000$.
+Extending the single-GPU benchmark to $L=48$ ($n=2{,}304$) confirms that once the transverse cut saturates ($L\ge10$), the measured time per interior site grows linearly with the strip length $L=\sqrt n$ at consistent heuristic treewidth ($\le2^{17}$ for $w=1$, $\le2^{18}$ for $w=2$ and $\le2^{20}$ for $w=3$ at $d=4$, $R^2>0.9995$), adding $\alpha=3.26$, $3.99$ and $4.80$ ms per column [Fig.~\ref{fig:sm-runtime}(a)]. At $d=6,w=1$, once finite-size boundary shortcuts saturate into the $2^{26}$ bulk treewidth ($L\ge16$), $t_{\rm site}$ likewise grows linearly up to $L=32$ ($\alpha=10.54$ ms per column, $R^2>0.9999$). Multiplying the interior-bulk timing by $n$ bounds the time to contract all $n$ strips independently, reaching $6.0$, $7.3$ and $8.9$ min directly at $n=2{,}304$ for $w=1,2,3$ (versus $4.7$ min from the clipped last-row strip at $w=1$) and extrapolating via $n(t_0+\alpha\sqrt n)$ to $19.3$--$28.4$ min at $n=5{,}000$ across $w=1$--$3$ [Fig.~\ref{fig:sm-runtime}(b)]. Because transitions in one row share the same strip, reusing left and right column environments reduces each row to $2L$ column steps at the full transverse cut width, requiring $256$ MiB for the running left environment at cut $24$ ($w=1,2$) but $64$ GiB at cut $32$ ($w=3$, exceeding the $32$ GiB memory of one V100).
 
 \begin{figure}[!htbp]
  \centering
  \includegraphics[width=0.95\linewidth]{fig_runtime_extrapolation.pdf}
  \caption{\label{fig:sm-runtime}
- \textbf{Single-GPU sampling time and extrapolation to $5{,}000$ qubits.}
- \textbf{a}, Double-precision (\texttt{complex128}) runtime per $n$-qubit sample on one NVIDIA Tesla V100-SXM2-32GB up to $n=1{,}024$, obtained from measured per-site contractions and fitted by $n(t_0+\alpha\sqrt n)$ at constant contraction width.
- \textbf{b}, Measurements extended to $L=48$ ($n=2{,}304$, vertical dotted line) and extrapolated on linear axes to $n=5{,}000$ at $d=4$. Solid and dashed curves contract each site independently; the dash-dotted band reuses column environments along each row ($2\alpha n$ for $w=1$--$3$).}
+ \textbf{Single-GPU per-site contraction time and independent-strip sample bound to $5{,}000$ qubits.}
+ \textbf{a}, Directly measured double-precision (\texttt{complex128}) contraction time per site $t_{\rm site}$ versus lattice side $L=\sqrt n$ on one NVIDIA Tesla V100-SXM2-32GB up to $L=48$ ($n=2{,}304$) at $d=4$ (treewidth $\le2^{20}$; solid, dashed and dotted lines show linear fits $t_0+\alpha L$ over $L\ge10$) and up to $L=32$ ($n=1{,}024$) at $d=6,w=1$ (dotted finite-size ramp over $L\le16$; dash-dotted linear fit in the $2^{26}$-treewidth regime $L\ge16$).
+ \textbf{b}, Corresponding independent-strip sample-time estimate $n\,t_{\rm site}$ measured to $n=2{,}304$ and extrapolated on linear axes to $n=5{,}000$ at $d=4$. For $w=1$, the shaded band brackets the worst-case interior-bulk bound and the clipped last-row reference.}
 \end{figure}
 
 \noindent\textbf{Error rates and physical-qubit overhead.}
-How low must error rates fall before small windows fail? Extending the $24\times8$ Haar row-transfer calculation to $w\le22$ determines by interpolation the window width $w^*(\gamma)$ needed for a target last-row error $\bar\delta_{\rm last}$. The corresponding column-sweep operation count is $2n\,2^{\chi(d,w^*)}$, where $\chi(d,w^*)$ interpolates the saturated cut width in binary legs [Fig.~\ref{fig:sm-qec}(a)]. At $\gamma\approx2.1\%$ ($k=4$ on $24\times8$ and $k=2$ on $16\times6$), comparable to calibrated superconducting readouts (Table~\ref{tab:sm-calibration}), reaching $\bar\delta_{\rm last}\le0.03$ requires $w^*\approx5.5$ at $d=4$ and $w^*\approx10.0$ at $d=6$. Lowering $\gamma$ to $0.52\%$ ($k=1$ on $24\times8$) raises $w^*$ to $16.5$ and $21.5$ for targets $0.03$ and $0.02$, respectively, increasing the column-sweep cost across many orders of magnitude.
+How low must error rates fall before small windows fail? Extending the $24\times8$ Haar row-transfer calculation to $w\le22$ determines by interpolation the window width $w^*(\gamma)$ needed for a target last-row error $\bar\delta_{\rm last}$. The corresponding column-sweep FLOP lower bound is $16n\,2^{\bar\chi(d,w^*)}$ ($2n$ left/right column-transfer steps of at least one $8$-FLOP complex multiply-add per amplitude), where $\bar\chi(4,w)=16+4w$ and $\bar\chi(6,w)=20+8w$ give the number of dimension-2 bond indices crossed by a bulk vertical cut averaged over even and odd rows [Fig.~\ref{fig:sm-qec}(a)]. At $\gamma\approx2.1\%$ ($k=4$ on $24\times8$ and $k=2$ on $16\times6$), comparable to calibrated NISQ superconducting readouts (Table~\ref{tab:sm-calibration}), reaching $\bar\delta_{\rm last}\le0.03$ requires $w^*\approx5.5$ at $d=4$ and $w^*\approx10.0$ at $d=6$. Lowering $\gamma$ to $0.52\%$ ($k=1$ on $24\times8$) raises $w^*$ to $16.5$ for target $0.03$ (and $18.8$ at $\gamma=1.04\%$ for target $0.02$), increasing the column-sweep cost across many orders of magnitude.
 
-We finally include faults inside the circuit to estimate the logical error rates needed under quantum error correction~\cite{FujiiNoise,FTDepth}. In Clifford circuits of depth $d=10$ on $L\times L$ lattices up to $n_L=4{,}096$, we apply two-qubit depolarization of Pauli error probability $p_L$ [replacement probability $(16/15)p_L$] after every entangling gate together with readout bit-flip probability $p_L$ ($\gamma_{\rm eff}=2p_L$). Purifying each reset with a Bell pair keeps the mixed-state stabilizer rank exact. At fixed window width $w=8$, the mean TV upper bound conditioned on the fault locations crosses $0.10$ at $n_L p_L^*\approx0.255\pm0.015$ across $L=16$--$64$, giving $p_L^*\approx2.4\times10^{-4}$ at $n_L=1{,}024$ and $6.7\times10^{-5}$ at $n_L=4{,}096$ [Fig.~\ref{fig:sm-qec}(b)]. Modeling a rotated surface code of odd distance $d_{\rm code}$ by logical error $0.08\,\Lambda^{-(d_{\rm code}+1)/2}$ per operation and $2d_{\rm code}^2$ physical qubits per logical qubit maps $p_L^*$ to a physical-qubit count $N_{\rm phys}$ [Fig.~\ref{fig:sm-qec}(c)]. At $\Lambda=10$ ($p_{\rm phys}=10^{-3}$), keeping the $w=8$ bound above $0.10$ requires $d_{\rm code}=5$ ($N_{\rm phys}\approx5.1\times10^4$) at $n_L=1{,}024$ and $d_{\rm code}=7$ ($4.0\times10^5$) at $n_L=4{,}096$. At $\Lambda=2.14$, the required distances increase to $d_{\rm code}=15$ ($4.6\times10^5$) and $19$ ($3.0\times10^6$). Larger polynomial windows can only tighten the required logical error rate.
+We finally include faults inside the circuit to estimate the logical error rates needed under quantum error correction~\cite{FujiiNoise,FTDepth}. In Clifford circuits of depth $d=10$ on $L\times L$ lattices up to $n_L=4{,}096$, we apply two-qubit depolarization of Pauli error probability $p_L$ [replacement probability $(16/15)p_L$] after every entangling gate together with readout bit-flip probability $p_L$ ($\gamma_{\rm eff}=2p_L$). Purifying each reset with a Bell pair keeps the mixed-state stabilizer rank exact. At fixed window width $w=8$, the mean TV upper bound conditioned on the fault locations crosses $0.10$ at $n_L p_L^*\approx0.255\pm0.009$ across $L=16$--$64$, giving $p_L^*\approx2.4\times10^{-4}$ at $n_L=1{,}024$ and $6.0\times10^{-5}$ at $n_L=4{,}096$ [Fig.~\ref{fig:sm-qec}(b)], compared with $n_L p_{\rm ro}^*\approx1.45$ ($n_L\gamma_L^*\approx2.90$) under Bernoulli readout flips alone. Modeling a rotated surface code of odd distance $d_{\rm code}$ by logical error $0.03\,d_{\rm code}\,\Lambda^{-(d_{\rm code}+1)/2}$ per two-qubit gate ($0.03\,\Lambda^{-(d_{\rm code}+1)/2}$ per single-cycle readout) and $2d_{\rm code}^2$ physical qubits per logical patch (excluding routing ancillas) maps $p_L^*$ to a physical-qubit count $N_{\rm phys}$ [Fig.~\ref{fig:sm-qec}(c)]. At $\Lambda=10$ ($p_{\rm phys}=10^{-3}$), keeping the $w=8$ bound above $0.10$ requires $d_{\rm code}=5$ ($N_{\rm phys}\approx5.1\times10^4$) at $n_L=1{,}024$ and $d_{\rm code}=7$ ($4.0\times10^5$) at $n_L=4{,}096$. At $\Lambda=2.14$, the required distances increase to $d_{\rm code}=21$ ($9.0\times10^5$) and $25$ ($5.1\times10^6$). Larger polynomial windows can only tighten the required logical error rate.
 
 \begin{figure}[!htbp]
  \centering
  \includegraphics[width=0.98\linewidth]{fig_cost_vs_error_qec.pdf}
  \caption{\label{fig:sm-qec}
  \textbf{Classical cost versus error rate and implied surface-code overhead.}
- \textbf{a}, Column-sweep operation count $2n\,2^{\chi(d,w^*)}$ at the interpolated window width $w^*(\gamma)$ needed for the indicated $\bar\delta_{\rm last}$ on connected Haar circuits ($64$ circuits with $12$ records each on $24\times8$ for $w\le22$, and $32$ circuits with eight records each on $16\times6$). The shaded band marks calibrated readout rates $e_0+e_1$ in Table~\ref{tab:sm-calibration}; dotted lines indicate one minute at $750$ GFLOP/s (one V100) and one year at $1$ EFLOP/s.
- \textbf{b}, Mean global TV upper bound at $w=8$ and $d=10$ when two-qubit gate depolarization and readout flips both occur at rate $p_L$ ($512$ circuits per point for $L\le32$, $256$ for $L=40,48$, and $128$ for $L=64$).
- \textbf{c}, Physical qubits $N_{\rm phys}=2d_{\rm code}^2 n_L$ required for $0.08\,\Lambda^{-(d_{\rm code}+1)/2}\le p_L^*(n_L)$ across $L=16$--$64$ (markers) and the fitted scaling $p_L^*=0.255/n_L$ (solid curves). The dashed curve uses the readout-only threshold $\gamma_L^*\approx2.22/n_L$ at $\Lambda=10$.}
+ \textbf{a}, Column-sweep FLOP lower bound $16n\,2^{\bar\chi(d,w^*)}$ at the interpolated window width $w^*(\gamma)$ needed for the indicated $\bar\delta_{\rm last}$ on connected Haar circuits ($64$ circuits with $12$ records each on $24\times8$ for $w\le22$, and $32$ circuits with eight records each on $16\times6$; vertical bars propagate $\pm1$ standard error in $\bar\delta_{\rm last}$). The shaded band marks calibrated NISQ readout rates $e_0+e_1$ in Table~\ref{tab:sm-calibration}; dotted lines indicate one minute at $7.8$~TFLOP/s FP64 peak (one V100) and one year at $1$~EFLOP/s.
+ \textbf{b}, Mean global TV upper bound at $w=8$ and $d=10$ (Clifford circuits) when two-qubit gate depolarization and readout flips both occur at rate $p_L$ ($2{,}048$ circuits per point for $L\le32$, $1{,}024$ for $L=40,48$, and $512$ for $L=64$; the hollow floor triangle marks a sample mean of zero).
+ \textbf{c}, Physical qubits $N_{\rm phys}=2d_{\rm code}^2 n_L$ (excluding routing ancillas) required for $0.03\,d_{\rm code}\,\Lambda^{-(d_{\rm code}+1)/2}\le p_L^*(n_L)$ across $L=16$--$64$ (markers) and the fitted scaling $p_L^*=0.255/n_L$ (solid curves). The dashed curve uses the single-cycle readout-only threshold $0.03\,\Lambda^{-(d_{\rm code}+1)/2}\le p_{\rm ro}^*(n_L)\approx1.45/n_L$ ($\gamma_L^*\approx2.90/n_L$) at $\Lambda=10$.}
 \end{figure}
 \endgroup
 

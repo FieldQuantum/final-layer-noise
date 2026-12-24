@@ -13,9 +13,9 @@
       "active_rows": 6,
       "col_sweep_cut_bits": 24,
       "contraction_width_log2": 12.0,
-      "contraction_cost_log10": 5.835563751669097,
-      "site_gpu_time_ms": 17.56767152498166,
-      "est_full_sample_sec": 0.6324361748993397
+      "contraction_cost_log10": 5.62554291578198,
+      "site_gpu_time_ms": 19.242581600944202,
+      "est_full_sample_sec": 0.6927329376339912
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -28,10 +28,10 @@
       "n_active_tensors": 289,
       "active_rows": 6,
       "col_sweep_cut_bits": 24,
-      "contraction_width_log2": 14.0,
-      "contraction_cost_log10": 6.480345043310465,
-      "site_gpu_time_ms": 23.023346128563087,
-      "est_full_sample_sec": 1.4734941522280376
+      "contraction_width_log2": 12.0,
+      "contraction_cost_log10": 5.927008813868544,
+      "site_gpu_time_ms": 23.883833239475887,
+      "est_full_sample_sec": 1.5285653273264568
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -44,10 +44,10 @@
       "n_active_tensors": 368,
       "active_rows": 6,
       "col_sweep_cut_bits": 24,
-      "contraction_width_log2": 16.0,
-      "contraction_cost_log10": 6.864786284335968,
-      "site_gpu_time_ms": 28.994469282527763,
-      "est_full_sample_sec": 2.899446928252776
+      "contraction_width_log2": 15.0,
+      "contraction_cost_log10": 6.896087733552297,
+      "site_gpu_time_ms": 33.41855915884177,
+      "est_full_sample_sec": 3.3418559158841767
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -61,9 +61,9 @@
       "active_rows": 6,
       "col_sweep_cut_bits": 24,
       "contraction_width_log2": 17.0,
-      "contraction_cost_log10": 7.442482277617388,
-      "site_gpu_time_ms": 38.76051058371862,
-      "est_full_sample_sec": 5.581513524055481
+      "contraction_cost_log10": 7.0946818308852695,
+      "site_gpu_time_ms": 38.16330339759588,
+      "est_full_sample_sec": 5.495515689253807
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -76,10 +76,10 @@
       "n_active_tensors": 565,
       "active_rows": 6,
       "col_sweep_cut_bits": 24,
-      "contraction_width_log2": 17.0,
-      "contraction_cost_log10": 7.65438649320693,
-      "site_gpu_time_ms": 51.14252989490827,
-      "est_full_sample_sec": 13.092487653096518
+      "contraction_width_log2": 16.0,
+      "contraction_cost_log10": 7.113438743150968,
+      "site_gpu_time_ms": 52.59837582707405,
+      "est_full_sample_sec": 13.465184211730957
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -92,10 +92,10 @@
       "n_active_tensors": 703,
       "active_rows": 6,
       "col_sweep_cut_bits": 24,
-      "contraction_width_log2": 17.0,
-      "contraction_cost_log10": 7.83966545119856,
-      "site_gpu_time_ms": 63.62822807083527,
-      "est_full_sample_sec": 25.451291228334107
+      "contraction_width_log2": 16.0,
+      "contraction_cost_log10": 7.2606294079543625,
+      "site_gpu_time_ms": 65.28439403822024,
+      "est_full_sample_sec": 26.113757615288097
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -109,9 +109,9 @@
       "active_rows": 6,
       "col_sweep_cut_bits": 24,
       "contraction_width_log2": 17.0,
-      "contraction_cost_log10": 7.855933845135133,
-      "site_gpu_time_ms": 76.48273992041747,
-      "est_full_sample_sec": 44.05405819416046
+      "contraction_cost_log10": 7.5335127765717145,
+      "site_gpu_time_ms": 79.25506370762984,
+      "est_full_sample_sec": 45.65091669559479
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -125,9 +125,9 @@
       "active_rows": 6,
       "col_sweep_cut_bits": 24,
       "contraction_width_log2": 17.0,
-      "contraction_cost_log10": 7.989487621000012,
-      "site_gpu_time_ms": 88.81279950340588,
-      "est_full_sample_sec": 69.62923481067021
+      "contraction_cost_log10": 7.589313748734689,
+      "site_gpu_time_ms": 92.8311791891853,
+      "est_full_sample_sec": 72.77964448432128
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -141,9 +141,9 @@
       "active_rows": 6,
       "col_sweep_cut_bits": 24,
       "contraction_width_log2": 17.0,
-      "contraction_cost_log10": 8.071605855455319,
-      "site_gpu_time_ms": 101.10240274419387,
-      "est_full_sample_sec": 103.52886041005452
+      "contraction_cost_log10": 7.695136905990421,
+      "site_gpu_time_ms": 105.64672450224559,
+      "est_full_sample_sec": 108.18224589029948
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -157,9 +157,9 @@
       "active_rows": 6,
       "col_sweep_cut_bits": 24,
       "contraction_width_log2": 17.0,
-      "contraction_cost_log10": 8.133555206880821,
-      "site_gpu_time_ms": 125.29243777195613,
-      "est_full_sample_sec": 200.46790043512982
+      "contraction_cost_log10": 7.768464822398007,
+      "site_gpu_time_ms": 130.97481026003757,
+      "est_full_sample_sec": 209.55969641606012
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -173,9 +173,9 @@
       "active_rows": 6,
       "col_sweep_cut_bits": 24,
       "contraction_width_log2": 17.0,
-      "contraction_cost_log10": 8.325134827878891,
-      "site_gpu_time_ms": 151.56333738317093,
-      "est_full_sample_sec": 349.2019293308258
+      "contraction_cost_log10": 7.850940059411327,
+      "site_gpu_time_ms": 156.05575187752643,
+      "est_full_sample_sec": 359.5524523258209
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -189,9 +189,9 @@
       "active_rows": 6,
       "col_sweep_cut_bits": 24,
       "contraction_width_log2": 14.0,
-      "contraction_cost_log10": 6.056368128036866,
-      "site_gpu_time_ms": 19.169519965847332,
-      "est_full_sample_sec": 0.690102718770504
+      "contraction_cost_log10": 5.968101722897961,
+      "site_gpu_time_ms": 19.851402069131534,
+      "est_full_sample_sec": 0.7146504744887352
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -205,9 +205,9 @@
       "active_rows": 6,
       "col_sweep_cut_bits": 24,
       "contraction_width_log2": 16.0,
-      "contraction_cost_log10": 7.050260937458037,
-      "site_gpu_time_ms": 30.143454670906067,
-      "est_full_sample_sec": 1.9291810989379883
+      "contraction_cost_log10": 7.00029591428273,
+      "site_gpu_time_ms": 27.260507146517437,
+      "est_full_sample_sec": 1.744672457377116
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -220,10 +220,10 @@
       "n_active_tensors": 414,
       "active_rows": 6,
       "col_sweep_cut_bits": 24,
-      "contraction_width_log2": 19.0,
-      "contraction_cost_log10": 8.32931504021368,
-      "site_gpu_time_ms": 36.474697291851044,
-      "est_full_sample_sec": 3.6474697291851044
+      "contraction_width_log2": 18.0,
+      "contraction_cost_log10": 7.5868583278553885,
+      "site_gpu_time_ms": 38.799891248345375,
+      "est_full_sample_sec": 3.8799891248345375
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -236,10 +236,10 @@
       "n_active_tensors": 499,
       "active_rows": 6,
       "col_sweep_cut_bits": 24,
-      "contraction_width_log2": 20.0,
-      "contraction_cost_log10": 8.075542581930296,
-      "site_gpu_time_ms": 45.812418684363365,
-      "est_full_sample_sec": 6.596988290548325
+      "contraction_width_log2": 16.0,
+      "contraction_cost_log10": 7.378106480637664,
+      "site_gpu_time_ms": 47.04449481020371,
+      "est_full_sample_sec": 6.774407252669334
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -252,10 +252,10 @@
       "n_active_tensors": 669,
       "active_rows": 6,
       "col_sweep_cut_bits": 24,
-      "contraction_width_log2": 20.0,
-      "contraction_cost_log10": 8.706890455572701,
-      "site_gpu_time_ms": 61.439032666385174,
-      "est_full_sample_sec": 15.728392362594604
+      "contraction_width_log2": 16.0,
+      "contraction_cost_log10": 7.478968111590282,
+      "site_gpu_time_ms": 62.82330801089605,
+      "est_full_sample_sec": 16.08276685078939
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -268,10 +268,10 @@
       "n_active_tensors": 839,
       "active_rows": 6,
       "col_sweep_cut_bits": 24,
-      "contraction_width_log2": 20.0,
-      "contraction_cost_log10": 8.71030215068984,
-      "site_gpu_time_ms": 76.32197191317876,
-      "est_full_sample_sec": 30.528788765271504
+      "contraction_width_log2": 16.0,
+      "contraction_cost_log10": 7.6404291992340285,
+      "site_gpu_time_ms": 78.61397943149011,
+      "est_full_sample_sec": 31.445591772596043
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -284,10 +284,10 @@
       "n_active_tensors": 1009,
       "active_rows": 6,
       "col_sweep_cut_bits": 24,
-      "contraction_width_log2": 17.0,
-      "contraction_cost_log10": 8.208054447056382,
-      "site_gpu_time_ms": 91.83347318321466,
-      "est_full_sample_sec": 52.89608055353165
+      "contraction_width_log2": 16.0,
+      "contraction_cost_log10": 7.705086964618143,
+      "site_gpu_time_ms": 94.4399746755759,
+      "est_full_sample_sec": 54.397425413131714
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -300,10 +300,10 @@
       "n_active_tensors": 1179,
       "active_rows": 6,
       "col_sweep_cut_bits": 24,
-      "contraction_width_log2": 20.0,
-      "contraction_cost_log10": 8.278279037331435,
-      "site_gpu_time_ms": 107.15948262562354,
-      "est_full_sample_sec": 84.01303437848885
+      "contraction_width_log2": 16.0,
+      "contraction_cost_log10": 7.802848841481945,
+      "site_gpu_time_ms": 110.56184116750956,
+      "est_full_sample_sec": 86.68048347532749
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -316,10 +316,10 @@
       "n_active_tensors": 1349,
       "active_rows": 6,
       "col_sweep_cut_bits": 24,
-      "contraction_width_log2": 20.0,
-      "contraction_cost_log10": 8.575928083140223,
-      "site_gpu_time_ms": 122.59085290133953,
-      "est_full_sample_sec": 125.53303337097168
+      "contraction_width_log2": 16.0,
+      "contraction_cost_log10": 7.832124212928615,
+      "site_gpu_time_ms": 126.3026911765337,
+      "est_full_sample_sec": 129.3339557647705
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -332,10 +332,10 @@
       "n_active_tensors": 1689,
       "active_rows": 6,
       "col_sweep_cut_bits": 24,
-      "contraction_width_log2": 20.0,
-      "contraction_cost_log10": 8.424615257333468,
-      "site_gpu_time_ms": 154.25633794317642,
-      "est_full_sample_sec": 246.81014070908228
+      "contraction_width_log2": 16.0,
+      "contraction_cost_log10": 7.992563944308983,
+      "site_gpu_time_ms": 158.81522186100483,
+      "est_full_sample_sec": 254.10435497760773
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -348,10 +348,10 @@
       "n_active_tensors": 2029,
       "active_rows": 6,
       "col_sweep_cut_bits": 24,
-      "contraction_width_log2": 20.0,
-      "contraction_cost_log10": 8.545239029591672,
-      "site_gpu_time_ms": 184.49026998132467,
-      "est_full_sample_sec": 425.06558203697205
+      "contraction_width_log2": 16.0,
+      "contraction_cost_log10": 8.044820565618247,
+      "site_gpu_time_ms": 190.27311323831478,
+      "est_full_sample_sec": 438.38925290107727
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -364,10 +364,10 @@
       "n_active_tensors": 250,
       "active_rows": 6,
       "col_sweep_cut_bits": 24,
-      "contraction_width_log2": 14.0,
-      "contraction_cost_log10": 6.1578313630834804,
-      "site_gpu_time_ms": 20.584748747448128,
-      "est_full_sample_sec": 0.7410509549081326
+      "contraction_width_log2": 12.0,
+      "contraction_cost_log10": 5.822105285264927,
+      "site_gpu_time_ms": 20.231216835478943,
+      "est_full_sample_sec": 0.7283238060772419
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -380,10 +380,10 @@
       "n_active_tensors": 413,
       "active_rows": 8,
       "col_sweep_cut_bits": 32,
-      "contraction_width_log2": 19.0,
-      "contraction_cost_log10": 7.795496390251492,
-      "site_gpu_time_ms": 35.619353875517845,
-      "est_full_sample_sec": 2.279638648033142
+      "contraction_width_log2": 17.0,
+      "contraction_cost_log10": 7.1717493814570155,
+      "site_gpu_time_ms": 37.749403777221836,
+      "est_full_sample_sec": 2.4159618417421975
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -396,10 +396,10 @@
       "n_active_tensors": 524,
       "active_rows": 8,
       "col_sweep_cut_bits": 32,
-      "contraction_width_log2": 20.0,
-      "contraction_cost_log10": 9.189679473296685,
-      "site_gpu_time_ms": 47.54104061673085,
-      "est_full_sample_sec": 4.754104061673084
+      "contraction_width_log2": 18.0,
+      "contraction_cost_log10": 8.227603462547034,
+      "site_gpu_time_ms": 49.643406023581825,
+      "est_full_sample_sec": 4.964340602358183
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -413,9 +413,9 @@
       "active_rows": 8,
       "col_sweep_cut_bits": 32,
       "contraction_width_log2": 20.0,
-      "contraction_cost_log10": 9.141850697024255,
-      "site_gpu_time_ms": 56.437598541378975,
-      "est_full_sample_sec": 8.127014189958572
+      "contraction_cost_log10": 8.51196336000793,
+      "site_gpu_time_ms": 58.63609661658605,
+      "est_full_sample_sec": 8.443597912788391
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -429,9 +429,9 @@
       "active_rows": 8,
       "col_sweep_cut_bits": 32,
       "contraction_width_log2": 20.0,
-      "contraction_cost_log10": 8.959225852891842,
-      "site_gpu_time_ms": 74.23737738281488,
-      "est_full_sample_sec": 19.00476861000061
+      "contraction_cost_log10": 8.846733186205837,
+      "site_gpu_time_ms": 78.07058344284694,
+      "est_full_sample_sec": 19.986069361368816
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -444,10 +444,10 @@
       "n_active_tensors": 1019,
       "active_rows": 8,
       "col_sweep_cut_bits": 32,
-      "contraction_width_log2": 24.0,
-      "contraction_cost_log10": 10.883485216684079,
-      "site_gpu_time_ms": 232.97340733309588,
-      "est_full_sample_sec": 93.18936293323836
+      "contraction_width_log2": 20.0,
+      "contraction_cost_log10": 8.955888408600881,
+      "site_gpu_time_ms": 97.35017673422892,
+      "est_full_sample_sec": 38.94007069369157
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -461,9 +461,73 @@
       "active_rows": 8,
       "col_sweep_cut_bits": 32,
       "contraction_width_log2": 20.0,
-      "contraction_cost_log10": 9.330627517015635,
-      "site_gpu_time_ms": 111.19783452401559,
-      "est_full_sample_sec": 64.04995268583298
+      "contraction_cost_log10": 9.035365907815795,
+      "site_gpu_time_ms": 116.81922618299723,
+      "est_full_sample_sec": 67.2878742814064
+    },
+    {
+      "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
+      "row_regime": "interior_bulk",
+      "target_row": 15,
+      "depth": 4,
+      "L": 28,
+      "n": 784,
+      "w": 3,
+      "n_active_tensors": 1423,
+      "active_rows": 8,
+      "col_sweep_cut_bits": 32,
+      "contraction_width_log2": 20.0,
+      "contraction_cost_log10": 9.11891425427304,
+      "site_gpu_time_ms": 135.9786493703723,
+      "est_full_sample_sec": 106.60726110637188
+    },
+    {
+      "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
+      "row_regime": "interior_bulk",
+      "target_row": 17,
+      "depth": 4,
+      "L": 32,
+      "n": 1024,
+      "w": 3,
+      "n_active_tensors": 1625,
+      "active_rows": 8,
+      "col_sweep_cut_bits": 32,
+      "contraction_width_log2": 20.0,
+      "contraction_cost_log10": 9.166442125901359,
+      "site_gpu_time_ms": 155.6578033293287,
+      "est_full_sample_sec": 159.39359060923258
+    },
+    {
+      "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
+      "row_regime": "interior_bulk",
+      "target_row": 21,
+      "depth": 4,
+      "L": 40,
+      "n": 1600,
+      "w": 3,
+      "n_active_tensors": 2029,
+      "active_rows": 8,
+      "col_sweep_cut_bits": 32,
+      "contraction_width_log2": 20.0,
+      "contraction_cost_log10": 9.266993421666696,
+      "site_gpu_time_ms": 193.53296421468258,
+      "est_full_sample_sec": 309.6527427434921
+    },
+    {
+      "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
+      "row_regime": "interior_bulk",
+      "target_row": 25,
+      "depth": 4,
+      "L": 48,
+      "n": 2304,
+      "w": 3,
+      "n_active_tensors": 2433,
+      "active_rows": 8,
+      "col_sweep_cut_bits": 32,
+      "contraction_width_log2": 20.0,
+      "contraction_cost_log10": 9.34858533838097,
+      "site_gpu_time_ms": 231.21164925396442,
+      "est_full_sample_sec": 532.711639881134
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -476,10 +540,10 @@
       "n_active_tensors": 258,
       "active_rows": 6,
       "col_sweep_cut_bits": 32,
-      "contraction_width_log2": 16.0,
-      "contraction_cost_log10": 6.934040079257417,
-      "site_gpu_time_ms": 23.639151205619175,
-      "est_full_sample_sec": 0.8510094434022903
+      "contraction_width_log2": 14.0,
+      "contraction_cost_log10": 6.652659353024,
+      "site_gpu_time_ms": 23.691465457280476,
+      "est_full_sample_sec": 0.8528927564620972
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -492,10 +556,10 @@
       "n_active_tensors": 337,
       "active_rows": 6,
       "col_sweep_cut_bits": 32,
-      "contraction_width_log2": 20.0,
-      "contraction_cost_log10": 8.660929695737613,
-      "site_gpu_time_ms": 27.722880554695923,
-      "est_full_sample_sec": 1.774264355500539
+      "contraction_width_log2": 16.0,
+      "contraction_cost_log10": 7.517867228416073,
+      "site_gpu_time_ms": 28.719179332256317,
+      "est_full_sample_sec": 1.8380274772644043
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -508,10 +572,10 @@
       "n_active_tensors": 428,
       "active_rows": 6,
       "col_sweep_cut_bits": 32,
-      "contraction_width_log2": 24.0,
-      "contraction_cost_log10": 10.320836599388636,
-      "site_gpu_time_ms": 85.8335339774688,
-      "est_full_sample_sec": 8.58335339774688
+      "contraction_width_log2": 20.0,
+      "contraction_cost_log10": 8.73318919887463,
+      "site_gpu_time_ms": 40.84005393087864,
+      "est_full_sample_sec": 4.084005393087864
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -524,10 +588,10 @@
       "n_active_tensors": 487,
       "active_rows": 6,
       "col_sweep_cut_bits": 32,
-      "contraction_width_log2": 24.0,
-      "contraction_cost_log10": 10.852584518569472,
-      "site_gpu_time_ms": 236.89786406854788,
-      "est_full_sample_sec": 34.113292425870895
+      "contraction_width_log2": 22.0,
+      "contraction_cost_log10": 9.223314272867777,
+      "site_gpu_time_ms": 43.50914526730776,
+      "est_full_sample_sec": 6.265316918492317
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -541,9 +605,9 @@
       "active_rows": 6,
       "col_sweep_cut_bits": 32,
       "contraction_width_log2": 26.0,
-      "contraction_cost_log10": 9.960824490318727,
-      "site_gpu_time_ms": 111.84067061791818,
-      "est_full_sample_sec": 28.631211678187054
+      "contraction_cost_log10": 9.72484371141177,
+      "site_gpu_time_ms": 132.82249278078476,
+      "est_full_sample_sec": 34.0025581518809
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -557,9 +621,57 @@
       "active_rows": 6,
       "col_sweep_cut_bits": 32,
       "contraction_width_log2": 26.0,
-      "contraction_cost_log10": 9.92828936412568,
-      "site_gpu_time_ms": 140.72361402213573,
-      "est_full_sample_sec": 56.289445608854294
+      "contraction_cost_log10": 9.83466740951317,
+      "site_gpu_time_ms": 174.15697841594616,
+      "est_full_sample_sec": 69.66279136637846
+    },
+    {
+      "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
+      "row_regime": "interior_bulk",
+      "target_row": 11,
+      "depth": 6,
+      "L": 24,
+      "n": 576,
+      "w": 1,
+      "n_active_tensors": 937,
+      "active_rows": 6,
+      "col_sweep_cut_bits": 32,
+      "contraction_width_log2": 26.0,
+      "contraction_cost_log10": 9.92224926921795,
+      "site_gpu_time_ms": 216.538494763275,
+      "est_full_sample_sec": 124.72617298364639
+    },
+    {
+      "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
+      "row_regime": "interior_bulk",
+      "target_row": 13,
+      "depth": 6,
+      "L": 28,
+      "n": 784,
+      "w": 1,
+      "n_active_tensors": 1087,
+      "active_rows": 6,
+      "col_sweep_cut_bits": 32,
+      "contraction_width_log2": 26.0,
+      "contraction_cost_log10": 9.99509857708151,
+      "site_gpu_time_ms": 258.98051882783574,
+      "est_full_sample_sec": 203.04072676102322
+    },
+    {
+      "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
+      "row_regime": "interior_bulk",
+      "target_row": 15,
+      "depth": 6,
+      "L": 32,
+      "n": 1024,
+      "w": 1,
+      "n_active_tensors": 1237,
+      "active_rows": 6,
+      "col_sweep_cut_bits": 32,
+      "contraction_width_log2": 26.0,
+      "contraction_cost_log10": 10.057465298138018,
+      "site_gpu_time_ms": 301.3097181295355,
+      "est_full_sample_sec": 308.54115136464435
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -572,10 +684,10 @@
       "n_active_tensors": 274,
       "active_rows": 6,
       "col_sweep_cut_bits": 36,
-      "contraction_width_log2": 17.0,
-      "contraction_cost_log10": 7.151904527648258,
-      "site_gpu_time_ms": 24.49862938374281,
-      "est_full_sample_sec": 0.8819506578147411
+      "contraction_width_log2": 14.0,
+      "contraction_cost_log10": 6.447014069884714,
+      "site_gpu_time_ms": 25.362476706504822,
+      "est_full_sample_sec": 0.9130491614341736
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -589,9 +701,9 @@
       "active_rows": 6,
       "col_sweep_cut_bits": 36,
       "contraction_width_log2": 19.0,
-      "contraction_cost_log10": 8.020621781195098,
-      "site_gpu_time_ms": 33.8129848241806,
-      "est_full_sample_sec": 2.1640310287475586
+      "contraction_cost_log10": 8.270145637786586,
+      "site_gpu_time_ms": 35.05576650301615,
+      "est_full_sample_sec": 2.2435690561930337
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -604,10 +716,10 @@
       "n_active_tensors": 464,
       "active_rows": 6,
       "col_sweep_cut_bits": 36,
-      "contraction_width_log2": 24.0,
-      "contraction_cost_log10": 11.102495349140446,
-      "site_gpu_time_ms": 360.2308838938673,
-      "est_full_sample_sec": 36.02308838938673
+      "contraction_width_log2": 22.0,
+      "contraction_cost_log10": 9.861014603894512,
+      "site_gpu_time_ms": 42.91684397806724,
+      "est_full_sample_sec": 4.2916843978067245
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -620,8 +732,8 @@
       "n_active_tensors": 557,
       "active_rows": 6,
       "col_sweep_cut_bits": 36,
-      "contraction_width_log2": 30.0,
-      "contraction_cost_log10": 13.616436620542203,
+      "contraction_width_log2": 28.0,
+      "contraction_cost_log10": 12.022684332870258,
       "site_gpu_time_ms": null,
       "est_full_sample_sec": null
     },
@@ -636,8 +748,8 @@
       "n_active_tensors": 747,
       "active_rows": 6,
       "col_sweep_cut_bits": 36,
-      "contraction_width_log2": 34.0,
-      "contraction_cost_log10": 13.968898442076377,
+      "contraction_width_log2": 30.0,
+      "contraction_cost_log10": 13.744920523489789,
       "site_gpu_time_ms": null,
       "est_full_sample_sec": null
     },
@@ -652,8 +764,8 @@
       "n_active_tensors": 937,
       "active_rows": 6,
       "col_sweep_cut_bits": 36,
-      "contraction_width_log2": 38.0,
-      "contraction_cost_log10": 16.59717589952202,
+      "contraction_width_log2": 34.0,
+      "contraction_cost_log10": 14.905647224786756,
       "site_gpu_time_ms": null,
       "est_full_sample_sec": null
     },
@@ -669,9 +781,9 @@
       "active_rows": 4,
       "col_sweep_cut_bits": 16,
       "contraction_width_log2": 10.0,
-      "contraction_cost_log10": 5.103283624133144,
-      "site_gpu_time_ms": 12.77293668438991,
-      "est_full_sample_sec": 0.45982572063803673
+      "contraction_cost_log10": 5.06637065725385,
+      "site_gpu_time_ms": 13.020207484563192,
+      "est_full_sample_sec": 0.4687274694442749
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -684,10 +796,10 @@
       "n_active_tensors": 213,
       "active_rows": 4,
       "col_sweep_cut_bits": 16,
-      "contraction_width_log2": 13.0,
-      "contraction_cost_log10": 5.953090585277705,
-      "site_gpu_time_ms": 17.91315929343303,
-      "est_full_sample_sec": 1.1464421947797139
+      "contraction_width_log2": 12.0,
+      "contraction_cost_log10": 5.5290400326758435,
+      "site_gpu_time_ms": 17.46876413623492,
+      "est_full_sample_sec": 1.118000904719035
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -701,9 +813,9 @@
       "active_rows": 4,
       "col_sweep_cut_bits": 16,
       "contraction_width_log2": 14.0,
-      "contraction_cost_log10": 5.979133001530242,
-      "site_gpu_time_ms": 23.892708433171112,
-      "est_full_sample_sec": 2.389270843317111
+      "contraction_cost_log10": 5.920190135687349,
+      "site_gpu_time_ms": 22.63952853778998,
+      "est_full_sample_sec": 2.2639528537789984
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -717,9 +829,9 @@
       "active_rows": 4,
       "col_sweep_cut_bits": 16,
       "contraction_width_log2": 14.0,
-      "contraction_cost_log10": 6.577602082844904,
-      "site_gpu_time_ms": 28.13369935999314,
-      "est_full_sample_sec": 4.051252707839012
+      "contraction_cost_log10": 6.219209267817517,
+      "site_gpu_time_ms": 26.921835417548817,
+      "est_full_sample_sec": 3.8767443001270294
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -732,10 +844,10 @@
       "n_active_tensors": 433,
       "active_rows": 4,
       "col_sweep_cut_bits": 16,
-      "contraction_width_log2": 16.0,
-      "contraction_cost_log10": 6.997079386133146,
-      "site_gpu_time_ms": 38.23376043389241,
-      "est_full_sample_sec": 9.787842671076456
+      "contraction_width_log2": 14.0,
+      "contraction_cost_log10": 6.174987328281186,
+      "site_gpu_time_ms": 36.581044706205525,
+      "est_full_sample_sec": 9.364747444788614
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -748,10 +860,10 @@
       "n_active_tensors": 543,
       "active_rows": 4,
       "col_sweep_cut_bits": 16,
-      "contraction_width_log2": 16.0,
-      "contraction_cost_log10": 7.109359285896296,
-      "site_gpu_time_ms": 47.612106737991176,
-      "est_full_sample_sec": 19.044842695196472
+      "contraction_width_log2": 14.0,
+      "contraction_cost_log10": 6.563003336103978,
+      "site_gpu_time_ms": 49.080679193139076,
+      "est_full_sample_sec": 19.63227167725563
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -764,10 +876,10 @@
       "n_active_tensors": 653,
       "active_rows": 4,
       "col_sweep_cut_bits": 16,
-      "contraction_width_log2": 16.0,
-      "contraction_cost_log10": 6.992930832216645,
-      "site_gpu_time_ms": 58.270691273113094,
-      "est_full_sample_sec": 33.56391817331314
+      "contraction_width_log2": 15.0,
+      "contraction_cost_log10": 6.629057943302245,
+      "site_gpu_time_ms": 58.867586155732475,
+      "est_full_sample_sec": 33.907729625701904
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -780,10 +892,10 @@
       "n_active_tensors": 763,
       "active_rows": 4,
       "col_sweep_cut_bits": 16,
-      "contraction_width_log2": 18.0,
-      "contraction_cost_log10": 7.5899635342516545,
-      "site_gpu_time_ms": 65.79715199768543,
-      "est_full_sample_sec": 51.58496716618538
+      "contraction_width_log2": 15.0,
+      "contraction_cost_log10": 6.761477381268541,
+      "site_gpu_time_ms": 71.173172754546,
+      "est_full_sample_sec": 55.799767439564064
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -796,10 +908,10 @@
       "n_active_tensors": 873,
       "active_rows": 4,
       "col_sweep_cut_bits": 16,
-      "contraction_width_log2": 16.0,
-      "contraction_cost_log10": 7.146833748899699,
-      "site_gpu_time_ms": 79.91340601195891,
-      "est_full_sample_sec": 81.83132775624593
+      "contraction_width_log2": 17.0,
+      "contraction_cost_log10": 7.157008763511211,
+      "site_gpu_time_ms": 82.2218411291639,
+      "est_full_sample_sec": 84.19516531626384
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -813,9 +925,9 @@
       "active_rows": 4,
       "col_sweep_cut_bits": 16,
       "contraction_width_log2": 16.0,
-      "contraction_cost_log10": 7.16903221442067,
-      "site_gpu_time_ms": 98.66671139995258,
-      "est_full_sample_sec": 157.86673823992413
+      "contraction_cost_log10": 7.2283564136811025,
+      "site_gpu_time_ms": 102.01072071989377,
+      "est_full_sample_sec": 163.21715315183002
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -828,10 +940,10 @@
       "n_active_tensors": 1313,
       "active_rows": 4,
       "col_sweep_cut_bits": 16,
-      "contraction_width_log2": 17.0,
-      "contraction_cost_log10": 7.947584355751479,
-      "site_gpu_time_ms": 118.43492680539687,
-      "est_full_sample_sec": 272.8740713596344
+      "contraction_width_log2": 15.0,
+      "contraction_cost_log10": 7.028440131270438,
+      "site_gpu_time_ms": 122.37289330611627,
+      "est_full_sample_sec": 281.94714617729187
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -845,9 +957,9 @@
       "active_rows": 6,
       "col_sweep_cut_bits": 24,
       "contraction_width_log2": 12.0,
-      "contraction_cost_log10": 5.645217847372193,
-      "site_gpu_time_ms": 19.653393266101677,
-      "est_full_sample_sec": 0.7075221575796604
+      "contraction_cost_log10": 5.4338018249736,
+      "site_gpu_time_ms": 20.78998399277528,
+      "est_full_sample_sec": 0.7484394237399101
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -860,10 +972,10 @@
       "n_active_tensors": 337,
       "active_rows": 6,
       "col_sweep_cut_bits": 24,
-      "contraction_width_log2": 15.0,
-      "contraction_cost_log10": 6.34568889632174,
-      "site_gpu_time_ms": 26.77778930713733,
-      "est_full_sample_sec": 1.713778515656789
+      "contraction_width_log2": 13.0,
+      "contraction_cost_log10": 6.218077337641672,
+      "site_gpu_time_ms": 27.858931571245193,
+      "est_full_sample_sec": 1.7829716205596924
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -877,9 +989,9 @@
       "active_rows": 6,
       "col_sweep_cut_bits": 24,
       "contraction_width_log2": 16.0,
-      "contraction_cost_log10": 7.309614498479581,
-      "site_gpu_time_ms": 33.40483270585537,
-      "est_full_sample_sec": 3.340483270585537
+      "contraction_cost_log10": 6.987292932953997,
+      "site_gpu_time_ms": 35.65547460069259,
+      "est_full_sample_sec": 3.565547460069259
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -893,9 +1005,9 @@
       "active_rows": 6,
       "col_sweep_cut_bits": 24,
       "contraction_width_log2": 18.0,
-      "contraction_cost_log10": 7.77964993071939,
-      "site_gpu_time_ms": 46.27928727616867,
-      "est_full_sample_sec": 6.664217367768288
+      "contraction_cost_log10": 7.439991184915888,
+      "site_gpu_time_ms": 42.87281849732002,
+      "est_full_sample_sec": 6.173685863614082
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -908,10 +1020,10 @@
       "n_active_tensors": 685,
       "active_rows": 6,
       "col_sweep_cut_bits": 24,
-      "contraction_width_log2": 20.0,
-      "contraction_cost_log10": 8.777699627330787,
-      "site_gpu_time_ms": 62.27385594199101,
-      "est_full_sample_sec": 15.942107121149698
+      "contraction_width_log2": 18.0,
+      "contraction_cost_log10": 7.892876163599533,
+      "site_gpu_time_ms": 63.126047452290855,
+      "est_full_sample_sec": 16.16026814778646
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -924,10 +1036,10 @@
       "n_active_tensors": 859,
       "active_rows": 6,
       "col_sweep_cut_bits": 24,
-      "contraction_width_log2": 21.0,
-      "contraction_cost_log10": 9.188223960902324,
-      "site_gpu_time_ms": 78.39415812244017,
-      "est_full_sample_sec": 31.35766324897607
+      "contraction_width_log2": 18.0,
+      "contraction_cost_log10": 8.401540595400494,
+      "site_gpu_time_ms": 78.33017253627379,
+      "est_full_sample_sec": 31.332069014509518
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -940,10 +1052,10 @@
       "n_active_tensors": 1033,
       "active_rows": 6,
       "col_sweep_cut_bits": 24,
-      "contraction_width_log2": 20.0,
-      "contraction_cost_log10": 9.232914449257235,
-      "site_gpu_time_ms": 82.59613066911697,
-      "est_full_sample_sec": 47.57537126541138
+      "contraction_width_log2": 19.0,
+      "contraction_cost_log10": 8.384327889848786,
+      "site_gpu_time_ms": 96.62689454853535,
+      "est_full_sample_sec": 55.65709125995636
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -956,10 +1068,10 @@
       "n_active_tensors": 1207,
       "active_rows": 6,
       "col_sweep_cut_bits": 24,
-      "contraction_width_log2": 22.0,
-      "contraction_cost_log10": 9.52265190441911,
-      "site_gpu_time_ms": 108.33444880942504,
-      "est_full_sample_sec": 84.93420786658923
+      "contraction_width_log2": 21.0,
+      "contraction_cost_log10": 8.263498682000105,
+      "site_gpu_time_ms": 113.0700499440233,
+      "est_full_sample_sec": 88.64691915611427
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -972,10 +1084,10 @@
       "n_active_tensors": 1381,
       "active_rows": 6,
       "col_sweep_cut_bits": 24,
-      "contraction_width_log2": 20.0,
-      "contraction_cost_log10": 8.974089130089649,
-      "site_gpu_time_ms": 118.04857446501653,
-      "est_full_sample_sec": 120.88174025217693
+      "contraction_width_log2": 22.0,
+      "contraction_cost_log10": 8.929738011844217,
+      "site_gpu_time_ms": 129.73023857921362,
+      "est_full_sample_sec": 132.84376430511475
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -988,10 +1100,10 @@
       "n_active_tensors": 1729,
       "active_rows": 6,
       "col_sweep_cut_bits": 24,
-      "contraction_width_log2": 24.0,
-      "contraction_cost_log10": 10.334190107794909,
-      "site_gpu_time_ms": 161.29651851952076,
-      "est_full_sample_sec": 258.0744296312332
+      "contraction_width_log2": 20.0,
+      "contraction_cost_log10": 8.826839451968894,
+      "site_gpu_time_ms": 163.54767605662346,
+      "est_full_sample_sec": 261.67628169059753
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -1005,9 +1117,9 @@
       "active_rows": 6,
       "col_sweep_cut_bits": 24,
       "contraction_width_log2": 24.0,
-      "contraction_cost_log10": 10.974737419888994,
-      "site_gpu_time_ms": 317.5758694609006,
-      "est_full_sample_sec": 731.694803237915
+      "contraction_cost_log10": 9.38964650489398,
+      "site_gpu_time_ms": 195.54143336911997,
+      "est_full_sample_sec": 450.5274624824524
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -1021,9 +1133,9 @@
       "active_rows": 4,
       "col_sweep_cut_bits": 24,
       "contraction_width_log2": 14.0,
-      "contraction_cost_log10": 6.279694314686905,
-      "site_gpu_time_ms": 15.045631987353167,
-      "est_full_sample_sec": 0.541642751544714
+      "contraction_cost_log10": 6.252893789666643,
+      "site_gpu_time_ms": 16.63707196712494,
+      "est_full_sample_sec": 0.5989345908164978
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -1036,10 +1148,10 @@
       "n_active_tensors": 237,
       "active_rows": 4,
       "col_sweep_cut_bits": 24,
-      "contraction_width_log2": 16.0,
-      "contraction_cost_log10": 7.365607174881296,
-      "site_gpu_time_ms": 21.780964607993763,
-      "est_full_sample_sec": 1.3939817349116008
+      "contraction_width_log2": 17.0,
+      "contraction_cost_log10": 7.116461626465546,
+      "site_gpu_time_ms": 22.598955780267715,
+      "est_full_sample_sec": 1.4463331699371338
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -1052,10 +1164,10 @@
       "n_active_tensors": 300,
       "active_rows": 4,
       "col_sweep_cut_bits": 24,
-      "contraction_width_log2": 20.0,
-      "contraction_cost_log10": 8.581449678435185,
-      "site_gpu_time_ms": 27.82651223242283,
-      "est_full_sample_sec": 2.782651223242283
+      "contraction_width_log2": 18.0,
+      "contraction_cost_log10": 7.8859579195991785,
+      "site_gpu_time_ms": 28.00032403320074,
+      "est_full_sample_sec": 2.800032403320074
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -1068,10 +1180,10 @@
       "n_active_tensors": 359,
       "active_rows": 4,
       "col_sweep_cut_bits": 24,
-      "contraction_width_log2": 18.0,
-      "contraction_cost_log10": 8.231692491442539,
-      "site_gpu_time_ms": 31.42165547857682,
-      "est_full_sample_sec": 4.524718388915062
+      "contraction_width_log2": 19.0,
+      "contraction_cost_log10": 7.9710582015389475,
+      "site_gpu_time_ms": 34.56354793161154,
+      "est_full_sample_sec": 4.9771509021520615
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -1085,9 +1197,9 @@
       "active_rows": 4,
       "col_sweep_cut_bits": 24,
       "contraction_width_log2": 22.0,
-      "contraction_cost_log10": 9.401538636877115,
-      "site_gpu_time_ms": 46.077926022311054,
-      "est_full_sample_sec": 11.79594906171163
+      "contraction_cost_log10": 8.659667465328312,
+      "site_gpu_time_ms": 44.8439164708058,
+      "est_full_sample_sec": 11.480042616526285
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -1100,10 +1212,10 @@
       "n_active_tensors": 603,
       "active_rows": 4,
       "col_sweep_cut_bits": 24,
-      "contraction_width_log2": 24.0,
-      "contraction_cost_log10": 9.597979349644927,
-      "site_gpu_time_ms": 57.24040729304155,
-      "est_full_sample_sec": 22.89616291721662
+      "contraction_width_log2": 21.0,
+      "contraction_cost_log10": 8.827874931636275,
+      "site_gpu_time_ms": 57.52609856426716,
+      "est_full_sample_sec": 23.010439425706863
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -1116,10 +1228,10 @@
       "n_active_tensors": 725,
       "active_rows": 4,
       "col_sweep_cut_bits": 24,
-      "contraction_width_log2": 24.0,
-      "contraction_cost_log10": 10.857316767737496,
-      "site_gpu_time_ms": 251.91163271665573,
-      "est_full_sample_sec": 145.1011004447937
+      "contraction_width_log2": 22.0,
+      "contraction_cost_log10": 9.091142167646481,
+      "site_gpu_time_ms": 72.05982071657975,
+      "est_full_sample_sec": 41.50645673274994
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -1132,10 +1244,10 @@
       "n_active_tensors": 847,
       "active_rows": 4,
       "col_sweep_cut_bits": 24,
-      "contraction_width_log2": 26.0,
-      "contraction_cost_log10": 10.964715752135426,
-      "site_gpu_time_ms": 292.7435940752427,
-      "est_full_sample_sec": 229.51097775499028
+      "contraction_width_log2": 24.0,
+      "contraction_cost_log10": 9.611964444595888,
+      "site_gpu_time_ms": 73.63227351258199,
+      "est_full_sample_sec": 57.72770243386428
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -1148,10 +1260,10 @@
       "n_active_tensors": 969,
       "active_rows": 4,
       "col_sweep_cut_bits": 24,
-      "contraction_width_log2": 28.0,
-      "contraction_cost_log10": 12.09065786221816,
-      "site_gpu_time_ms": null,
-      "est_full_sample_sec": null
+      "contraction_width_log2": 22.0,
+      "contraction_cost_log10": 9.533194971711712,
+      "site_gpu_time_ms": 93.68541464209557,
+      "est_full_sample_sec": 95.93386459350586
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -1164,10 +1276,10 @@
       "n_active_tensors": 1213,
       "active_rows": 4,
       "col_sweep_cut_bits": 24,
-      "contraction_width_log2": 26.0,
-      "contraction_cost_log10": 11.011455722198844,
-      "site_gpu_time_ms": 458.87003870060045,
-      "est_full_sample_sec": 734.1920619209607
+      "contraction_width_log2": 24.0,
+      "contraction_cost_log10": 9.592685549233577,
+      "site_gpu_time_ms": 125.52076329787572,
+      "est_full_sample_sec": 200.83322127660114
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -1181,9 +1293,9 @@
       "active_rows": 4,
       "col_sweep_cut_bits": 28,
       "contraction_width_log2": 12.0,
-      "contraction_cost_log10": 5.44286842193717,
-      "site_gpu_time_ms": 16.984080895781517,
-      "est_full_sample_sec": 0.6114269122481346
+      "contraction_cost_log10": 5.420444261342593,
+      "site_gpu_time_ms": 18.203443226714928,
+      "est_full_sample_sec": 0.6553239561617374
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -1196,10 +1308,10 @@
       "n_active_tensors": 259,
       "active_rows": 4,
       "col_sweep_cut_bits": 28,
-      "contraction_width_log2": 15.0,
-      "contraction_cost_log10": 6.655273698397643,
-      "site_gpu_time_ms": 23.14704532424609,
-      "est_full_sample_sec": 1.4814109007517497
+      "contraction_width_log2": 14.0,
+      "contraction_cost_log10": 6.39839560510504,
+      "site_gpu_time_ms": 21.951431408524513,
+      "est_full_sample_sec": 1.4048916101455688
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -1212,10 +1324,10 @@
       "n_active_tensors": 328,
       "active_rows": 4,
       "col_sweep_cut_bits": 28,
-      "contraction_width_log2": 21.0,
-      "contraction_cost_log10": 8.878960335523988,
-      "site_gpu_time_ms": 29.055279058714707,
-      "est_full_sample_sec": 2.9055279058714705
+      "contraction_width_log2": 18.0,
+      "contraction_cost_log10": 7.364611773568354,
+      "site_gpu_time_ms": 31.090102158486843,
+      "est_full_sample_sec": 3.1090102158486843
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -1228,10 +1340,10 @@
       "n_active_tensors": 393,
       "active_rows": 4,
       "col_sweep_cut_bits": 28,
-      "contraction_width_log2": 19.0,
-      "contraction_cost_log10": 8.799955659205335,
-      "site_gpu_time_ms": 34.67470655838648,
-      "est_full_sample_sec": 4.993157744407654
+      "contraction_width_log2": 18.0,
+      "contraction_cost_log10": 8.067805089581407,
+      "site_gpu_time_ms": 35.86646821349859,
+      "est_full_sample_sec": 5.164771422743797
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -1244,10 +1356,10 @@
       "n_active_tensors": 527,
       "active_rows": 4,
       "col_sweep_cut_bits": 28,
-      "contraction_width_log2": 24.0,
-      "contraction_cost_log10": 9.598853148950704,
-      "site_gpu_time_ms": 62.3445346330603,
-      "est_full_sample_sec": 15.960200866063436
+      "contraction_width_log2": 20.0,
+      "contraction_cost_log10": 8.656798574846576,
+      "site_gpu_time_ms": 49.10829601188501,
+      "est_full_sample_sec": 12.571723779042562
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -1260,10 +1372,10 @@
       "n_active_tensors": 661,
       "active_rows": 4,
       "col_sweep_cut_bits": 28,
-      "contraction_width_log2": 26.0,
-      "contraction_cost_log10": 10.072453312704065,
-      "site_gpu_time_ms": 198.27194729199013,
-      "est_full_sample_sec": 79.30877891679606
+      "contraction_width_log2": 22.0,
+      "contraction_cost_log10": 9.334399119903127,
+      "site_gpu_time_ms": 56.711945993204914,
+      "est_full_sample_sec": 22.684778397281967
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -1276,10 +1388,10 @@
       "n_active_tensors": 795,
       "active_rows": 4,
       "col_sweep_cut_bits": 28,
-      "contraction_width_log2": 26.0,
-      "contraction_cost_log10": 10.762814755602186,
-      "site_gpu_time_ms": 179.64461104323468,
-      "est_full_sample_sec": 103.47529596090317
+      "contraction_width_log2": 23.0,
+      "contraction_cost_log10": 9.549693262441156,
+      "site_gpu_time_ms": 74.22321600218613,
+      "est_full_sample_sec": 42.752572417259216
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -1292,10 +1404,10 @@
       "n_active_tensors": 929,
       "active_rows": 4,
       "col_sweep_cut_bits": 28,
-      "contraction_width_log2": 27.0,
-      "contraction_cost_log10": 11.52696379975693,
-      "site_gpu_time_ms": 950.1641824220618,
-      "est_full_sample_sec": 744.9287190188965
+      "contraction_width_log2": 22.0,
+      "contraction_cost_log10": 9.890755158138145,
+      "site_gpu_time_ms": 93.43258974452813,
+      "est_full_sample_sec": 73.25115035971005
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -1308,10 +1420,10 @@
       "n_active_tensors": 1063,
       "active_rows": 4,
       "col_sweep_cut_bits": 28,
-      "contraction_width_log2": 26.0,
-      "contraction_cost_log10": 10.845440386894657,
-      "site_gpu_time_ms": 247.17682817329964,
-      "est_full_sample_sec": 253.10907204945883
+      "contraction_width_log2": 24.0,
+      "contraction_cost_log10": 9.71264765875503,
+      "site_gpu_time_ms": 103.90658614536126,
+      "est_full_sample_sec": 106.40034421284993
     },
     {
       "hardware": "1 x NVIDIA Tesla V100-SXM2-32GB (FP64 complex128)",
@@ -1324,10 +1436,10 @@
       "n_active_tensors": 1331,
       "active_rows": 4,
       "col_sweep_cut_bits": 28,
-      "contraction_width_log2": 28.0,
-      "contraction_cost_log10": 12.458712095564325,
-      "site_gpu_time_ms": null,
-      "est_full_sample_sec": null
+      "contraction_width_log2": 26.0,
+      "contraction_cost_log10": 10.053082113679048,
+      "site_gpu_time_ms": 194.08654669920602,
+      "est_full_sample_sec": 310.5384747187296
     }
   ]
 }

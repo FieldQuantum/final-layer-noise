@@ -491,33 +491,81 @@ def build_lightcone_double_layer_tn(
     return tensors, indices
 
 
-def _find_cotengra_tree(tensors: list[np.ndarray], indices: list[list[str]]):
+def _find_cotengra_tree_from_shapes(
+    shapes: list[tuple[int, ...]],
+    indices: list[list[str]],
+    max_size_cap: int = 1 << 26,
+):
+    """Find a FLOP-minimizing contraction tree subject to a single-GPU peak
+    tensor-size cap (`max_size_cap = 2^26` complex128 elements = 1 GiB by default,
+    well within 32 GiB V100 memory), avoiding artificial FLOP blow-ups caused by
+    unconstrained `minimize='size'` reconfiguration.
+    """
     import cotengra as ctg
     sym_map: dict[str, str] = {}
     size_dict: dict[str, int] = {}
     inputs: list[tuple[str, ...]] = []
-    for arr, idx in zip(tensors, indices):
+    for shp, idx in zip(shapes, indices):
         syms = [sym_map.setdefault(lab, ctg.get_symbol(len(sym_map))) for lab in idx]
-        for s, dim in zip(syms, arr.shape):
+        for s, dim in zip(syms, shp):
             size_dict[s] = dim
         inputs.append(tuple(syms))
 
-    best = None
-    for cm in (0.25, 0.5, 1.0, 1.5, 2.0):
+    cands = []
+    for cm in (0.1, 0.25, 0.5, 0.75, 1.0, 1.5, 2.0):
         path_g = ctg.GreedyOptimizer(costmod=cm)(inputs, (), size_dict)
-        tr = ctg.ContractionTree.from_path(inputs, (), size_dict, path=path_g)
-        if best is None or (tr.max_size(), tr.total_flops()) < (best.max_size(), best.total_flops()):
-            best = tr
-    rg = ctg.RandomGreedyOptimizer(
-        max_repeats=64, costmod=(0.25, 2.0), temperature=(0.001, 0.15),
-        seed=42, parallel=False,
-    )
-    tr_rg = rg.search(inputs, (), size_dict)
-    if (tr_rg.max_size(), tr_rg.total_flops()) < (best.max_size(), best.total_flops()):
-        best = tr_rg
-    if best.max_size() > (1 << 20) or float(best.total_flops()) > 2e8:
-        best.subtree_reconfigure_(subtree_size=6, minimize="size")
-    return best
+        cands.append(ctg.ContractionTree.from_path(inputs, (), size_dict, path=path_g))
+
+    for seed in range(42, 48):
+        rg = ctg.RandomGreedyOptimizer(
+            max_repeats=64, costmod=(0.05, 2.0), temperature=(0.001, 0.25),
+            seed=seed, parallel=False,
+        )
+        cands.append(rg.search(inputs, (), size_dict))
+
+    feasible = [tr for tr in cands if tr.max_size() <= max_size_cap]
+    if not feasible:
+        for tr in sorted(cands, key=lambda t: (int(t.max_size()), float(t.total_flops())))[:2]:
+            if tr.max_size() <= (max_size_cap << 6):
+                tr_sz = tr.copy()
+                tr_sz.subtree_reconfigure_(subtree_size=6, minimize="size", maxiter_auto_cap=160)
+                if tr_sz.max_size() <= max_size_cap:
+                    feasible.append(tr_sz)
+
+    if feasible:
+        seen: set[tuple[int, int]] = set()
+        uniq = []
+        for tr in sorted(feasible, key=lambda t: (float(t.total_flops()), int(t.max_size()))):
+            key = (int(tr.max_size()), int(round(1000.0 * np.log10(max(1.0, float(tr.total_flops()))))))
+            if key not in seen:
+                seen.add(key)
+                uniq.append(tr)
+        top = uniq[:2]
+        pool = list(top)
+        for tr in top:
+            if float(tr.total_flops()) > 1e6:
+                for min_mode in ("flops", "combo-64"):
+                    tr_f = tr.copy()
+                    tr_f.subtree_reconfigure_(subtree_size=6, minimize=min_mode, maxiter_auto_cap=160)
+                    if tr_f.max_size() <= max_size_cap:
+                        pool.append(tr_f)
+        best = min(pool, key=lambda t: (float(t.total_flops()), int(t.max_size())))
+        return best, inputs, size_dict
+
+    best = min(cands, key=lambda t: (int(t.max_size()), float(t.total_flops())))
+    best.subtree_reconfigure_(subtree_size=6, minimize="size", maxiter_auto_cap=160)
+    return best, inputs, size_dict
+
+
+def _find_cotengra_tree(tensors: list[np.ndarray], indices: list[list[str]], max_size_cap: int = 1 << 26):
+    tr, _, _ = _find_cotengra_tree_from_shapes([tuple(a.shape) for a in tensors], indices, max_size_cap=max_size_cap)
+    return tr
+
+
+def _path_worker_8a(task: tuple[int, list[tuple[int, ...]], list[list[str]]]):
+    idx_task, shapes, indices = task
+    tr, inputs, size_dict = _find_cotengra_tree_from_shapes(shapes, indices)
+    return idx_task, inputs, size_dict, tr.get_path()
 
 
 def run_unit_test_8a_v100(device: str) -> None:
@@ -548,25 +596,24 @@ def run_unit_test_8a_v100(device: str) -> None:
 
 
 def run_exp8a_v100(out_dir: Path) -> None:
-    device = "cuda:0" if torch.cuda.is_available() else "cpu"
-    run_unit_test_8a_v100(device)
-    gpu_name = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "CPU"
-    hw_label = f"1 x NVIDIA {gpu_name} (FP64 complex128)" if torch.cuda.is_available() else "CPU"
-    print(f"\n=== Running Exp 8A: V100 Strip Contraction Scaling up to 2,304 Qubits on {hw_label} ===", flush=True)
+    import cotengra as ctg
 
     rng = np.random.default_rng(20261223)
     configs = [
         ("interior_bulk", 4, 1, [6, 8, 10, 12, 16, 20, 24, 28, 32, 40, 48]),
         ("interior_bulk", 4, 2, [6, 8, 10, 12, 16, 20, 24, 28, 32, 40, 48]),
-        ("interior_bulk", 4, 3, [6, 8, 10, 12, 16, 20, 24]),
-        ("interior_bulk", 6, 1, [6, 8, 10, 12, 16, 20]),
+        ("interior_bulk", 4, 3, [6, 8, 10, 12, 16, 20, 24, 28, 32, 40, 48]),
+        ("interior_bulk", 6, 1, [6, 8, 10, 12, 16, 20, 24, 28, 32]),
         ("interior_bulk", 6, 2, [6, 8, 10, 12, 16, 20]),
         ("last_row",      4, 1, [6, 8, 10, 12, 16, 20, 24, 28, 32, 40, 48]),
         ("last_row",      4, 3, [6, 8, 10, 12, 16, 20, 24, 28, 32, 40, 48]),
         ("last_row",      6, 1, [6, 8, 10, 12, 16, 20, 24, 28, 32, 40]),
         ("last_row",      6, 2, [6, 8, 10, 12, 16, 20, 24, 28, 32, 40]),
     ]
-    records: list[dict] = []
+
+    # Phase 1 (pure CPU, before CUDA init): build deterministic TN cases & find FLOP-optimal paths in parallel
+    cases = []
+    worker_tasks = []
     for row_regime, depth, w, Ls in configs:
         for L in Ls:
             n = L * L
@@ -592,51 +639,76 @@ def run_exp8a_v100(out_dir: Path) -> None:
             measured = {j: int(rng.integers(0, 2)) for j in range(start_row * L, target + 1)}
             tensors, indices = build_lightcone_double_layer_tn(L, L, depth, gbl, measured)
             cut_info = compute_column_sweep_cut(L, depth, w, r, c)
-            tree = _find_cotengra_tree(tensors, indices)
-            width = float(tree.contraction_width())
-            cost_log10 = float(np.log10(max(1.0, float(tree.contraction_cost()))))
+            idx_task = len(cases)
+            cases.append((row_regime, depth, w, L, n, r, tensors, cut_info))
+            worker_tasks.append((idx_task, [tuple(a.shape) for a in tensors], indices))
 
-            site_gpu_ms = None
-            if width <= 27.0:
-                try:
-                    t_gpu = [torch.from_numpy(np.ascontiguousarray(a)).to(device=device, dtype=torch.complex128) for a in tensors]
+    n_workers = min(24, os.cpu_count() or 8)
+    t_p0 = time.perf_counter()
+    print(f"[Exp 8A] Finding FLOP-optimal contraction paths for {len(cases)} strips across {n_workers} CPU workers...", flush=True)
+    paths_by_idx: dict[int, tuple] = {}
+    ctx = mp.get_context("spawn")
+    with ProcessPoolExecutor(max_workers=n_workers, mp_context=ctx) as ex:
+        for idx_task, inputs, size_dict, path in ex.map(_path_worker_8a, worker_tasks):
+            paths_by_idx[idx_task] = (inputs, size_dict, path)
+    print(f"[Exp 8A] All {len(cases)} contraction paths found in {time.perf_counter() - t_p0:.1f}s.", flush=True)
+
+    # Phase 2 (strictly sequential single-V100 GPU benchmark after all CPU workers exit)
+    device = "cuda:0" if torch.cuda.is_available() else "cpu"
+    run_unit_test_8a_v100(device)
+    gpu_name = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "CPU"
+    hw_label = f"1 x NVIDIA {gpu_name} (FP64 complex128)" if torch.cuda.is_available() else "CPU"
+    print(f"\n=== Running Exp 8A: V100 Strip Contraction Scaling up to 2,304 Qubits on {hw_label} ===", flush=True)
+
+    records: list[dict] = []
+    for idx_task, (row_regime, depth, w, L, n, r, tensors, cut_info) in enumerate(cases):
+        inputs, size_dict, path = paths_by_idx[idx_task]
+        tree = ctg.ContractionTree.from_path(inputs, (), size_dict, path=path)
+        width = float(tree.contraction_width())
+        cost_log10 = float(np.log10(max(1.0, float(tree.contraction_cost()))))
+
+        site_gpu_ms = None
+        if width <= 27.0:
+            try:
+                t_gpu = [torch.from_numpy(np.ascontiguousarray(a)).to(device=device, dtype=torch.complex128) for a in tensors]
+                for _ in range(2):
                     _ = tree.contract(t_gpu, backend="torch")
-                    if torch.cuda.is_available():
-                        torch.cuda.synchronize(device)
-                    t0 = time.perf_counter()
-                    for _ in range(3):
-                        _ = tree.contract(t_gpu, backend="torch")
-                    if torch.cuda.is_available():
-                        torch.cuda.synchronize(device)
-                    single_ms = 1000.0 * (time.perf_counter() - t0) / 3.0
-                    site_gpu_ms = 2.0 * single_ms
-                    del t_gpu
-                    if torch.cuda.is_available():
-                        torch.cuda.empty_cache()
-                except RuntimeError as e:
-                    print(f"    (OOM/skip at width 2^{width:.1f}: {e})", flush=True)
-                    if torch.cuda.is_available():
-                        torch.cuda.empty_cache()
+                if torch.cuda.is_available():
+                    torch.cuda.synchronize(device)
+                t0 = time.perf_counter()
+                for _ in range(3):
+                    _ = tree.contract(t_gpu, backend="torch")
+                if torch.cuda.is_available():
+                    torch.cuda.synchronize(device)
+                single_ms = 1000.0 * (time.perf_counter() - t0) / 3.0
+                site_gpu_ms = 2.0 * single_ms
+                del t_gpu
+                if torch.cuda.is_available():
+                    torch.cuda.empty_cache()
+            except RuntimeError as e:
+                print(f"    (OOM/skip at width 2^{width:.1f}: {e})", flush=True)
+                if torch.cuda.is_available():
+                    torch.cuda.empty_cache()
 
-            rec = {
-                "hardware": hw_label,
-                "row_regime": row_regime,
-                "target_row": r,
-                "depth": depth,
-                "L": L,
-                "n": n,
-                "w": w,
-                "n_active_tensors": len(tensors),
-                "active_rows": cut_info["active_rows"],
-                "col_sweep_cut_bits": cut_info["col_sweep_cut_bits"],
-                "contraction_width_log2": width,
-                "contraction_cost_log10": cost_log10,
-                "site_gpu_time_ms": site_gpu_ms,
-                "est_full_sample_sec": (n * site_gpu_ms / 1000.0) if site_gpu_ms is not None else None,
-            }
-            records.append(rec)
-            t_str = f"{site_gpu_ms:7.2f} ms/site -> {rec['est_full_sample_sec']:7.2f} s/sample" if site_gpu_ms is not None else "path-only (>2^27)"
-            print(f"  [{row_regime:13s}] d={depth} w={w} L={L:2d} (n={n:4d}) | cut={cut_info['col_sweep_cut_bits']:2d}b tw=2^{width:4.1f} | {t_str}", flush=True)
+        rec = {
+            "hardware": hw_label,
+            "row_regime": row_regime,
+            "target_row": r,
+            "depth": depth,
+            "L": L,
+            "n": n,
+            "w": w,
+            "n_active_tensors": len(tensors),
+            "active_rows": cut_info["active_rows"],
+            "col_sweep_cut_bits": cut_info["col_sweep_cut_bits"],
+            "contraction_width_log2": width,
+            "contraction_cost_log10": cost_log10,
+            "site_gpu_time_ms": site_gpu_ms,
+            "est_full_sample_sec": (n * site_gpu_ms / 1000.0) if site_gpu_ms is not None else None,
+        }
+        records.append(rec)
+        t_str = f"{site_gpu_ms:7.2f} ms/site -> {rec['est_full_sample_sec']:7.2f} s/sample" if site_gpu_ms is not None else "path-only (>2^27)"
+        print(f"  [{row_regime:13s}] d={depth} w={w} L={L:2d} (n={n:4d}) | cut={cut_info['col_sweep_cut_bits']:2d}b tw=2^{width:4.1f} fl=10^{cost_log10:5.2f} | {t_str}", flush=True)
 
     out_path = out_dir / "exp8a_runtime_v100.json"
     with out_path.open("w") as f:
@@ -922,23 +994,36 @@ def _worker_exp8c(args):
 def run_exp8c_qec_midcircuit(out_dir: Path) -> None:
     run_unit_test_8c()
     n_workers = min(24, os.cpu_count() or 8)
-    print(f"\n=== Running Exp 8C: Mid-Circuit 2Q Gate + Readout Fault QEC Thresholds (L=16..64, {n_workers} workers) ===", flush=True)
+    print(f"\n=== Running Exp 8C: Mid-Circuit 2Q Gate + Readout Fault QEC Benchmarks (L=16..64, {n_workers} workers) ===", flush=True)
     depth, w = 10, 8
     Ls = [16, 20, 24, 28, 32, 40, 48, 64]
     c_tots = [0.0, 0.4, 0.8, 1.2, 1.8, 2.5, 3.5, 5.0, 7.5, 11.0]
+    c_ros = [0.0, 0.8, 1.4, 2.0, 2.6, 3.3, 4.2, 5.5, 7.5]
+
+    def interp_crossing(ps_arr: np.ndarray, ys_arr: np.ndarray, target: float = 0.10) -> float | None:
+        for i in range(1, len(ys_arr)):
+            if ys_arr[i - 1] >= target >= ys_arr[i]:
+                y0, y1 = math.log(max(ys_arr[i - 1], 1e-9)), math.log(max(ys_arr[i], 1e-9))
+                p0, p1 = float(ps_arr[i - 1]), float(ps_arr[i])
+                if p0 > 0:
+                    lp = math.log(p0) + (math.log(target) - y0) / (y1 - y0) * (math.log(p1) - math.log(p0))
+                    return math.exp(lp)
+                return p0 + (target - float(ys_arr[i - 1])) / float(ys_arr[i] - ys_arr[i - 1]) * (p1 - p0)
+        return None
 
     data_by_L = {}
+    ro_by_L = {}
     t0 = time.time()
     ctx = mp.get_context("spawn")
     with ProcessPoolExecutor(max_workers=n_workers, mp_context=ctx) as ex:
         for L in Ls:
             n_L = L * L
-            n_circ = 512 if L <= 32 else (256 if L <= 48 else 128)
+            n_circ = 2048 if L <= 32 else (1024 if L <= 48 else 512)
             n_gates = sum(len(p) for p in four_matching_layers(L, L, depth))
             curves = []
             for idx_c, c_val in enumerate(c_tots):
                 p_L = c_val / float(depth * n_L)
-                base_seed = 900000 + L * 10000 + idx_c * 1000
+                base_seed = 900000 + L * 20000 + idx_c * 2048
                 seeds_all = list(range(base_seed, base_seed + n_circ))
                 shards = [seeds_all[i::n_workers] for i in range(n_workers)]
                 vals = []
@@ -952,41 +1037,67 @@ def run_exp8c_qec_midcircuit(out_dir: Path) -> None:
                     "expected_gate_faults": n_gates * p_L,
                     "tv_ub_mean": float(np.mean(arr)),
                     "tv_ub_se": float(np.std(arr, ddof=1) / math.sqrt(len(arr))),
+                    "n_nonzero": int(np.sum(arr > 0)),
                     "n_circuits": n_circ,
                 })
 
             ps = np.array([pt["p_gate_L"] for pt in curves])
             ys = np.array([pt["tv_ub_mean"] for pt in curves])
-            p_star = None
-            for i in range(1, len(ys)):
-                if ys[i - 1] >= 0.10 >= ys[i]:
-                    y0, y1 = math.log(max(ys[i - 1], 1e-9)), math.log(max(ys[i], 1e-9))
-                    p0, p1 = ps[i - 1], ps[i]
-                    if p0 > 0:
-                        lp = math.log(p0) + (math.log(0.10) - y0) / (y1 - y0) * (math.log(p1) - math.log(p0))
-                        p_star = math.exp(lp)
-                    else:
-                        p_star = p0 + (0.10 - ys[i - 1]) / (ys[i] - ys[i - 1]) * (p1 - p0)
-                    break
+            p_star = interp_crossing(ps, ys, 0.10)
 
             data_by_L[f"L{L}"] = {
                 "L": L, "n_L": n_L, "depth": depth, "w": w, "n_gates": n_gates,
                 "p_gate_L_star_tv010": p_star,
                 "curves": curves,
             }
-            p_s = f"{p_star:.3e}" if p_star is not None else "N/A"
-            print(f"  L={L:2d} (n_L={n_L:4d}, gates={n_gates:5d}): p_gate_L*(TV=0.10) = {p_s} | TVs={[round(x,3) for x in ys]}", flush=True)
+
+            # Direct Bernoulli readout-only scan (p_gate = 0, p_ro_flip = gamma_ro / 2)
+            n_circ_ro = 2048 if L <= 48 else 1024
+            ro_curves = []
+            for idx_r, c_ro in enumerate(c_ros):
+                gamma_ro = c_ro / float(n_L)
+                p_ro_flip = 0.5 * gamma_ro
+                base_seed_ro = 5900000 + L * 30000 + idx_r * 2048
+                seeds_ro = list(range(base_seed_ro, base_seed_ro + n_circ_ro))
+                shards_ro = [seeds_ro[i::n_workers] for i in range(n_workers)]
+                vals_ro = []
+                for res in ex.map(_worker_exp8c, [(L, depth, w, 0.0, p_ro_flip, sh) for sh in shards_ro if sh]):
+                    vals_ro.extend(res)
+                arr_ro = np.array(vals_ro, dtype=np.float64)
+                ro_curves.append({
+                    "c_ro_gamma": c_ro,
+                    "gamma_ro_L": gamma_ro,
+                    "p_ro_flip_L": p_ro_flip,
+                    "tv_ub_mean": float(np.mean(arr_ro)),
+                    "tv_ub_se": float(np.std(arr_ro, ddof=1) / math.sqrt(len(arr_ro))),
+                    "n_nonzero": int(np.sum(arr_ro > 0)),
+                    "n_circuits": n_circ_ro,
+                })
+            ps_ro = np.array([pt["p_ro_flip_L"] for pt in ro_curves])
+            ys_ro = np.array([pt["tv_ub_mean"] for pt in ro_curves])
+            p_ro_star = interp_crossing(ps_ro, ys_ro, 0.10)
+            ro_by_L[f"L{L}"] = {
+                "L": L, "n_L": n_L, "depth": depth, "w": w,
+                "p_ro_flip_L_star_tv010": p_ro_star,
+                "gamma_ro_L_star_tv010": (2.0 * p_ro_star if p_ro_star is not None else None),
+                "curves": ro_curves,
+            }
+
+            p_s = f"{p_star:.3e} (n*p*={n_L*p_star:.4f})" if p_star is not None else "N/A"
+            pr_s = f"{p_ro_star:.3e} (n*gamma*={2*n_L*p_ro_star:.4f})" if p_ro_star is not None else "N/A"
+            print(f"  L={L:2d} (n_L={n_L:4d}): full p_L*={p_s} | ro p_ro*={pr_s} | TVs={[round(x,3) for x in ys]}", flush=True)
 
     payload = {
-        "depth": depth, "w": w, "Ls": Ls, "c_tots": c_tots,
+        "depth": depth, "w": w, "Ls": Ls, "c_tots": c_tots, "c_ros": c_ros,
         "noise_model": "Every 2Q gate has depolarizing Pauli error p_L (replacement 16/15 p_L to I_4/4) + readout bit-flip p_L (replacement 2 p_L)",
         "elapsed_sec": time.time() - t0,
         "data": data_by_L,
+        "readout_only_data": ro_by_L,
     }
     out_path = out_dir / "exp8c_qec_midcircuit_clifford.json"
     with out_path.open("w") as f:
         json.dump(payload, f, indent=2)
-    print(f"Saved Exp 8C mid-circuit QEC threshold data ({payload['elapsed_sec']:.1f}s) to {out_path}", flush=True)
+    print(f"Saved Exp 8C mid-circuit & readout-only QEC data ({payload['elapsed_sec']:.1f}s) to {out_path}", flush=True)
 
 
 def main() -> None:
