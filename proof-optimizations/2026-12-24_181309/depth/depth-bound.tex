@@ -1,0 +1,337 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=21mm,right=21mm,top=23mm,bottom=21mm,headheight=15pt,headsep=8mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,xcolor,fancyhdr}
+\usepackage[unicode,hidelinks,pdftitle={An explicit depth bound for the row sampler}]{hyperref}
+\definecolor{ink}{HTML}{18344D}
+\definecolor{accent}{HTML}{086A65}
+\definecolor{faint}{HTML}{526877}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{accent}2D RANDOM CIRCUITS\quad /\quad FINAL-LAYER NOISE}
+\fancyhead[R]{\small\sffamily\color{faint}Supplementary note\quad / \quad Sec.~S9}
+\fancyfoot[L]{\small\sffamily\color{faint}Joint defects at fixed depth}
+\fancyfoot[R]{\small\sffamily\color{accent}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.5pt plus 1pt minus 1pt}
+\setlength{\abovedisplayskip}{6pt plus 1pt minus 2pt}
+\setlength{\belowdisplayskip}{6pt plus 1pt minus 2pt}
+\newcounter{notepage}
+\newcommand{\head}[2]{\stepcounter{notepage}\pdfbookmark[0]{#2}{step.\arabic{notepage}}%
+{\color{accent}\sffamily\bfseries #1\par
+}\vspace{3pt}{\color{ink}\sffamily\LARGE\bfseries #2\par}\vspace{3pt}}
+\newcommand{\lead}[1]{\textbf{\color{ink}#1}\enspace}
+\newcommand{\E}{\mathbb E}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\scr}{\texttt{check\_depth\_550\_600.py}}
+\DeclareMathOperator{\supp}{supp}
+\setlength{\emergencystretch}{20pt}
+\raggedbottom
+\newcommand{\cL}{\mathcal L}
+\newcommand{\one}{\mathbf 1}
+\begin{document}
+\head{01\quad Joint defects at fixed depth}{An explicit depth bound for the row sampler}
+\lead{Statement.}Use the product input, measurements and open square grid of Sec.~S1. Each layer applies independent Haar two-qubit gates on one matching. The four horizontal and vertical parity matchings repeat in any fixed order. For each integer $d\ge600$ we prove, for every prescribed set $W$ of blocks,
+\[
+ \boxed{\quad\cL\left(\prod_{v\in W} B_v\right)
+           \le 8\exp(-200x|W|),\qquad x=d/600 .\quad}                 \tag{1}
+\]
+We use the SM's determinant functional $\cL(g)=\E\sqrt{|D[g]|}$, its subadditivity and the two-copy bound
+\[
+ \cL(I\otimes J)\le8\sqrt{\E\norm{If}_1\,\E\norm{Jf}_1}.
+\]
+Here $f$ is the density relative to uniform measure. This is Auxiliary Lemma S3.2 of the SM. In this note $B_v$ denotes the shell defect $\widetilde B_v$ of Sec.~S9. We use Wu's single-block stopping construction, a common cut for all supports in a record, and a count of short contours.
+
+\lead{Two depth bounds.}Sections 2--9 prove (1). Sections 10--11 sharpen the same argument to $d\ge550$ with exponent $50$ in (1) and $x=d/550$. The refinement averages the geometric bound over one full period. Section S9 of the SM explains how either estimate gives Theorem S1. Throughout this note $n$ counts assigned hits in a rectangle, $S$ sets a spatial scale and $T$ is a number of layers.
+
+\lead{Grid.}Set
+\[
+ \ell=\lceil 2.4d\rceil,\qquad K=280\ell,\qquad S=K\ell,\qquad
+ s=11000,\qquad N=3\left\lfloor\frac{L}{3K(\ell+1)}\right\rfloor .
+\]
+When $N\ge3(\ell+1)$ split each axis into $NK$ intervals of lengths $\ell+1$ or $\ell+2$. On the axis of the final matching shift each interior cut, if necessary, one site to the right to avoid cutting any gate of that matching. Cell widths are then in $[\ell,\ell+3]$ even for odd $L$. Group $K$ by $K$ cells into a block. Smaller sizes are bounded at fixed depth and can be absorbed into the prefactor. At $d=600$ we have $K_0=403200$ and $S_0=580608000$. These scales preclude an interpretation as a practical crossover.
+
+\lead{Shell test.}In cell coordinates let $Q_{va}$ be the layer of cells at max-distance $2a$ from block $v$, clipped to the lattice. Let $D_Q$ denote averaging the measured bits in $Q$, the Walsh multiplier for missing $Q$. Define
+\[
+ H_{va}=1-D_{Q_{va}}\otimes D_{Q_{va}},\qquad
+ C_v=\prod_{a=1}^s H_{va},\qquad B_v=C_v\left(1-\prod_{w\sim_4 v}C_w\right).
+\]
+Join sites in the union of the two Walsh supports at lattice distance at most $2d$. Distinct components have disjoint backward cones, so exchanging the copies on the component of $j$ cancels disconnected pairs as in Lemma S1. When the endpoint blocks are at maximum-coordinate distance at least three, a connecting path gives an 8-path of active blocks. From each block visited, one endpoint lies beyond the last shell. A step cannot skip a cell since $\ell>2d$. Thus the path meets every shell. These tests depend only on the union and are invariant under the exchange.
+\newpage
+\head{02\quad Accounting for both copies}{One center per stopping rectangle}
+\lead{Exact expansion.}For each $v\in W$ expand the failed-neighbor factor by inclusion and exclusion over nonempty subsets of side neighbors. There are at most $15^{|W|}$ choices. Merge repeated inactive centers into a set $M$, with $|M|\le4|W|$. Terms with $W\cap M\ne\varnothing$ vanish. For each $v\in W$ fix one of its required inactive neighbors $w(v)$. For each $w\in M$ partition by the first missed shell $a_w$, so that
+\[
+ 1-C_w=\sum_{a=1}^s(1-H_{wa})\prod_{j<a}H_{wj}.
+\]
+This gives at most $s^{|M|}$ terms. Each center $v$ now has $m_v=s$ hits if active, or $m_v=a_v-1$ if inactive. Write $H=\sum m_v\ge s|W|$. Every center has a specified empty shell in both copies, centered on $w(v)$ for active $v$ and on itself otherwise.
+
+\lead{Separating centers.}Choose one of the four classes modulo two in both block coordinates. At a selected center expand each hit with $D=D_{Q}$ as
+\[
+ 1\otimes1-D\otimes D=(1-D)\otimes1+D\otimes(1-D).
+\]
+This assigns that hit to one copy. At all other centers expand the difference on the left directly. The total cost is at most $2^H$ terms. The rectangles grow by at most $h=\lfloor0.49K\rfloor$ cells, so selected centers have gaps of at least $0.02S>2d$. In each copy impose the assigned hits and the specified miss inside the stopping rectangle as in Sec.~3. All remaining averages commute with the Walsh multipliers and act last as $L^1$ contractions. This includes parts of empty shells outside their rectangles. Repeating an average to impose the same miss is harmless.
+
+\lead{One-copy assertion.}Sections~3--9 give the following factor in the expected $L^1$ norm for each selected center with $n$ assigned hits, multiplicatively for separated centers,
+\[
+                 \exp\{x(3900-15n)/2\}.                         \tag{2}
+\]
+For $n=0$ use the identity, whose cost is one. By the second square root the net exponent of suppression for a selected center is at least $x(15m_v/4-3900/2)$, independent of the assignment. Select the class maximizing the sum of these scores. It does at least as well as their average over the four classes, even for negative scores. Consequently
+\begin{align*}
+ \log\frac{\cL(\prod B_v)}{8}
+ &\le H\log 2+|W|\log15+|M|\log s
+      -x\left(\frac{15H}{16}-\frac{3900}{8}(|W|+|M|)\right)\\
+ &\le -x|W|\left[\left(\frac{15}{16}-\log2\right)s
+          -\frac{5\cdot3900}{8}-\log15-4\log s\right].
+\end{align*}
+In the first line take the maximum over choices of inactive centers and first misses. The second line uses $H\ge s|W|$ and $|M|\le4|W|$ for every choice. The bracket exceeds $210.45$, giving (1).
+
+\lead{Inactive centers.}Inactive centers may contribute as many as $4(s-1)|W|$ additional hits to $H$. Including these centers in the choice of parity pays for their expansion. A selected inactive center uses its own first missed shell as a zero witness.
+\newpage
+\head{03\quad The stopping rule}{Reveal only the occupied boundary cells}
+In a copy with $n>0$, grow the center by $j=j_0,\ldots,h$ layers of cells, clipping at physical sides, with $j_0=2s+3$. Write $V_j$ for the rectangle, $P_j$ for the total length of its artificial sides in sites, $k_j$ for its occupied-cell count, and $B$ for the number of occupied incidences with artificial sides. Corners can count twice. Put
+\[
+ 2t(k)+\frac{t(k)^2}{4\ell^2}=k,\qquad
+ U_j=0.96P_j/4,\qquad F=\min(t(k_j),U_j).
+\]
+The table gives lower endpoints $a$, slopes $p$ and base mixing lengths $T$. Multiply every endpoint except the first by $x^2$. Use the last row reached by $F$.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+$a$ & $10^4$ & $2\cdot10^4$ & $4\cdot10^4$ & $10^5$ & $5\cdot10^5$ & $3\cdot10^6$ & $3\cdot10^7$ & $1.5\cdot10^8$ \\
+$p$ & .30&.45&.85&1.70&2.50&3.00&4.00&4.40\\
+$T$ &488&476&462&442&416&384&344&318\\
+\bottomrule
+\end{tabular}
+\end{center}
+Stop at the first $B=0$ (use $T=520$), or at the first
+\[
+       F\ge10^4,\qquad B\ell\le\sqrt{x}\,p(F)F.                 \tag{3}
+\]
+At a stop record $j$ and, only for $B>0$, $k_j$ and the occupied boundary cells. Then the number $b$ of distinct occupied boundary cells satisfies $b/k_j\le4.4\sqrt{x}/(2\ell)<0.002$ for $B>0$.
+
+\lead{Why a stop occurs.}If $t(k_j)\ge U_j$, (3) holds since $B\ell\le P_j$, $U_j\ge0.48S$ is in the last range, and $.96(4.4)>4$. Otherwise write $t=t(k_j)<2S_0 x^2$. Here every side of $V_j$ has length at most $L_0x^2$, where $L_0=2S_0$, by $1.98K(\ell+3)\le L_0x^2$. Each failure adds a new occupied cell. In units of $\ell$ radii, the initial offset, the steps below $10^4$ and the first crossing cost at most
+\[
+ [2s+6+2\cdot10^4+10^8/(4\ell^2)]/\ell<29.18 .
+\]
+For later failures $1/\ell<B/(\sqrt{x}\,p(t)t)$. The distinct-cell part is bounded by integrating $\dd k/(\sqrt{x}\,p(t)t)$, a decreasing weight in $k$. Up to $3\cdot10^6x^2$ double this integral to include corners. Above that threshold add at most $4h/(3\cdot10^6 x^{5/2}\cdot3)<0.088$ for all corners. With $\dd k/t=2\dd t/t+\dd t/(2\ell^2)$ the combined integral is bounded by
+\[
+ x^{-1/2}(95.13+8\log(x)/0.30)\le95.13.
+\]
+The constant rounds up the sum of the eight integrals at $x=1$ up to $2S_0$. In a base interval $[a,a']$ the contribution before any doubling is
+\[
+       \frac{2\log(a'/a)+(a'-a)/(2\cdot1440^2)}{p}.
+\]
+A jump across several endpoints is covered by the same integral. Only the first logarithmic width increases. The total is below $124.40<h/\ell$.
+
+\lead{Exact projection.}Let $Z$ be the specified empty shell. For each record $\xi$ let $\Pi_\xi$ test all assigned hits, the miss of $Z\cap V_j$, the recorded data and all earlier failures. Then
+\[
+ \Big(\prod_{Q\ {\rm assigned}}(1-D_Q)\Big)D_Z
+     =\sum_\xi \Pi_\xi D_{Z\setminus V_{j(\xi)}}.
+\]
+Each admissible character picks out its unique first success. Earlier tests are internal to $V_j$. The last average on the right commutes with the projection and contracts the $L^1$ norm.
+\newpage
+\head{04\quad Conditional circuit and positivity}{A common cut for every support in a record}
+\lead{Allowed outputs.}Fix a stopping record. In $V=V_j$ let $A_*$ exclude its prescribed empty artificial-boundary cells and the part of its specified empty shell in $V$. Every allowed $X$ lies in $A_*\cap\Lambda$. Test the assigned hits and all the conditions in $\Pi_\xi$ on that same $X$.
+
+\lead{Wu's cut.}After layer $t$ omit, for every occupied side incidence, the first $a_t$ rows over its tangential interval extended by $c_t$ sites at both ends, clipped to $V$. Here $a_t,c_t$ count future normal and tangential layers. Each is at most $d/2+1$. Keep the gates with both outputs active. The sets of active sites grow, with each new wire introduced just before its layer. The omitted set one layer earlier contains all internal predecessors of the current omitted set.
+
+Keep only ancestors of $A_*$ and of the exterior observations for the conditioning argument. Suppose a retained gate reaching $A_*$ could also reach the exterior. On the first exit side, the exiting output is at normal distance $<a_t$ from the last internal row. The target is at distance at most $2a_t+1<\ell$ and therefore in a recorded occupied side cell. The output leading to it has tangential distance at most $c_t$ from that cell. The two outputs differ in only one coordinate, so one meets both omission tests. This contradicts retention, even for a path exiting and returning. An active wire cannot enter an internal omitted gate by the predecessor property. If it entered a crossing gate leading to $A_*$, the same test would omit its internal input one layer earlier.
+
+The relevant retained gates can thus be ordered last. Condition on the common exterior $\Lambda\setminus\bigcup V$ of the separated rectangles and pad unused gates with fresh Haar gates. The exterior probabilities and the joint input state $\rho$ are independent of the retained gates $G$. As in Auxiliary Lemma S2.1, Parseval on the conditional density, followed by averaging with the exterior Born weights, bounds the square of the mean $L^1$ norm by a uniform bound on
+\[
+          \E_G\sum_{X\ {\rm allowed}}
+               (\operatorname{Tr}\rho G^\dagger Z_XG)^2 .           \tag{4}
+\]
+For separated rectangles $X$ ranges over tuples and $\rho$ may be entangled.
+
+\lead{Untouched outputs.}Each site active before the last four layers has an internal neighbor and remains active until their matching occurs. Both outputs must be active by the predecessor property. Thus the untouched set $J\subseteq A_*$ lies in strips of depth two. Final matching cuts are aligned, so such sites must also lie on true unpaired end lines. Each strip meets them in at most four sites. Hence $|J|\log2\le4B\log2\le0.003 B\ell$.
+
+\lead{Which swaps survive?}Fix $D_0=X\cap J$ and set aside $Z_{D_0}$. Let $c(P)$ denote the coefficient of $P^{\otimes2}$ in the backward average of the restricted sum of $Z_{X\setminus J}^{\otimes 2}$. A nonidentity pair propagates uniformly to the 15 nonidentity pairs. Enlarge the sum to all touched subsets of $A_*$ using positivity. Rotating at last incident gates gives $O_*=\prod_{q\in A_*\setminus J}\frac23(I+F_q)$ with backward swap weights $w(H)\ge0$. Since $F_H=2^{-|H|}\sum_{\supp P\subseteq H}P^{\otimes2}$,
+\[
+ c(P)\le\sum_{H\in\mathcal R}w(H)2^{-|H|}\one_{\supp P\subseteq H},
+ \qquad \mathcal R=\{H:\exists P,\ c(P)>0,\ \supp P\subseteq H\}.
+\]
+For $c(P)>0$ every contributing $H$ remains. For $c(P)=0$ use nonnegativity. Multiply the local inequalities before tracing against the joint state. The scalar $(\operatorname{Tr}\rho\bigotimes_i P_iZ_{D_{0,i}})^2$ is nonnegative since $P_i$ acts trivially on $J_i$. Regrouping gives products of swaps and Pauli operators of norm one. Summing $D_0$ costs at most $2^{|J|}$ in each rectangle.
+\newpage
+\head{05\quad Geometry on the fixed core}{A lower bound at every surviving slice}
+\lead{One support for a whole history.}For each $H_0\in\mathcal R$ fix a Pauli string $P$ from Sec.~4, a single allowed $X$ and a positive Pauli history producing it. Each required interior hit has a nonidentity descendant in $\supp P\subseteq H_0$ because a nonidentity pair cannot become the identity pair. Descendants may merge. Now take \emph{any} swap history ending at $H_0$. Every $1$ has a source $1$ on the adjacent slice toward the output. This traces all the hits of the same $X$ on every slice, without summing over the choice of $X$.
+
+Trim $d$ sites from each artificial side to form the core. Its internal gates are kept. The Pauli history to the input and the swap lineage back to a slice each move by at most $d/2+1$ per axis. Thus enlarging each interior occupied cell by $d+2$ in each coordinate captures a $1$ throughout. The enlargement stays in the core since $\ell>2d+2$. Assigned shells have at least three spare cell layers at artificial sides.
+
+\lead{The zero line.}Write $u$ for the number of unequal core edges. If $u<U_j$, there are a monochromatic row and column, and all monochromatic lines agree. Indeed with zero, one or two physical sides, $P_j/4$ is at most $1.003$ times $S+2j\ell$, $3S/4+j\ell$ or $(S+j\ell)/2$, respectively. The corresponding shorter core lengths exceed $U_j$.
+
+The middle of each straight wall of the missed shell stays zero over the span of the underlying block. There are more than $d/2+1$ sites of clearance in the normal direction, and the shell continues around both ends or reaches a physical edge. No output swap can reach this segment. For a self-centered miss there is a zero segment spanning the block in each direction, even at a physical corner. A common label one would force at least $2S$ mixed lines. For a neighboring miss, rotate so the neighbor is to the right. Its left shell wall gives a vertical zero segment through at least $S$ block rows, inside the center block. If the common label is one, all these rows are mixed. Either each has two changes or one has a single change, so zeros extend to a core end on that row. This gives at least $j\ell-d$ mixed columns. The left end has this much clearance even if physical, since $(K-2s)\ell>h\ell$. This suffices if a side is physical. With no physical side, either these columns each have two changes, or one extends zeros to a vertical end, adding $j\ell-d$ mixed rows outside the block. Thus $u\ge S+2j\ell-2d$ in the latter geometry, again impossible.
+
+\lead{Cells and shells.}The common label is therefore zero. Mixed rows and columns number at most $u$ in total. Each mixed enlarged cell has two or more unequal edges, of multiplicity at most four. Fully swapped enlarged cells occupy at least $\ell^2$ original sites each in the mixed-row by mixed-column product. Thus $k_j-b\le2u+u^2/(4\ell^2)$. By concavity this gives $u\ge0.998 F$ when $B>0$, including the capped case.
+
+Around one swap witness per assigned shell take a square of radius 100 clipped at true edges. The empty cell layer between successive shells has width at least $\ell>2(d+2+100)$, so these squares are disjoint. Assign each hit to a straight wall of its shell, breaking ties at turns. Along the wall normal the assigned hit is far from physical ends. Indeed this coordinate lies outside the center block, in a neighboring block, and is at least $K-2s$ cells from a possible outer end of that neighbor. Each square therefore meets at most one physical side. With fewer than three changes its monochromatic lines must be one, since otherwise three long rays from the witness each meet a zero within three steps. Thus at least 98 lines in its shell wall's normal coordinate are mixed globally. These coordinate intervals are disjoint within each orientation by the same one-cell gap. Opposite walls are separated by the center block. Charging the other squares three edges each gives $n\le u/3+u/98$. Also $U_j>2.90s$, so always $u\ge2.90n$.
+\newpage
+\head{06\quad A weighted estimate for one layer}{Two perpendicular contributions per step}
+Work in either time direction. Just before a step let $u_0$ count disagreements on the previous matching, and $u_1,u_2,u_3$ on the current and next two matchings. Put $u=u_1+u_2+u_3$. On an aligned region $u_0=0$, so $u$ then counts all unequal edges. For now allow $u_0>0$ as well. Counts refer to the same region before and after the step. Set $m$ equal to the number of mixed gates in the entire step and write
+\[
+ A=u'_3-u_0,\qquad C=u_2-u'_1,\qquad E=u'_2-u_3 .
+\]
+Each is at most $m$, since each mixed gate flips one site. Here primes index the matchings from the next step. Use $\kappa=0.0726$. In the cyclically paired order the first matching of a same-axis pair is type I, the second type II. The updated potential uses the type of the next step.
+\begin{center}
+\small
+\begin{tabular}{@{}llcl@{}}
+\toprule
+Order and current step & $\Phi$ & $\Phi'-\Phi+u$ & Perpendicular terms\\
+\midrule
+Alternating axes & $-u_1+u_3$ & $2u_1+C+A+u_0$ & $C,A$ \\
+Paired axes, I & $-u_1+u_2+u_3$ & $2u_1+2A+2u_0$ & $A,A$\\
+Paired axes, II & $2u_3$ & $u_1+C+E+A+u_0$ & $C,E$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\lead{Signed connector estimate.}An unequal gate yields $00$ or $11$ with weights $2/5$ each, hence a factor $4/5$ times a fair choice. For either sign of a change $X$ along a perpendicular matching and $z\ge0$, these choices obey
+\[
+ \E e^{z(X-m)}\le[(1+e^{-2z})/2]^{m/2}.
+\]
+Group facing gates along that matching, using fixed wires at missing partners. With both connectors counted both gates are present. One mixed gate gives initial total one and final total zero or two equiprobably. With two mixed gates the final total is zero or two equiprobably, so either signed gain is bounded in exponential moment by a fair choice of zero or two. A single affected connector has a fair final bit and gains at most a fair zero or one in this same sense. Use $(1+e^{-z})/2\le\sqrt{(1+e^{-2z})/2}$ and multiply over disjoint groups. No initial alignment was used.
+
+For two listed changes $X_1,X_2$, Cauchy--Schwarz gives, even when they coincide,
+\[
+ \E e^{\kappa(X_1+X_2-2m)}
+ \le\prod_{i=1}^2\big(\E e^{2\kappa(X_i-m)}\big)^{1/2}
+ \le[(1+e^{-4\kappa})/2]^{m/2}.
+\]
+ Bound the two other units by $2m$. Writing $b_0$ for the coefficient of $u_0$ in the table and $\lambda=\log(5/4)$, we obtain
+\[
+ e^{-\lambda m}\E e^{\kappa\Phi'}\le
+ e^{\kappa(\Phi-u+b_0u_0)},\qquad
+ 4\kappa+\tfrac12\log[(1+e^{-4\kappa})/2]<\lambda.              \tag{5}
+\]
+\lead{Reverse segment.}Reserve $q$ layers on the core. After the third layer $u_3\le m_3$ and $u_2\le m_2+m_3$ by alignment after layers two and one. Thus $\Phi\le m_2+2m_3$. The first three steps absorb $e^{\kappa\Phi}$ since $2\kappa<\lambda$. The final step removes the tilt by $\Phi\ge-u_1\ge-m$. On the aligned core multiply (5) by $e^{\kappa u}$ before summing the intermediate $q-4$ steps. The reweighted sum over \emph{all} paths is at most the starting mass. Only then restrict to surviving histories. If each has $\sum u\ge(q-4)U$ on those steps, their original mass is at most $e^{-\kappa(q-4)U}$ times the unrestricted mass at the split.
+\newpage
+\head{07\quad The forward estimate on the active region}{Short contours near a moving cut}
+As in Auxiliary Lemma S2.3, the unrestricted mass at the split is evaluated by evolving a product of independent pure Haar qubits forward from the split, also using fresh pure qubits on newly added wires. In the expansion $4^{-|V_{\rm act}|}\sum_H a(H)F_H$ the weights are nonnegative. Each swap has expectation one on two copies of a pure product input. Thus the pairing with the forward auxiliary state evaluates the unrestricted mass at the split. At the output the normalized pairing with $O_*$ is at most one per swap. Reduced-state purity gives $\sum_H a(H)2^{-|H\triangle Y|}\le1$ for each $Y$.
+
+\lead{Geometry of the active set.}At a fixed time merge neighboring omitted cells on the same side into rectangular indentations. Different runs on the same side are separated by at least $\ell-d-2$. From adjacent sides only the two runs reaching their common corner can meet. In that case their union cuts out that corner with a single inner bend where the two long faces meet. Thus the active set is connected without holes. It has at most $4+4B$ turns and perimeter at most $4L_0x^2+B\ell$, since each indentation adds at most twice its depth. In particular a boundary point farther than $l\le44$ along its segment from either turn sees just that line within distance $l$. For a short end face this follows from its two endpoints, and for parallel faces with overlapping projections the opposite side is far away. All gaps between distinct runs exceed 88.
+
+\lead{Counting.}Draw dual disagreement lines, terminating individually at boundary vertices, and split interior repetitions into simple cycles and arcs. At the unshifted parameter $\theta$, erase loops of length $l\le72$ and straight-side returning arcs of length $l\le44$ if the area cut off is at most $\theta l/\log2$. For arcs use this rule when at least one endpoint is farther than $l$ from both turns on its segment. The arc then returns to the same straight line, with both ends normal. Flipping the erased regions modulo two fixes a labeling $Y$ given the surviving lines and one spin. Each flip changes only the internal differences on its line. For each resulting $Y$, $(\log2)|H\triangle Y|\le\theta l_{\rm erased}$, so
+\[
+ \sum_{H\mapsto Y}a(H)e^{-\theta l_{\rm erased}}
+ \le \sum_Ha(H)2^{-|H\triangle Y|}\le1.
+\]
+
+Rotate so the previous matching is horizontal. Aligned pairs forbid a vertical dual step in every other column. Let $C_l$ count nonbacktracking returns to an allowed origin with signed area $\sum X\Delta Y>\theta l/\log2$. Each retained short loop has one positive orientation and at least $l/2$ allowed roots, since successive vertical runs have even horizontal separation. Let $R_l$ be the largest analogous positive-area count for returns to a coordinate axis with normal last step, over axes and starting parities. Closing on that axis contributes zero. The script starts with both possible column parities for arcs. It propagates $(X,Y,\text{last direction},\text{area})$, adding $X\Delta Y$ for each step. Allowing self-intersections and walks leaving the rectangle gives upper bounds. No large-block occupancy configuration is enumerated.
+
+For a fixed first edge the number of length-$l$ walks is at most $2.14^l$. For vertical motion and horizontal arrival at a forbidden or allowed column, respectively, the three rows of the transition matrix are $(1,2,0),(0,0,1),(2,1,0)$. It maps $(1.76,1,2.14)^\top$ componentwise below $2.14$ times itself. An exceptional arc has both endpoints near turns. Each turn gives at most two starts on the turn and $2l$ along its sides. Divide by two for the two orientations. With $r=2.14e^{-\theta}$ put
+\begin{align*}
+ c_0&=\sum_{l\le72,\ l\ {\rm even}}2C_l e^{-\theta l}/l+
+                  2r^{74}/[74(1-r^2)],\\
+ c_1&=\sum_{1\le l\le44}R_l e^{-\theta l}+r^{45}/[2(1-r)],\qquad
+ c_2=r/(1-r)^2+r/(1-r).
+\end{align*}
+The long-loop count divides $4L_0^2x^4$ oriented starts by $2l$. For long arcs the number of starts is at most the perimeter. A concave turn has two, a convex turn none, and convex turns outnumber concave turns by four. Bound the sum over compatible collections by $\prod_{\rm lines}(1+e^{-\theta l})$. Its log is at most the sum of the line weights. The one remaining spin costs $\log2$.
+\newpage
+\head{08\quad The forward recurrence}{Pairing steps and paying for fresh wires}
+\lead{Pressure.}Use $\theta'=\theta+0.2\log x$ at depth $d$. Keep the erasure tests at $\theta$. Retained short loops have length at least 22 and ordinary short arcs at least 11, by the bounds $l^2/16$ and $l^2/8$ on their areas. Hence $x^{-0.2l}$ covers the factors $x^4$ and $x^2$ in area and perimeter, including both tails. The per-turn bound only decreases. At every aligned slice,
+\[
+ \log\sum_H a(H)e^{-\theta' u(H)}
+ \le Q(\theta)+0.34 B\ell,\qquad
+ Q=\log2+L_0^2c_0+4L_0c_1+4c_2 .                            \tag{6}
+\]
+This follows from $c_1+4c_2/1440<0.34$ at every scheduled parameter. In particular it accounts for the moving boundary directly.
+
+\lead{Introduction of $g$ sites.}On the old aligned region write $y=\log\sum_H a(H)e^{\kappa\Phi(H)}$. A fresh Haar qubit multiplies mass by $4/3$ with an independent fair swap label. Apply (5) on the enlarged region. Relative to the old $\Phi-u$, the positive additions to $\Phi-u+b_0u_0$ are bounded by $u_0$ in alternating order, $2u_0$ in type I, and $u_0$ plus new disagreements on matching 3 in type II. On each matching the new-edge disagreements are independent fair bits conditional on the old labels, with at most $g$ such edges. By Cauchy--Schwarz for the two matchings the log cost is at most
+\[
+ g\left[\log(4/3)+\log\big((1+e^{2\kappa})/2\big)\right]<0.364g .
+\]
+On the old region $\Phi\le b u$ with $b=2$ in type II and 1 otherwise. H\"older interpolation with $\alpha=\kappa/(\theta'+b\kappa)$ gives
+\[
+ y'\le(1-\alpha)y+\alpha[Q(\theta)+0.34B\ell]+0.364g .       \tag{7}
+\]
+Indeed $\alpha(\kappa\Phi+\theta' u)\le\kappa u$. The first layer starts with $y_1\le0.361L_0^2 x^4$ since $\Phi$ is at most the number of sites. The last unweighted layer costs at most $g\log(4/3)$ since $\Phi\ge-u_1$.
+
+\lead{Baseline.}For each $T$ in Sec.~3 take $T'=2\lceil xT/2\rceil$ layers from the output and reserve $q=d-T'$ layers for the reverse estimate. There are $T'-2$ applications of (7). At $x=1$ start with $0.361L_0^2$ and use the first $T-2$ steps of the following schedule, given as $(1000\theta,\text{steps})$,
+\[
+ (867,84),\ (954,96),\ (1040,92),\ (1127,80),\ (1214,88),\ (1300,78).
+\]
+Every pair has product of multipliers at most $\theta/(\theta+2\kappa)$, since paired steps have $b=1,2$ in either order, and alternating steps have $b=1,1$. With no boundary or injection cost, update the upper bound by $y\gets Q+(y-Q)\theta/(\theta+2\kappa)$ per pair. Each stage begins above its pressure. Write $Y_T$ for the result and $\theta_T$ for the final parameter.
+
+For a stage of $2j$ steps this is the single comparison update
+\[
+ y_{\rm out}=Q+(y_{\rm in}-Q)\left(\frac{\theta}{\theta+2\kappa}\right)^j .
+\]
+The computation uses upper enclosures for $Q$ and rounds the comparison values upward. The separate cost $0.34B\ell$ enters the convex combination in (7), so it accumulates at most once.
+\newpage
+\head{09\quad Uniformity and record summation}{Closing the joint estimate}
+\lead{Uniform baseline.}At $x\ge1$ shift the schedule as in Sec.~8 and append $T'-T$ steps at the shifted last parameter before the final layer. The log derivative of a pair multiplier is bounded by $2\kappa/(.867)^2$, and the additive pressure part does not increase. The first $T-2$ steps thus cost at most $Y_T x^a$, with
+\[
+ a=4+0.2T\kappa/(.867)^2,\qquad b=T\kappa/(\theta_T+2\kappa+0.2).
+\]
+For the first part of the schedule compare to the recurrence with the same fixed pressure bounds. Since these are nonincreasing, each comparison value stays above the pressure. The extra pairs multiply the excess by at most $x^{-b}$, using $\log x,(\log x)^2\le x-1$. The script verifies $a<0.9b$ and $Q(\theta_T)<0.1Y_T$. Thus the final baseline is at most $Y_T[0.1+(x^a-0.1)x^{-b}]\le Y_T$ by differentiation.
+
+\lead{Boundary.}Put $\alpha=\kappa/(\theta_T+2\kappa)$ and $r=1-\alpha$. With $m$ subsequent layers, each incidence adds at most $(\ell+3)\one_{\rm normal}+m+2$ sites, since a normal layer releases one row and a tangential layer shortens the strip at both ends. The discount is at most $r_*^{m-1}$ where the shifted last parameter defines $\alpha_*,r_*$. In any period two normal layers give $\sum_{m\ge0}r_*^m\one_{\rm normal}\le1/[\alpha_*(1+r_*^2)]$. Using $\alpha_*\ge\alpha/\sqrt{x}$, $r_*\ge r$ and $\ell\ge1440x$, the cost per $\sqrt{x}B\ell$ including $J$, (6) and a reserve of 0.05 for records is at most
+\[
+ C_T=0.393+\frac{0.364}{r}
+ \left[\frac{1443}{1440\alpha(1+r^2)}
+               +\frac{1+\alpha}{1440\alpha^2}\right].
+\]
+\lead{Local bound.}Let $M$ bound the log of (4), including $J$. Put $\lambda_T=\kappa(600-T-6)$, so $\kappa(d-T'-4)\ge x\lambda_T$. For $B=0$, $Y_{520}<2806$ and $2.90\lambda_{520}>15$. For $B>0$ we obtain
+\[
+ M+0.05 B\ell\le Y_T+x\{C_T p F-\lambda_T\max(0.998 F,2.90 n)\}
+                 \le x(3800-15n).
+\]
+The script checks $2.90\lambda_T\ge15$ and, for every base endpoint $a$ in Sec.~3,
+\[
+ 0.998\lambda_T-C_Tp-\min(15/2.90,15s/a)-(Y_T-3800)_+/a>0.083 .
+\]
+Use $F\ge a$ and maximize $15n-\lambda_T\max(0.998 F,2.90 n)$ on $[0,s]$. At fixed $j,k_j,B$ there are at most $(9K)^B$ records. After the first square root $\sum_{B\ge1}(9K e^{-0.025\ell})^B<1$. There are at most $5K^3$ choices including the zero case and $\log(5K^3)<50x$. Indeed the first square root gives $e^{x(3800-15n)/2}$ times the record discount. After summation the extra $e^{50x}$ gives (2).
+
+\lead{Transfer to the sampler.}Use the path argument in Sec.~1. Mark the center of every prescribed unread $3\times3$ group of blocks. Its shells are unread, and distinct group rows have distinct center rows. The boundary facing the path consists entirely of defects. The planar and inclusion--exclusion bounds in Secs.~S3C--S3D apply with $q_0=e^{-200x}$. Section S9 checks the shape sums and the use of the grouped grid for the single-site comparison.
+
+\newpage
+\head{10\quad Optional refinement to 550 layers}{Two sharper counts on the same core}
+Keep the circuit, multiplier and stopping construction. Set $x=d/550$, $\ell=\lceil2.4d\rceil$, $K=140\ell$, $s=6000$, $S=K\ell$ and $S_0=243936000$. The vacant-line argument and the parity selection still apply. The cutoffs in Sec.~7 increase to $104$ and $56$, with $\ell-d-2>112$. Two improvements to Sec.~5 are needed.
+
+\lead{Count occupied cells more tightly.}With $u<U_j$ enlarge each witnessed interior cell by $d+7$ in each coordinate and clip at physical ends. Weight an internal edge by two if within ten sites of a true boundary, and by one otherwise. Each edge is in at most four enlarged cells. A doubled edge is in at most two since only the first cell row in the normal coordinate can reach it. The weight summed over all enlargements is therefore at most $4u$.
+
+Discard for counting purposes the at most $u$ cells of local weight at least four. For each remaining cell the local monochromatic lines agree. Their label cannot be zero. A swap witness has five spare sites in all directions except for physical clipping. With at most three unequal edges, each ray of length at least four reaches a monochromatic perpendicular line within four steps. If all four rays are long they cost four edges. If a short ray ends at a physical boundary, at least two long rays remain and the changes along them are within eight sites of that boundary. They cost at least four in total. Thus the local common label is one. The original cell contains at least $(\ell-3)^2$ ones. These disjoint contributions lie in the global mixed-row by mixed-column product. Hence
+\[
+ k_j-b\le u+\frac{u^2}{4(\ell-3)^2},\qquad
+ k=t(k)+\frac{t(k)^2}{4(\ell-3)^2}.                              \tag{8}
+\]
+For $B>0$ we have $b/k_j\le4.2\sqrt{x}/\ell<0.004$, giving $u\ge0.996F$.
+
+\lead{Count shell hits over a period.}Fix the same admissible $X$ for a whole surviving history and choose one hit per assigned shell. Use the radius-100 squares of Sec.~5. For a given hit call its wall-normal coordinate horizontal. It stays far from both physical ends along that coordinate. In the vertical direction fix the possibly nearby physical end, choosing either if both are far. These choices precede the choice of slice. According to the preceding aligned matching give the hit demand 4 for either horizontal matching, 5 for the vertical matching pairing the chosen end, and 3 for the other.
+
+If the square has fewer unequal edges than its demand, it has at most four. If its common monochromatic label is zero, each row through a central one has two changes and each column at least one, by the long-ray argument. Include the aligned partner when present. In particular the 5-demand vertical matching always pairs the witness, and a horizontal matching always pairs it because of the clearance in that coordinate. A horizontal pair then costs $2+1+1=4$, a vertical pair $2+2+1=5$, and a single one at least $2+1=3$. This contradicts the shortfall. The common label is therefore one, producing at least 96 globally mixed lines in the wall-normal coordinate. As in Sec.~5 these sets of lines are disjoint within an orientation. For squares meeting their demand, the local costs sum to at most $u$. There are at most $u/96$ other squares, each asking for at most five edges. Hence the sum of demands is at most $(1+5/96)u$. Over four slices each hit has demand $4+4+5+3=16$. Thus the average $u$ over every complete period exceeds $3.79n$. On a slice with $u\ge U_j$ the bound on the sum of demands follows directly from $U_j>5s$.
+\newpage
+\head{11\quad Finite checks for the refinement}{The 550-layer schedule and its limits}
+\lead{A pathwise use of (5).}Multiply each reverse transition in the middle $q-4$ steps by $e^{\kappa u}$ before summing. Equation (5) on the aligned core bounds the resulting reweighted mass by the initial mass, including the tilt payments in Sec.~6. For each surviving history, discard up to three slices to leave complete periods. By Sec.~10 the sum of $u$ is at least $(q-7)\max(0.996F,3.79n)$ for $B>0$, or $(q-7)3.79n$ for $B=0$. Removing the inserted weights gives this suppression times $\kappa$ in the exponent. The chosen hit sites are fixed within each history.
+
+\lead{Parameters.}Use base endpoints with the same scaling rule as in Sec.~3, and $T=486$ for $B=0$. The last row is reached whenever the cap is attained since $U_j\ge0.48S$.
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$a$ & $p$ & $T$ & slack & \hspace{2em}$a$ & $p$ & $T$ & slack \\
+\midrule
+10000 & .32 &448& .090 & 250000 & 2.10 &390& .159\\
+18000 & .49 &434& .114 & 1000000 &2.56&366& .219\\
+30000 & .86 &428& .155 & 4000000 &3.15&342& .052\\
+50000 &1.29 &420& .153 & 20000000 &3.64&316& .223\\
+100000&1.70 &406& .171 &100000000 &4.20&274& .159\\
+\bottomrule
+\end{tabular}
+\end{center}
+For stopping use (8), doubling the integral below $4\cdot10^6 x^2$. At $x=1$ each interval before doubling contributes $[\log(a'/a)+(a'-a)/(2\cdot1317^2)]/p$. The total integral at general $x$ is at most $x^{-1/2}(48.252+4\log(x)/.32)\le48.252$. Initial and extra corner terms are below $16.683$ and $0.031$. The required radius is less than $64.97\ell$, within $68.6\ell$.
+
+Count short loops through 104 and arcs through 56, with tails starting at 106 and 57. In (6) use 0.35. In $C_T$ replace 0.393 by 0.403 and 1440, 1443 by 1320, 1323. The stages are
+\[
+ (867,128),\ (954,76),\ (1040,68),\ (1127,72),\ (1214,88),\ (1300,52).
+\]
+Set $\lambda_T=\kappa(550-T-9)$. The slack columns are lower bounds on
+\[
+ 0.996\lambda_T-C_Tp-\min(15/3.79,15s/a)-(Y_T-2100)_+/a .
+\]
+The displayed slack entries are rounded down from positive bounds, $Y_{486}<1977$ and $3.79\lambda_{486}=15.13347$. Thus (2) holds with 3900 replaced by 2200. The bracket in Sec.~2, with the new $s$ and loss 2200, exceeds 53.61, yielding $\cL(\prod B_v)\le8 e^{-50x|W|}$.
+
+\lead{Reproduction.}Run \texttt{python3 check\_depth\_550\_600.py --refine} for both bounds. The finite checks cover the local connector cases, short-walk counts, pressure estimates, schedules, stopping radii and final margins. The optional \texttt{--stress} flag adds small cut tests with NumPy. Parameters in the geometric proof are fixed before applying these scalar estimates. The calculation gives sufficient depths. It makes no claim about the smallest possible depth.
+\end{document}
