@@ -125,6 +125,7 @@ University of Science and Technology of China, Hefei 230026, China}
 \begin{abstract}
 % A long-standing open question in quantum computing is whether shallow random circuits can retain a computational advantage in the presence of weak noise. In deep circuits, noise can accumulate over many layers of gates and make classical simulation efficient. Here we show that even when every gate is perfect, a vanishing error rate at readout suffices for efficient classical sampling. We establish this result for $n$-qubit circuits of Haar-random gates on a two-dimensional lattice at any sufficiently large constant depth. A single layer of depolarization at a rate of order $\log n/n$ per qubit allows a classical computer to sample the full output distribution in polynomial time with inverse-polynomial mean error in total variation distance. In a row-by-row simulation, the conditional probability of the last outcome can depend on earlier outcomes across the entire lattice. We prove that readout noise suppresses this dependence, allowing the sampler to condition only on nearby rows. Our result suggests that sustaining a superpolynomial sampling advantage therefore requires the readout error per qubit to decrease nearly inversely with system size or the function of error-correction.
 Quantum computing holds the promise of fundamentally extending the limits of computation. Random circuit sampling has been hailed as one of the most significant experimental achievements towards realizing this promise, suggesting that quantum advantage is attainable even in the presence of noise. Here, we reveal a fundamental fragility of this advantage: even when quantum evolution is perfectly noiseless, vanishingly weak readout noise can make sampling from the resulting measurement distribution classically tractable. We prove that shallow random quantum circuits on a two-dimensional lattice admit efficient classical sampling in the presence of readout noise alone, at a rate as low as order $\log n/n$ per qubit, where $n$ is the number of qubits. %\noteXY{For two-dimensional circuits of Haar-random gates at any sufficiently large constant depth, we prove that readout noise of order \(\log n/n\) per qubit suffices for polynomial-time classical sampling with inverse-polynomial error in total variation distance averaged over the circuit ensemble.} 
+%\notePLY{Could we give both regimes? At sufficiently large fixed depth, order $1/n$ suffices for fixed mean TV accuracy. Order $\log n/n$ gives inverse-polynomial mean TV error (Methods Eq.~\eqref{eq:main}, SM Theorem~S1).}
 Beyond establishing asymptotic classical efficiency, we demonstrate the practical power of our theory by efficiently reproducing, on classical computers, two landmark demonstrations of quantum advantage—Google's Sycamore and USTC's Zuchongzhi 3.0 experiments—under experimentally calibrated noise models. These findings call into question the extent to which noisy quantum devices can transcend the capabilities of classical computation and suggest that quantum error correction may be essential to establishing a scalable quantum advantage. 
 %\notePLY{Could we specify what the simulations reproduce, e.g., the observed decay of patchwise XEB scores under calibrated noise? For the theorem, “at sufficiently large fixed depth” and “on average over Haar circuits” would clarify its scope.}
 \end{abstract} 
@@ -177,6 +178,7 @@ The extent to which such an advantage can withstand noise, however, remains a fu
 
 
 Here we reveal that quantum sampling advantage is far more fragile to noise than previously understood. Even when every quantum gate is perfect, vanishingly small measurement errors suffice to render shallow random quantum circuits classically simulable. Specifically, for two-dimensional circuits of Haar-random gates at any sufficiently large constant depth, we prove that readout noise at a rate of order \(\log n/n\) per qubit enables polynomial-time classical sampling of the full output distribution, with inverse-polynomial error in total variation distance averaged over the circuit ensemble. This result stems from a remarkable phenomenon: even in the complete absence of noise, withholding the measurement outcomes of only \(\mathcal O(\log n)\) randomly selected qubits makes sampling the remaining outcomes classically tractable. The loss of a vanishing fraction of measurement information suppresses long-range conditional correlations, revealing how remarkably little noise is needed to erase a quantum sampling advantage.
+%\notePLY{The inverse-polynomial statement holds as written. Could we add that at fixed mean TV accuracy the expected number of replacements can be a constant depending only on $d$ and the target error?}
 
 The implications of our theory extend well beyond asymptotic classical efficiency. We demonstrate its practical power by efficiently reproducing the landmark random circuit sampling experiments performed on Google's Sycamore~\cite{morvan2024phase} and USTC's Zuchongzhi 3.0 processors~\cite{Gao2025Zuchongzhi}, challenging some of the most prominent experimental evidence for quantum computational advantage. The numerical simulation reveals the product of the patchwise XEB scores, following the patch setups on both the Zuchongzhi and Sycamore processors. Our results also reveal a fundamental constraint on the scalability of quantum sampling: even with perfect quantum gates, sustaining a superpolynomial advantage at fixed circuit depth requires measurement errors to decrease nearly inversely with system size. Thus, the pursuit of ever more precise quantum operations alone may not lead to a scalable computational advantage. Our findings suggest that quantum error correction may be essential not only for realizing large-scale quantum computation, but also for establishing quantum advantage itself.
 %\notePLY{Fig.~3 benchmarks four patches for Zuchongzhi and three for Sycamore. Could we tie the claim here to the product of the patchwise XEB scores? The asymptotic statement assumes the circuit ensemble and effective readout rate specified below.}
@@ -187,6 +189,7 @@ The implications of our theory extend well beyond asymptotic classical efficienc
 \begin{table*}[t]
 \caption{\label{tab:comparison}\textbf{Classical simulation for random circuit sampling task:}
 At any sufficiently large constant depth $d$, our algorithm samples 2D Haar-random circuits down to a readout noise rate of $\gamma = \Omega(\log n / n)$.  Here, all errors are measured in TV distance, CMI denotes conditional mutual information, and $t^*$ is a small constant threshold.}
+%\notePLY{For the caption and both rows for this work, consider $n\gamma\ge K_d\log(2/\e)$ and $n\gamma_{\rm eff}\ge K_d\log(2/\e)$. These give logarithmic counts at inverse-polynomial accuracy. The Liu et al. row refers to their own guarantee.}
 \centering
 \footnotesize
 \setlength{\tabcolsep}{2pt}
@@ -224,11 +227,13 @@ Consider $n=L^2$ qubits arranged on an $L\times L$ open boundary square lattice,
 where the total variation distance~(TV) between two distributions $P$ and $Q$ is $\TV(P,Q)=\tfrac{1}{2}\lVert P-Q\rVert_1=\tfrac{1}{2}\sum_{x\in\{0,1\}^n}|P(x)-Q(x)|$.
 
 We first consider local depolarization at the final readout: $\Ncal(\rho)=\Dcal_\gamma(\rho) = (1-\gamma)\rho + \gamma \I/2$. Equivalently, each ideal measurement outcome is independently flipped with probability $\gamma/2$. Throughout, $\gamma$ denotes the replacement probability. Let $S$ be the random subset of qubits replaced by the maximally mixed state $\I/2$, with each qubit included independently with probability $\gamma$ [Fig.~\ref{fig:window}(b)]. Conditioned on $S$, the measurement outcomes on the remaining qubits $T = [n] \setminus S$ follow the same marginal distribution $p_{U,T}$ as in the ideal circuit, while the outcomes on $S$ are uniformly random and independent of one another as well as of those on $T$. The expected number of replacements is $n\gamma$. How slowly can this quantity grow while still permitting efficient classical sampling? Our main result answers this question quantitatively: when $n\gamma=\Omega(\log (n/\e))$---up to a constant depth $d$ (could be sufficiently large)---already suffices for efficient classical simulation.
+%\notePLY{SM Eq.~(S3) gives $n\gamma\ge c_d^{-1}\log(4C_d/\e)$. Could we use this sufficient condition here and distinguish the window width, which also depends on $n$?}
 %\notePLY{For the last sentence, consider “At sufficiently large fixed depth $d$, an expected replacement count of at least $K_d\log(n/\e)$ suffices.” This makes the dependence on $d$ explicit.}
 
 \begin{theorem}[Informal]\label{thm:main}
 For every large constant depth $d$, there is a constant $K_d$ such that whenever $\gamma\geq K_d\log(n/\e)/n$, a classical algorithm can sample the output of such a 2D random quantum circuit with final-layer depolarization of strength $\gamma$ in time $\poly(n,1/\e)$, where the TV error is at most $\e$ over the random circuits $U$.
 \end{theorem}
+%\notePLY{Could Theorem~\ref{thm:main} use $n\gamma\ge K_d\log(2/\e)$ and refer to the mean TV in Eq.~\eqref{eq:task}? For $\e=n^{-a}$ this gives the sufficient count $K_d(\log 2+a\log n)$ for any fixed $a>0$.}
 %\notePLY{Could the informal statement simply refer to the mean TV guarantee in Eq.~(1)? In the next sentence, $\E|S|\ge K_d(1+a)\log n$ for any fixed $a>0$, with equality at the stated sufficient rate.}
 
 For a target accuracy $\e = n^{-a}$ with some constant integer $a\in\mathbb Z^+$, the threshold condition corresponds to an expected erasure count of $\E[|S|] = K_d(1+a)\log n$, with the depth requirement $d$ remaining independent of the readout noise rate. To our knowledge, this gives the first polynomial-time classical sampling algorithm for two-dimensional circuits with noiseless gates under vanishingly weak readout noise. Prior classical simulation results (summarized in Table~\ref{tab:comparison}) typically require constant-rate noise~\cite{Aharonov,Zhang,Lee,Pu,Nelson} or rely on Scrooge-ensemble assumptions~\cite{Liu}. A constant-noise requirement is poorly suited to regimes where readout errors are small, making prior runtime guarantees less reflective of weak-noise behavior, while Scrooge-based assumptions face scrutiny over whether their conditions hold broadly in practice~\cite{Gu2026ShallowScrooge}. By lowering the threshold to $\Theta(\log n / n)$ per-qubit erasure, our result shows that even weak readout noise can suffice to classically simulate constant-depth random circuit sampling and thus remove a sampling advantage in this regime.
@@ -241,6 +246,7 @@ Despite the technical effort required for the error analysis, the classical simu
 
 
 To evaluate each conditional distribution, we compute the unnormalized joint weights $p_U(x_i, x_{B_i})$ for $x_i \in \{0,1\}$ by contracting the corresponding tensor network and normalizing. Gates outside the backward light cone cancel against their adjoints, restricting the active region to a strip of at most $w + 1 + 2d$ rows. Any vertical cut across this strip crosses only $\mathcal{O}(d(w+d))$ bond indices of constant dimension~\cite{Markov}, so for constant depth $d$ the contraction runs in polynomial time whenever $w = \mathcal{O}(\log n)$. Finally, we fill in the remaining positions in $S$ with independent uniformly random bits.
+%\notePLY{For general accuracy the contraction remains polynomial in $n$ and $1/\e$ for $w=O_d(\log(n/\e))$. The $O_d(\log n)$ statement covers fixed and inverse-polynomial accuracy.}
 
 \begin{figure*}[t]
  \centering
@@ -283,19 +289,20 @@ exactly ($+\omega-\omega=0$).
 
 
 Spatial separation and random erasures both suppress the error from truncating the history to $B_i$. A wider window moves the discarded outcomes farther from $i$, while erasures weaken the conditional correlations that can persist over long distances. For $1\le w\le L/4$, the mean TV error before rounding is at most $C_d n^3(e^{-c_d w}+e^{-c_d n\gamma})$, where $C_d,c_d>0$ depend only on $d$ [Eq.~\eqref{eq:main} in Methods]. Taking $w$ and the expected erasure count $n\gamma$ to be sufficiently large multiples of $\log n$ gives inverse-polynomial error.
+%\notePLY{Please consider using $C_d(ne^{-c_dw}+e^{-c_dn\gamma})$ here to match Methods Eq.~\eqref{eq:main}. The sum over both block coordinates removes the size prefactor on the loss term. At fixed mean TV accuracy only $w$ must grow logarithmically.}
 
 \vspace{6pt}
-\noindent\textbf{Proof outline.} At $\gamma=\Theta(\log n/n)$, only $\Theta(\log n)$ measurement outcomes are lost in expectation. The core of the proof is understanding how so few erasures can allow the sampler to ignore nearly $n$ earlier outcomes when sampling the final retained qubit $i$. We start with the probability $p_U(x_i=1|x_{B_i})$ used by the sampler. To recover the exact probability, we condition on the earlier outcomes outside the window one at a time. Let $z$ denote the window outcomes together with those already added, and let $x_j$ be the next outcome we include. For fixed $z$, the mean absolute change in the probability of measuring $x_i=1$ is
-\[
- \E_{x_j|z}\!\left|p_U(x_i=1|z,x_j)-p_U(x_i=1|z)\right|.
-\]
-By the triangle inequality, the sum of these changes, each averaged over the corresponding $z$, bounds $\delta_i$, the mean absolute difference between the full-history and window predictions at $i$.
+\noindent\textbf{Proof outline.} How can a few lost outcomes screen a history of almost $n$ bits? The hardest prediction appears to be the last one, when every retained outcome except the target has been revealed. Charging every prediction the cost of this last one gives a loose bound. We show that at fixed mean TV accuracy even a sufficiently large \emph{constant} expected number of losses suffices. For inverse-polynomial accuracy the sufficient count grows logarithmically, as in Theorem~\ref{thm:main}.
 
-When $i$ and $j$ have disjoint backward light cones, their outcomes are independent. Conditioning on the intervening outcomes can nevertheless correlate them. To identify the qubits that mediate this dependence, we write the difference above over a common denominator. Denoting the event $x_i=1$ by $1_i$, we obtain the numerator
+Group the sites into an $N\times N$ grid of blocks and consider a whole row of blocks, which we call a band. Compare the exact distribution of the band given the full past with its distribution given only the preceding $w$ physical rows. Since both distributions are exact marginals conditioned on different records, we can factor them from left to right, one block at a time. At a target in the last band, every block to its right is then entirely unread. An earlier physical row in the same band may already have visited every block in the sampling order.
+
+We factor the same intermediate distribution a second time, now in physical row order, to compare it with the moving window of the sampler. This comparison involves only the band and the preceding $w$ rows. Many complete rows remain unread outside that strip. The two factorizations let us exploit this geometry while the sampler continues to generate one bit at a time [Eq.~\eqref{eq:delta}].
+
+In either comparison we can add the extra conditioning bits one by one. Two distant outcomes $x_i,x_j$ with disjoint backward light cones are independent, yet conditioning on a record $z$ between them can correlate them. Write $1_i$ for $x_i=1$. When we reveal $x_j$, the change in the predicted probability of $1_i$ has numerator
 \[
  p_U(1_i,x_j,z)\,p_U(z)-p_U(1_i,z)\,p_U(x_j,z).
 \]
-All four probabilities are marginals of the ideal output distribution. We obtain each by summing over the unspecified outcomes in the Walsh expansion
+We obtain these marginals by summing over the unspecified bits in the Walsh expansion
 \begin{equation}
  p_U(x)=2^{-n}\sum_{A\subseteq[n]}
  \langle Z_A\rangle_U\,(-1)^{\sum_{q\in A}x_q},
@@ -303,21 +310,15 @@ All four probabilities are marginals of the ideal output distribution. We obtain
 \end{equation}
 where $Z_A=\prod_{q\in A}Z_q$ acts on the subset $A$ of qubits and the quantum mean value $\langle Z_A\rangle_U=\langle 0^n|U^{\dagger}Z_AU|0^n\rangle$.
 
-Consider the first product $p_U(1_i,x_j,z)\,p_U(z)$, where each term in its expansion contains two Pauli strings, $Z_A$ from the first factor and $Z_{A'}$ from the second. In Fig.~\ref{fig:support}(a), we shade every block on which either string acts nontrivially. The blocks are wide enough that disconnected groups of shaded blocks have disjoint backward light cones. The Pauli expectation values therefore factorize across these groups.
+For each pair of terms in a product, shade the blocks met by either of the two Pauli supports $A,A'$ [Fig.~\ref{fig:support}(a)]. If no shaded path joins $i$ to $j$, exchange the supports on the component containing $j$. Distinct components have disjoint backward light cones. Their expectation values factorize, so the exchange preserves the weight and pairs contributions of opposite sign. Terms with $j$ in neither support cancel directly.
 
-Suppose no path of shaded blocks connects $i$ to $j$. If neither string acts on $j$, the same term appears in both products and cancels. Otherwise, we exchange the two strings within the connected component containing $j$. By factorization, this exchange preserves the product of their expectation values and yields a term of equal weight in $p_U(1_i,z)\,p_U(x_j,z)$. The paired terms enter with opposite weights $+\omega$ and $-\omega$ and cancel. Only pairs that connect $i$ to $j$ can survive.
+A shaded block with an empty side neighbor exposes a boundary. Near such a pair, one Pauli support hits the shaded block and misses the entire neighbor. We enlarge the pair until few occupied cells touch the artificial boundary of the enlarged rectangle. Haar averaging then suppresses the contribution from this rectangle. Repeating the argument at well-separated locations gives exponential decay in the number of prescribed exposed blocks [Eq.~\eqref{eq:defect-cost}].
 
-To bound these connections, we subdivide each block into cells. A block is dense if $A\cup A'$ meets at least $1\%$ of its cells and sparse otherwise. A shaded sparse block is a defect, as is any block whose neighborhood contains both types. Haar averaging suppresses the combined contribution of support pairs exponentially in the number of prescribed defects [Eq.~\eqref{eq:defect-cost}]. A narrow path between distant qubits forces many defects along its boundary [Fig.~\ref{fig:support}(b)]. If every block is densely occupied, however, there is no internal boundary.
+A narrow connection has a long boundary. A broad one must avoid each unread block, since summing over a bit removes every Walsh character containing it [Fig.~\ref{fig:support}(b)]. Planar separation turns these two observations into decay with distance or with the number of rows or columns containing unread blocks [Eq.~\eqref{eq:unobserved-blocks}].
 
-Summing over an unread bit in Eq.~\eqref{eq:walsh-probability} removes every Walsh character containing it, whether the bit is erased or still to be sampled. A fully unread block thus forces a hole in an otherwise dense support. In Eq.~\eqref{eq:unobserved-blocks}, one term decays exponentially with the separation of $i$ and $j$ and the other with the number of distinct block rows containing holes, even far from both endpoints.
+At $\gamma=O(1/n)$, the probability of losing even one whole block is at most $n\gamma^2$ for blocks of at least two sites. How can an isolated loss help? Histories that differ at the lost site merge. Their probability-weighted prediction errors add with their signs, so opposite errors can cancel. Averaging over Haar gates lets us compare the two losses. Whenever omitting a whole block reduces the mean error by a fixed fraction, losing one uniformly chosen site in it also gives a fractional reduction independent of $n$ [Fig.~\ref{fig:support}(c) and Eq.~\eqref{eq:single-loss}].
 
-Early in the sweep, future rows provide many such holes. At the last draw, only fully erased blocks stay unread throughout the reveals. Yet at $\gamma=\Theta(\log n/n)$, the probability of erasing even one whole block is at most $n\gamma^b=o(1)$ for minimum block size $b\ge 2$.
-
-How can isolated losses help? Return to $\delta_i$ before the second inequality in Eq.~\eqref{eq:delta}. With $B_i$ fixed, erasing a distant bit merges two histories. Their signed deviations from the window prediction, weighted by the histories' ideal probabilities, add before we take the absolute value and can therefore cancel.
-
-For a fixed circuit, erasing a whole block can cause cancellation even when no single loss does. Haar invariance under local rotations gives the following comparison [Fig.~\ref{fig:support}(c)]. Suppose erasing a distant block reduces the circuit-averaged error by a fixed fraction. Erasing just one site $J$ chosen uniformly in that block and independently of $U$ then reduces the error averaged over $U$ and $J$ by a positive fraction independent of $n$ [Eq.~\eqref{eq:single-loss}].
-
-Late in the sweep, consider the complete block rows above the window. In the proof, we draw one uniform representative per block, independently across blocks and of $(U,S)$. Each row has $N=\Theta_d(\sqrt n)$ blocks and loses at least one representative with probability $1-(1-\gamma)^N\sim N\gamma$ at this noise rate. Thus $\Theta_d(n\gamma)$ of the $\Theta_d(N)$ rows qualify on average. We iterate the comparison for one loss per qualifying row, using at most $w$ rows to preserve exponential decay in $w$. We then average over $S$ and sum over targets to obtain the mean TV bound before rounding in Eq.~\eqref{eq:main} for $1\le w\le L/4$. Finite precision is treated separately (SM, Sec.~\smref{sm:cost}{S2}).
+To find these losses, choose a uniform site in each block above the window. Use the first lost representative in each block row that has one. Each of the $N$ trials in a row succeeds independently with probability $\gamma$. We combine these losses with the unread rows below the target and the blocks to its right. Only targets near the lower right corner have few unread blocks in both directions. Summing the two geometric series over those distances leaves the loss term with a prefactor independent of $n$. The window term still accumulates over all $n$ targets [Eq.~\eqref{eq:main}].
 
 
 
@@ -347,6 +348,7 @@ Beyond random circuit sampling, the windowed contraction scheme and correlation-
 
 \vspace{6pt}
 \noindent\textbf{Sampling ideal marginals.} Measurements on subsystems play a central role in quantum state characterization. At one end, few-qubit reduced density matrices can suffice to reconstruct shallow-circuit states~\cite{YuWeiMarginals}. At the other, a protocol for certifying almost all pure states first measures $n-1$ qubits in the computational basis and then tests the remaining qubit in a randomly chosen Pauli basis~\cite{HuangPreskillSoleimanifar}. Simulating the first step alone requires sampling from a marginal over nearly the full system, whereas evaluating large-subsystem marginal probabilities is often a bottleneck in classical simulation~\cite{BravyiGossetLiu2022}. Our guarantee concerns a related regime in which we leave $k$ uniformly chosen qubits unmeasured and sample the remaining outcomes jointly [Fig.~\ref{fig:window}(e)]. It requires at least a logarithmic number of omissions and thus leaves the $k=1$ case open.
+%\notePLY{Could we qualify the logarithmic count by the high-probability, inverse-polynomial guarantee of Corollary~\ref{cor:fixed}? SM Corollary~S1 also covers $k\ge K_d^{\rm fix}\log(2/\e)$ at mean TV error $\e$, allowing a sufficiently large constant $k$ at fixed accuracy. The case $k=1$ remains open.}
 
 \begin{corollary}[Sampling ideal marginals]\label{cor:fixed}
 Draw $U$ as in Theorem~\ref{thm:main} and independently choose $S$ uniformly among the $k$-element subsets of $[n]$. For any fixed $a,b>0$ there is a constant $C_{d,a,b}$ such that the following holds for $C_{d,a,b}\log n\le k\le n$. Given $U$ and $S$, a polynomial-time classical algorithm samples from the ideal marginal on $T=[n]\setminus S$ to TV error at most $n^{-a}$ with probability at least $1-n^{-b}$ over $U$ and $S$.
@@ -364,6 +366,7 @@ This reduction extends to any single-qubit readout channel $\Ncal$. For an input
 
 \begin{corollary}[Readout noise]\label{cor:readout}
 For the circuits of Theorem~\ref{thm:main}, let $\Ncal$ be a known single-qubit channel fixed independently of $U$ and applied independently and identically at readout. If $\gamma_{\rm eff}\ge K_d\log(n/\e)/n$, a classical sampler satisfies the mean TV guarantee in Eq.~\eqref{eq:task} in time $\poly_d(n,1/\e)$. In particular, every fixed nonunital channel suffices for inverse-polynomial mean TV error for all sufficiently large $n$.
+%\notePLY{For consistency with SM Theorem~S2, consider $n\gamma_{\rm eff}\ge K_d\log(2/\e)$ for mean TV error $\e$. The fixed nonunital conclusion still follows.}
 \end{corollary}
 
 
@@ -398,45 +401,55 @@ From a broader perspective, our findings reveal an intimate connection between c
 On the square lattice, this decay of conditional correlations underlies the asymptotic guarantee for our sliding-window sampler at every fixed depth $d \ge d_0$ (Theorem~\ref{thm:main}). The sufficient depth $d_0$ is independent of $n$ and $\gamma$, but may lie well above the range explored numerically, even with the refined block estimates in Sec.~\smref{sm:counting}{S3D} of the SM. Taken together, our numerical results test the performance of the proposed classical sampler at shallow depths, whereas the rigorous proof guarantees its validity for large constant-depth circuits. One may wonder whether the RCS problem can still retain a quantum advantage at greater depths, such as $d = \Theta(\log n)$. In Sec.~\smref{sm:uniform}{S8} of the SM, we show that all-to-all connected random quantum circuits with $d = \Theta(\log n)$ and vanishing readout error are much easier to simulate classically, since their output distributions are close to uniform. Consequently, 2D random circuits at logarithmic depth remain particularly interesting, as a quantum sampling advantage may survive weak readout noise in this regime.
 
 These results have important implications for the future of quantum computing. Even with perfect gates, a superpolynomial sampling advantage for the random circuits of Theorem~\ref{thm:main} requires the effective readout noise rate to fall at least as fast as $\log n/n$. Our findings thus suggest a complementary role for quantum error correction~\cite{FujiiNoise,FTDepth} in establishing a scalable quantum advantage. In addition to preserving quantum coherence during the computation, it may help protect the information carried by correlations among measurement outcomes.
+%\notePLY{Could we specify the accuracy and ensemble average here? At fixed mean TV accuracy the sufficient replacement rate is already $C_{d,\e}/n$. For inverse-polynomial accuracy the $\log n/n$ statement applies.}
 
 
 \section{Methods}
-\noindent We outline the proof of Theorem~\ref{thm:main} in the following steps.
+\noindent We prove a bound that implies Theorem~\ref{thm:main} and separates the required window width from the expected number of losses. Throughout, $d$ is sufficiently large and fixed. Positive constants in upper bounds may depend on $d$.
 
 
 \noindent\textbf{Sampling the retained outcomes.}
-Fix $U$ and the loss mask $S$. On $T=[n]\setminus S$, write $p_{U,T}$ for the ideal marginal and $Q_{U,S}=q_{U,T,w}$ for the window law before rounding (SM, Secs.~\smref{sm:model}{S1} and~\smref{sm:cost}{S2}). Appending independent fair bits to both laws preserves TV distance. By convexity, the error after averaging over $S$ is at most the mean error on the retained sites.
+Fix $U$ and the loss mask $S$. On $T=[n]\setminus S$, write $P=p_{U,T}$ for the ideal marginal and $Q=Q_{U,S}=q_{U,T,w}$ for the window law before rounding. Appending the same independent replacement bits to both laws preserves TV distance. Mixing over the mask can only reduce the mean distance.
 
 \medskip
-\noindent\textbf{Revealing the distant past.}
-For each retained site $i$, let $\delta_i$ be the absolute change in the probability of $x_i=1$ when we add the distant past $C_i$ to the window $B_i$, averaged over ideal histories [Fig.~\ref{fig:window}(c)]. Replace exact transitions by window transitions from the last draw backwards. Each prefix then still has its ideal Born weight, and each replacement costs at most $\delta_i$ in TV distance.
+\noindent\textbf{Two chain rules for one band.}
+Partition the lattice into an $N\times N$ grid of blocks (SM, Sec.~\smref{sm:blocks}{S3}). Here $N=\Theta_d(L)$ and $D=40d\lceil d^{1/4}\rceil$ bounds both block dimensions. For band $k$, let $A_k$ be its retained sites and $W_k$ the retained sites in the preceding $w$ physical rows, or all available rows at the top edge. Let $Y_k$ contain all sites above those rows and $O_k=Y_k\setminus S$. Denote the records on $O_k,W_k$ by $o,c$.
 
-For spins $X_i=1-2x_i$, the mean absolute shift is $\Delta_i=2\delta_i$. Reveal $C_i$ in a fixed order. Let $F_j$ contain $B_i$ and the sites revealed before $j$, and let $\delta_{ij}(F_j)$ be the mean absolute change in the predicted bit probability upon revealing $x_j$. Telescoping and the triangle inequality give (SM, Sec.~\smref{sm:blocks}{S3})
+Between the exact band law $P_k=P(x_{A_k}\mid o,c)$ and the sampler's product of moving-window kernels $Q_k(\cdot\mid c)$ insert $R_k=P(x_{A_k}\mid c)$. Replace bands from last to first. The prefix still has weight $P(o,c)$, and the common suffix sums to one. Split each band cost by the triangle inequality at $R_k$. Within each comparison replace single-bit kernels from last to first in the chosen order.
+
+For $P_k$ versus $R_k$, visit blocks from left to right and sites within each block in row order. Write $B_i^{\rm blk}$ for $W_k$ together with the preceding sites of $A_k$ in this order. The predictions condition on $B_i^{\rm blk}\cup O_k$ and $B_i^{\rm blk}$. A band prefix $u$ has weight $P(o,c)P_k(u\mid o,c)=P(o,c,u)$.
+
+For $R_k$ versus $Q_k$, use physical row order. Now $B_i^+$ consists of $W_k$ and the physical prefix of $A_k$. The moving window $B_i$ is contained in $B_i^+$. Every extra site lies at least $w+1$ rows above $i$. Both predictions depend only on $c,u$, so their weight is
+\[
+ \sum_o P(o,c)R_k(u\mid c)=P(c,u).
+\]
+Thus both comparisons use the true Born weights. Let $\delta_i^{\rm blk},\delta_i^{\rm row}$ be the respective mean absolute differences in the probability of $x_i=1$, zero for $i\in S$. Each difference equals binary TV and half the corresponding spin shift for $X_i=1-2x_i$. Hence (SM, Eqs.~\smeq{sm:eq:band-split}{{S6a}}--\smeq{sm:eq:band-bound}{{S6c}})
 \begin{equation}
- \TV(p_{U,T},Q_{U,S})\le \sum_{i\in T}\delta_i
- \le \sum_{i\in T}\sum_{j\in C_i}\delta_{ij}(F_j).
+ \TV(P,Q)\le\sum_{i\in T}
+    \big(\delta_i^{\rm blk}+\delta_i^{\rm row}\big).
  \label{eq:delta}
 \end{equation}
+In each comparison start with the smaller conditioning set and reveal the extra bits in any order fixed independently of the gates and outcomes. If $F$ is the set known before adding $j$, denote the mean absolute change by $\delta_{ij}(F)$. The sum of these changes bounds the corresponding shift by telescoping.
 
 \medskip
 \noindent\textbf{Cancellation of disconnected supports.}
-Fix $F=F_j$ and $z=x_F$ with $p_U(z)>0$. Let $D(z)$ denote the determinant of the joint probabilities $p_{ab}(z)=p_U(x_i=a,x_j=b,z)$, written $D_{\rm bit}(z)$ in the SM. The two shifts weighted by $p_U(x_j\mid z)$ are $\pm\Cov(x_i,x_j\mid z)=\pm D(z)/p_U(z)^2$. Averaging over $z$ and using $2\sqrt{|D(z)|}\le p_U(z)$ removes small denominators (SM, Eq.~\smeq{sm:eq:det}{S10}),
+Fix $F$ and $z=x_F$ with $p_U(z)>0$. Let $D(z)$ denote the determinant of the joint probabilities $p_{ab}(z)=p_U(x_i=a,x_j=b,z)$, written $D_{\rm bit}(z)$ in the SM. The two signed changes in the probability of a one weighted by $p_U(x_j\mid z)$ are $\pm\Cov(x_i,x_j\mid z)=\pm D(z)/p_U(z)^2$. Averaging over $z$ and using $2\sqrt{|D(z)|}\le p_U(z)$ removes small denominators (SM, Eq.~\smeq{sm:eq:det}{S10}),
 \begin{equation}
  \delta_{ij}(F)=2\sum_{z:p_U(z)>0}\frac{|D(z)|}{p_U(z)}
  \le \sum_z\sqrt{|D(z)|}.
  \label{eq:determinant}
 \end{equation}
-Expand both factors in each product using Eq.~\eqref{eq:walsh-probability}. For each pair of Pauli supports $A,A'$ ($A,B$ in the SM), shade the blocks meeting $A\cup A'$ on an $N\times N$ grid with $N=\Theta_d(\sqrt n)$ [Fig.~\ref{fig:support}(a)]. Blocks touch along edges or at corners. Their width exceeds $2d$, so disconnected components have disjoint backward light cones. Exchanging $A$ and $A'$ on the component containing $j$ preserves the weight and reverses the sign if $i$ lies outside it. Only connections from $i$ to $j$ survive (SM, Lemma~\smref{sm:exchange}{S1}). A related cancellation appears in short-time dynamics~\cite{Huang2026LongRange}.
+Expand both factors in each product using Eq.~\eqref{eq:walsh-probability}. For each pair of Pauli supports $A,A'$ ($A,B$ in the SM), shade the blocks meeting $A\cup A'$ [Fig.~\ref{fig:support}(a)]. Blocks touch along edges or at corners. Their width exceeds $2d$, so disconnected components have disjoint backward light cones. Exchanging $A$ and $A'$ on the component containing $j$ preserves the weight and reverses the sign if $i$ lies outside it. Only connections from $i$ to $j$ survive (SM, Lemma~\smref{sm:exchange}{S1}). A related cancellation appears in short-time dynamics~\cite{Huang2026LongRange}.
 
 \medskip
 \noindent\textbf{Local Haar averaging.}
 What makes a connection costly? Subdivide each block into cells and fix which cells one Pauli string meets in a rectangle. To bound this pattern's weight, we average two copies of the local circuit, labeling each site by whether its copies are swapped. For each occupied cell that touches no artificial side, backward evolution leaves a nonidentity Pauli descendant within $d$ steps. Each contributing input swap set must meet this neighborhood. Empty cell centers stay unswapped, forcing disagreements between neighboring labels. A Haar gate acting on unequal labels gives two equal-label choices of weight $2/5$ each. Repeated factors of $4/5$ can outweigh the boundary cost (SM, Lemma~\smref{sm:local}{S2}).
 
 \medskip
-\noindent\textbf{Defects in the two supports.}
-A block is sparse if the two strings together meet fewer than one percent of its cells, and dense otherwise. A defect is an occupied sparse block or a block whose neighborhood (itself and all touching blocks) contains both types. Near each defect, one support admits a rectangle with enough empty cells and a small boundary cost. We can select a fixed fraction of these rectangles far enough apart for the bounds to multiply. Cauchy--Schwarz separates the two restricted Walsh factors despite their shared gates.
+\noindent\textbf{Exposed blocks.}
+Call an occupied block $v$ a defect if it has an empty side neighbor $u$ in the lattice. In one copy that hits $v$, start with $v\cup u$ and grow by one cell layer at a time, clipping at physical edges. For $K=\lceil d^{1/4}\rceil$ cells per block side and $r_0=\lfloor K/8\rfloor$ layers, the rectangle retains $K^2$ empty cells. Its occupied count $k_j$ and artificial boundary count $b_j$ obey $b_j\le k_j-k_{j-1}$. Thus $\sum_{j=1}^{r_0} b_j/k_j\le\log(k_{r_0}/k_0)\le\log(3K^2)$. Stop at the first ratio at most $\log(3K^2)/r_0$. The pattern inside the rectangle determines every earlier test, so each support is counted once.
 
-Let $D_W(z)$ retain terms with a defect at every block in $W$. Summing over patterns in the normalization of Eq.~\eqref{eq:determinant} gives (SM, Lemma~\smref{sm:defect}{S3} and Sec.~\smref{sm:counting}{S3D})
+Select at least $|W|/25$ of the prescribed centers $W$ by fixing both coordinates modulo five. Their rectangles are separated by more than $2d$ sites. Expand the choice of empty neighbors by inclusion--exclusion. At each selected center assign a hit to the first copy when both hit, and otherwise to the unique copy that hits. Lemma~\smref{sm:local}{S2} of the SM suppresses each selected pattern by $e^{-\Omega(d)}$, enough to sum over $r_0 2^{3K^2}$ choices per center. Cauchy--Schwarz separates the two copies under the same circuit average. For the determinant $D_W$ restricted to pairs with a defect at every $v\in W$, this gives (SM, Lemma~\smref{sm:defect}{S3} and Sec.~\smref{sm:counting}{S3D})
 \begin{equation}
  \E_U\sum_z\sqrt{|D_W(z)|}\le 2e^{-c_{\rm def}d|W|}.
  \label{eq:defect-cost}
@@ -444,38 +457,49 @@ Let $D_W(z)$ retain terms with a defect at every block in $W$. Summing over patt
 
 \medskip
 \noindent\textbf{Where defects must occur.}
-A thin connection exposes a long boundary. A dense connection can avoid such a boundary, but it cannot occupy a fully unread block [Fig.~\ref{fig:support}(b)]. Indeed, summing over a bit removes every Walsh character containing it. Let $R$ be the maximum coordinate separation of the endpoint blocks. Fix $m$ unread blocks in distinct block rows, all disjoint from $F\cup\{i,j\}$. Planar separation forces either a connected set of at least $R$ defects or, for each unread block, a connected set of $\ell$ defects within distance $\ell$ of that block. The size $\ell$ can vary from block to block (SM, Lemma~\smref{sm:planar}{S4}).
+A thin connection exposes a long boundary. A broad connection can avoid such a boundary, but it cannot occupy a fully unread block [Fig.~\ref{fig:support}(b)]. Indeed, summing over a bit removes every Walsh character containing it. Let $R$ be the maximum coordinate separation of the endpoint blocks. Fix $m$ unread blocks in distinct block rows or in distinct block columns, all disjoint from $F\cup\{i,j\}$. Planar separation forces either a connected set of at least $R$ defects or, for each unread block, a connected set of $\ell$ defects within distance $\ell$ of that block. The size $\ell$ can vary from block to block (SM, Lemma~\smref{sm:planar}{S4}).
 
 \medskip
 \noindent\textbf{The two-point bound.}
-We combine the two alternatives by inclusion--exclusion before taking absolute values, preserving the cancellation of disconnected terms. A long defect set can start at any of $N^2$ blocks. The second alternative requires at least $m/3$ defects, since a connected set of size $\ell$ can account for at most $3\ell$ rows. At sufficiently large fixed depth, the suppression in Eq.~\eqref{eq:defect-cost} outweighs the exponential growth in the number of shapes. Combining Eqs.~\eqref{eq:determinant} and~\eqref{eq:defect-cost} gives the two-point bound for fixed $F$ (SM, Eq.~\smeq{sm:eq:hole}{S8}),
+We combine the two alternatives by inclusion--exclusion before taking absolute values, preserving the cancellation of disconnected terms. A long defect set can start at any of $N^2$ blocks. The second alternative requires at least $m/3$ defects, since a connected set of size $\ell$ can account for at most $3\ell$ rows or, by transposition, columns. At sufficiently large fixed depth, the suppression in Eq.~\eqref{eq:defect-cost} outweighs the exponential growth in the number of shapes. Combining Eqs.~\eqref{eq:determinant} and~\eqref{eq:defect-cost} gives the two-point bound for fixed $F$ (SM, Eq.~\smeq{sm:eq:hole}{S8}),
 \begin{equation}
  \E_U\delta_{ij}(F)
- \le C_d\big(N^2e^{-c_dR}+e^{-\beta m}\big).
+ \le C_d\big(N^2e^{-c_0R}+e^{-\beta m}\big).
  \label{eq:unobserved-blocks}
 \end{equation}
 
 \medskip
 \noindent\textbf{Cancellation between histories.}
-At the last draw, losing even one whole block is unlikely at $\gamma=\Theta(\log n/n)$. To exploit isolated losses, return to $\delta_i$ before the second inequality in Eq.~\eqref{eq:delta}. Fix $B_i$ and let $Y$ contain all sites in rows above the window. For each record $(b,y)$ on $B_i,Y$, weight the signed shift $p_U(1_i\mid b,y)-p_U(1_i\mid b)$ by $p_U(b,y)$. Losing a bit merges two records. Their shifts add with their signs before we take the absolute value (SM, Sec.~\smref{sm:losses}{S4}).
-
-Write $\mathcal E_i(E)$ for the resulting mean absolute prediction error, averaged over $U$, when exactly the sites $E$ in $Y$ are lost. Further losses can only decrease this error at fixed window. Thus, for $E\subseteq S\cap Y$ and $i\in T$,
+For the block comparison fix $B=B_i^{\rm blk}$ and $Y=Y_k$. For each ideal record $(x_B,y)$ on $B,Y$ form the signed table
+\[
+ p_U(x_B,y)\big[p_U(1_i\mid x_B,y)-p_U(1_i\mid x_B)\big].
+\]
+Sum over the coordinates $E\subseteq Y$ before taking absolute values, then sum the absolute entries and average over $U$. Denote the result by $\mathcal E_i(E)$. For the actual mask the remaining record on $Y$ is exactly $o$. Further summation merges entries and contracts the norm. For $i\in T$ and $E\subseteq S\cap Y$ we have (SM, Sec.~\smref{sm:axes}{S4A})
 \begin{equation}
- \E_U\delta_i=\mathcal E_i(S\cap Y)\le\mathcal E_i(E).
+ \E_U\delta_i^{\rm blk}=\mathcal E_i(S\cap Y)\le\mathcal E_i(E).
  \label{eq:loss-norm}
 \end{equation}
 
 \medskip
-\noindent\textbf{Whole unread blocks.}
-Suppose $s$ whole blocks in distinct block rows remain unread at every reveal. Each revealed site lies more than $w$ rows from $i$. Since block heights are bounded at fixed $d$, the separation $R$ grows at least linearly with $w$ up to an additive constant. Summing Eq.~\eqref{eq:unobserved-blocks} over at most $n$ reveals and using $N^2\le n$ gives (SM, Eq.~\smeq{sm:eq:whole}{S16})
+\noindent\textbf{Summing the reveals.}
+Suppose $1\le w\le L/4$ and $L\ge12D$. For a target in block $(k,\ell)$ let $b$ count the complete block rows in $Y$, $f=N-k$ the later rows and $t=N-\ell$ the blocks to its right. Excluding the band, the preceding $w$ rows and partial rows leaves $M=b+f\ge(L-w-3D)/D\ge L/(2D)$.
+
+Every reveal in either comparison has physical maximum-coordinate distance $h>w$ and block distance $R\ge h/D-1$. At most $8h$ sites lie at distance $h$. Summing the first term of Eq.~\eqref{eq:unobserved-blocks} thus costs at most $C_dn e^{-\lambda w}$, with $\lambda=\min\{c_0/(2D),\beta/D\}$. For the physical-row comparison all $M$ complete rows stay unread. Since $M\ge 2w/D$, the second term summed over at most $n$ reveals gives the same bound. Hence $\E_U\delta_i^{\rm row}\le C_dn e^{-\lambda w}$.
+
+For the block comparison count $s$ permanently unread blocks in distinct rows, each contained in $E$ or below the band, and $t'\le t$ blocks to the right in distinct columns. Reserve one block in each of the $b$ complete past rows. Reveal $Y\setminus E$ outside the reserved blocks first, then visit those blocks one at a time. In Eq.~\eqref{eq:unobserved-blocks} take $m$ to be the larger of the available row and column counts. Throughout the first part $m\ge\max\{M,s,t'\}$. Inside a reserved block with $q$ more to come, $m\ge\max\{q,s,t'\}$. Each maximum is at least the average of its three arguments, even when the counts overlap. With $\nu=\beta/3$, the sum of the factors $e^{-\beta m}$ is bounded by
+\[
+ e^{-\nu(s+t')}\left(ne^{-\nu M}
+      +D^2\sum_{q=0}^{b-1}e^{-\nu q}\right).
+\]
+The parentheses are bounded independently of $n$. We obtain (SM, Eq.~\smeq{sm:eq:whole}{S16})
 \begin{equation}
- \mathcal E_i(E)\le B_dn^2\big(e^{-\lambda_dw}+e^{-\beta s}\big).
+ \mathcal E_i(E)\le B_d\big(ne^{-\lambda w}+e^{-\nu(s+t')}\big).
  \label{eq:whole-blocks}
 \end{equation}
 
 \medskip
 \noindent\textbf{One random loss.}
-For fixed $E$, choose $J$ uniformly in a block $V\subseteq Y\setminus E$, independently of $U$ [Fig.~\ref{fig:support}(c)]. Haar invariance allows independent rotations of the measurement axes in $V$ without changing the window prediction. For each fixed circuit and exterior record, the signed, probability-weighted shift is affine in each axis. Summing over a lost bit pairs opposite directions, giving twice the axis average. If no single-axis average causes cancellation, the shift has constant sign almost everywhere for that record, precluding cancellation under a whole-block loss. For $e^{-\beta}<r<1$, compactness at fixed block size gives the following bound with $\eta>0$ independent of $n$ (SM, Lemma~\smref{sm:one-loss}{S5} and Eq.~\smeq{sm:prior-loss}{S21})
+For fixed $E$, choose $J$ uniformly in a block $V\subseteq Y\setminus E$, independently of $U$ [Fig.~\ref{fig:support}(c)]. Haar invariance allows independent rotations of the measurement axes in $V$ without changing the prediction given $B$. For each fixed circuit and exterior record, the signed, probability-weighted shift is affine in each axis. Summing over a lost bit pairs opposite directions, giving twice the axis average. Equality in the triangle inequality for every single-axis average forces the shift to have constant sign almost everywhere for that record. The whole-block average then also preserves the norm. For $e^{-\beta}<r<1$, compactness at fixed block size gives the following bound with $\eta>0$ independent of $n$ (SM, Lemma~\smref{sm:one-loss}{S5} and Eq.~\smeq{sm:prior-loss}{S21})
 \begin{equation}
  \E_J\mathcal E_i(E\cup\{J\})
  \le (1-\eta)\mathcal E_i(E)+\frac{\eta}{r}\mathcal E_i(E\cup V).
@@ -483,34 +507,49 @@ For fixed $E$, choose $J$ uniformly in a block $V\subseteq Y\setminus E$, indepe
 \end{equation}
 
 \medskip
-\noindent\textbf{Averaging over the loss mask.}
-For $1\le w\le L/4$, future rows give exponential decay in $w$ via Eq.~\eqref{eq:whole-blocks} throughout the upper half. In the lower half, draw one uniform representative per block in complete block rows above the window, independently across blocks and of $(U,S)$. A row succeeds if any representative is lost. Take the first such site in a fixed block order. Conditional on the representatives' loss flags alone, the selected sites are independent and uniform within their blocks, and $U$ remains independent of them. Equation~\eqref{eq:loss-norm} lets us ignore other losses.
+\noindent\textbf{Iterating the comparison.}
+If $ne^{-\lambda w/2}\ge1$, Eq.~\eqref{eq:main} follows from $\TV\le1$ for $c_d\le\lambda/2$ and $C_d\ge1$. Otherwise $ne^{-\lambda w}\le e^{-\lambda w/2}$, which controls the physical-row shift. Put $\xi=\exp[-\min\{\lambda/2,\nu\}]$. For $s+t'\le w$, Eq.~\eqref{eq:whole-blocks} gives $\mathcal E_i(E)\le 2B_d\xi^{s+t'}$.
 
-Equation~\eqref{eq:single-loss} leaves a block intact in one term and sums it out in the other. By Eq.~\eqref{eq:whole-blocks}, each step multiplies the block term by $a=1-\eta+\eta e^{-\beta}/r<1$ and the window term by $1-\eta+\eta/r$. For small enough $\eta$, the window term still decays exponentially if we use at most $w$ successes (SM, Eq.~\smeq{sm:eq:two}{S22} and Sec.~\smref{sm:final-sweep}{S4C}).
+Choose $\xi<r<1$ in Eq.~\eqref{eq:single-loss} and set $a=1-\eta+\eta\xi/r$, so $\xi<a<1$. Add $j$ independent uniform losses in blocks of $Y\setminus E$ in distinct additional rows, with $j+s+t'\le w$. Applying Eq.~\eqref{eq:single-loss} to one loss leaves $j-1$ in both terms. The second term adds an unread block in a new row, replacing $s$ by $s+1$. Thus induction multiplies the bound by $(1-\eta)+(\eta/r)\xi=a$ per loss, giving the estimate $2B_d a^j\xi^{s+t'}\le 2B_d a^{j+s+t'}$ (SM, Eq.~\smeq{sm:eq:two}{S22}).
 
-Given a retained target and the window mask, the $k=\Theta_d(N)$ eligible rows succeed independently with probability $p=1-(1-\gamma)^N$. Thus the total success count $H$ satisfies $\E a^{\min(w,H)}\le a^w+e^{-(1-a)kp}$. Since $kp=\Omega_d(\min\{\sqrt n,n\gamma\})$ and $w\le\sqrt n/4$, averaging over masks with $\delta_i=0$ for $i\in S$ gives, in both halves,
+\medskip
+\noindent\textbf{Averaging over the mask.}
+Condition on the mask outside $Y$. In each block of the $b$ complete past rows choose one independent uniform site, independently of $(U,S)$. Flag it if it is lost. For each site in a block $V$, the probability of selecting it and flagging it is $\gamma/|V|$. Given just the flags, the representatives remain independent and uniform within their blocks. Select the first flagged block of each successful row. The number $Z$ of successes is binomial with parameters $b$ and $p=1-(1-\gamma)^N$.
+
+Count one unread block in each later row, then the blocks to the right, then these single losses, stopping at $w$. The total is $\min(w,f+t+Z)$. Equation~\eqref{eq:loss-norm} allows us to drop all other losses in $Y$. Since $a^{\min(w,h)}\le a^w+a^h$, averaging $a^Z$ gives (SM, Eq.~\smeq{sm:eq:target}{{S22a}})
 \begin{equation}
- \E_{U,S}\delta_i\le C_dn^2\big(e^{-c_dw}+e^{-c_dn\gamma}\big).
+ \E_{U,S}\delta_i^{\rm blk}
+ \le 2B_d\big[a^w+a^{f+t}(1-p+pa)^b\big].
  \label{eq:target-error}
 \end{equation}
 
 \medskip
 \noindent\textbf{Total sampling error.}
-Let $Q_U^{(w)}$ denote the full output law before rounding. Sum Eq.~\eqref{eq:target-error} over at most $n$ targets in the first bound of Eq.~\eqref{eq:delta}. Convexity over the exact mask law gives (SM, Theorem~\smref{sm:thm:retained}{S1})
+Write $\tau=1-a$. The second term in brackets is at most $e^{-\tau(f+t+pb)}$. The exponent satisfies $f+t+pb\ge(f+t+pM)/2$, and $p\ge(1-e^{-1})\min\{\gamma N,1\}$. Since $N\ge L/D$ and $M\ge L/(2D)$, we have $pM\ge c'_d\min\{n\gamma,L\}$. Each block has at most $D^2$ targets. Their position factors sum to at most
+\[
+ D^2\sum_{f,t\ge0}e^{-\tau(f+t)/2}
+ =D^2(1-e^{-\tau/2})^{-2}.
+\]
+Thus only the window terms accumulate a factor $n$. The contribution decaying exponentially in $L$ is absorbed by the window term since $w\le L/4$. For the full output law $Q_U^{(w)}$ before rounding, Eq.~\eqref{eq:delta} and convexity over masks give (SM, Theorem~\smref{sm:thm:retained}{S1})
 \begin{equation}
  \begin{aligned}
  \E_U\TV(P_{U,\Dcal_\gamma},Q_U^{(w)})
  &\le \E_{U,S}\TV(p_{U,T},Q_{U,S})\\
- &\le C_dn^3\big(e^{-c_dw}+e^{-c_dn\gamma}\big).
+ &\le C_d\big(ne^{-c_dw}+e^{-c_dn\gamma}\big).
  \end{aligned}
  \label{eq:main}
 \end{equation}
-Take $w_*=\lceil K_d\log(n/\e)\rceil$ with $n\gamma\ge K_d\log(n/\e)$ and $K_d$ sufficiently large. If $w_*\le L/4$, Eq.~\eqref{eq:main} at $w=w_*$ bounds the mean truncation error by $\e/2$. Otherwise the full history ($w=L$) eliminates truncation. Finite precision adds at most $\e/2$, giving Eq.~\eqref{eq:task} for the implemented law $Q_U$ (SM, Sec.~\smref{sm:cost}{S2}).
+Enlarging $C_d$ covers the finitely many sizes $L<12D$. For $0<\e<1$, take
+\[
+ w_*=\left\lceil c_d^{-1}\log(4C_dn/\e)\right\rceil,\quad
+ n\gamma\ge c_d^{-1}\log(4C_d/\e).
+\]
+If $w_*\le L/4$, use $w=w_*$. Each term then costs at most $\e/4$. For $w_*>L/4$ use $w=L$ for exact histories. Finite precision adds at most $\e/2$, giving Eq.~\eqref{eq:task} for the implemented law $Q_U$. For $n\ge2$, the hypothesis of Theorem~\ref{thm:main} implies this condition for sufficiently large $K_d$. At fixed mean accuracy, the bound already allows $\gamma$ of order $1/n$. For a single site the full history is trivial.
 
 \medskip
 \begin{samepage}
 \noindent\textbf{Running time.}
-In both cases $w<4w_*=\mathcal O_d(\log(n/\e))$. Since $\log(n/\e)\le n/K_d$, $\mathcal O_d(n)$ bits per input entry suffice and each arithmetic operation costs $\poly_d(n)$ bit operations (SM, Sec.~\smref{sm:cost}{S2}). Equation~\smeq{sm:eq:time}{S5} then gives the running time per sample at fixed depth,
+In both cases $w<4w_*=\mathcal O_d(\log(n/\e))$. Since $\gamma\le1$, the sufficient condition gives $\log(1/\e)=\mathcal O_d(n)$. Thus $\mathcal O_d(n)$ bits per input entry suffice and each arithmetic operation costs $\poly_d(n)$ bit operations (SM, Sec.~\smref{sm:cost}{S2}). Equation~\smeq{sm:eq:time}{S5} then gives the running time per sample at fixed depth,
 \begin{equation}
  \begin{aligned}
  T_{\rm samp}
@@ -524,11 +563,13 @@ In both cases $w<4w_*=\mathcal O_d(\log(n/\e))$. Since $\log(n/\e)\le n/K_d$, $\
 
 \medskip
 \noindent\textbf{General readout.}
-The induced binary measurement reports the outcome in the eigenbasis of $M_0$ with probability $1-\gamma_{\rm eff}=\lambda_+-\lambda_-$ and draws an independent bit otherwise. The last Haar gate on each site absorbs its basis rotation. The first inequality in Eq.~\eqref{eq:main} then applies at rate $\gamma_{\rm eff}$ with the same replacement bias on both sides (SM, Theorem~\smref{sm:thm:channel}{S2}).
+The induced binary measurement reports the outcome in the eigenbasis of $M_0$ with probability $1-\gamma_{\rm eff}=\lambda_+-\lambda_-$ and draws an independent bit otherwise. The last Haar gate on each site absorbs its basis rotation. Both inequalities in Eq.~\eqref{eq:main} then applies at rate $\gamma_{\rm eff}$ with the same replacement bias on both sides (SM, Theorem~\smref{sm:thm:channel}{S2}).
 
 \medskip
 \noindent\textbf{Marginals and observables.}
-At $\gamma=k/n$, conditioning on the mode $|S|=k$ gives a uniform $k$-subset and costs at most a factor $n+1$ in mean error (SM, Corollary~\smref{sm:cor:fixed}{S1}). For Corollary~\ref{cor:diagonal}, average eigenvalues in $[-1,1]$ over $\mathcal O(\e^{-2})$ independent samples of the noisy state in the fixed product basis. Choosing $K_d$ for mean TV error $\le\e/3$ limits the mean absolute bias to $2\e/3$. Fluctuations and rounding add at most $\e/3$, giving mean absolute error $\le\e$ over circuits and samples (SM, Proposition~\smref{sm:obsprop}{S1}).
+At $\gamma=k/n$, the count $k$ is a mode of $|S|$ with probability at least $1/(4k+2)$. Conditioning gives a uniform $k$-subset. Using accuracy $\e/(4k+2)$ before conditioning gives mean error at most $\e$ for $k\ge K_d^{\rm fix}\log(2/\e)$ (SM, Corollary~\smref{sm:cor:fixed}{S1}). Taking $\e=n^{-(a+b)}$ and applying Markov's inequality proves Corollary~\ref{cor:fixed}.
+
+For Corollary~\ref{cor:diagonal}, average eigenvalues in $[-1,1]$ over $\mathcal O(\e^{-2})$ independent samples of the noisy state in the fixed product basis. Choosing $K_d$ for mean TV error $\le\e/3$ limits the mean absolute bias to $2\e/3$. Fluctuations and rounding add at most $\e/3$, giving mean absolute error $\le\e$ over circuits and samples (SM, Proposition~\smref{sm:obsprop}{S1}).
 
 \section*{AI Use Disclosure}
 \noindent We used OpenAI Codex (GPT-6 series) to help develop and check the proofs, draft and revise the manuscript. The authors checked all proofs and take full responsibility for the results and the content of the manuscript.
