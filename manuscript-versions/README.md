@@ -6,6 +6,8 @@ The [2026-12-25 11:15:51 checkpoint](./2026-12-25_111551_b9a3f7e4/) preserves th
 
 The [2026-12-24 22:07:27 checkpoint](./2026-12-24_220727_a373c055/) contains the full `paper/` tree at [a373c055](https://github.com/FieldQuantum/final-layer-noise/commit/a373c05517d829609f93f8f6f191c938d955e9a0). It includes the [12-page manuscript](./2026-12-24_220727_a373c055/main.pdf), [56-page supplement](./2026-12-24_220727_a373c055/SM.pdf), and [67-page combined manuscript](./2026-12-24_220727_a373c055/combined/main_12_21.pdf). Its Git tree is `d23fff183a81d210e30c03918a68a777e999f4f1`.
 
+The [2026-12-24 21:29:40 Overleaf snapshot](./2026-12-24_212940/) pairs the [12-page main text](./2026-12-24_212940/main_12_24.tex) with the [51-page supplement](./2026-12-24_212940/SM_12_24.tex) before the proof simplification. Methods and Theorem S1 both use the $n^3$ prefactor. Each source compiles independently with the figures and bibliography in `assets-12-24/`.
+
 The [2026-12-23 20:23:21 checkpoint](./2026-12-23_202321_aeab2251/) preserves the full `paper/` directory at [aeab2251](https://github.com/FieldQuantum/final-layer-noise/commit/aeab2251526fd643ceae8fd2e54e5da53652898a). Its Git tree is `cef3e404d9bd6adf38e3af495a29e56cc657fcb6`. This includes the standalone files, the combined manuscript, figures, references, and numerical materials.
 
 ## Timeline
