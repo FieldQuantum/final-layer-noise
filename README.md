@@ -1,6 +1,6 @@
 # Vanishing noise erases quantum sampling advantage
 
-[Manuscript (PDF)](paper/main.pdf) · [Supplemental Material (PDF)](paper/SM.pdf) · [Combined PDF](paper/combined/main_12_21.pdf) · [LaTeX sources](paper/) · [Version history](manuscript-versions/) · [Proof optimizations](proof-optimizations/) · [Lean project](lean/) · [Numerical verification](numerics/README.md)
+[Manuscript (PDF)](paper/main.pdf) · [Supplemental Material (PDF)](paper/SM.pdf) · [Combined PDF](paper/combined/main_12_21.pdf) · [LaTeX sources](paper/) · [Version history](manuscript-versions/) · [Proof optimizations](proof-optimizations/) · [Lean project](lean/) · [Numerical verification](numerics/README.md) · [Window cost benchmark](numerics/window_cost_benchmark/README.md)
 
 ## Manuscript
 
@@ -54,4 +54,14 @@ With NumPy and Matplotlib installed, run these commands from the repository root
 ```sh
 python3 numerics/scripts/plot_figures.py
 python3 numerics/scripts/plot_extrapolation_and_qec.py
+```
+
+## Sliding-window cost benchmark
+
+The [benchmark](numerics/window_cost_benchmark/README.md) compares sliding-window and full-history tensor contractions. The [point table](numerics/window_cost_benchmark/results/table_point_costs.csv) marks 63 of 252 parameter combinations as `exact_verified`. For the other 189, the exact reference calculation was infeasible. The [fixed-window costs](numerics/window_cost_benchmark/results/table_fixed_window_costs.csv) alone do not establish that a window meets the requested TV tolerance.
+
+To rebuild the tables and figures from the saved checkpoints, install NumPy, Matplotlib and cotengra, then run the following from the repository root.
+
+```sh
+python3 numerics/window_cost_benchmark/analyze_and_plot.py
 ```

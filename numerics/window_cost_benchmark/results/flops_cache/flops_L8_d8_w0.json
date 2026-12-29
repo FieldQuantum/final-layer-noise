@@ -1,0 +1,2235 @@
+{
+  "L": 8,
+  "n": 64,
+  "d": 8,
+  "w": 0,
+  "is_full_tn": false,
+  "per_sample_real_flops": 204518537384375568,
+  "per_sample_real_flops_float": 2.0451853738437555e+17,
+  "log10_per_sample_real_flops": 17.31073267820585,
+  "per_sample_explicit_only_flops": 37123253257506814624,
+  "per_sample_folded_only_flops": 206623050660789216,
+  "max_unsliced_peak_log2": 36.0,
+  "max_sliced_peak_elems": 67108864,
+  "max_sliced_peak_log2": 26.0,
+  "max_nslices": 65536,
+  "n_sites_sliced": 13,
+  "repr_win_counts": {
+    "explicit_gate": 19,
+    "folded_gate": 45
+  },
+  "search_params": {
+    "candidates": [
+      "explicit_gate",
+      "folded_gate"
+    ],
+    "optimizer": "Dual RandomGreedy(flops+size)+subtree_reconfigure(size=4,flops+size)",
+    "max_repeats": 24,
+    "slice_target_size": 67108864,
+    "slice_repeats": 1,
+    "base_seed": 20261228
+  },
+  "elapsed_sec": 5.75,
+  "representative_paths": {
+    "36": {
+      "row": 4,
+      "col": 4,
+      "best_repr": "folded_gate",
+      "nslices": 1,
+      "sliced_inds": [],
+      "ssa_path": [
+        [
+          61,
+          62
+        ],
+        [
+          33,
+          171
+        ],
+        [
+          34,
+          172
+        ],
+        [
+          31,
+          60
+        ],
+        [
+          32,
+          174
+        ],
+        [
+          173,
+          175
+        ],
+        [
+          111,
+          112
+        ],
+        [
+          176,
+          177
+        ],
+        [
+          115,
+          116
+        ],
+        [
+          178,
+          179
+        ],
+        [
+          131,
+          132
+        ],
+        [
+          113,
+          114
+        ],
+        [
+          181,
+          182
+        ],
+        [
+          140,
+          183
+        ],
+        [
+          180,
+          184
+        ],
+        [
+          130,
+          185
+        ],
+        [
+          57,
+          58
+        ],
+        [
+          28,
+          187
+        ],
+        [
+          29,
+          188
+        ],
+        [
+          86,
+          189
+        ],
+        [
+          53,
+          54
+        ],
+        [
+          23,
+          191
+        ],
+        [
+          24,
+          192
+        ],
+        [
+          190,
+          193
+        ],
+        [
+          26,
+          56
+        ],
+        [
+          27,
+          195
+        ],
+        [
+          84,
+          196
+        ],
+        [
+          22,
+          52
+        ],
+        [
+          21,
+          198
+        ],
+        [
+          85,
+          199
+        ],
+        [
+          197,
+          200
+        ],
+        [
+          194,
+          201
+        ],
+        [
+          186,
+          202
+        ],
+        [
+          109,
+          110
+        ],
+        [
+          30,
+          59
+        ],
+        [
+          204,
+          205
+        ],
+        [
+          107,
+          108
+        ],
+        [
+          206,
+          207
+        ],
+        [
+          105,
+          106
+        ],
+        [
+          208,
+          209
+        ],
+        [
+          129,
+          210
+        ],
+        [
+          20,
+          51
+        ],
+        [
+          25,
+          81
+        ],
+        [
+          212,
+          213
+        ],
+        [
+          55,
+          83
+        ],
+        [
+          214,
+          215
+        ],
+        [
+          82,
+          216
+        ],
+        [
+          211,
+          217
+        ],
+        [
+          203,
+          218
+        ],
+        [
+          157,
+          158
+        ],
+        [
+          167,
+          168
+        ],
+        [
+          220,
+          221
+        ],
+        [
+          147,
+          148
+        ],
+        [
+          222,
+          223
+        ],
+        [
+          136,
+          224
+        ],
+        [
+          149,
+          150
+        ],
+        [
+          169,
+          170
+        ],
+        [
+          226,
+          227
+        ],
+        [
+          159,
+          160
+        ],
+        [
+          228,
+          229
+        ],
+        [
+          134,
+          230
+        ],
+        [
+          225,
+          231
+        ],
+        [
+          138,
+          232
+        ],
+        [
+          123,
+          124
+        ],
+        [
+          103,
+          234
+        ],
+        [
+          127,
+          128
+        ],
+        [
+          104,
+          236
+        ],
+        [
+          235,
+          237
+        ],
+        [
+          233,
+          238
+        ],
+        [
+          219,
+          239
+        ],
+        [
+          102,
+          122
+        ],
+        [
+          101,
+          126
+        ],
+        [
+          241,
+          242
+        ],
+        [
+          240,
+          243
+        ],
+        [
+          145,
+          146
+        ],
+        [
+          165,
+          166
+        ],
+        [
+          245,
+          246
+        ],
+        [
+          155,
+          156
+        ],
+        [
+          247,
+          248
+        ],
+        [
+          139,
+          249
+        ],
+        [
+          153,
+          154
+        ],
+        [
+          163,
+          164
+        ],
+        [
+          251,
+          252
+        ],
+        [
+          143,
+          144
+        ],
+        [
+          253,
+          254
+        ],
+        [
+          135,
+          255
+        ],
+        [
+          250,
+          256
+        ],
+        [
+          137,
+          257
+        ],
+        [
+          244,
+          258
+        ],
+        [
+          151,
+          152
+        ],
+        [
+          161,
+          162
+        ],
+        [
+          260,
+          261
+        ],
+        [
+          141,
+          142
+        ],
+        [
+          262,
+          263
+        ],
+        [
+          121,
+          264
+        ],
+        [
+          100,
+          125
+        ],
+        [
+          265,
+          266
+        ],
+        [
+          99,
+          267
+        ],
+        [
+          259,
+          268
+        ],
+        [
+          133,
+          269
+        ],
+        [
+          118,
+          270
+        ],
+        [
+          63,
+          64
+        ],
+        [
+          87,
+          88
+        ],
+        [
+          272,
+          273
+        ],
+        [
+          6,
+          39
+        ],
+        [
+          5,
+          275
+        ],
+        [
+          274,
+          276
+        ],
+        [
+          89,
+          90
+        ],
+        [
+          65,
+          66
+        ],
+        [
+          278,
+          279
+        ],
+        [
+          117,
+          280
+        ],
+        [
+          277,
+          281
+        ],
+        [
+          0,
+          35
+        ],
+        [
+          1,
+          283
+        ],
+        [
+          282,
+          284
+        ],
+        [
+          91,
+          92
+        ],
+        [
+          67,
+          68
+        ],
+        [
+          286,
+          287
+        ],
+        [
+          285,
+          288
+        ],
+        [
+          11,
+          43
+        ],
+        [
+          77,
+          290
+        ],
+        [
+          15,
+          47
+        ],
+        [
+          76,
+          292
+        ],
+        [
+          291,
+          293
+        ],
+        [
+          10,
+          75
+        ],
+        [
+          294,
+          295
+        ],
+        [
+          289,
+          296
+        ],
+        [
+          271,
+          297
+        ],
+        [
+          41,
+          42
+        ],
+        [
+          8,
+          299
+        ],
+        [
+          9,
+          300
+        ],
+        [
+          7,
+          40
+        ],
+        [
+          301,
+          302
+        ],
+        [
+          73,
+          74
+        ],
+        [
+          303,
+          304
+        ],
+        [
+          119,
+          120
+        ],
+        [
+          97,
+          98
+        ],
+        [
+          306,
+          307
+        ],
+        [
+          71,
+          72
+        ],
+        [
+          95,
+          96
+        ],
+        [
+          309,
+          310
+        ],
+        [
+          308,
+          311
+        ],
+        [
+          305,
+          312
+        ],
+        [
+          37,
+          38
+        ],
+        [
+          3,
+          314
+        ],
+        [
+          4,
+          315
+        ],
+        [
+          2,
+          36
+        ],
+        [
+          316,
+          317
+        ],
+        [
+          313,
+          318
+        ],
+        [
+          69,
+          70
+        ],
+        [
+          93,
+          94
+        ],
+        [
+          320,
+          321
+        ],
+        [
+          319,
+          322
+        ],
+        [
+          49,
+          50
+        ],
+        [
+          18,
+          324
+        ],
+        [
+          19,
+          325
+        ],
+        [
+          16,
+          48
+        ],
+        [
+          17,
+          327
+        ],
+        [
+          326,
+          328
+        ],
+        [
+          80,
+          329
+        ],
+        [
+          45,
+          46
+        ],
+        [
+          13,
+          331
+        ],
+        [
+          14,
+          332
+        ],
+        [
+          12,
+          44
+        ],
+        [
+          333,
+          334
+        ],
+        [
+          79,
+          335
+        ],
+        [
+          330,
+          336
+        ],
+        [
+          78,
+          337
+        ],
+        [
+          323,
+          338
+        ],
+        [
+          298,
+          339
+        ]
+      ]
+    },
+    "63": {
+      "row": 7,
+      "col": 7,
+      "best_repr": "folded_gate",
+      "nslices": 1,
+      "sliced_inds": [],
+      "ssa_path": [
+        [
+          49,
+          50
+        ],
+        [
+          7,
+          136
+        ],
+        [
+          3,
+          137
+        ],
+        [
+          73,
+          74
+        ],
+        [
+          138,
+          139
+        ],
+        [
+          15,
+          58
+        ],
+        [
+          140,
+          141
+        ],
+        [
+          11,
+          28
+        ],
+        [
+          10,
+          143
+        ],
+        [
+          56,
+          144
+        ],
+        [
+          31,
+          145
+        ],
+        [
+          142,
+          146
+        ],
+        [
+          47,
+          48
+        ],
+        [
+          71,
+          72
+        ],
+        [
+          148,
+          149
+        ],
+        [
+          57,
+          150
+        ],
+        [
+          147,
+          151
+        ],
+        [
+          22,
+          152
+        ],
+        [
+          69,
+          70
+        ],
+        [
+          45,
+          46
+        ],
+        [
+          154,
+          155
+        ],
+        [
+          25,
+          156
+        ],
+        [
+          153,
+          157
+        ],
+        [
+          116,
+          117
+        ],
+        [
+          132,
+          133
+        ],
+        [
+          159,
+          160
+        ],
+        [
+          100,
+          161
+        ],
+        [
+          114,
+          115
+        ],
+        [
+          130,
+          131
+        ],
+        [
+          163,
+          164
+        ],
+        [
+          103,
+          165
+        ],
+        [
+          162,
+          166
+        ],
+        [
+          97,
+          167
+        ],
+        [
+          118,
+          119
+        ],
+        [
+          134,
+          135
+        ],
+        [
+          169,
+          170
+        ],
+        [
+          86,
+          171
+        ],
+        [
+          82,
+          90
+        ],
+        [
+          81,
+          94
+        ],
+        [
+          173,
+          174
+        ],
+        [
+          172,
+          175
+        ],
+        [
+          168,
+          176
+        ],
+        [
+          158,
+          177
+        ],
+        [
+          19,
+          34
+        ],
+        [
+          18,
+          179
+        ],
+        [
+          80,
+          180
+        ],
+        [
+          178,
+          181
+        ],
+        [
+          93,
+          182
+        ],
+        [
+          85,
+          183
+        ],
+        [
+          79,
+          89
+        ],
+        [
+          184,
+          185
+        ],
+        [
+          41,
+          42
+        ],
+        [
+          65,
+          66
+        ],
+        [
+          187,
+          188
+        ],
+        [
+          5,
+          24
+        ],
+        [
+          6,
+          190
+        ],
+        [
+          189,
+          191
+        ],
+        [
+          67,
+          68
+        ],
+        [
+          43,
+          44
+        ],
+        [
+          193,
+          194
+        ],
+        [
+          1,
+          21
+        ],
+        [
+          2,
+          196
+        ],
+        [
+          195,
+          197
+        ],
+        [
+          192,
+          198
+        ],
+        [
+          186,
+          199
+        ],
+        [
+          12,
+          29
+        ],
+        [
+          53,
+          201
+        ],
+        [
+          8,
+          26
+        ],
+        [
+          51,
+          203
+        ],
+        [
+          202,
+          204
+        ],
+        [
+          61,
+          62
+        ],
+        [
+          37,
+          38
+        ],
+        [
+          206,
+          207
+        ],
+        [
+          52,
+          208
+        ],
+        [
+          205,
+          209
+        ],
+        [
+          35,
+          36
+        ],
+        [
+          0,
+          211
+        ],
+        [
+          4,
+          212
+        ],
+        [
+          59,
+          60
+        ],
+        [
+          213,
+          214
+        ],
+        [
+          20,
+          215
+        ],
+        [
+          210,
+          216
+        ],
+        [
+          83,
+          217
+        ],
+        [
+          63,
+          64
+        ],
+        [
+          39,
+          40
+        ],
+        [
+          219,
+          220
+        ],
+        [
+          23,
+          221
+        ],
+        [
+          218,
+          222
+        ],
+        [
+          104,
+          105
+        ],
+        [
+          120,
+          121
+        ],
+        [
+          224,
+          225
+        ],
+        [
+          91,
+          226
+        ],
+        [
+          76,
+          87
+        ],
+        [
+          227,
+          228
+        ],
+        [
+          16,
+          75
+        ],
+        [
+          17,
+          32
+        ],
+        [
+          230,
+          231
+        ],
+        [
+          229,
+          232
+        ],
+        [
+          223,
+          233
+        ],
+        [
+          108,
+          109
+        ],
+        [
+          124,
+          125
+        ],
+        [
+          235,
+          236
+        ],
+        [
+          101,
+          237
+        ],
+        [
+          106,
+          107
+        ],
+        [
+          122,
+          123
+        ],
+        [
+          239,
+          240
+        ],
+        [
+          95,
+          241
+        ],
+        [
+          238,
+          242
+        ],
+        [
+          98,
+          243
+        ],
+        [
+          234,
+          244
+        ],
+        [
+          84,
+          245
+        ],
+        [
+          77,
+          92
+        ],
+        [
+          246,
+          247
+        ],
+        [
+          88,
+          248
+        ],
+        [
+          110,
+          111
+        ],
+        [
+          126,
+          127
+        ],
+        [
+          250,
+          251
+        ],
+        [
+          102,
+          252
+        ],
+        [
+          112,
+          113
+        ],
+        [
+          128,
+          129
+        ],
+        [
+          254,
+          255
+        ],
+        [
+          96,
+          256
+        ],
+        [
+          253,
+          257
+        ],
+        [
+          99,
+          258
+        ],
+        [
+          249,
+          259
+        ],
+        [
+          33,
+          78
+        ],
+        [
+          260,
+          261
+        ],
+        [
+          200,
+          262
+        ],
+        [
+          14,
+          30
+        ],
+        [
+          13,
+          264
+        ],
+        [
+          54,
+          265
+        ],
+        [
+          9,
+          27
+        ],
+        [
+          55,
+          267
+        ],
+        [
+          266,
+          268
+        ],
+        [
+          263,
+          269
+        ]
+      ]
+    }
+  },
+  "site_records": [
+    {
+      "site": 0,
+      "row": 0,
+      "col": 0,
+      "best_repr": "explicit_gate",
+      "single_scalar_real_flops": 140406,
+      "two_weight_real_flops": 280812,
+      "explicit_single_flops": 140406,
+      "folded_single_flops": 320214,
+      "nslices": 1,
+      "unsliced_peak_log2": 8.0,
+      "peak_sliced_elems": 256,
+      "peak_sliced_log2": 8.0,
+      "n_tensors": 56
+    },
+    {
+      "site": 1,
+      "row": 0,
+      "col": 1,
+      "best_repr": "explicit_gate",
+      "single_scalar_real_flops": 40944350,
+      "two_weight_real_flops": 81888700,
+      "explicit_single_flops": 40944350,
+      "folded_single_flops": 64942422,
+      "nslices": 1,
+      "unsliced_peak_log2": 16.0,
+      "peak_sliced_elems": 65536,
+      "peak_sliced_log2": 16.0,
+      "n_tensors": 108
+    },
+    {
+      "site": 2,
+      "row": 0,
+      "col": 2,
+      "best_repr": "explicit_gate",
+      "single_scalar_real_flops": 68716790,
+      "two_weight_real_flops": 137433580,
+      "explicit_single_flops": 68716790,
+      "folded_single_flops": 111103230,
+      "nslices": 1,
+      "unsliced_peak_log2": 16.0,
+      "peak_sliced_elems": 65536,
+      "peak_sliced_log2": 16.0,
+      "n_tensors": 112
+    },
+    {
+      "site": 3,
+      "row": 0,
+      "col": 3,
+      "best_repr": "explicit_gate",
+      "single_scalar_real_flops": 27444250390,
+      "two_weight_real_flops": 54888500780,
+      "explicit_single_flops": 27444250390,
+      "folded_single_flops": 49230129246,
+      "nslices": 1,
+      "unsliced_peak_log2": 24.0,
+      "peak_sliced_elems": 16777216,
+      "peak_sliced_log2": 24.0,
+      "n_tensors": 164
+    },
+    {
+      "site": 4,
+      "row": 0,
+      "col": 4,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 9821838198,
+      "two_weight_real_flops": 19643676396,
+      "explicit_single_flops": 181240616694,
+      "folded_single_flops": 9821838198,
+      "nslices": 1,
+      "unsliced_peak_log2": 22.0,
+      "peak_sliced_elems": 4194304,
+      "peak_sliced_log2": 22.0,
+      "n_tensors": 119
+    },
+    {
+      "site": 5,
+      "row": 0,
+      "col": 5,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 91486283454,
+      "two_weight_real_flops": 182972566908,
+      "explicit_single_flops": 1253535719934,
+      "folded_single_flops": 91486283454,
+      "nslices": 1,
+      "unsliced_peak_log2": 24.0,
+      "peak_sliced_elems": 16777216,
+      "peak_sliced_log2": 24.0,
+      "n_tensors": 134
+    },
+    {
+      "site": 6,
+      "row": 0,
+      "col": 6,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 62524790430,
+      "two_weight_real_flops": 125049580860,
+      "explicit_single_flops": 4879006461310,
+      "folded_single_flops": 62524790430,
+      "nslices": 1,
+      "unsliced_peak_log2": 24.0,
+      "peak_sliced_elems": 16777216,
+      "peak_sliced_log2": 24.0,
+      "n_tensors": 135
+    },
+    {
+      "site": 7,
+      "row": 0,
+      "col": 7,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 173926259454,
+      "two_weight_real_flops": 347852518908,
+      "explicit_single_flops": 2165042959870,
+      "folded_single_flops": 173926259454,
+      "nslices": 1,
+      "unsliced_peak_log2": 24.0,
+      "peak_sliced_elems": 16777216,
+      "peak_sliced_log2": 24.0,
+      "n_tensors": 136
+    },
+    {
+      "site": 8,
+      "row": 1,
+      "col": 0,
+      "best_repr": "explicit_gate",
+      "single_scalar_real_flops": 178814,
+      "two_weight_real_flops": 357628,
+      "explicit_single_flops": 178814,
+      "folded_single_flops": 320214,
+      "nslices": 1,
+      "unsliced_peak_log2": 8.0,
+      "peak_sliced_elems": 256,
+      "peak_sliced_log2": 8.0,
+      "n_tensors": 56
+    },
+    {
+      "site": 9,
+      "row": 1,
+      "col": 1,
+      "best_repr": "explicit_gate",
+      "single_scalar_real_flops": 47819774,
+      "two_weight_real_flops": 95639548,
+      "explicit_single_flops": 47819774,
+      "folded_single_flops": 81973590,
+      "nslices": 1,
+      "unsliced_peak_log2": 14.0,
+      "peak_sliced_elems": 16384,
+      "peak_sliced_log2": 14.0,
+      "n_tensors": 108
+    },
+    {
+      "site": 10,
+      "row": 1,
+      "col": 2,
+      "best_repr": "explicit_gate",
+      "single_scalar_real_flops": 74894782,
+      "two_weight_real_flops": 149789564,
+      "explicit_single_flops": 74894782,
+      "folded_single_flops": 130113462,
+      "nslices": 1,
+      "unsliced_peak_log2": 16.0,
+      "peak_sliced_elems": 65536,
+      "peak_sliced_log2": 16.0,
+      "n_tensors": 112
+    },
+    {
+      "site": 11,
+      "row": 1,
+      "col": 3,
+      "best_repr": "explicit_gate",
+      "single_scalar_real_flops": 6184172894,
+      "two_weight_real_flops": 12368345788,
+      "explicit_single_flops": 6184172894,
+      "folded_single_flops": 13859688030,
+      "nslices": 1,
+      "unsliced_peak_log2": 22.0,
+      "peak_sliced_elems": 4194304,
+      "peak_sliced_log2": 22.0,
+      "n_tensors": 164
+    },
+    {
+      "site": 12,
+      "row": 1,
+      "col": 4,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 14520500598,
+      "two_weight_real_flops": 29041001196,
+      "explicit_single_flops": 214475549174,
+      "folded_single_flops": 14520500598,
+      "nslices": 1,
+      "unsliced_peak_log2": 22.0,
+      "peak_sliced_elems": 4194304,
+      "peak_sliced_log2": 22.0,
+      "n_tensors": 119
+    },
+    {
+      "site": 13,
+      "row": 1,
+      "col": 5,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 79002537534,
+      "two_weight_real_flops": 158005075068,
+      "explicit_single_flops": 436179919230,
+      "folded_single_flops": 79002537534,
+      "nslices": 1,
+      "unsliced_peak_log2": 26.0,
+      "peak_sliced_elems": 67108864,
+      "peak_sliced_log2": 26.0,
+      "n_tensors": 134
+    },
+    {
+      "site": 14,
+      "row": 1,
+      "col": 6,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 220186328190,
+      "two_weight_real_flops": 440372656380,
+      "explicit_single_flops": 355065024478,
+      "folded_single_flops": 220186328190,
+      "nslices": 1,
+      "unsliced_peak_log2": 26.0,
+      "peak_sliced_elems": 67108864,
+      "peak_sliced_log2": 26.0,
+      "n_tensors": 135
+    },
+    {
+      "site": 15,
+      "row": 1,
+      "col": 7,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 70556239614,
+      "two_weight_real_flops": 141112479228,
+      "explicit_single_flops": 1428612016062,
+      "folded_single_flops": 70556239614,
+      "nslices": 1,
+      "unsliced_peak_log2": 24.0,
+      "peak_sliced_elems": 16777216,
+      "peak_sliced_log2": 24.0,
+      "n_tensors": 136
+    },
+    {
+      "site": 16,
+      "row": 2,
+      "col": 0,
+      "best_repr": "explicit_gate",
+      "single_scalar_real_flops": 332774,
+      "two_weight_real_flops": 665548,
+      "explicit_single_flops": 332774,
+      "folded_single_flops": 536262,
+      "nslices": 1,
+      "unsliced_peak_log2": 10.0,
+      "peak_sliced_elems": 1024,
+      "peak_sliced_log2": 10.0,
+      "n_tensors": 80
+    },
+    {
+      "site": 17,
+      "row": 2,
+      "col": 1,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 210585030,
+      "two_weight_real_flops": 421170060,
+      "explicit_single_flops": 822534662,
+      "folded_single_flops": 210585030,
+      "nslices": 1,
+      "unsliced_peak_log2": 16.0,
+      "peak_sliced_elems": 65536,
+      "peak_sliced_log2": 16.0,
+      "n_tensors": 117
+    },
+    {
+      "site": 18,
+      "row": 2,
+      "col": 2,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 971154750,
+      "two_weight_real_flops": 1942309500,
+      "explicit_single_flops": 2213387662,
+      "folded_single_flops": 971154750,
+      "nslices": 1,
+      "unsliced_peak_log2": 18.0,
+      "peak_sliced_elems": 262144,
+      "peak_sliced_log2": 18.0,
+      "n_tensors": 119
+    },
+    {
+      "site": 19,
+      "row": 2,
+      "col": 3,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 716394190494,
+      "two_weight_real_flops": 1432788380988,
+      "explicit_single_flops": 1440434073854,
+      "folded_single_flops": 716394190494,
+      "nslices": 1,
+      "unsliced_peak_log2": 26.0,
+      "peak_sliced_elems": 67108864,
+      "peak_sliced_log2": 26.0,
+      "n_tensors": 169
+    },
+    {
+      "site": 20,
+      "row": 2,
+      "col": 4,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 1264843704294,
+      "two_weight_real_flops": 2529687408588,
+      "explicit_single_flops": 4470127363582,
+      "folded_single_flops": 1264843704294,
+      "nslices": 1,
+      "unsliced_peak_log2": 26.0,
+      "peak_sliced_elems": 67108864,
+      "peak_sliced_log2": 26.0,
+      "n_tensors": 171
+    },
+    {
+      "site": 21,
+      "row": 2,
+      "col": 5,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 9694099351273470,
+      "two_weight_real_flops": 19388198702546940,
+      "explicit_single_flops": 199962168454545406,
+      "folded_single_flops": 9694099351273470,
+      "nslices": 65536,
+      "unsliced_peak_log2": 32.0,
+      "peak_sliced_elems": 67108864,
+      "peak_sliced_log2": 26.0,
+      "n_tensors": 193
+    },
+    {
+      "site": 22,
+      "row": 2,
+      "col": 6,
+      "best_repr": "explicit_gate",
+      "single_scalar_real_flops": 740913174822910,
+      "two_weight_real_flops": 1481826349645820,
+      "explicit_single_flops": 740913174822910,
+      "folded_single_flops": 1793140004618238,
+      "nslices": 1024,
+      "unsliced_peak_log2": 36.0,
+      "peak_sliced_elems": 67108864,
+      "peak_sliced_log2": 26.0,
+      "n_tensors": 292
+    },
+    {
+      "site": 23,
+      "row": 2,
+      "col": 7,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 8190052436541438,
+      "two_weight_real_flops": 16380104873082876,
+      "explicit_single_flops": 483606932087635966,
+      "folded_single_flops": 8190052436541438,
+      "nslices": 4096,
+      "unsliced_peak_log2": 34.0,
+      "peak_sliced_elems": 67108864,
+      "peak_sliced_log2": 26.0,
+      "n_tensors": 197
+    },
+    {
+      "site": 24,
+      "row": 3,
+      "col": 0,
+      "best_repr": "explicit_gate",
+      "single_scalar_real_flops": 310342,
+      "two_weight_real_flops": 620684,
+      "explicit_single_flops": 310342,
+      "folded_single_flops": 536262,
+      "nslices": 1,
+      "unsliced_peak_log2": 10.0,
+      "peak_sliced_elems": 1024,
+      "peak_sliced_log2": 10.0,
+      "n_tensors": 80
+    },
+    {
+      "site": 25,
+      "row": 3,
+      "col": 1,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 341484486,
+      "two_weight_real_flops": 682968972,
+      "explicit_single_flops": 358226054,
+      "folded_single_flops": 341484486,
+      "nslices": 1,
+      "unsliced_peak_log2": 18.0,
+      "peak_sliced_elems": 262144,
+      "peak_sliced_log2": 18.0,
+      "n_tensors": 117
+    },
+    {
+      "site": 26,
+      "row": 3,
+      "col": 2,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 1292354598,
+      "two_weight_real_flops": 2584709196,
+      "explicit_single_flops": 2763631718,
+      "folded_single_flops": 1292354598,
+      "nslices": 1,
+      "unsliced_peak_log2": 18.0,
+      "peak_sliced_elems": 262144,
+      "peak_sliced_log2": 18.0,
+      "n_tensors": 119
+    },
+    {
+      "site": 27,
+      "row": 3,
+      "col": 3,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 163565831046,
+      "two_weight_real_flops": 327131662092,
+      "explicit_single_flops": 348665191036926,
+      "folded_single_flops": 163565831046,
+      "nslices": 1,
+      "unsliced_peak_log2": 24.0,
+      "peak_sliced_elems": 16777216,
+      "peak_sliced_log2": 24.0,
+      "n_tensors": 169
+    },
+    {
+      "site": 28,
+      "row": 3,
+      "col": 4,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 465613277670,
+      "two_weight_real_flops": 931226555340,
+      "explicit_single_flops": 233990783795198,
+      "folded_single_flops": 465613277670,
+      "nslices": 1,
+      "unsliced_peak_log2": 26.0,
+      "peak_sliced_elems": 67108864,
+      "peak_sliced_log2": 26.0,
+      "n_tensors": 171
+    },
+    {
+      "site": 29,
+      "row": 3,
+      "col": 5,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 917979109277694,
+      "two_weight_real_flops": 1835958218555388,
+      "explicit_single_flops": 113409720307417086,
+      "folded_single_flops": 917979109277694,
+      "nslices": 256,
+      "unsliced_peak_log2": 34.0,
+      "peak_sliced_elems": 67108864,
+      "peak_sliced_log2": 26.0,
+      "n_tensors": 193
+    },
+    {
+      "site": 30,
+      "row": 3,
+      "col": 6,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 4798847873712126,
+      "two_weight_real_flops": 9597695747424252,
+      "explicit_single_flops": 334233043331973118,
+      "folded_single_flops": 4798847873712126,
+      "nslices": 16384,
+      "unsliced_peak_log2": 34.0,
+      "peak_sliced_elems": 67108864,
+      "peak_sliced_log2": 26.0,
+      "n_tensors": 195
+    },
+    {
+      "site": 31,
+      "row": 3,
+      "col": 7,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 1726531511877630,
+      "two_weight_real_flops": 3453063023755260,
+      "explicit_single_flops": 56509185382154238,
+      "folded_single_flops": 1726531511877630,
+      "nslices": 1024,
+      "unsliced_peak_log2": 32.0,
+      "peak_sliced_elems": 67108864,
+      "peak_sliced_log2": 26.0,
+      "n_tensors": 197
+    },
+    {
+      "site": 32,
+      "row": 4,
+      "col": 0,
+      "best_repr": "explicit_gate",
+      "single_scalar_real_flops": 314438,
+      "two_weight_real_flops": 628876,
+      "explicit_single_flops": 314438,
+      "folded_single_flops": 536262,
+      "nslices": 1,
+      "unsliced_peak_log2": 10.0,
+      "peak_sliced_elems": 1024,
+      "peak_sliced_log2": 10.0,
+      "n_tensors": 80
+    },
+    {
+      "site": 33,
+      "row": 4,
+      "col": 1,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 168278982,
+      "two_weight_real_flops": 336557964,
+      "explicit_single_flops": 501644158,
+      "folded_single_flops": 168278982,
+      "nslices": 1,
+      "unsliced_peak_log2": 16.0,
+      "peak_sliced_elems": 65536,
+      "peak_sliced_log2": 16.0,
+      "n_tensors": 117
+    },
+    {
+      "site": 34,
+      "row": 4,
+      "col": 2,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 1294971942,
+      "two_weight_real_flops": 2589943884,
+      "explicit_single_flops": 2206760430,
+      "folded_single_flops": 1294971942,
+      "nslices": 1,
+      "unsliced_peak_log2": 18.0,
+      "peak_sliced_elems": 262144,
+      "peak_sliced_log2": 18.0,
+      "n_tensors": 119
+    },
+    {
+      "site": 35,
+      "row": 4,
+      "col": 3,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 930198270342,
+      "two_weight_real_flops": 1860396540684,
+      "explicit_single_flops": 31373303881726,
+      "folded_single_flops": 930198270342,
+      "nslices": 1,
+      "unsliced_peak_log2": 26.0,
+      "peak_sliced_elems": 67108864,
+      "peak_sliced_log2": 26.0,
+      "n_tensors": 169
+    },
+    {
+      "site": 36,
+      "row": 4,
+      "col": 4,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 466142313726,
+      "two_weight_real_flops": 932284627452,
+      "explicit_single_flops": 26966867206142,
+      "folded_single_flops": 466142313726,
+      "nslices": 1,
+      "unsliced_peak_log2": 26.0,
+      "peak_sliced_elems": 67108864,
+      "peak_sliced_log2": 26.0,
+      "n_tensors": 171
+    },
+    {
+      "site": 37,
+      "row": 4,
+      "col": 5,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 27972547601406,
+      "two_weight_real_flops": 55945095202812,
+      "explicit_single_flops": 6298016818397182,
+      "folded_single_flops": 27972547601406,
+      "nslices": 16,
+      "unsliced_peak_log2": 30.0,
+      "peak_sliced_elems": 67108864,
+      "peak_sliced_log2": 26.0,
+      "n_tensors": 193
+    },
+    {
+      "site": 38,
+      "row": 4,
+      "col": 6,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 822625854660606,
+      "two_weight_real_flops": 1645251709321212,
+      "explicit_single_flops": 9867028308217036798,
+      "folded_single_flops": 822625854660606,
+      "nslices": 256,
+      "unsliced_peak_log2": 34.0,
+      "peak_sliced_elems": 67108864,
+      "peak_sliced_log2": 26.0,
+      "n_tensors": 195
+    },
+    {
+      "site": 39,
+      "row": 4,
+      "col": 7,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 52959794727747582,
+      "two_weight_real_flops": 105919589455495164,
+      "explicit_single_flops": 406593201709776894,
+      "folded_single_flops": 52959794727747582,
+      "nslices": 16384,
+      "unsliced_peak_log2": 34.0,
+      "peak_sliced_elems": 67108864,
+      "peak_sliced_log2": 26.0,
+      "n_tensors": 197
+    },
+    {
+      "site": 40,
+      "row": 5,
+      "col": 0,
+      "best_repr": "explicit_gate",
+      "single_scalar_real_flops": 330438,
+      "two_weight_real_flops": 660876,
+      "explicit_single_flops": 330438,
+      "folded_single_flops": 536262,
+      "nslices": 1,
+      "unsliced_peak_log2": 10.0,
+      "peak_sliced_elems": 1024,
+      "peak_sliced_log2": 10.0,
+      "n_tensors": 80
+    },
+    {
+      "site": 41,
+      "row": 5,
+      "col": 1,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 322900422,
+      "two_weight_real_flops": 645800844,
+      "explicit_single_flops": 787642630,
+      "folded_single_flops": 322900422,
+      "nslices": 1,
+      "unsliced_peak_log2": 16.0,
+      "peak_sliced_elems": 65536,
+      "peak_sliced_log2": 16.0,
+      "n_tensors": 117
+    },
+    {
+      "site": 42,
+      "row": 5,
+      "col": 2,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 962095422,
+      "two_weight_real_flops": 1924190844,
+      "explicit_single_flops": 5629420390,
+      "folded_single_flops": 962095422,
+      "nslices": 1,
+      "unsliced_peak_log2": 18.0,
+      "peak_sliced_elems": 262144,
+      "peak_sliced_log2": 18.0,
+      "n_tensors": 119
+    },
+    {
+      "site": 43,
+      "row": 5,
+      "col": 3,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 1213540733982,
+      "two_weight_real_flops": 2427081467964,
+      "explicit_single_flops": 1361599858302,
+      "folded_single_flops": 1213540733982,
+      "nslices": 4,
+      "unsliced_peak_log2": 28.0,
+      "peak_sliced_elems": 67108864,
+      "peak_sliced_log2": 26.0,
+      "n_tensors": 169
+    },
+    {
+      "site": 44,
+      "row": 5,
+      "col": 4,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 884025681894,
+      "two_weight_real_flops": 1768051363788,
+      "explicit_single_flops": 13008351443454,
+      "folded_single_flops": 884025681894,
+      "nslices": 1,
+      "unsliced_peak_log2": 26.0,
+      "peak_sliced_elems": 67108864,
+      "peak_sliced_log2": 26.0,
+      "n_tensors": 171
+    },
+    {
+      "site": 45,
+      "row": 5,
+      "col": 5,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 3754387712245758,
+      "two_weight_real_flops": 7508775424491516,
+      "explicit_single_flops": 56170845407543294,
+      "folded_single_flops": 3754387712245758,
+      "nslices": 16384,
+      "unsliced_peak_log2": 36.0,
+      "peak_sliced_elems": 67108864,
+      "peak_sliced_log2": 26.0,
+      "n_tensors": 193
+    },
+    {
+      "site": 46,
+      "row": 5,
+      "col": 6,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 59458046130174,
+      "two_weight_real_flops": 118916092260348,
+      "explicit_single_flops": 1095636851894517758,
+      "folded_single_flops": 59458046130174,
+      "nslices": 16,
+      "unsliced_peak_log2": 30.0,
+      "peak_sliced_elems": 67108864,
+      "peak_sliced_log2": 26.0,
+      "n_tensors": 195
+    },
+    {
+      "site": 47,
+      "row": 5,
+      "col": 7,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 18558669899694078,
+      "two_weight_real_flops": 37117339799388156,
+      "explicit_single_flops": 5940755950519451646,
+      "folded_single_flops": 18558669899694078,
+      "nslices": 65536,
+      "unsliced_peak_log2": 36.0,
+      "peak_sliced_elems": 67108864,
+      "peak_sliced_log2": 26.0,
+      "n_tensors": 197
+    },
+    {
+      "site": 48,
+      "row": 6,
+      "col": 0,
+      "best_repr": "explicit_gate",
+      "single_scalar_real_flops": 143830,
+      "two_weight_real_flops": 287660,
+      "explicit_single_flops": 143830,
+      "folded_single_flops": 320214,
+      "nslices": 1,
+      "unsliced_peak_log2": 8.0,
+      "peak_sliced_elems": 256,
+      "peak_sliced_log2": 8.0,
+      "n_tensors": 56
+    },
+    {
+      "site": 49,
+      "row": 6,
+      "col": 1,
+      "best_repr": "explicit_gate",
+      "single_scalar_real_flops": 40098838,
+      "two_weight_real_flops": 80197676,
+      "explicit_single_flops": 40098838,
+      "folded_single_flops": 75610014,
+      "nslices": 1,
+      "unsliced_peak_log2": 16.0,
+      "peak_sliced_elems": 65536,
+      "peak_sliced_log2": 16.0,
+      "n_tensors": 108
+    },
+    {
+      "site": 50,
+      "row": 6,
+      "col": 2,
+      "best_repr": "explicit_gate",
+      "single_scalar_real_flops": 55275126,
+      "two_weight_real_flops": 110550252,
+      "explicit_single_flops": 55275126,
+      "folded_single_flops": 136399134,
+      "nslices": 1,
+      "unsliced_peak_log2": 16.0,
+      "peak_sliced_elems": 65536,
+      "peak_sliced_log2": 16.0,
+      "n_tensors": 112
+    },
+    {
+      "site": 51,
+      "row": 6,
+      "col": 3,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 14134343262,
+      "two_weight_real_flops": 28268686524,
+      "explicit_single_flops": 43261119734,
+      "folded_single_flops": 14134343262,
+      "nslices": 1,
+      "unsliced_peak_log2": 22.0,
+      "peak_sliced_elems": 4194304,
+      "peak_sliced_log2": 22.0,
+      "n_tensors": 118
+    },
+    {
+      "site": 52,
+      "row": 6,
+      "col": 4,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 14650556862,
+      "two_weight_real_flops": 29301113724,
+      "explicit_single_flops": 47906343542,
+      "folded_single_flops": 14650556862,
+      "nslices": 1,
+      "unsliced_peak_log2": 22.0,
+      "peak_sliced_elems": 4194304,
+      "peak_sliced_log2": 22.0,
+      "n_tensors": 119
+    },
+    {
+      "site": 53,
+      "row": 6,
+      "col": 5,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 76320248382,
+      "two_weight_real_flops": 152640496764,
+      "explicit_single_flops": 604206985150,
+      "folded_single_flops": 76320248382,
+      "nslices": 1,
+      "unsliced_peak_log2": 24.0,
+      "peak_sliced_elems": 16777216,
+      "peak_sliced_log2": 24.0,
+      "n_tensors": 134
+    },
+    {
+      "site": 54,
+      "row": 6,
+      "col": 6,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 288643801758,
+      "two_weight_real_flops": 577287603516,
+      "explicit_single_flops": 1427232743614,
+      "folded_single_flops": 288643801758,
+      "nslices": 1,
+      "unsliced_peak_log2": 26.0,
+      "peak_sliced_elems": 67108864,
+      "peak_sliced_log2": 26.0,
+      "n_tensors": 135
+    },
+    {
+      "site": 55,
+      "row": 6,
+      "col": 7,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 71376979710,
+      "two_weight_real_flops": 142753959420,
+      "explicit_single_flops": 4845367993662,
+      "folded_single_flops": 71376979710,
+      "nslices": 1,
+      "unsliced_peak_log2": 24.0,
+      "peak_sliced_elems": 16777216,
+      "peak_sliced_log2": 24.0,
+      "n_tensors": 136
+    },
+    {
+      "site": 56,
+      "row": 7,
+      "col": 0,
+      "best_repr": "explicit_gate",
+      "single_scalar_real_flops": 140670,
+      "two_weight_real_flops": 281340,
+      "explicit_single_flops": 140670,
+      "folded_single_flops": 320214,
+      "nslices": 1,
+      "unsliced_peak_log2": 8.0,
+      "peak_sliced_elems": 256,
+      "peak_sliced_log2": 8.0,
+      "n_tensors": 56
+    },
+    {
+      "site": 57,
+      "row": 7,
+      "col": 1,
+      "best_repr": "explicit_gate",
+      "single_scalar_real_flops": 33526174,
+      "two_weight_real_flops": 67052348,
+      "explicit_single_flops": 33526174,
+      "folded_single_flops": 64942422,
+      "nslices": 1,
+      "unsliced_peak_log2": 14.0,
+      "peak_sliced_elems": 16384,
+      "peak_sliced_log2": 14.0,
+      "n_tensors": 108
+    },
+    {
+      "site": 58,
+      "row": 7,
+      "col": 2,
+      "best_repr": "explicit_gate",
+      "single_scalar_real_flops": 69343038,
+      "two_weight_real_flops": 138686076,
+      "explicit_single_flops": 69343038,
+      "folded_single_flops": 111017910,
+      "nslices": 1,
+      "unsliced_peak_log2": 16.0,
+      "peak_sliced_elems": 65536,
+      "peak_sliced_log2": 16.0,
+      "n_tensors": 112
+    },
+    {
+      "site": 59,
+      "row": 7,
+      "col": 3,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 13955992854,
+      "two_weight_real_flops": 27911985708,
+      "explicit_single_flops": 43341013598,
+      "folded_single_flops": 13955992854,
+      "nslices": 1,
+      "unsliced_peak_log2": 20.0,
+      "peak_sliced_elems": 1048576,
+      "peak_sliced_log2": 20.0,
+      "n_tensors": 118
+    },
+    {
+      "site": 60,
+      "row": 7,
+      "col": 4,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 24484199286,
+      "two_weight_real_flops": 48968398572,
+      "explicit_single_flops": 75003980278,
+      "folded_single_flops": 24484199286,
+      "nslices": 1,
+      "unsliced_peak_log2": 22.0,
+      "peak_sliced_elems": 4194304,
+      "peak_sliced_log2": 22.0,
+      "n_tensors": 119
+    },
+    {
+      "site": 61,
+      "row": 7,
+      "col": 5,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 205035019326,
+      "two_weight_real_flops": 410070038652,
+      "explicit_single_flops": 882698380542,
+      "folded_single_flops": 205035019326,
+      "nslices": 1,
+      "unsliced_peak_log2": 24.0,
+      "peak_sliced_elems": 16777216,
+      "peak_sliced_log2": 24.0,
+      "n_tensors": 134
+    },
+    {
+      "site": 62,
+      "row": 7,
+      "col": 6,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 254388077214,
+      "two_weight_real_flops": 508776154428,
+      "explicit_single_flops": 909202236926,
+      "folded_single_flops": 254388077214,
+      "nslices": 1,
+      "unsliced_peak_log2": 26.0,
+      "peak_sliced_elems": 67108864,
+      "peak_sliced_log2": 26.0,
+      "n_tensors": 135
+    },
+    {
+      "site": 63,
+      "row": 7,
+      "col": 7,
+      "best_repr": "folded_gate",
+      "single_scalar_real_flops": 107483843838,
+      "two_weight_real_flops": 214967687676,
+      "explicit_single_flops": 374066230462,
+      "folded_single_flops": 107483843838,
+      "nslices": 1,
+      "unsliced_peak_log2": 26.0,
+      "peak_sliced_elems": 67108864,
+      "peak_sliced_log2": 26.0,
+      "n_tensors": 136
+    }
+  ]
+}

@@ -1,0 +1,470 @@
+\documentclass[aps,prl,reprint,onecolumn,superscriptaddress,amsmath,amssymb,nofootinbib,floatfix]{revtex4-2}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,bm,booktabs,xcolor,graphicx,array}
+\definecolor{navy}{HTML}{234B7B}
+\usepackage[colorlinks=true,citecolor=navy,linkcolor=navy,urlcolor=navy,filecolor=navy,
+            pdftitle={2D Random Quantum Circuit Sliding-Window Sampling: Accuracy and Computational Cost Benchmark}]{hyperref}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\I}{\mathbb{I}}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\e}{\varepsilon}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\TV}{TV}
+\setlength{\emergencystretch}{1.5em}
+
+\begin{document}
+
+\title{Accuracy and Computational Cost of 2D Sliding-Window Quantum Circuit Sampling:\\
+Zero-Truncation Conditional TV Verification and Unified Tensor-Network Contraction Benchmark}
+\author{Numerical Verification \& Complexity Benchmark Report}
+\date{December 29, 2026}
+
+\begin{abstract}
+We present a complete, zero-truncation numerical study of the accuracy--cost trade-off of two-dimensional (2D) sliding-window classical sampling on open $L \times L$ square lattices ($n = L^2$) of Haar-random $\mathrm{SU}(4)$ circuits at depths $d \in \{4, 8, 12, 16\}$ subject to final-layer readout replacement noise $\gamma$ (equivalent to symmetric readout bit-flip probability $\gamma/2$). Across $11$ exact conditional total-variation (TV) datasets ($20$ prefix-shared random circuits $\times 1{,}000$ ideal $n$-bit samples $= 20{,}000$ records per $(L,d)$, verified to full-history machine precision $\max \lvert\overline{D}(L-1)\rvert \le 6.94 \times 10^{-15}$) and $210$ unified \texttt{cotengra} contraction-path points up to $n = 1{,}024$ ($32 \times 32$) under a strict $2^{26}$-complex-element intermediate-tensor limit, we establish four main results: (i)~at $n = 100$ ($10 \times 10, d = 4$), readout noise $\gamma \in [10^{-3}, 0.50]$ and target conditional TV tolerance $\e_{\TV} \in \{0.10, 0.20, 0.50\}$ compress the minimal integer conditioning window monotonically from $w^* = 9$ (full history) down to $w^* = 3$ ($\e_{\TV} = 0.10$), $w^* = 2$ ($\e_{\TV} = 0.20$), and $w^* = 0$ ($\e_{\TV} = 0.50$, $21.0\times$ below full-history contraction); (ii)~at small lattice sizes ($n \le 100$ at $d = 4$), tracing out unconditioned early rows couples the ket and bra sheets into a local bond-dimension-$4$ loop, making intermediate windows $w \in \{2,\dots,8\}$ slightly costlier than full-history contraction (Full~TN, $w = L - 1$) before spatial causal-strip localization overtakes trace coupling at larger $L$; (iii)~across extended system sizes, fixed windows $w \in \{1, 2, 3\}$ exhibit sharp, bracketed crossovers below Full~TN at every depth ($n \in [64, 196]$ at $d = 4, 8$; $n \in [100, 256]$ at $d = 12$; $n \in [100, 196]$ at $d = 16$), reaching speedups of $10^{77.8}\text{--}10^{85.5}$ at $d = 4$ ($n = 1{,}024$), $10^{160.5}\text{--}10^{195.0}$ at $d = 8$ ($n = 576$), $10^{143.7}\text{--}10^{197.1}$ at $d = 12$ ($n = 400$), and $10^{3.7}\text{--}10^{32.0}$ at $d = 16$ ($n = 196$); and (iv)~in the memory-unsliced $d = 4$ regime ($w = 1, 2$), contraction FLOPs converge cleanly to low-degree polynomial growth $C \propto n^{p}$ with $p = 2.57 \pm 0.11$ ($R^2 = 0.9915$) and $p = 2.56 \pm 0.09$ ($R^2 = 0.9941$) over $n \in [100, 1{,}024]$, whereas Full~TN rejects pure power-law scaling at all depths.
+\end{abstract}
+
+\maketitle
+\tableofcontents
+
+\section{Experimental Protocol, Accuracy Metric, and Unified FLOPs Accounting}
+\label{sec:protocol}
+
+\subsection{2D Circuit Geometry, Prefix-Shared Haar $\mathrm{SU}(4)$ Ensemble, and Nested Readout Masks}
+We consider $n = L^2$ qubits initialized in $\ket{0}^{\otimes n}$ on an open-boundary $L \times L$ square lattice with $0$-indexed row and column coordinates $r, c \in \{0, \dots, L-1\}$ and linear row-major site index $i = r L + c$. Each circuit of depth $d \in \{4, 8, 12, 16\}$ applies $d$ layers of disjoint nearest-neighbor two-qubit gates cycling strictly through the four matchings
+\begin{equation}
+  \mathrm{H0}\ (t \bmod 4 = 0),\qquad
+  \mathrm{H1}\ (t \bmod 4 = 1),\qquad
+  \mathrm{V1}\ (t \bmod 4 = 2),\qquad
+  \mathrm{V0}\ (t \bmod 4 = 3),
+\end{equation}
+where $\mathrm{H0}$ and $\mathrm{H1}$ act on horizontal bonds $(r,c)\text{--}(r,c+1)$ with even and odd starting column $c$, respectively, and $\mathrm{V1}$ and $\mathrm{V0}$ act on vertical bonds $(r,c)\text{--}(r+1,c)$ with \emph{odd} and \emph{even} starting row $r$, respectively. Every active bond receives an independent Haar-random $\mathrm{SU}(4)$ gate in IEEE-754 double-precision complex arithmetic (\texttt{complex128}), redrawn fresh at every layer with all cross-row and cross-column bonds intact (zero artificial patch cutting). On the $10 \times 10$ lattice ($n = 100$), each layer contains $45$ two-qubit gates, yielding exact gate counts $N_{\mathrm{gates}} = 180, 360, 540, 720$ at $d = 4, 8, 12, 16$.
+
+At each lattice size $L$ and circuit index $c \in \{0, \dots, 19\}$, layer $t$ is generated from a deterministic \texttt{PCG64} \texttt{SeedSequence([20261228, 101, L, c, t])} independent of target depth $d$, so depths $d = 4, 8, 12, 16$ share identical circuit prefixes on common layers (inducing positive cross-depth correlation at fixed $L$). For each $(L, d)$ pair in the verified regime, we draw $20$ circuits and $1{,}000$ independent ideal $n$-bit Born samples per circuit ($20{,}000$ samples per $(L, d)$). Each sample record $m$ draws a per-qubit uniform threshold vector $u^{(m)} \in [0, 1)^n$ defining nested replacement masks $S(\gamma) = \{i \in [n] : u_i^{(m)} < \gamma\}$ across all readout replacement rates $\gamma$ (equivalent to symmetric readout bit-flip rate $\gamma / 2$). All windows $w$ and TV tolerances $\e_{\TV}$ share the exact same sample records, and overlapping Figure~1 / Figure~2 parameter points ($n = 100, \e_{\TV} = 0.10, \gamma \in \{0.10, 0.20, 0.50\}$) are evaluated once.
+
+\subsection{Mask-Averaged Conditional TV Distance and Circuit-Level Integer-Window Bootstrap}
+For a sample record with replacement mask $S$ and retained set $T = [n] \setminus S$, let $P_S(x_T) = \sum_{x_S \in \{0,1\}^{|S|}} p_U(x_T, x_S)$ denote the exact noiseless circuit marginal on $T$. The sliding-window sampler traverses the grid top-to-bottom ($r = 0 \dots L-1$) and left-to-right within each row ($c = 0 \dots L-1$). At integer window width $w \in \{0, \dots, L-1\}$, the conditional distribution at site $i = (r, c) \in T$ conditions on the retained prefix of the current row together with all retained sites in the preceding $w$ rows:
+\begin{equation}
+  W_i(w) = \big\{(r', c') : \max(0, r - w) \le r' < r,\ 0 \le c' < L\big\} \cup \big\{(r, c') : 0 \le c' < c\big\},\qquad
+  Q_{w,S}(x_T) = \prod_{i \in T} p_U\big(x_i \;\big|\; x_{W_i(w) \cap T}\big).
+  \label{eq:qws}
+\end{equation}
+Note that $w = 0$ retains the current-row prefix, whereas $w = L - 1$ retains the full history $\{0, \dots, i-1\} \cap T$, satisfying $Q_{L-1,S}(x_T) = P_S(x_T)$ identically. For each $w \in \{0, \dots, L-1\}$, we estimate the mask-averaged conditional TV distance via log-likelihood evaluation:
+\begin{equation}
+  D(w) = \E_{U,S}\TV(P_S, Q_{w,S})
+       = \E_{U,S,\,x_T \sim P_S}\max\!\Big(0,\, 1 - \exp\!\big[\ln Q_{w,S}(x_T) - \ln P_S(x_T)\big]\Big),
+  \label{eq:dw}
+\end{equation}
+averaging the $1{,}000$ draws within each circuit first and then taking the equal-weight mean $\overline{D}(w)$ and inter-circuit standard error across the $20$ circuits. By convexity of TV distance, the post-mixing marginal output TV distance $\TV(\E_S P_S, \E_S Q_{w,S})$ after averaging over replacement outcomes is upper-bounded by, and distinct from, $D(w)$.
+
+For each target tolerance $\e_{\TV}$, we select the smallest \emph{integer} window width
+\begin{equation}
+  w^* = \min\big\{w \in \{0, \dots, L-1\} : \overline{D}(w) \le \e_{\TV}\big\},
+\end{equation}
+strictly without fractional window interpolation, cost interpolation, or forced monotonization. Uncertainty bands are obtained by $2{,}000$ circuit-level bootstrap resamples (drawing $20$ circuits with replacement, re-selecting integer $w^*$ on each replicate, mapping $w^*$ to its per-sample FLOPs cost, and reporting the 16th and 84th percentiles alongside the full bootstrap $w^*$ frequency histogram).
+
+\subsection{Unified Contraction-Path Search, Memory Slicing, and Real-FLOPs Formula}
+Both sliding-window ($w$) and Full~TN ($w = L - 1$) costs are evaluated under a strictly unified per-sample real-FLOPs accounting:
+\begin{enumerate}
+  \item \textbf{Identical query task and mask-independent caching}: Every sample query evaluates two scalar marginal weights ($x_i \in \{0, 1\}$) at each of the $n = L^2$ row-major positions (including replaced sites), without cross-query environment reuse and excluding one-time path-search and TV-verification overhead. Under this structured, dense, mask-independent accounting ($W_i(w)$ projected onto definite bit outcomes across all $n$ sites), per-sample cost $C(L, d, w)$ is cached per $(L, d, w)$ and readout noise $\gamma$ affects FLOPs solely through the selected integer window $w^*$.
+  \item \textbf{Dual network representations and unified \texttt{cotengra} budget}: At every site $i \in \{0, \dots, n-1\}$, backward causal-cone unitary cancellation ($U^\dagger U = \I_4$) is applied first, and both candidate double-layer representations---\texttt{explicit\_gate} (separate ket $U$ and bra $U^*$ binary-leg tensors with shared dim-$2$ trace wires) and \texttt{folded\_gate} (merged dim-$4$ superoperator tensors $U \otimes U^*$ with trace vectors $(1,0,0,1)^{\mathsf T}$)---are optimized under identical deterministic seeds, identical search budgets (\texttt{max\_repeats=24} dual FLOPs-targeted and treewidth-targeted \texttt{RandomGreedyOptimizer} + \texttt{subtree\_reconfigure(size=4)} + \texttt{slice\_repeats=1}), and a strict single-tensor memory ceiling of $2^{26} = 67{,}108{,}864$ complex elements ($1\text{ GiB}$ per tensor in \texttt{complex128}), taking the lower effective FLOPs at each site.
+  \item \textbf{Exact real-FLOPs formula}: Each binary tensor contraction producing $M$ complex outputs by summing $K$ complex products per output is counted as $M(8K - 2)$ real FLOPs per slice ($6M$ for $K = 1$ outer products; $14M$ for $K = 2$), and across $S$ slices is counted as
+  \begin{equation}
+    F_{\mathrm{real}}(S) = S \sum_{\text{steps}} M(8K - 2) + 2(S - 1) + 6 N_{\mathrm{scalar}},
+  \end{equation}
+  where $2(S - 1)$ accounts for complex scalar slice reduction and $6 N_{\mathrm{scalar}}$ accounts for any disconnected $0$-leg scalar factors.
+\end{enumerate}
+
+\subsection{Machine-Precision Cross-Verification Suite}
+Prior to production runs on the \texttt{tx1} and \texttt{tx2} compute nodes (Tesla V100-SXM2-32GB GPUs and dual-socket Xeon CPUs), five automated verification tests confirmed machine-precision equivalence ($< 10^{-12}$) across all engines: (1)~exact agreement among full $2^n$ \texttt{complex128} statevector marginals, \texttt{explicit\_gate} contraction, \texttt{folded\_gate} contraction, and the $d = 4$ exact 1D row-supersite transfer solver (\texttt{ExactD4RowSupersiteSolver}, restricted strictly to $d = 4$ and never applied to $d > 4$) on $L = 3, 4, 6$; (2)~agreement between Monte Carlo log-likelihood TV evaluation and brute-force $2^{|T|}$ enumeration on $L = 3, 4$; (3)~exact full-history cancellation $\max \lvert\overline{D}(L - 1)\rvert \le 6.94 \times 10^{-15}$ and $\max \lvert\ln Q_{L-1,S} - \ln P_S\rvert \le 1.39 \times 10^{-12}$ across all $11$ production TV datasets ($220{,}000$ total samples); (4)~analytic hand-verification of $M(8K-2) + 2(S-1)$ and sliced numerical invariance; and (5)~bit-exact equality $C_{\mathrm{win}}(L, d, L - 1) = C_{\mathrm{full}}(L, d)$ and strict compliance $\max M_{\mathrm{sliced}} \le 2^{26}$ across all $210$ cached path points.
+
+\begin{figure*}[t!]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_cost_vs_noise.pdf}
+  \caption{\textbf{Readout-noise-driven window compression and per-sample tensor-network contraction cost at $n = 100$ qubits.}
+  Estimated real FLOPs required to generate one $100$-bit output string on an open $10 \times 10$ square lattice versus per-qubit readout replacement probability $\gamma \in [10^{-3}, 0.50]$ (symmetric readout bit-flip rate $\gamma / 2$) across target conditional TV tolerances \textbf{a}, $\e_{\TV} = 0.10$, \textbf{b}, $\e_{\TV} = 0.20$, and \textbf{c}, $\e_{\TV} = 0.50$. Circuits apply Haar-random $\mathrm{SU}(4)$ gates in the four-layer cycle \texttt{H0,\,H1,\,V1,\,V0} up to depths $d \in \{4, 8, 12, 16\}$ with shared prefixes across depths ($20$ circuits $\times 1{,}000$ ideal samples $= 20{,}000$ records, nested per-bit replacement masks). Solid blue circles show the exact zero-truncation TV-verified sliding-window cost at $d = 4$, selecting the smallest integer window $w^* \in \{0, \dots, 9\}$ satisfying $\overline{D}(w^*) \le \e_{\TV}$, where $D(w) = \E_{U,S}\TV(P_S, Q_{w,S})$ is the mask-averaged conditional TV distance (which upper-bounds and differs from the post-mixing marginal output TV). Under unified, structured, dense, mask-independent FLOPs accounting ($2$ scalar queries across all $n = 100$ sites including replaced positions, no cross-query reuse, $\le 2^{26}$ complex elements per tensor), $\gamma$ affects cost solely by changing $w^*$. Shaded bands denote 16th--84th percentiles over $2{,}000$ circuit-level bootstrap resamples; open black rings mark exact coincidence with Full~TN ($w^* = 9$). Horizontal dashed lines show per-sample Full~TN ($w = 9$) costs for $d = 4, 8, 12, 16$; window points for $d = 8, 12, 16$ at $n = 100$ are marked unverified because exact zero-truncation evaluation of masked reference marginals $P_S$ is intractable at those depths. The gray band shows the unamortized cost $30 N_{\mathrm{gates}} 2^{100}$ of one dense $100$-qubit statevector evolution ($N_{\mathrm{gates}} = 180, 360, 540, 720$; once generated, a statevector permits repeated sampling). Panels share a continuous piecewise-logarithmic vertical axis expanding decades below $10^{14}$ FLOPs by $12\times$ relative to decades above $10^{14}$ FLOPs (dash-dotted transition line; standard logarithmic check in Fig.~\ref{fig:fig1_stdlog}).}
+  \label{fig:fig1}
+\end{figure*}
+
+\begin{figure*}[t!]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_cost_vs_noise_stdlog.pdf}
+  \caption{\textbf{Standard-logarithmic vertical-axis verification version of Figure~\ref{fig:fig1} ($n = 100$ qubits).}
+  Identical data, bootstrap bands, Full~TN horizontal reference lines ($d = 4, 8, 12, 16$), and unamortized dense statevector band ($30 N_{\mathrm{gates}} 2^{100}$) plotted on an uncompressed standard logarithmic FLOPs axis across $10^{8}$ to $10^{125}$ real FLOPs.}
+  \label{fig:fig1_stdlog}
+\end{figure*}
+
+\section{Manuscript-Ready Results Synthesis}
+\label{sec:results}
+
+\subsection{Noise- and Tolerance-Driven Integer Window Compression at $n = 100$ (Figures~\ref{fig:fig1}--\ref{fig:fig1_stdlog}, Tables~\ref{tab:tv100}--\ref{tab:fig1pts})}
+Across $20{,}000$ exact $100$-qubit samples on the $10 \times 10$ lattice at depth $d = 4$ (Fig.~\ref{fig:fig1}; full per-window $\overline{D}(w) \pm \mathrm{SE}$ matrix in Table~\ref{tab:tv100}), both readout replacement noise $\gamma$ and target tolerance $\e_{\TV}$ systematically compress the required integer conditioning window $w^*$. Even though the operator backward light cone of a $d = 4$ (\texttt{H0,\,H1,\,V1,\,V0}) circuit spans only two vertical bond layers, conditioning on retained measurement outcomes in intervening rows induces long-range entanglement swapping across staggered $(\mathrm{V1}, \mathrm{V0})$ row dimers---causing $\overline{D}(w)$ to decay in characteristic two-row parity steps ($w = 1 \to 3 \to 5 \to 7 \to 9$) with a correlation length truncated by the traced-out replacement fraction $\gamma$.
+
+At $\e_{\TV} = 0.10$ (Fig.~\ref{fig:fig1}a and Table~\ref{tab:fig1pts}), weak noise ($\gamma \in \{0.001, 0.003, 0.01\}$) leaves these measurement-induced correlations intact across the grid, requiring full history $w^* = 9$ ($\overline{D}(9) = 4.22 \times 10^{-15}$, matching Full~TN at $10^{10.07}$ FLOPs per sample). Increasing $\gamma$ compresses $w^*$ monotonically to $w^* = 8$ at $\gamma = 0.03$ ($\overline{D}(8) = 0.0882 \pm 0.0026$, $10^{11.94}$ FLOPs), $w^* = 7$ at $\gamma \in \{0.06, 0.10\}$ ($\overline{D}(7) = 0.0537 \pm 0.0011$ at $\gamma = 0.10$, $10^{12.32}$ FLOPs), $w^* = 5$ at $\gamma \in \{0.15, 0.20\}$ ($10^{12.05}$ FLOPs), $w^* = 4$ at $\gamma = 0.30$ ($10^{11.62}$ FLOPs), and $w^* = 3$ at $\gamma \in \{0.40, 0.50\}$ ($\overline{D}(3) = 0.0470 \pm 0.0013$ at $\gamma = 0.50$, $10^{11.01}$ FLOPs). Relaxing $\e_{\TV}$ shifts the entire integer staircase downward: at $\e_{\TV} = 0.20$ (Fig.~\ref{fig:fig1}b), $w^*$ drops from $7$ ($\gamma \le 0.01$) to $2$ ($\gamma \in \{0.40, 0.50\}$, $10^{10.69}$ FLOPs); at $\e_{\TV} = 0.50$ (Fig.~\ref{fig:fig1}c), $w^*$ begins at $3$ for $\gamma = 10^{-3}$ and reaches $w^* = 0$ (current-row prefix only) at $\gamma \in \{0.40, 0.50\}$, lowering per-sample cost to $10^{8.75}$ FLOPs ($21.0\times$ below Full~TN). Across $2{,}000$ circuit-level bootstrap replicates, $30$ of the $33$ verified points select a single integer $w^*$ in $\ge 99.7\%$ of resamples, with discrete boundary transitions resolved cleanly at $(\gamma = 0.10, \e_{\TV} = 0.10)$ ($w^* \in \{6, 7\}$ at $5.0\% / 95.0\%$), $(\gamma = 0.40, \e_{\TV} = 0.20)$ ($w^* \in \{2, 3\}$ at $84.2\% / 15.8\%$), and $(\gamma = 0.15, \e_{\TV} = 0.50)$ ($w^* \in \{1, 2\}$ at $69.2\% / 30.8\%$).
+
+\begin{table*}[t!]
+  \caption{\textbf{Exact per-window conditional TV distance $\overline{D}(w) \pm \mathrm{SE}$ and contraction-path cost at $n = 100$ ($10 \times 10, d = 4$).}
+  Evaluated across $20$ prefix-shared circuits $\times 1{,}000$ ideal $100$-bit strings ($20{,}000$ samples total) using the zero-truncation double-layer row-supersite engine (\texttt{max\_fh\_log\_err = 1.39e-12}). All $10$ windows fit within $\le 2^{26}$ complex elements ($0$ sites sliced); E/F denotes the number of sites ($0 \dots 99$) won by \texttt{explicit\_gate} versus \texttt{folded\_gate}.}
+  \label{tab:tv100}
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{4.0pt}
+  \begin{tabular}{ccccccccc}
+    \toprule
+    $w$ & $\log_{10}\text{FLOPs}$ & $\log_2 M_{\mathrm{unsl}}$ & E/F wins & $\gamma = 0.001$ & $\gamma = 0.003$ & $\gamma = 0.010$ & $\gamma = 0.030$ & $\gamma = 0.060$ \\
+    \midrule
+    0 & 8.75 & 14 & 98/2 & $0.8191\pm0.0050$ & $0.8160\pm0.0050$ & $0.8074\pm0.0054$ & $0.7837\pm0.0056$ & $0.7492\pm0.0061$ \\
+    1 & 10.04 & 20 & 92/8 & $0.7044\pm0.0050$ & $0.6998\pm0.0051$ & $0.6862\pm0.0053$ & $0.6509\pm0.0056$ & $0.6066\pm0.0061$ \\
+    2 & 10.69 & 22 & 87/13 & $0.6302\pm0.0050$ & $0.6247\pm0.0050$ & $0.6084\pm0.0055$ & $0.5678\pm0.0056$ & $0.5183\pm0.0059$ \\
+    3 & 11.01 & 22 & 81/19 & $0.4561\pm0.0033$ & $0.4504\pm0.0032$ & $0.4319\pm0.0036$ & $0.3854\pm0.0039$ & $0.3292\pm0.0041$ \\
+    4 & 11.62 & 22 & 75/25 & $0.4062\pm0.0026$ & $0.4004\pm0.0026$ & $0.3819\pm0.0028$ & $0.3366\pm0.0033$ & $0.2815\pm0.0030$ \\
+    5 & 12.05 & 24 & 79/21 & $0.2748\pm0.0043$ & $0.2693\pm0.0041$ & $0.2538\pm0.0038$ & $0.2153\pm0.0031$ & $0.1700\pm0.0025$ \\
+    6 & 12.19 & 24 & 88/12 & $0.2392\pm0.0049$ & $0.2346\pm0.0047$ & $0.2198\pm0.0043$ & $0.1847\pm0.0033$ & $0.1433\pm0.0025$ \\
+    7 & 12.32 & 26 & 93/7 & $0.1475\pm0.0043$ & $0.1441\pm0.0042$ & $0.1331\pm0.0038$ & $0.1088\pm0.0027$ & $0.0793\pm0.0017$ \\
+    8 & 11.94 & 26 & 100/0 & $0.1223\pm0.0041$ & $0.1194\pm0.0040$ & $0.1096\pm0.0035$ & $0.0882\pm0.0026$ & $0.0634\pm0.0015$ \\
+    9 (Full) & 10.07 & 18 & 100/0 & $<10^{-14}$ & $<10^{-14}$ & $<10^{-14}$ & $<10^{-14}$ & $<10^{-14}$ \\
+    \bottomrule
+  \end{tabular}
+  \vspace{4pt}
+
+  \begin{tabular}{ccccccc}
+    \toprule
+    $w$ & $\gamma = 0.100$ & $\gamma = 0.150$ & $\gamma = 0.200$ & $\gamma = 0.300$ & $\gamma = 0.400$ & $\gamma = 0.500$ \\
+    \midrule
+    0 & $0.7087\pm0.0061$ & $0.6609\pm0.0068$ & $0.6163\pm0.0062$ & $0.5253\pm0.0065$ & $0.4362\pm0.0066$ & $0.3549\pm0.0054$ \\
+    1 & $0.5535\pm0.0063$ & $0.4968\pm0.0068$ & $0.4422\pm0.0062$ & $0.3515\pm0.0057$ & $0.2709\pm0.0042$ & $0.2089\pm0.0036$ \\
+    2 & $0.4600\pm0.0063$ & $0.4017\pm0.0061$ & $0.3488\pm0.0054$ & $0.2641\pm0.0052$ & $0.1958\pm0.0042$ & $0.1446\pm0.0033$ \\
+    3 & $0.2698\pm0.0046$ & $0.2162\pm0.0049$ & $0.1744\pm0.0039$ & $0.1140\pm0.0031$ & $0.0737\pm0.0020$ & $0.0470\pm0.0013$ \\
+    4 & $0.2259\pm0.0034$ & $0.1751\pm0.0037$ & $0.1372\pm0.0032$ & $0.0857\pm0.0024$ & $0.0521\pm0.0016$ & $0.0321\pm0.0011$ \\
+    5 & $0.1250\pm0.0025$ & $0.0879\pm0.0025$ & $0.0635\pm0.0018$ & $0.0340\pm0.0013$ & $0.0181\pm0.0008$ & $0.0096\pm0.0005$ \\
+    6 & $0.1035\pm0.0023$ & $0.0711\pm0.0020$ & $0.0499\pm0.0015$ & $0.0253\pm0.0009$ & $0.0128\pm0.0006$ & $0.0064\pm0.0003$ \\
+    7 & $0.0537\pm0.0011$ & $0.0339\pm0.0009$ & $0.0218\pm0.0006$ & $0.0093\pm0.0003$ & $0.0042\pm0.0002$ & $0.0018\pm0.0001$ \\
+    8 & $0.0416\pm0.0008$ & $0.0253\pm0.0006$ & $0.0158\pm0.0004$ & $0.0064\pm0.0002$ & $0.0027\pm0.0001$ & $0.0011\pm0.0001$ \\
+    9 (Full) & $<10^{-14}$ & $<10^{-14}$ & $<10^{-14}$ & $<10^{-14}$ & $<10^{-14}$ & $<10^{-14}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\begin{table*}[t!]
+  \caption{\textbf{Figure~\ref{fig:fig1} benchmark summary at $n = 100$ ($10 \times 10$): Full~TN / statevector baselines across $d \in \{4, 8, 12, 16\}$ and integer window selection $w^*$ across all $33$ exact-verified $(\gamma, \e_{\TV})$ points at $d = 4$.}
+  Bracketed FLOPs intervals \texttt{[p16, p84]} show 16th--84th percentiles over $2{,}000$ circuit-level bootstrap replicates when discrete window transitions occur; single values indicate identical 16th and 84th percentiles.}
+  \label{tab:fig1pts}
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{3.6pt}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{cccccccc}
+    \toprule
+    Depth $d$ & $N_{\mathrm{gates}}$ & Full~TN $\log_{10}C$ ($w=9$) & $\log_2 M_{\mathrm{unsl}}$ & Max slices / site & E/F site wins & Statevector $\log_{10}(30 N_{\mathrm{gates}} 2^{100})$ & Exact TV status at $n = 100$ \\
+    \midrule
+    4 & 180 & $10.07$ & $18$ & 1 & 100/0 & $33.84$ & Exact TV verified ($20{,}000$ samples) \\
+    8 & 360 & $32.95$ & $52$ & $2.4\!\times\!10^{21}$ & 82/18 & $34.14$ & Path cost only (exact $P_S$ intractable) \\
+    12 & 540 & $73.74$ & $94$ & $1.0\!\times\!10^{62}$ & 90/10 & $34.31$ & Path cost only (exact $P_S$ intractable) \\
+    16 & 720 & $120.87$ & $124$ & $1.9\!\times\!10^{109}$ & 95/5 & $34.44$ & Path cost only (exact $P_S$ intractable) \\
+    \bottomrule
+  \end{tabular}}
+  \vspace{5pt}
+
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{ccccccccccccc}
+    \toprule
+    & \multicolumn{4}{c}{$\e_{\TV} = 0.10$ (Fig.~\ref{fig:fig1}a)} & \multicolumn{4}{c}{$\e_{\TV} = 0.20$ (Fig.~\ref{fig:fig1}b)} & \multicolumn{4}{c}{$\e_{\TV} = 0.50$ (Fig.~\ref{fig:fig1}c)} \\
+    \cmidrule(lr){2-5}\cmidrule(lr){6-9}\cmidrule(lr){10-13}
+    $\gamma$ & $w^*$ & $\overline{D}(w^*)$ & $\log_{10}C_{\mathrm{win}}$ & Boot $w^*$ & $w^*$ & $\overline{D}(w^*)$ & $\log_{10}C_{\mathrm{win}}$ & Boot $w^*$ & $w^*$ & $\overline{D}(w^*)$ & $\log_{10}C_{\mathrm{win}}$ & Boot $w^*$ \\
+    \midrule
+    $0.001$ & $9$ & $0.0000$ & $10.07$ & $9\,(100\%)$ & $7$ & $0.1475$ & $12.32$ & $7\,(100\%)$ & $3$ & $0.4561$ & $11.01$ & $3\,(100\%)$ \\
+    $0.003$ & $9$ & $0.0000$ & $10.07$ & $9\,(100\%)$ & $7$ & $0.1441$ & $12.32$ & $7\,(100\%)$ & $3$ & $0.4504$ & $11.01$ & $3\,(100\%)$ \\
+    $0.01$ & $9$ & $0.0000$ & $10.07$ & $8:0.1\%,\,9:99.9\%$ & $7$ & $0.1331$ & $12.32$ & $7\,(100\%)$ & $3$ & $0.4319$ & $11.01$ & $3\,(100\%)$ \\
+    $0.03$ & $8$ & $0.0882$ & $11.94$ & $8\,(100\%)$ & $6$ & $0.1847$ & $12.19$ & $6\,(100\%)$ & $3$ & $0.3854$ & $11.01$ & $3\,(100\%)$ \\
+    $0.06$ & $7$ & $0.0793$ & $12.32$ & $7\,(100\%)$ & $5$ & $0.1700$ & $12.05$ & $5\,(100\%)$ & $3$ & $0.3292$ & $11.01$ & $3\,(100\%)$ \\
+    $0.10$ & $7$ & $0.0537$ & $12.32$ & $6:5.0\%,\,7:95.0\%$ & $5$ & $0.1250$ & $12.05$ & $5\,(100\%)$ & $2$ & $0.4600$ & $10.69$ & $2\,(100\%)$ \\
+    $0.15$ & $5$ & $0.0879$ & $12.05$ & $5\,(100\%)$ & $4$ & $0.1751$ & $11.62$ & $4\,(100\%)$ & $1$ & $0.4968$ & $10.04\,[10.04,10.69]$ & $1:69.2\%,\,2:30.8\%$ \\
+    $0.20$ & $5$ & $0.0635$ & $12.05$ & $5\,(100\%)$ & $3$ & $0.1744$ & $11.01$ & $3\,(100\%)$ & $1$ & $0.4422$ & $10.04$ & $1\,(100\%)$ \\
+    $0.30$ & $4$ & $0.0857$ & $11.62$ & $4\,(100\%)$ & $3$ & $0.1140$ & $11.01$ & $3\,(100\%)$ & $1$ & $0.3515$ & $10.04$ & $1\,(100\%)$ \\
+    $0.40$ & $3$ & $0.0737$ & $11.01$ & $3\,(100\%)$ & $2$ & $0.1958$ & $10.69$ & $2:84.2\%,\,3:15.8\%$ & $0$ & $0.4362$ & $8.75$ & $0\,(100\%)$ \\
+    $0.50$ & $3$ & $0.0470$ & $11.01$ & $3\,(100\%)$ & $2$ & $0.1446$ & $10.69$ & $1:0.3\%,\,2:99.7\%$ & $0$ & $0.3549$ & $8.75$ & $0\,(100\%)$ \\
+    \bottomrule
+  \end{tabular}}
+\end{table*}
+
+\subsection{Finite-Size Ket--Bra Trace Coupling Versus Large-Lattice Causal Localization (Figures~\ref{fig:fig2}--\ref{fig:fig2_fixed}, Tables~\ref{tab:fig2ver}--\ref{tab:crossovers})}
+A striking, non-presupposed physical feature appears at moderate system sizes ($n \le 100$ at $d = 4$, Figs.~\ref{fig:fig1}a--b and \ref{fig:fig2}a): intermediate integer windows $w \in \{2, \dots, 8\}$ at $L = 10, d = 4$ require more contraction FLOPs ($10^{10.69}\text{--}10^{12.32}$) than Full~TN ($w = 9$, $10^{10.07}$ FLOPs; Table~\ref{tab:tv100}). In Full~TN ($w = L - 1$), projecting all preceding rows onto definite bit outcomes severs output legs and decouples the ket and bra layers of earlier rows (\texttt{explicit\_gate} wins all $100/100$ sites at $w = 9$, peak $2^{18}$). Whenever $1 \le w < L - 1$, however, unconditioned early rows inside the backward light cone are traced out, sewing ket and bra output indices into a coupled double-layer sheet of local bond dimension $4$ (\texttt{folded\_gate} wins up to $25/100$ sites at $w = 4$ on $L = 10$, and dominates $840/1{,}024$ sites at $w = 3$ on $L = 32$, with $L = 10$ peak tensor size rising to $2^{22}\text{--}2^{26}$). Consequently, within the $d = 4$ TV-verified interval $n \le 100$ at $\e_{\TV} = 0.10$ (Table~\ref{tab:fig2ver}), $\log_{10}(C_{\mathrm{full}}/C_{\mathrm{win}}) = -2.25, -1.98, -0.94$ at $n = 100$ for $\gamma = 0.10, 0.20, 0.50$ ($w^* = 7, 5, 3$), although $w^*(n)$ at $\gamma = 0.50$ already saturates at $w^* = 3$ between $n = 64$ and $n = 100$ (Fig.~\ref{fig:fig2_wstar}a).
+
+Notably, on small grids $n \in \{16, 25\}$ at deep circuits $d \in \{12, 16\}$ (Fig.~\ref{fig:fig2_wstar}c--d and Table~\ref{tab:fig2ver}), $w^*(n)$ at $\gamma = 0.20$ drops from $w^* = 3$ ($n = 16$) to $w^* = 0$ ($n = 25$). Because $d \ge 12$ exceeds the scrambling depth of $4 \times 4$ and $5 \times 5$ lattices, tracing out $|S| \sim \mathrm{Binomial}(n, \gamma)$ replaced qubits concentrates $P_S(x_T)$ around the uniform distribution according to the analytical global-Haar Porter--Thomas / Page-bath formula $\TV_{\mathrm{Haar}}(n, \gamma) = \sum_{s=0}^{n-1}\binom{n}{s}\gamma^s(1-\gamma)^{n-s} k^k e^{-k} / \Gamma(k + 1)$ with $k = 2^s$. As verified in the lower panel of Table~\ref{tab:fig2ver}, this parameter-free analytical law predicts $\TV_{\mathrm{Haar}} = 0.1483$ at $n = 16, \gamma = 0.20$ and $0.0872$ at $n = 25, \gamma = 0.20$, matching our measured $d = 16$ values $\overline{D}(0) = 0.1476 \pm 0.0014$ ($> 0.10 \implies w^* = 3$) and $0.0888 \pm 0.0009$ ($< 0.10 \implies w^* = 0$) to within $0.0017$. Once $L \gg d$ exceeds the causal light-cone diameter on larger grids, circuits are no longer globally scrambled and $D(0)$ reverts to increasing with $n$ as seen at $d = 4$.
+
+Extending unified contraction-path evaluation up to $n = 1{,}024$ ($32 \times 32$; Fig.~\ref{fig:fig2_fixed} and Tables~\ref{tab:fixedw}--\ref{tab:crossovers}) reveals sharp crossovers once $L = \sqrt{n}$ exceeds the vertical active strip width $O(w + d)$:
+\begin{itemize}
+  \item \textbf{Depth $d = 4$ ($11$ sizes, $n = 16 \dots 1{,}024$)}: Full~TN crosses above fixed windows $w = 1, 2, 3$ in $n \in [64, 100]$, $[100, 144]$, and $[144, 196]$, respectively. By $n = 1{,}024$, Full~TN reaches $10^{98.15}$ FLOPs (unsliced peak $2^{70}$, up to $9.95 \times 10^{86}$ slices/site), whereas $w = 1$ ($10^{12.69}$ FLOPs, $0$ slices), $w = 2$ ($10^{13.28}$ FLOPs, $0$ slices), and $w = 3$ ($10^{20.34}$ FLOPs) achieve speedups $C_{\mathrm{full}}/C_w$ of $10^{85.46}$, $10^{84.87}$, and $10^{77.81}$.
+  \item \textbf{Depth $d = 8$ ($11$ sizes for $w = 1,2,3$ up to $n = 1{,}024$; $10$ sizes for Full~TN up to $n = 576$)}: Crossovers occur in $n \in [64, 100]$ ($w = 1$), $[100, 144]$ ($w = 2$), and $[144, 196]$ ($w = 3$), reaching speedups of $10^{195.04}$, $10^{193.33}$, and $10^{160.47}$ at $n = 576$.
+  \item \textbf{Depth $d = 12$ ($9$ sizes, $n = 16 \dots 400$) and $d = 16$ ($7$ sizes, $n = 16 \dots 196$)}: At $d = 12$, crossovers occur in $n \in [100, 144]$ ($w = 1, 2$) and $[196, 256]$ ($w = 3$), reaching speedups of $10^{197.08}$, $10^{189.40}$, and $10^{143.69}$ at $n = 400$; at $d = 16$, permanent crossovers occur in $n \in [100, 144]$ ($w = 1$) and $[144, 196]$ ($w = 2, 3$), reaching speedups of $10^{31.98}$, $10^{29.36}$, and $10^{3.65}$ already at $n = 196$.
+\end{itemize}
+
+\begin{figure*}[t!]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/fig2_cost_vs_qubits.pdf}
+  \caption{\textbf{System-size scaling of TV-verified sliding-window and full-history 2D tensor-network sampling costs at $\e_{\TV} = 0.10$.}
+  Estimated per-sample real FLOPs versus total qubit count $n = L^2$ on double-logarithmic axes for \textbf{a}, $d = 4$, \textbf{b}, $d = 8$, \textbf{c}, $d = 12$, and \textbf{d}, $d = 16$. Black dashed curves with crosses show Full~TN ($w = L - 1$) path costs; solid colored curves show exact zero-truncation TV-verified sliding-window costs for $\gamma = 0.10$ (blue circles), $\gamma = 0.20$ (orange open squares), and $\gamma = 0.50$ (teal triangles) with 16th--84th percentile circuit-bootstrap bands ($n = 100$ points identical to Fig.~\ref{fig:fig1}a). Light-blue shading and dotted vertical lines mark the exact TV-verified size boundary at each depth.}
+  \label{fig:fig2}
+\end{figure*}
+
+\begin{figure*}[t!]
+  \centering
+  \includegraphics[width=0.88\textwidth]{figures/fig2_wstar_vs_qubits.pdf}
+  \caption{\textbf{System-size dependence of the selected integer window width $w^*(n)$ at $\e_{\TV} = 0.10$.}
+  Selected integer window width $w^*(n)$ and 16th--84th circuit-bootstrap percentile bands across all zero-truncation TV-verified lattice sizes for $\gamma \in \{0.10, 0.20, 0.50\}$ at \textbf{a}, $d = 4$, \textbf{b}, $d = 8$, \textbf{c}, $d = 12$, and \textbf{d}, $d = 16$, compared against the full-history upper bound $w_{\max} = L - 1 = \sqrt{n} - 1$ (gray dotted line).}
+  \label{fig:fig2_wstar}
+\end{figure*}
+
+\begin{figure*}[t!]
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/fig2_fixed_window_vs_qubits.pdf}
+  \caption{\textbf{Extended system-size scaling of fixed-width sliding windows ($w = 1, 2, 3$) versus Full~TN up to $n = 1{,}024$.}
+  Unified contraction-path real-FLOPs estimates per sample for fixed integer windows $w = 1$ (blue circles), $w = 2$ (teal open triangles), and $w = 3$ (orange squares) versus Full~TN ($w = L - 1$, black dashed crosses) across \textbf{a}, $d = 4$ ($n = 16 \dots 1{,}024$), \textbf{b}, $d = 8$ ($n = 16 \dots 1{,}024$ for fixed windows; $n = 16 \dots 576$ for Full~TN), \textbf{c}, $d = 12$ ($n = 16 \dots 400$), and \textbf{d}, $d = 16$ ($n = 16 \dots 196$). Curves beyond the shaded TV-verified region represent fixed-window contraction-path estimates only and do not claim $\overline{D}(w) \le 0.10$ at unverified sizes.}
+  \label{fig:fig2_fixed}
+\end{figure*}
+
+\begin{table*}[t!]
+  \caption{\textbf{Zero-truncation TV-verified scaling dataset for Figure~\ref{fig:fig2} ($\e_{\TV} = 0.10$) and analytical Porter--Thomas / Page-bath cross-check at $d = 16$.}
+  Top: all $33$ exact-verified Figure~\ref{fig:fig2} points across $11$ $(d, L)$ pairs ($20{,}000$ samples each), reporting Full~TN $\log_{10}C_{\mathrm{full}}$ and per-$\gamma$ integer $w^*$, $\overline{D}(w^*)$, $\log_{10}C_{\mathrm{win}}$, and $\log_{10}(C_{\mathrm{full}}/C_{\mathrm{win}})$. Bottom: parameter-free global-Haar Page-bath prediction $\TV_{\mathrm{Haar}}(n, \gamma)$ versus measured $d = 16$ $\overline{D}(w = 0)$ on $L = 4, 5$.}
+  \label{tab:fig2ver}
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{3.5pt}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{cccccccccccccccc}
+    \toprule
+    & & & & \multicolumn{4}{c}{$\gamma = 0.10$} & \multicolumn{4}{c}{$\gamma = 0.20$} & \multicolumn{4}{c}{$\gamma = 0.50$} \\
+    \cmidrule(lr){5-8}\cmidrule(lr){9-12}\cmidrule(lr){13-16}
+    $d$ & $L$ & $n$ & $\log_{10}C_{\mathrm{full}}$ & $w^*$ & $\overline{D}(w^*)$ & $\log_{10}C_{\mathrm{win}}$ & $\Delta\log_{10}$ & $w^*$ & $\overline{D}(w^*)$ & $\log_{10}C_{\mathrm{win}}$ & $\Delta\log_{10}$ & $w^*$ & $\overline{D}(w^*)$ & $\log_{10}C_{\mathrm{win}}$ & $\Delta\log_{10}$ \\
+    \midrule
+    4 & 4 & 16 & $6.23$ & $3$ & $0.0000$ & $6.23$ & $+0.00$ & $3$ & $0.0000$ & $6.23$ & $+0.00$ & $1$ & $0.0831$ & $6.47$ & $-0.25$ \\
+    4 & 5 & 25 & $6.91$ & $4$ & $0.0000$ & $6.91$ & $+0.00$ & $3$ & $0.0826$ & $7.03$ & $-0.12$ & $2$ & $0.0575$ & $7.35$ & $-0.44$ \\
+    4 & 6 & 36 & $7.38$ & $5$ & $0.0000$ & $7.38$ & $+0.00$ & $3$ & $0.0972$ & $8.00$ & $-0.62$ & $2$ & $0.0880$ & $8.04$ & $-0.66$ \\
+    4 & 8 & 64 & $8.63$ & $5$ & $0.0883$ & $10.30$ & $-1.67$ & $5$ & $0.0454$ & $10.30$ & $-1.67$ & $3$ & $0.0356$ & $10.11$ & $-1.48$ \\
+    4 & 10 & 100 & $10.07$ & $7$ & $0.0537$ & $12.32$ & $-2.25$ & $5$ & $0.0635$ & $12.05$ & $-1.98$ & $3$ & $0.0470$ & $11.01$ & $-0.94$ \\
+    8 & 4 & 16 & $8.71$ & $3$ & $0.0000$ & $8.71$ & $+0.00$ & $3$ & $0.0000$ & $8.71$ & $+0.00$ & $0$ & $0.0712$ & $8.96$ & $-0.26$ \\
+    8 & 5 & 25 & $10.49$ & $4$ & $0.0000$ & $10.49$ & $+0.00$ & $3$ & $0.0998$ & $10.52$ & $-0.03$ & $0$ & $0.0651$ & $11.62$ & $-1.13$ \\
+    12 & 4 & 16 & $9.67$ & $3$ & $0.0000$ & $9.67$ & $+0.00$ & $3$ & $0.0000$ & $9.67$ & $+0.00$ & $0$ & $0.0389$ & $9.81$ & $-0.14$ \\
+    12 & 5 & 25 & $13.73$ & $4$ & $0.0000$ & $13.73$ & $+0.00$ & $0$ & $0.0991$ & $13.91$ & $-0.18$ & $0$ & $0.0217$ & $13.91$ & $-0.18$ \\
+    16 & 4 & 16 & $9.95$ & $3$ & $0.0000$ & $9.95$ & $+0.00$ & $3$ & $0.0000$ & $9.95$ & $+0.00$ & $0$ & $0.0323$ & $10.28$ & $-0.34$ \\
+    16 & 5 & 25 & $13.84$ & $4$ & $0.0000$ & $13.84$ & $+0.00$ & $0$ & $0.0888$ & $14.29$ & $-0.46$ & $0$ & $0.0098$ & $14.29$ & $-0.46$ \\
+    \bottomrule
+  \end{tabular}}
+  \vspace{5pt}
+
+  \begin{tabular}{ccccccc}
+    \toprule
+    $L$ & $n$ & $\gamma$ & Expected $|S| = n\gamma$ & Global-Haar analytic $\TV_{\mathrm{Haar}}$ & Measured $d = 16$ $\overline{D}(w = 0) \pm \mathrm{SE}$ & Difference (Meas $-$ Analytic) \\
+    \midrule
+    4 & 16 & $0.01$ & $0.16$ & $0.3526$ & $0.3521\pm0.0017$ & $-0.0005$ \\
+    4 & 16 & $0.10$ & $1.60$ & $0.2371$ & $0.2356\pm0.0017$ & $-0.0014$ \\
+    4 & 16 & $0.20$ & $3.20$ & $0.1483$ & $0.1476\pm0.0014$ & $-0.0007$ \\
+    4 & 16 & $0.50$ & $8.00$ & $0.0316$ & $0.0323\pm0.0005$ & $+0.0007$ \\
+    5 & 25 & $0.01$ & $0.25$ & $0.3442$ & $0.3479\pm0.0022$ & $+0.0036$ \\
+    5 & 25 & $0.10$ & $2.50$ & $0.1837$ & $0.1844\pm0.0015$ & $+0.0006$ \\
+    5 & 25 & $0.20$ & $5.00$ & $0.0872$ & $0.0888\pm0.0009$ & $+0.0017$ \\
+    5 & 25 & $0.50$ & $12.50$ & $0.0076$ & $0.0098\pm0.0002$ & $+0.0022$ \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\begin{table*}[t!]
+  \caption{\textbf{Extended fixed-window ($w = 1, 2, 3$) and Full~TN ($w = L - 1$) contraction-path costs across $L = 4 \dots 32$ ($n = 16 \dots 1{,}024$).}
+  Values in parentheses next to $\log_{10}C_{w}$ indicate the number of sites out of $n$ requiring $2^{26}$-memory slicing; $\checkmark$ indicates $(L, d)$ points with zero-truncation exact TV datasets.}
+  \label{tab:fixedw}
+  \centering
+  \scriptsize
+  \renewcommand{\arraystretch}{0.88}
+  \setlength{\tabcolsep}{4.0pt}
+  \begin{tabular}{ccccccccccc}
+    \toprule
+    $d$ & $L$ & $n$ & $\log_{10}C_{w=1}$ (sl) & $\log_{10}C_{w=2}$ (sl) & $\log_{10}C_{w=3}$ (sl) & $\log_{10}C_{\mathrm{full}}$ & Full $\log_2 M_{\mathrm{unsl}}$ & $\log_{10}\frac{C_{\mathrm{full}}}{C_{w=1}}$ & $\log_{10}\frac{C_{\mathrm{full}}}{C_{w=2}}$ & $\log_{10}\frac{C_{\mathrm{full}}}{C_{w=3}}$ \\
+    \midrule
+    4 & 4 & 16$\checkmark$ & $6.47$ (0) & $6.38$ (0) & $6.23$ (0) & $6.23$ & $9$ & $-0.25$ & $-0.15$ & $+0.00$ \\
+    4 & 5 & 25$\checkmark$ & $7.34$ (0) & $7.35$ (0) & $7.03$ (0) & $6.91$ & $10$ & $-0.43$ & $-0.44$ & $-0.12$ \\
+    4 & 6 & 36$\checkmark$ & $7.83$ (0) & $8.04$ (0) & $8.00$ (0) & $7.38$ & $10$ & $-0.45$ & $-0.66$ & $-0.62$ \\
+    4 & 8 & 64$\checkmark$ & $9.25$ (0) & $9.65$ (0) & $10.11$ (0) & $8.63$ & $14$ & $-0.62$ & $-1.02$ & $-1.48$ \\
+    4 & 10 & 100$\checkmark$ & $10.04$ (0) & $10.69$ (0) & $11.01$ (0) & $10.07$ & $18$ & $+0.03$ & $-0.62$ & $-0.94$ \\
+    4 & 12 & 144 & $10.62$ (0) & $11.15$ (0) & $11.99$ (1) & $11.37$ & $22$ & $+0.75$ & $+0.22$ & $-0.62$ \\
+    4 & 14 & 196 & $11.00$ (0) & $11.59$ (0) & $12.68$ (1) & $12.88$ & $28$ & $+1.88$ & $+1.29$ & $+0.20$ \\
+    4 & 16 & 256 & $11.32$ (0) & $11.89$ (0) & $13.41$ (7) & $14.89$ & $32$ & $+3.57$ & $+3.00$ & $+1.48$ \\
+    4 & 20 & 400 & $11.77$ (0) & $12.39$ (0) & $14.34$ (15) & $24.05$ & $40$ & $+12.28$ & $+11.67$ & $+9.71$ \\
+    4 & 24 & 576 & $12.15$ (0) & $12.72$ (0) & $15.43$ (42) & $40.89$ & $48$ & $+28.75$ & $+28.17$ & $+25.46$ \\
+    4 & 32 & 1024 & $12.69$ (0) & $13.28$ (0) & $20.34$ (189) & $98.15$ & $70$ & $+85.46$ & $+84.87$ & $+77.81$ \\
+    \midrule
+    8 & 4 & 16$\checkmark$ & $8.93$ (0) & $8.57$ (0) & $8.71$ (0) & $8.71$ & $18$ & $-0.22$ & $+0.13$ & $+0.00$ \\
+    8 & 5 & 25$\checkmark$ & $11.99$ (0) & $11.21$ (0) & $10.52$ (0) & $10.49$ & $22$ & $-1.50$ & $-0.73$ & $-0.03$ \\
+    8 & 6 & 36 & $15.39$ (16) & $15.57$ (17) & $14.56$ (8) & $12.34$ & $26$ & $-3.05$ & $-3.23$ & $-2.22$ \\
+    8 & 8 & 64 & $24.10$ (39) & $25.45$ (47) & $26.27$ (48) & $18.57$ & $40$ & $-5.53$ & $-6.88$ & $-7.70$ \\
+    8 & 10 & 100 & $32.61$ (74) & $34.88$ (83) & $42.14$ (81) & $32.95$ & $52$ & $+0.34$ & $-1.93$ & $-9.19$ \\
+    8 & 12 & 144 & $39.21$ (115) & $45.65$ (124) & $55.03$ (124) & $51.78$ & $64$ & $+12.57$ & $+6.14$ & $-3.24$ \\
+    8 & 14 & 196 & $53.20$ (170) & $51.84$ (175) & $66.70$ (176) & $77.37$ & $78$ & $+24.17$ & $+25.53$ & $+10.68$ \\
+    8 & 16 & 256 & $62.02$ (225) & $61.99$ (236) & $84.37$ (239) & $106.78$ & $86$ & $+44.76$ & $+44.79$ & $+22.41$ \\
+    8 & 20 & 400 & $75.08$ (384) & $82.17$ (384) & $105.36$ (377) & $194.58$ & $118$ & $+119.51$ & $+112.42$ & $+89.22$ \\
+    8 & 24 & 576 & $95.78$ (556) & $97.50$ (558) & $130.36$ (557) & $290.83$ & $140$ & $+195.04$ & $+193.33$ & $+160.47$ \\
+    8 & 32 & 1024 & $128.51$ (1012) & $136.08$ (1008) & $181.29$ (1007) & --- & --- & --- & --- & --- \\
+    \midrule
+    12 & 4 & 16$\checkmark$ & $9.74$ (0) & $9.70$ (0) & $9.67$ (0) & $9.67$ & $18$ & $-0.07$ & $-0.03$ & $+0.00$ \\
+    12 & 5 & 25$\checkmark$ & $13.76$ (13) & $13.27$ (12) & $13.36$ (8) & $13.73$ & $31$ & $-0.04$ & $+0.45$ & $+0.37$ \\
+    12 & 6 & 36 & $22.75$ (35) & $22.87$ (35) & $22.26$ (35) & $19.60$ & $44$ & $-3.15$ & $-3.28$ & $-2.66$ \\
+    12 & 8 & 64 & $47.13$ (63) & $50.38$ (63) & $49.66$ (63) & $41.91$ & $66$ & $-5.22$ & $-8.47$ & $-7.76$ \\
+    12 & 10 & 100 & $76.40$ (99) & $79.98$ (99) & $86.15$ (99) & $73.74$ & $94$ & $-2.66$ & $-6.24$ & $-12.41$ \\
+    12 & 12 & 144 & $111.67$ (143) & $111.87$ (143) & $125.02$ (143) & $123.00$ & $112$ & $+11.32$ & $+11.13$ & $-2.02$ \\
+    12 & 14 & 196 & $133.46$ (195) & $140.95$ (195) & $174.69$ (195) & $172.90$ & $132$ & $+39.44$ & $+31.95$ & $-1.79$ \\
+    12 & 16 & 256 & $164.60$ (255) & $162.99$ (255) & $196.52$ (255) & $241.78$ & $164$ & $+77.18$ & $+78.78$ & $+45.26$ \\
+    12 & 20 & 400 & $211.85$ (399) & $219.52$ (399) & $265.23$ (399) & $408.92$ & $200$ & $+197.08$ & $+189.40$ & $+143.69$ \\
+    \midrule
+    16 & 4 & 16$\checkmark$ & $9.98$ (0) & $10.13$ (0) & $9.95$ (0) & $9.95$ & $18$ & $-0.04$ & $-0.18$ & $+0.00$ \\
+    16 & 5 & 25$\checkmark$ & $14.68$ (23) & $14.46$ (18) & $14.41$ (22) & $13.84$ & $31$ & $-0.84$ & $-0.62$ & $-0.57$ \\
+    16 & 6 & 36 & $31.25$ (36) & $30.84$ (36) & $33.53$ (36) & $27.45$ & $46$ & $-3.80$ & $-3.39$ & $-6.08$ \\
+    16 & 8 & 64 & $71.14$ (64) & $75.61$ (64) & $76.47$ (64) & $72.81$ & $88$ & $+1.67$ & $-2.80$ & $-3.66$ \\
+    16 & 10 & 100 & $126.96$ (100) & $124.89$ (100) & $132.08$ (100) & $120.87$ & $124$ & $-6.10$ & $-4.03$ & $-11.21$ \\
+    16 & 12 & 144 & $181.81$ (144) & $184.15$ (144) & $195.34$ (144) & $183.33$ & $164$ & $+1.52$ & $-0.82$ & $-12.01$ \\
+    16 & 14 & 196 & $241.74$ (196) & $244.35$ (196) & $270.06$ (196) & $273.71$ & $188$ & $+31.98$ & $+29.36$ & $+3.65$ \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\begin{table*}[t!]
+  \caption{\textbf{Bracketed crossover intervals $[n_1, n_2]$ straddling $\log_{10}(C_{\mathrm{full}}/C_w) = 0$ and extremal cost-ratio exponents across $d \in \{4, 8, 12, 16\}$.}}
+  \label{tab:crossovers}
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{6.0pt}
+  \begin{tabular}{ccccc}
+    \toprule
+    Depth $d$ & Fixed-window series & Crossover size bracket(s) $[n_1, n_2]$ & Min $\log_{10}(C_{\mathrm{full}}/C_w)$ & Max $\log_{10}(C_{\mathrm{full}}/C_w)$ \\
+    \midrule
+    4 & Fixed $w=1$ & $[64, 100]$ & $-0.62$ & $+85.46$ \\
+    4 & Fixed $w=2$ & $[100, 144]$ & $-1.02$ & $+84.87$ \\
+    4 & Fixed $w=3$ & $[16, 25]$, $[144, 196]$ & $-1.48$ & $+77.81$ \\
+    8 & Fixed $w=1$ & $[64, 100]$ & $-5.53$ & $+195.04$ \\
+    8 & Fixed $w=2$ & $[16, 25]$, $[100, 144]$ & $-6.88$ & $+193.33$ \\
+    8 & Fixed $w=3$ & $[16, 25]$, $[144, 196]$ & $-9.19$ & $+160.47$ \\
+    12 & Fixed $w=1$ & $[100, 144]$ & $-5.22$ & $+197.08$ \\
+    12 & Fixed $w=2$ & $[16, 25]$, $[25, 36]$, $[100, 144]$ & $-8.47$ & $+189.40$ \\
+    12 & Fixed $w=3$ & $[16, 25]$, $[25, 36]$, $[196, 256]$ & $-12.41$ & $+143.69$ \\
+    16 & Fixed $w=1$ & $[36, 64]$, $[64, 100]$, $[100, 144]$ & $-6.10$ & $+31.98$ \\
+    16 & Fixed $w=2$ & $[144, 196]$ & $-4.03$ & $+29.36$ \\
+    16 & Fixed $w=3$ & $[16, 25]$, $[144, 196]$ & $-12.01$ & $+3.65$ \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\section{Scaling Regression Analysis and Full-TN Functional Model Comparisons}
+\label{sec:fits}
+
+Table~\ref{tab:fits} reports ordinary least-squares (OLS) regressions of $\ln C = a + p \ln n$ alongside leave-start-out cutoff stability ($n_{\min} \in \{25, 64, 100\}$), and Table~\ref{tab:fullmodels} compares five candidate functional forms for Full~TN ($w = L - 1$) evaluated on identical size sets at each depth:
+\begin{enumerate}
+  \item \textbf{Low-degree polynomial convergence in the unsliced shallow regime ($d = 4, w \in \{1, 2\}$)}: Because fixed windows $w = 1$ and $w = 2$ at $d = 4$ stay strictly within the $2^{26}$-element tensor limit across all $11$ sizes ($n \in [16, 1{,}024]$, $0$ sites sliced, peak $\le 2^{24}$ and $\le 2^{26}$), their global exponents $p = 3.54 \pm 0.19$ ($R^2 = 0.974$) and $p = 3.92 \pm 0.26$ ($R^2 = 0.961$) decrease monotonically as finite-boundary transients are excluded, stabilizing over $n \in [100, 1{,}024]$ ($7$ sizes) at $p = 2.57 \pm 0.11$ ($R^2 = 0.9915$) and $p = 2.56 \pm 0.09$ ($R^2 = 0.9941$). For $d = 4, w = 3$, $2^{26}$-slicing activates at $n \ge 144$ and intensifies from a peak of $256$ slices at $n = 576$ ($42/576$ sites) to $5.37 \times 10^8$ slices at $n = 1{,}024$ ($189/1{,}024$ sites, unsliced peak $2^{34}$), raising the global effective exponent to $p = 6.92 \pm 0.51$.
+  \item \textbf{Slicing-dominated super-polynomial effective slopes at $d \in \{8, 12, 16\}$}: At deeper circuits, even fixed windows $w \in \{1, 2, 3\}$ exceed $2^{26}$ elements once $L \ge 8$, so repeated index slicing causes the fitted log-log slope $p$ to drift upward with $n_{\min}$ ($p \approx 63\text{--}91$ at $d = 8$, $145\text{--}183$ at $d = 12$, and $212\text{--}233$ at $d = 16$), albeit far below Full~TN.
+  \item \textbf{Five-model Full~TN comparison on identical size sets (Table~\ref{tab:fullmodels})}: Pure power-law scaling $\ln C = a + p \ln n$ performs poorly at every depth ($R^2 = 0.544\text{--}0.876$, highest AIC). Perimeter scaling $\ln C = a + b\sqrt{n}$ markedly improves fit quality ($R^2 = 0.791\text{--}0.961$), while over these finite lattice intervals---where causal-cone saturation ($L \sim 2d$) and the onset of $2^{26}$-memory slicing introduce strong upward curvature against $\sqrt{n}$---$\ln C = a + b n$ ($R^2 = 0.942\text{--}0.997$) and $\ln C = a + p\ln n + b n$ ($R^2 = 0.980\text{--}0.9998$, lowest AIC at all four depths) provide the closest empirical description. Finite-size regressions under fixed-memory slicing characterize empirical contraction-path costs and must not be over-interpreted as asymptotic complexity proofs.
+\end{enumerate}
+
+\begin{table*}[t!]
+  \caption{\textbf{Power-law scaling regressions $\ln C = a + p\ln n$ and leave-start-out cutoff stability across TV-verified and fixed-window curves.}}
+  \label{tab:fits}
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{3.8pt}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{cccccccccc}
+    \toprule
+    Category & $d$ & Series & Fit range $[n_{\min},n_{\max}]$ ($N$) & Global slope $p \pm \mathrm{SE}$ & $R^2$ & $\mathrm{RMSE}_{\ln C}$ & $p\,(n_{\min}\!=\!25)$ & $p\,(n_{\min}\!=\!64)$ & $p\,(n_{\min}\!=\!100)$ \\
+    \midrule
+    TV-verified & 4 & $\gamma=0.10, \e_{\TV}=0.10$ & $[16,100]$ (5) & $7.89\pm1.16$ & $0.9391$ & $1.31$ & $9.42$ & --- & --- \\
+    TV-verified & 4 & $\gamma=0.20, \e_{\TV}=0.10$ & $[16,100]$ (5) & $7.51\pm0.65$ & $0.9781$ & $0.73$ & $8.49$ & --- & --- \\
+    TV-verified & 4 & $\gamma=0.50, \e_{\TV}=0.10$ & $[16,100]$ (5) & $5.96\pm0.43$ & $0.9849$ & $0.48$ & $6.40$ & --- & --- \\
+    Fixed-window & 4 & $w=1$ & $[16,1024]$ (11) & $3.54\pm0.19$ & $0.9743$ & $0.73$ & $3.39$ & $2.79$ & $2.57$ \\
+    Fixed-window & 4 & $w=2$ & $[16,1024]$ (11) & $3.92\pm0.26$ & $0.9606$ & $1.01$ & $3.70$ & $2.88$ & $2.56$ \\
+    Fixed-window & 4 & $w=3$ & $[16,1024]$ (11) & $6.92\pm0.51$ & $0.9533$ & $1.94$ & $7.17$ & $7.60$ & $8.31$ \\
+    Fixed-window & 8 & $w=1$ & $[16,1024]$ (11) & $62.79\pm6.57$ & $0.9104$ & $25.00$ & $69.33$ & $85.89$ & $94.27$ \\
+    Fixed-window & 8 & $w=2$ & $[16,1024]$ (11) & $66.27\pm6.82$ & $0.9129$ & $25.97$ & $73.06$ & $89.50$ & $98.15$ \\
+    Fixed-window & 8 & $w=3$ & $[16,1024]$ (11) & $91.25\pm9.64$ & $0.9087$ & $36.69$ & $101.59$ & $125.32$ & $135.61$ \\
+    Fixed-window & 12 & $w=1$ & $[16,400]$ (9) & $145.47\pm14.61$ & $0.9341$ & $40.16$ & $164.41$ & $207.37$ & $223.20$ \\
+    Fixed-window & 12 & $w=2$ & $[16,400]$ (9) & $149.35\pm14.77$ & $0.9359$ & $40.60$ & $168.66$ & $210.32$ & $228.47$ \\
+    Fixed-window & 12 & $w=3$ & $[16,400]$ (9) & $183.11\pm20.86$ & $0.9167$ & $57.37$ & $209.20$ & $272.58$ & $296.59$ \\
+    Fixed-window & 16 & $w=1$ & $[16,196]$ (7) & $212.23\pm29.07$ & $0.9142$ & $56.07$ & $249.70$ & $347.67$ & $391.31$ \\
+    Fixed-window & 16 & $w=2$ & $[16,196]$ (7) & $214.29\pm29.19$ & $0.9151$ & $56.29$ & $252.13$ & $346.13$ & $407.71$ \\
+    Fixed-window & 16 & $w=3$ & $[16,196]$ (7) & $233.46\pm34.30$ & $0.9026$ & $66.15$ & $275.67$ & $393.49$ & $469.94$ \\
+    \bottomrule
+  \end{tabular}}
+\end{table*}
+
+\begin{table*}[t!]
+  \caption{\textbf{Five-model comparison for Full~TN ($w = L - 1$) contraction cost evaluated on identical lattice-size sets at each depth.}}
+  \label{tab:fullmodels}
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{4.0pt}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{ccccccc}
+    \toprule
+    Depth $d$ & Size range $[n_{\min},n_{\max}]$ ($N$) & Candidate functional form & Primary slope ($p$ or $b$) & $R^2$ & $\mathrm{RMSE}_{\ln C}$ & AIC \\
+    \midrule
+    4 & $[16,1024]$ (11) & $\ln C = a + p\ln n$ & $34.76\pm10.61$ & $0.5439$ & $40.38$ & $85.4$ \\
+    4 & $[16,1024]$ (11) & $\ln C = a + b\sqrt{n}$ & $6.380\pm1.094$ & $0.7908$ & $27.35$ & $76.8$ \\
+    4 & $[16,1024]$ (11) & $\ln C = a + b n$ & $0.1976\pm0.0163$ & $0.9424$ & $14.35$ & $62.6$ \\
+    4 & $[16,1024]$ (11) & $\ln C = a + p\ln n + b\sqrt{n}$ ($p=-62.759, b=15.5167$) & $15.517$ & $0.9415$ & $14.46$ & $64.8$ \\
+    4 & $[16,1024]$ (11) & $\ln C = a + p\ln n + b n$ ($p=-17.956, b=0.26432$) & $0.2643$ & $0.9800$ & $8.46$ & $53.0$ \\
+    8 & $[16,576]$ (10) & $\ln C = a + p\ln n$ & $153.57\pm33.48$ & $0.7245$ & $107.81$ & $97.6$ \\
+    8 & $[16,576]$ (10) & $\ln C = a + b\sqrt{n}$ & $31.047\pm3.519$ & $0.9068$ & $62.71$ & $86.8$ \\
+    8 & $[16,576]$ (10) & $\ln C = a + b n$ & $1.1723\pm0.0408$ & $0.9904$ & $20.10$ & $64.0$ \\
+    8 & $[16,576]$ (10) & $\ln C = a + p\ln n + b\sqrt{n}$ ($p=-215.239, b=68.7531$) & $68.753$ & $0.9926$ & $17.69$ & $63.5$ \\
+    8 & $[16,576]$ (10) & $\ln C = a + p\ln n + b n$ ($p=-38.634, b=1.39867$) & $1.3987$ & $0.9994$ & $5.17$ & $38.8$ \\
+    12 & $[16,400]$ (9) & $\ln C = a + p\ln n$ & $246.92\pm49.19$ & $0.7826$ & $135.24$ & $92.3$ \\
+    12 & $[16,400]$ (9) & $\ln C = a + b\sqrt{n}$ & $54.802\pm5.729$ & $0.9289$ & $77.33$ & $82.3$ \\
+    12 & $[16,400]$ (9) & $\ln C = a + b n$ & $2.3988\pm0.0642$ & $0.9950$ & $20.49$ & $58.4$ \\
+    12 & $[16,400]$ (9) & $\ln C = a + p\ln n + b\sqrt{n}$ ($p=-328.295, b=120.0701$) & $120.070$ & $0.9947$ & $21.03$ & $60.8$ \\
+    12 & $[16,400]$ (9) & $\ln C = a + p\ln n + b n$ ($p=-47.730, b=2.77501$) & $2.7750$ & $0.9998$ & $4.32$ & $32.3$ \\
+    16 & $[16,196]$ (7) & $\ln C = a + p\ln n$ & $229.55\pm38.69$ & $0.8756$ & $74.61$ & $64.4$ \\
+    16 & $[16,196]$ (7) & $\ln C = a + b\sqrt{n}$ & $59.970\pm5.405$ & $0.9610$ & $41.80$ & $56.3$ \\
+    16 & $[16,196]$ (7) & $\ln C = a + b n$ & $3.3880\pm0.0881$ & $0.9966$ & $12.27$ & $39.1$ \\
+    16 & $[16,196]$ (7) & $\ln C = a + p\ln n + b\sqrt{n}$ ($p=-282.439, b=129.4468$) & $129.447$ & $0.9969$ & $11.86$ & $40.6$ \\
+    16 & $[16,196]$ (7) & $\ln C = a + p\ln n + b n$ ($p=-35.680, b=3.85758$) & $3.8576$ & $0.9987$ & $7.78$ & $34.7$ \\
+    \bottomrule
+  \end{tabular}}
+\end{table*}
+
+\section{100-Qubit GPU Feasibility Benchmark, Methodological Caveats, and Deliverable Inventory}
+\label{sec:feasibility}
+
+Table~\ref{tab:feas} summarizes empirical single-scalar contraction timings, VRAM footprints, double-layer treewidths, slice counts, and projected $20{,}000$-sample GPU-hours measured on Tesla V100-SXM2-32GB GPUs (sustained peak $5.58\text{ TFLOP/s}$ in \texttt{complex128}). Adherence to strict zero-truncation exactness restricts verified $D(w)$ datasets to $L \in \{4, 5, 6, 8, 10\}$ at $d = 4$ (where exact 1D row-pair supersite transfer applies without approximation) and $L \in \{4, 5\}$ at $d \in \{8, 12, 16\}$ (where multi-cycle vertical gates invalidate shallow row-pair decomposition and a dense $36$-qubit statevector at $L = 6$ requires $1{,}024\text{ GiB}$ RAM per circuit). Empirically calibrated next-step hardware budgets are:
+\begin{itemize}
+  \item \textbf{Extending $d = 4$ exact TV to $L = 12$ ($n = 144$)}: Measured directly on Tesla V100-32GB (using our exact 1D row-supersite transfer engine at supersite dimension $D = 2^{12} = 4{,}096$, \texttt{batch\_size=4}, peak VRAM $31.01\text{ GiB}$, full-history check error $1.42 \times 10^{-14}$) at $12.15$ V100 GPU-hours per circuit $\implies \mathbf{243}$ \textbf{V100 GPU-hours} for $20$ circuits ($\sim 30.4$ wall-clock hours on an $8\times$ V100 node or $\sim 8$ hours on $8\times$ A100/H100-80GB).
+  \item \textbf{Extending $d = 8$ exact TV to $L = 6$ ($n = 36$)}: Distributed $1{,}024\text{ GiB}$ chunked statevector sampling plus sliced GPU double-layer marginalization requires $\mathbf{\approx 560}$ \textbf{V100-equivalent GPU-hours} on a multi-node high-RAM GPU cluster.
+  \item \textbf{Deep 100-qubit circuits ($L = 10, d \in \{8, 12, 16\}$)}: Unsliced double-layer treewidths reach $2^{34}\text{--}2^{66}$ ($d = 8$), $2^{64}\text{--}2^{110}$ ($d = 12$), and $2^{92}\text{--}2^{142}$ ($d = 16$), requiring $\gg 10^{14}\text{--}10^{116}$ GPU-hours for zero-truncation masked reference evaluation $P_S$; investigating $w^*$ in that regime requires error-certified approximate boundary-MPS/PEPS reference estimators with explicit bond-dimension convergence audits.
+\end{itemize}
+
+Finally, three methodological boundaries govern our unified cost curves: (1)~primary FLOPs accounting omits cross-query row/column environment reuse (incorporating environment reuse lowers constant prefactors and shifts crossovers to smaller $n$); (2)~at $d = 16$ under extreme slicing ($> 10^{50}$ slices), finite-budget heuristic slice selection (\texttt{max\_repeats=24}, \texttt{slice\_repeats=1}) carries $\sim 2\text{--}5$ decades of stochastic path jitter (e.g., causing a transient $+1.67$-decade crossing at $n = 64$ for $d = 16, w = 1$ before the structural $+31.98$-decade separation at $n = 196$); and (3)~all scripts, resumable per-circuit/per-point JSON caches, CSV tables, contraction trees, deterministic seed manifests, and vector PDFs reside in \texttt{numerics/window\_cost\_benchmark/}.
+
+\begin{table*}[t!]
+  \caption{\textbf{Empirical Tesla V100-SXM2-32GB single-scalar feasibility probe and projected $20{,}000$-sample GPU-hours ($20$ circuits $\times 1{,}000$ samples).}
+  Sustained \texttt{complex128} Tensor/FP64 throughput calibrated at $5{,}580.0\text{ GFLOP/s}$ on Tesla V100-SXM2-32GB.}
+  \label{tab:feas}
+  \centering
+  \scriptsize
+  \setlength{\tabcolsep}{3.8pt}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{cccccccccc}
+    \toprule
+    $L$ ($n$) & $d$ & $w$ & Winning repr & $\log_{10}F_{\mathrm{scalar}}$ & $\log_2 M_{\mathrm{unsl}}$ & Slices $S$ & V100 1-scalar time & Peak GPU RAM & Proj.\ $20\text{k}$-sample V100 GPU-h \\
+    \midrule
+    8 (64) & 4 & 3 & explicit & $8.36$ & $18$ & 1 & $8.22$ ms & $20.2$ MB & $5.8$ \\
+    8 (64) & 4 & 7 & explicit & $6.40$ & $12$ & 1 & $10.78$ ms & $8.4$ MB & $7.7$ \\
+    10 (100) & 4 & 5 & folded & $9.62$ & $20$ & 1 & $8.13$ ms & $57.7$ MB & $9.0$ \\
+    10 (100) & 4 & 9 & explicit & $7.80$ & $16$ & 1 & $17.58$ ms & $10.5$ MB & $19.5$ \\
+    10 (100) & 8 & 1 & folded & $18.45$ & $36$ & $1.7\!\times\!10^{7}$ & --- (sliced) & $\le 1{,}024$ MB & $10^{8.8}$ \\
+    10 (100) & 8 & 5 & folded & $41.98$ & $64$ & $1.3\!\times\!10^{30}$ & --- (sliced) & $\le 1{,}024$ MB & $10^{32.3}$ \\
+    10 (100) & 8 & 9 & explicit & $24.12$ & $34$ & $4.4\!\times\!10^{12}$ & --- (sliced) & $\le 1{,}024$ MB & $10^{14.4}$ \\
+    10 (100) & 12 & 1 & folded & $63.33$ & $86$ & $6.0\!\times\!10^{51}$ & --- (sliced) & $\le 1{,}024$ MB & $10^{53.6}$ \\
+    10 (100) & 12 & 9 & explicit & $63.74$ & $64$ & $2.4\!\times\!10^{52}$ & --- (sliced) & $\le 1{,}024$ MB & $10^{54.0}$ \\
+    10 (100) & 16 & 1 & explicit & $108.45$ & $140$ & $1.7\!\times\!10^{97}$ & --- (sliced) & $\le 1{,}024$ MB & $10^{98.7}$ \\
+    10 (100) & 16 & 9 & explicit & $113.39$ & $92$ & $2.2\!\times\!10^{102}$ & --- (sliced) & $\le 1{,}024$ MB & $10^{103.7}$ \\
+    \bottomrule
+  \end{tabular}}
+\end{table*}
+
+\clearpage
+\end{document}
