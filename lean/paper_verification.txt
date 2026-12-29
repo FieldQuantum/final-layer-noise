@@ -1,152 +1,190 @@
 Lean (version 4.19.0, arm64-apple-darwin23.6.0, commit 6caaee842e94, Release)
 Checked 9 dependency revisions and tracked files.
 Historical FinalLayer sources match a445848.
-Scanned 136 files. Lean source SHA256 3cb8ddf95b5f5ddeba81c97d1ca72b1228c217ea258a46cf765753d077cc0704
-Verifier and environment SHA256 f0acba48b0555b1c62719e083c5e9438802cccd55a21ac771cb323fdad922a61
-[1/136] FinalLayer.Decay
-[2/136] FinalLayer.Finite
-[3/136] FinalLayer.Exchange
-[4/136] FinalLayer.Moments
-[5/136] FinalLayer.Masks
-[6/136] FinalLayer.Channels
-[7/136] FinalLayer.Revelation
-[8/136] FinalLayer.Resampling
-[9/136] FinalLayer.Hybrid
-[10/136] FinalLayer.Product
-[11/136] FinalLayer.Bound
-[12/136] FinalLayer.Window
-[13/136] FinalLayer.Pair
-[14/136] FinalLayer.Layers
-[15/136] FinalLayer.Sampling
-[16/136] FinalLayer.Mobius
-[17/136] FinalLayer.Axes
-[18/136] FinalLayer.Links
-[19/136] FinalLayer.Cost
-[20/136] Unconditional.FinitePrecision
-[21/136] FinalLayer.Rotations
-[22/136] FinalLayer.Flip
-[23/136] FinalLayer.Animals
-[24/136] FinalLayer.Coupling
-[25/136] FinalLayer.Crossings
-[26/136] FinalLayer.Potential
-[27/136] FinalLayer.Averaging
-[28/136] FinalLayer.Pauli
-[29/136] FinalLayer.Activities
-[30/136] FinalLayer.Boundary
-[31/136] FinalLayer.Records
-[32/136] FinalLayer.Families
-[33/136] FinalLayer.Separation
-[34/136] FinalLayer.TensorSwap
-[35/136] FinalLayer.Deletion
-[36/136] FinalLayer.JointPair
-[37/136] FinalLayer.Haar
-[38/136] FinalLayer.Born
-[39/136] FinalLayer.Pattern
-[40/136] FinalLayer.SwapLabels
-[41/136] FinalLayer.Evidence
-[42/136] FinalLayer.GateUpdate
-[43/136] FinalLayer.Joint
-[44/136] FinalLayer.Charges
-[45/136] FinalLayer.Collision
-[46/136] FinalLayer.Walsh
-[47/136] FinalLayer.Packing
-[48/136] FinalLayer.Forward
-[49/136] FinalLayer.Boxes
-[50/136] Paper.HaarMeasure
-[51/136] FinalLayer.Transfer
-[52/136] FinalLayer.Backward
-[53/136] Unconditional.SwapLabels
-[54/136] Unconditional.Boxes
-[55/136] FinalLayer.Generated
-[56/136] FinalLayer.Rectangles
-[57/136] Unconditional.Collision
-[58/136] Unconditional.UnitaryHaar
-[59/136] FinalLayer.Trajectories
-[60/136] FinalLayer.LocalPair
-[61/136] FinalLayer.PauliPaths
-[62/136] Unconditional.Forward
-[63/136] FinalLayer.Schedules
-[64/136] FinalLayer.Parseval
-[65/136] FinalLayer.GatePass
-[66/136] Unconditional.Backward
-[67/136] FinalLayer.PauliComparison
-[68/136] Unconditional.Schedules
-[69/136] FinalLayer.CellFilters
-[70/136] Unconditional.Rectangles
-[71/136] FinalLayer.ManySwap
-[72/136] FinalLayer.Restriction
-[73/136] Unconditional.LocalPair
-[74/136] FinalLayer.Entangled
-[75/136] FinalLayer.Purification
-[76/136] Unconditional.PauliComparison
-[77/136] Paper.Circuit
-[78/136] FinalLayer.EdgeCoefficients
-[79/136] Unconditional.Restriction
-[80/136] Unconditional.ChannelTheory
-[81/136] FinalLayer.BasisChange
-[82/136] Paper.LightCone
-[83/136] FinalLayer.SwapSeed
-[84/136] FinalLayer.SwapFlow
-[85/136] Unconditional.SwapFlow
-[86/136] FinalLayer.Partition
-[87/136] Paper.Sampler
-[88/136] FinalLayer.PartEdge
-[89/136] Unconditional.GridCircuit
-[90/136] FinalLayer.Factoring
-[91/136] Unconditional.Factoring
-[92/136] Unconditional.SphereAxis
-[93/136] FinalLayer.MarkedRegion
-[94/136] Unconditional.LightCone
-[95/136] FinalLayer.LayerInput
-[96/136] FinalLayer.LayerBoxes
-[97/136] Unconditional.LayerInput
-[98/136] Unconditional.LayerBoxes
-[99/136] FinalLayer.Chain
-[100/136] Unconditional.Chain
-[101/136] Unconditional.CellGrid
-[102/136] Paper.VacuityAudit
-[103/136] Unconditional.PauliTwirl
-[104/136] Paper.FixedInterfaces
-[105/136] Paper.ChannelsConcrete
-[106/136] Unconditional.TerminalCircuit
-[107/136] Unconditional.Defects
-[108/136] Paper.SphereAxis
-[109/136] Paper.CoarseGrid
-[110/136] Paper.SingleSiteConcrete
-[111/136] Unconditional.TerminalBridge
-[112/136] Paper.LocalGeometry
-[113/136] Unconditional.GrowingRegion
-[114/136] Unconditional.SingleSiteBridge
-[115/136] FinalLayer
-[116/136] Paper.CircuitDisintegration
-[117/136] Unconditional.ForwardSchedule
-[118/136] Paper.SwapScheduleConcrete
-[119/136] Paper.LocalEstimateConcrete
-[120/136] Paper.MainTheorems
-[121/136] Paper.AdaptiveWindow
-[122/136] Paper.FixedCount
-[123/136] Paper.FinitePrecision
-[124/136] Paper.Strip
-[125/136] Paper.GatePrecision
-[126/136] Paper.IntegerQuery
-[127/136] Paper.SeedSampler
-[128/136] Unconditional.BackwardWitness
-[129/136] Paper.PrecisionBounds
-[130/136] Paper.Consequences
-[131/136] Paper.Readout
-[132/136] Paper
-[133/136] Unconditional.DepthThreshold
-[134/136] Unconditional.RowSampler
-[135/136] Unconditional.MainTheorems
-[136/136] Unconditional
+Scanned 174 files. Lean source SHA256 b5b9f343e9d6e3b14e07c93e6b1f0ddd08caf23a76aa7e2f9ff05692ad0b3ea5
+Verifier and environment SHA256 39c4619fc2ceebc03657e77b0d9553afb80a34a573e290ce0df2cdb63e34a17d
+[1/174] FinalLayer.Decay
+[2/174] FinalLayer.Finite
+[3/174] FinalLayer.Exchange
+[4/174] Paper.WalshRank
+[5/174] FinalLayer.Masks
+[6/174] FinalLayer.Channels
+[7/174] FinalLayer.Moments
+[8/174] Paper.PairedParity
+[9/174] FinalLayer.Resampling
+[10/174] FinalLayer.Hybrid
+[11/174] FinalLayer.Revelation
+[12/174] FinalLayer.Product
+[13/174] FinalLayer.Bound
+[14/174] FinalLayer.Window
+[15/174] FinalLayer.Pair
+[16/174] FinalLayer.Layers
+[17/174] FinalLayer.Sampling
+[18/174] FinalLayer.Mobius
+[19/174] FinalLayer.Axes
+[20/174] FinalLayer.Links
+[21/174] Unconditional.FinitePrecision
+[22/174] FinalLayer.Cost
+[23/174] FinalLayer.Rotations
+[24/174] FinalLayer.Flip
+[25/174] FinalLayer.Animals
+[26/174] FinalLayer.Coupling
+[27/174] FinalLayer.Crossings
+[28/174] FinalLayer.Potential
+[29/174] FinalLayer.Averaging
+[30/174] FinalLayer.Pauli
+[31/174] FinalLayer.Boundary
+[32/174] FinalLayer.Activities
+[33/174] FinalLayer.Records
+[34/174] FinalLayer.Separation
+[35/174] FinalLayer.Families
+[36/174] FinalLayer.TensorSwap
+[37/174] FinalLayer.Deletion
+[38/174] FinalLayer.JointPair
+[39/174] FinalLayer.Haar
+[40/174] FinalLayer.Born
+[41/174] FinalLayer.Pattern
+[42/174] FinalLayer.SwapLabels
+[43/174] FinalLayer.Evidence
+[44/174] FinalLayer.GateUpdate
+[45/174] FinalLayer.Joint
+[46/174] FinalLayer.Charges
+[47/174] FinalLayer.Collision
+[48/174] FinalLayer.Walsh
+[49/174] FinalLayer.Packing
+[50/174] FinalLayer.Forward
+[51/174] Paper.BandTail
+[52/174] FinalLayer.Boxes
+[53/174] FinalLayer.Backward
+[54/174] FinalLayer.Transfer
+[55/174] Paper.HaarMeasure
+[56/174] FinalLayer.Generated
+[57/174] FinalLayer.Rectangles
+[58/174] Unconditional.SwapLabels
+[59/174] FinalLayer.Trajectories
+[60/174] FinalLayer.LocalPair
+[61/174] Paper.SpecialHaar
+[62/174] FinalLayer.PauliPaths
+[63/174] FinalLayer.Schedules
+[64/174] Unconditional.Boxes
+[65/174] FinalLayer.Parseval
+[66/174] FinalLayer.GatePass
+[67/174] FinalLayer.PauliComparison
+[68/174] Unconditional.Collision
+[69/174] FinalLayer.CellFilters
+[70/174] Unconditional.UnitaryHaar
+[71/174] Unconditional.Forward
+[72/174] FinalLayer.ManySwap
+[73/174] FinalLayer.Restriction
+[74/174] Unconditional.Backward
+[75/174] FinalLayer.Entangled
+[76/174] FinalLayer.Purification
+[77/174] Unconditional.Rectangles
+[78/174] Unconditional.ChannelTheory
+[79/174] FinalLayer.EdgeCoefficients
+[80/174] Paper.Circuit
+[81/174] Unconditional.Restriction
+[82/174] Unconditional.LocalPair
+[83/174] FinalLayer.BasisChange
+[84/174] Paper.LightCone
+[85/174] FinalLayer.SwapSeed
+[86/174] Unconditional.Schedules
+[87/174] FinalLayer.SwapFlow
+[88/174] Unconditional.PauliComparison
+[89/174] Paper.Sampler
+[90/174] FinalLayer.Partition
+[91/174] Unconditional.SwapFlow
+[92/174] FinalLayer.PartEdge
+[93/174] Unconditional.GridCircuit
+[94/174] FinalLayer.Factoring
+[95/174] Unconditional.Factoring
+[96/174] Unconditional.SphereAxis
+[97/174] FinalLayer.MarkedRegion
+[98/174] Unconditional.LightCone
+[99/174] FinalLayer.LayerInput
+[100/174] FinalLayer.LayerBoxes
+[101/174] Unconditional.LayerInput
+[102/174] Unconditional.LayerBoxes
+[103/174] FinalLayer.Chain
+[104/174] Unconditional.CellGrid
+[105/174] Unconditional.Chain
+[106/174] Paper.VacuityAudit
+[107/174] Unconditional.PauliTwirl
+[108/174] Paper.FixedInterfaces
+[109/174] Paper.ChannelsConcrete
+[110/174] Unconditional.TerminalCircuit
+[111/174] Paper.ProductEffects
+[112/174] Paper.ProductKernel
+[113/174] Unconditional.Defects
+[114/174] Paper.SphereAxis
+[115/174] Paper.CoarseGrid
+[116/174] Paper.BandGeometry
+[117/174] Paper.BandCorner
+[118/174] Paper.SingleSiteConcrete
+[119/174] Paper.BandAggregate
+[120/174] Paper.BandScale
+[121/174] Unconditional.TerminalBridge
+[122/174] Unconditional.GrowingRegion
+[123/174] Paper.LocalGeometry
+[124/174] Unconditional.SingleSiteBridge
+[125/174] FinalLayer
+[126/174] Unconditional.ForwardSchedule
+[127/174] Paper.CircuitDisintegration
+[128/174] Paper.SwapScheduleConcrete
+[129/174] Paper.LocalEstimateConcrete
+[130/174] Paper.MainTheorems
+[131/174] Paper.BandColumns
+[132/174] Paper.AdaptiveWindow
+[133/174] Paper.ObservableMean
+[134/174] Paper.BandIncrement
+[135/174] Paper.BandAccuracy
+[136/174] Paper.FixedCount
+[137/174] Paper.FinitePrecision
+[138/174] Paper.BandReserve
+[139/174] Paper.BandRow
+[140/174] Unconditional.BackwardWitness
+[141/174] Paper.Strip
+[142/174] Paper.GatePrecision
+[143/174] Paper.BandChain
+[144/174] Paper.IntegerQuery
+[145/174] Paper.SeedSampler
+[146/174] Paper.BandBudget
+[147/174] Paper.PrecisionBounds
+[148/174] Unconditional.DepthThreshold
+[149/174] Paper.PhaseCircuit
+[150/174] Paper.BandMean
+[151/174] Paper.BandSum
+[152/174] Paper.Consequences
+[153/174] Paper.BandSplit
+[154/174] Paper.PhaseMean
+[155/174] Paper.Readout
+[156/174] Paper.BandMask
+[157/174] Paper.ProductRounding
+[158/174] Paper.ProductLaw
+[159/174] Paper.SingleQubit
+[160/174] Paper.BandReadout
+[161/174] Paper.SpecialReadout
+[162/174] Paper.TheoremTwo
+[163/174] Paper.SpecialRefined
+[164/174] Paper.PhaseReady
+[165/174] Paper.ArxivTwo
+[166/174] Paper.ProductSampler
+[167/174] Paper.SpecialMarginal
+[168/174] Paper.ArxivBounds
+[169/174] Paper.ArxivObservable
+[170/174] Paper.SpecialNonunital
+[171/174] Paper
+[172/174] Unconditional.RowSampler
+[173/174] Unconditional.MainTheorems
+[174/174] Unconditional
 FinalLayer public theorem reports: 410
 Unconditional public theorem reports: 400
-Paper + Unconditional named regression checks: 124
+Paper + Unconditional named regression checks: 398
 Statement and boundary checks passed.
 Integer sweep passed all four joint seeds and both marginal seeds.
 Auditing declarations and replaying proofs in the kernel...
-136 modules, 7584 constants, 5675 theorem constants
-Compiler helpers excluded from replay: 2346
+174 modules, 8275 constants, 6252 theorem constants
+Compiler helpers excluded from replay: 2751
 Axioms: #[Quot.sound, Classical.choice, propext]
 Dependency check: Paper.MainTheorems.concrete_theorem1_retained uses #[Paper.LocalEstimateConcrete.concrete_two_point_estimate, Paper.FixedInterfaces.strict_sampling_of_regions, Paper.Sampler.hybridDist_prefixChange, Paper.MainTheorems.step_error_strictRegionalSite, Paper.SphereAxis.concreteAxisLaw]
 Dependency check: Paper.FixedCount.fixed_count_retained uses #[Paper.AdaptiveWindow.full_history, Paper.MainTheorems.concrete_theorem1_retained, Paper.FixedCount.mode_mass]
@@ -161,5 +199,15 @@ Dependency check: FinalLayer.Repaired.unconditional_retained_and_fill uses #[Fin
 Dependency check: FinalLayer.Repaired.unconditional_depolarized_sampling uses #[FinalLayer.Repaired.unconditional_retained_and_fill, FinalLayer.Repaired.depolarizedOutput_eq_noisyOutput]
 Dependency check: FinalLayer.Repaired.unconditional_channel_sampling uses #[FinalLayer.Repaired.unconditional_retained_and_fill, FinalLayer.Repaired.povmProb_eq_mask_expansion, FinalLayer.Repaired.circuitMeasure_absorb_rotations]
 Dependency check: FinalLayer.Repaired.unconditional_finite_precision_budget uses #[FinalLayer.Repaired.unconditional_channel_sampling, FinalLayer.Repaired.total_error_budget]
-Kernel replay passed for 7584 constants
+Dependency check: Paper.SpecialHaar.gateSU_haar uses #[Paper.SpecialHaar.toSpecial_mul, Paper.SpecialHaar.measurable_toSpecial]
+Dependency check: Paper.SpecialRefined.refined uses #[Paper.SpecialRefined.retained_transfer, Paper.SpecialHaar.circuit_preserving, Paper.PhaseCircuit.born_eq, Paper.TheoremTwo.bounds, Paper.BandColumns.condCovOn_max, Paper.BandColumns.concrete_two_point_columns, Paper.LocalEstimateConcrete.concrete_two_point_estimate, Paper.BandChain.rowSampler_residual_bound, Paper.BandRow.row_bound, Paper.BandReserve.whole_bound, Paper.BandReserve.stage_discount, Paper.BandIncrement.residual_extend, Paper.SingleSiteConcrete.lower_half_mask_coupling, Paper.BandMask.block_bound, Paper.BandTail.iterate_offset, Paper.BandTail.average_offset, Paper.BandCorner.corner_sum, Paper.BandTail.absorb_window]
+Dependency check: Paper.ArxivTwo.depolarizing uses #[Paper.ArxivTwo.channel, Paper.PhaseReady.ready, Paper.BandChain.rounded_bound, Paper.BandMask.block_bound, Paper.BandRow.row_bound, Paper.BandAggregate.aggregate, Paper.SpecialReadout.change_variables, Paper.PhaseCircuit.born_eq, Paper.SpecialHaar.project_phase, Paper.Readout.readout_rounding, Paper.IntegerQuery.output_law, Paper.GatePrecision.estimate_error, Paper.ChannelsConcrete.table1_depolarizing]
+Dependency check: Paper.ArxivTwo.constant_count uses #[Paper.BandReadout.mask_first_moment, Paper.Consequences.feasible_windows, Paper.ArxivTwo.channel_at]
+Dependency check: Paper.SpecialMarginal.marginals uses #[Paper.SpecialMarginal.encoded_mean, Paper.FixedCount.mode_mass, Paper.PhaseReady.ready, Paper.IntegerQuery.output_law, Paper.SpecialHaar.circuit_preserving]
+Dependency check: Paper.SpecialNonunital.inverse_polynomial uses #[Paper.ArxivTwo.channel, Paper.ChannelsConcrete.nonunital_gammaEff_pos, Paper.Consequences.feasible_windows]
+Dependency check: Paper.ProductSampler.sampling uses #[Paper.ProductEffects.hybrid_readout, Paper.ProductKernel.expansion, Paper.ProductRounding.tv_le, Paper.ProductLaw.rounding, Paper.SpecialReadout.dominated, Paper.PhaseReady.ready]
+Dependency check: Paper.ArxivObservable.diagonal uses #[Paper.ProductEffects.post_depolarizing, Paper.ProductSampler.sampling_at, Paper.ObservableMean.centered_second_moment, Paper.ObservableMean.integral_rounded_bound]
+Dependency check: Paper.PairedParity.half_error uses #[Paper.PairedParity.product_rank, Paper.PairedParity.orthogonal, Paper.PairedParity.diagonal_error, Paper.WalshRank.frobenius_lower]
+Dependency check: Paper.ArxivBounds.both uses #[Paper.SpecialRefined.refined, Paper.SpecialRefined.filled_le_retained, Paper.ArxivBounds.compare]
+Kernel replay passed for 8275 constants
 Verified FinalLayer + Paper + Unconditional in an empty project output directory.

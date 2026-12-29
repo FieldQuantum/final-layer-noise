@@ -12,7 +12,7 @@ noncomputable section
 variable {L d : ℕ}
 
 /-- Common mass controls TV, also when the common distribution has zero weight. -/
-private lemma common_mass {X : Type} [Fintype X] {p q r : X → ℝ} (hp : ∑ x, p x = 1)
+theorem common_mass {X : Type} [Fintype X] {p q r : X → ℝ} (hp : ∑ x, p x = 1)
     (hq : ∑ x, q x = 1) (hr : ∀ x, r x ≤ p x ∧ r x ≤ q x) :
     tv p q ≤ 1 - ∑ x, r x := by
   have h : ∑ x, |p x - q x| ≤ ∑ x, (p x + q x - 2 * r x) := by
@@ -24,7 +24,7 @@ private lemma common_mass {X : Type} [Fintype X] {p q r : X → ℝ} (hp : ∑ x
   unfold tv
   linarith
 
-private lemma bernoulli (n : ℕ) {a : ℝ} (ha : 0 ≤ a) :
+theorem bernoulli (n : ℕ) {a : ℝ} (ha : 0 ≤ a) :
     1 - a ^ n ≤ n * (1 - a) := by
   have h := one_add_mul_le_pow (show -2 ≤ a - 1 by linarith) n
   rw [show (1 : ℝ) + (a - 1) = a by ring] at h

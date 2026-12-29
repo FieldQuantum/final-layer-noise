@@ -402,8 +402,8 @@ theorem matchingEdges_nodup (L : ℕ) (r : Fin 4) : (matchingEdges L r).Nodup :=
   fin_cases r
   · exact horizMatching_nodup L 0
   · exact horizMatching_nodup L 1
-  · exact vertMatching_nodup L 0
   · exact vertMatching_nodup L 1
+  · exact vertMatching_nodup L 0
 
 /-- Layer-tagged gate list `(t, e)` of the concrete depth-`d` four-matching circuit. -/
 def circuitLayerEdges (L d : ℕ) : List (ℕ × (Site L × Site L)) :=

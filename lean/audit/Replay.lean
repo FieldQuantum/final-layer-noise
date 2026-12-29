@@ -124,6 +124,78 @@ def main (args : List String) : IO Unit := do
         `FinalLayer.Repaired.povmProb_eq_mask_expansion, `FinalLayer.Repaired.circuitMeasure_absorb_rotations]
     checkPath env `FinalLayer.Repaired.unconditional_finite_precision_budget
       #[`FinalLayer.Repaired.unconditional_channel_sampling, `FinalLayer.Repaired.total_error_budget]
+    -- ArXiv theorem paths
+    checkPath env `Paper.SpecialHaar.gateSU_haar
+      #[`Paper.SpecialHaar.toSpecial_mul,
+        `Paper.SpecialHaar.measurable_toSpecial]
+    checkPath env `Paper.SpecialRefined.refined
+      #[`Paper.SpecialRefined.retained_transfer,
+        `Paper.SpecialHaar.circuit_preserving,
+        `Paper.PhaseCircuit.born_eq,
+        `Paper.TheoremTwo.bounds,
+        `Paper.BandColumns.condCovOn_max,
+        `Paper.BandColumns.concrete_two_point_columns,
+        `Paper.LocalEstimateConcrete.concrete_two_point_estimate,
+        `Paper.BandChain.rowSampler_residual_bound,
+        `Paper.BandRow.row_bound,
+        `Paper.BandReserve.whole_bound,
+        `Paper.BandReserve.stage_discount,
+        `Paper.BandIncrement.residual_extend,
+        `Paper.SingleSiteConcrete.lower_half_mask_coupling,
+        `Paper.BandMask.block_bound,
+        `Paper.BandTail.iterate_offset,
+        `Paper.BandTail.average_offset,
+        `Paper.BandCorner.corner_sum,
+        `Paper.BandTail.absorb_window]
+    checkPath env `Paper.ArxivTwo.depolarizing
+      #[`Paper.ArxivTwo.channel,
+        `Paper.PhaseReady.ready,
+        `Paper.BandChain.rounded_bound,
+        `Paper.BandMask.block_bound,
+        `Paper.BandRow.row_bound,
+        `Paper.BandAggregate.aggregate,
+        `Paper.SpecialReadout.change_variables,
+        `Paper.PhaseCircuit.born_eq,
+        `Paper.SpecialHaar.project_phase,
+        `Paper.Readout.readout_rounding,
+        `Paper.IntegerQuery.output_law,
+        `Paper.GatePrecision.estimate_error,
+        `Paper.ChannelsConcrete.table1_depolarizing]
+    checkPath env `Paper.ArxivTwo.constant_count
+      #[`Paper.BandReadout.mask_first_moment,
+        `Paper.Consequences.feasible_windows,
+        `Paper.ArxivTwo.channel_at]
+    checkPath env `Paper.SpecialMarginal.marginals
+      #[`Paper.SpecialMarginal.encoded_mean,
+        `Paper.FixedCount.mode_mass,
+        `Paper.PhaseReady.ready,
+        `Paper.IntegerQuery.output_law,
+        `Paper.SpecialHaar.circuit_preserving]
+    checkPath env `Paper.SpecialNonunital.inverse_polynomial
+      #[`Paper.ArxivTwo.channel,
+        `Paper.ChannelsConcrete.nonunital_gammaEff_pos,
+        `Paper.Consequences.feasible_windows]
+    checkPath env `Paper.ProductSampler.sampling
+      #[`Paper.ProductEffects.hybrid_readout,
+        `Paper.ProductKernel.expansion,
+        `Paper.ProductRounding.tv_le,
+        `Paper.ProductLaw.rounding,
+        `Paper.SpecialReadout.dominated,
+        `Paper.PhaseReady.ready]
+    checkPath env `Paper.ArxivObservable.diagonal
+      #[`Paper.ProductEffects.post_depolarizing,
+        `Paper.ProductSampler.sampling_at,
+        `Paper.ObservableMean.centered_second_moment,
+        `Paper.ObservableMean.integral_rounded_bound]
+    checkPath env `Paper.PairedParity.half_error
+      #[`Paper.PairedParity.product_rank,
+        `Paper.PairedParity.orthogonal,
+        `Paper.PairedParity.diagonal_error,
+        `Paper.WalshRank.frobenius_lower]
+    checkPath env `Paper.ArxivBounds.both
+      #[`Paper.SpecialRefined.refined,
+        `Paper.SpecialRefined.filled_le_retained,
+        `Paper.ArxivBounds.compare]
   let base ← importModules external {}
   if base.header.moduleNames.any project then
     throw <| IO.userError "Project imported into replay base"

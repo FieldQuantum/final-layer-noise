@@ -8,7 +8,7 @@ import FinalLayer.ManySwap
 
 This module formalizes Definition 1 (`def:model`) of the paper directly:
 - Open `L × L` square lattice `Site L := Fin L × Fin L` (`n = L²` qubits);
-- The four nearest-neighbor matchings (horizontal even/odd, vertical even/odd),
+- The four nearest-neighbor matchings (horizontal even/odd, vertical odd/even),
   proved to be pairwise vertex-disjoint matchings covering every grid edge;
 - Depth-`d` circuit schedule repeating the four matchings in fixed order;
 - Concrete `2^n`-dimensional state space `State V := Config V → ℂ`, unitary
@@ -70,14 +70,15 @@ def vertMatching (L : ℕ) (p : ℕ) : List (Site L × Site L) :=
         some ((r, c), (⟨r.1 + 1, h.2⟩, c))
       else none
 
-/-- The four nearest-neighbor matchings in fixed order (Definition 1, Fig. 1a):
-`0`: horizontal even, `1`: horizontal odd, `2`: vertical even, `3`: vertical odd. -/
+/-- The four nearest-neighbor matchings in fixed order (arXiv Fig. 1a).
+Rows and columns start at zero at the top left. The cycle is H0, H1, V1, V0.
+The lower two rows of the 3 × 3 example interact in layer 3. -/
 def matchingEdges (L : ℕ) (r : Fin 4) : List (Site L × Site L) :=
   match r.1 with
   | 0 => horizMatching L 0
   | 1 => horizMatching L 1
-  | 2 => vertMatching L 0
-  | _ => vertMatching L 1
+  | 2 => vertMatching L 1
+  | _ => vertMatching L 0
 
 theorem mem_horizMatching {L p : ℕ} {e : Site L × Site L} :
     e ∈ horizMatching L p ↔
@@ -197,12 +198,12 @@ theorem matchingEdges_cover_nn {L : ℕ} {x y : Site L} (h : gridDist x y = 1) :
     · exact ⟨1, Or.inr (mem_horizMatching.mpr ⟨hrf, by dsimp only; omega, hc⟩)⟩
   · have hcf : cx = cy := Fin.ext hc
     by_cases hp : rx.1 % 2 = 0
-    · exact ⟨2, Or.inl (mem_vertMatching.mpr ⟨hcf, hp, hr⟩)⟩
-    · exact ⟨3, Or.inl (mem_vertMatching.mpr ⟨hcf, by dsimp only; omega, hr⟩)⟩
+    · exact ⟨3, Or.inl (mem_vertMatching.mpr ⟨hcf, hp, hr⟩)⟩
+    · exact ⟨2, Or.inl (mem_vertMatching.mpr ⟨hcf, by dsimp only; omega, hr⟩)⟩
   · have hcf : cy = cx := Fin.ext hc.symm
     by_cases hp : ry.1 % 2 = 0
-    · exact ⟨2, Or.inr (mem_vertMatching.mpr ⟨hcf, hp, hr⟩)⟩
-    · exact ⟨3, Or.inr (mem_vertMatching.mpr ⟨hcf, by dsimp only; omega, hr⟩)⟩
+    · exact ⟨3, Or.inr (mem_vertMatching.mpr ⟨hcf, hp, hr⟩)⟩
+    · exact ⟨2, Or.inr (mem_vertMatching.mpr ⟨hcf, by dsimp only; omega, hr⟩)⟩
 
 /-- Depth-`d` gate list on the `L × L` open square grid, repeating the four matchings. -/
 def circuitEdges (L d : ℕ) : List (Site L × Site L) :=

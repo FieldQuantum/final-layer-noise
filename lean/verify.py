@@ -300,7 +300,7 @@ def main(headlines: list[str] | None = None):
                 print(smoke, end="", flush=True)
             print("Auditing declarations and replaying proofs in the kernel...", flush=True)
             audit = run(["lean", "-DwarningAsError=true", "--run", "audit/Replay.lean", *sorted(sources)], env=env)
-            check_replay(audit, len(sources), paths=13 if joint else 0)
+            check_replay(audit, len(sources), paths=23 if joint else 0)
             print(audit, end="")
             if inventory(libs)[0] != sources or controls(joint) != config:
                 raise ValueError("Sources or verifier inputs changed during verification")

@@ -22,9 +22,9 @@ The [numerical verification script](paper/verification.py) and the figure data a
 
 ## Lean proofs
 
-[Verification log](lean/verification.txt) · [Joint verification log](lean/paper_verification.txt) · [Band comparison and loss-count audit](proof-optimizations/2026-12-24_214417/#lean-handoff)
+[ArXiv proof guide](lean/ARXIV.md) · [Claim index](lean/audit/arxiv.json) · [Joint verification log](lean/paper_verification.txt) · [Historical audit](proof-optimizations/2026-12-24_214417/#lean-handoff)
 
-Start with the [concrete proof guide](lean/Paper/README.md) and the [statement checks](lean/audit/Contracts.lean). The two error bounds for the physical Haar circuit and its noisy output are `Paper.MainTheorems.concrete_theorem1_retained` and `Paper.MainTheorems.concrete_theorem2_channel` in [MainTheorems.lean](lean/Paper/MainTheorems.lean). Both quantify over all sufficiently large depths. The proof supplies an existence threshold.
+The arXiv review uses a separate source snapshot identified in the [claim index](lean/audit/arxiv.json). For the H0, H1, V1, V0 cycle with independent Haar SU(4) gates, [SpecialRefined.refined](lean/Paper/SpecialRefined.lean) proves Eq. (11a). [ArxivTwo.depolarizing](lean/Paper/ArxivTwo.lean) gives the mean TV guarantee at the fixed-accuracy threshold with encoded inputs. [ArxivObservable.diagonal](lean/Paper/ArxivObservable.lean) bounds the mean absolute error of product-basis estimation. See the [statement checks](lean/audit/Contracts.lean) for the quantifiers. The depth threshold is existential. Verifying the specific value 550 and the full polynomial runtime remains open.
 
 [Consequences.lean](lean/Paper/Consequences.lean) covers a fixed number of erasures and the large-grid limit for a fixed nonunital channel. Its sampler uses a finite array of uniform random words. [Readout.lean](lean/Paper/Readout.lean) includes rounding the erasure and fill probabilities. [SeedSampler.lean](lean/Paper/SeedSampler.lean) proves the output law of the integer sweep. [Strip.lean](lean/Paper/Strip.lean) bounds crossing gate counts and [IntegerQuery.lean](lean/Paper/IntegerQuery.lean) bounds integer magnitudes. The reference routine enumerates configurations. A polynomial-time contraction implementation and its running-time proof remain open.
 
@@ -36,9 +36,10 @@ With elan and Python 3.9 or later, run from the repository root. The project use
 
 ```sh
 cd lean
+python3 check_arxiv.py --claim thm:main2
 lake exe cache get
 lake build
-lake env python3 -m unittest -v test_verify
+lake env python3 -m unittest -v test_verify test_arxiv
 lake env lean -DwarningAsError=true --run audit/SweepSmoke.lean
 lake env python3 verify_paper.py
 ```

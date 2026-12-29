@@ -176,3 +176,165 @@ example {d : ℕ} (hd : depthThreshold ≤ d) :
   FinalLayer.unconditional_finite_precision_budget hd
 
 end FinalLayer.Repaired
+
+namespace ArxivContracts
+open Real Finset MeasureTheory FinalLayer
+open Paper.Circuit Paper.Sampler Paper.ChannelsConcrete Paper.AdaptiveWindow
+open Paper.FinitePrecision Paper.SpecialHaar Paper.Consequences Paper.FixedCount
+open Paper.ProductEffects Paper.ProductSampler Paper.ObservableMean
+
+-- Fixed cycle, Fig. 1a, read with a zero-based origin at the top left.
+example (L : ℕ) :
+    matchingEdges L 0 = horizMatching L 0 ∧ matchingEdges L 1 = horizMatching L 1 ∧
+    matchingEdges L 2 = vertMatching L 1 ∧ matchingEdges L 3 = vertMatching L 0 :=
+  ⟨rfl, rfl, rfl, rfl⟩
+
+example : gateSU.IsHaarMeasure ∧ IsProbabilityMeasure gateSU := gateSU_haar
+example (ι : Type) [Fintype ι] : ∀ᵐ U ∂circuitSU ι, ∀ j, (U j).val.det = 1 :=
+  circuitSU_det ι
+
+example (L : ℕ) (z : ℝ) : window L z = if ⌈z⌉₊ ≤ L/4 then ⌈z⌉₊ else L := rfl
+
+-- Methods Eq. (11a). No size factor on the second exponential.
+example :
+    ∃ d₀ : ℕ, 16 ≤ d₀ ∧ ∀ d ≥ d₀, ∃ c C : ℝ, 0 < c ∧ 0 < C ∧
+      ∀ (L w : ℕ) (γ : ℝ), 2 ≤ L → w ≤ L/4 → 0 ≤ γ → γ ≤ 1 →
+      (∫ U, (∑ S : Finset (Site L), maskWeight γ S *
+        tv (Paper.Sampler.marginalDist (circuitBorn L d U) (univ \ S))
+           (rowSampler (circuitBorn L d U) (univ \ S) w))
+        ∂circuitSU (Fin (circuitEdges L d).length)) ≤
+        C * (↑(L*L) * exp (-c*w) + exp (-c*(↑(L*L)*γ))) :=
+  Paper.SpecialRefined.refined
+
+-- Both bounds with identical depth constants, including fair filling.
+example :
+    ∃ d₀ : ℕ, 16 ≤ d₀ ∧ ∀ d ≥ d₀, ∃ c C : ℝ, 0 < c ∧ 0 < C ∧
+      ∀ (L w : ℕ) (γ : ℝ), 2 ≤ L → w ≤ L/4 → 0 ≤ γ → γ ≤ 1 →
+      let n : ℝ := ↑(L*L)
+      let μ := circuitSU (Fin (circuitEdges L d).length)
+      let E := ∫ U, Paper.SpecialRefined.retainedTV L d w γ U ∂μ
+      let sharp := C * (n * exp (-c*w) + exp (-c*(n*γ)))
+      Integrable (Paper.SpecialRefined.filledTV L d w γ) μ ∧ Integrable (Paper.SpecialRefined.retainedTV L d w γ) μ ∧
+      (∫ U, Paper.SpecialRefined.filledTV L d w γ U ∂μ) ≤ E ∧ E ≤ sharp ∧
+      sharp ≤ C * n^3 * (exp (-c*w) + exp (-c*(n*γ))) :=
+  Paper.ArxivBounds.both
+
+-- Theorem 2. TV of the actual readout law after dyadic rounding.
+example :
+    ∃ d₀ : ℕ, 16 ≤ d₀ ∧ ∀ d ≥ d₀, ∃ K : ℝ, 0 < K ∧
+      ∀ (L : ℕ) (ε γ : ℝ), 2 ≤ L → 0 < ε → ε ≤ 1 →
+      ∀ (hg : 0 ≤ γ) (hg' : γ ≤ 1), K * log (2/ε) ≤ ↑(L*L) * γ →
+      let w := window L (K * log (2 * ↑(L*L) / ε))
+      let b := coinBits (L*L) (ε/2)
+      let μ := circuitSU (Fin (circuitEdges L d).length)
+      let N := depolarizingChannel γ hg hg'
+      Integrable (Paper.Readout.error L d N w b) μ ∧ (∫ U, tv (noisyBorn N (circuitState L d U)) (Paper.Readout.channel N w b U) ∂μ) ≤ ε :=
+  Paper.ArxivTwo.depolarizing
+
+-- Fixed accuracy. Witnesses on the short branch for all sufficiently large grids.
+example :
+    ∃ d₀ : ℕ, 16 ≤ d₀ ∧ ∀ d ≥ d₀, ∃ K : ℝ, 0 < K ∧
+      ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∃ L₀ : ℕ, ∀ L ≥ L₀,
+      let n : ℝ := ↑(L*L)
+      let γ := K * log (2/ε) / n
+      let w := ⌈K * log (2*n/ε)⌉₊
+      let b := coinBits (L*L) (ε/2)
+      let μ := circuitSU (Fin (circuitEdges L d).length)
+      2 ≤ L ∧ 0 < γ ∧ n * γ = K * log (2/ε) ∧ 1 ≤ w ∧ w ≤ L/4 ∧
+      (∑ S : Finset (Site L), maskWeight γ S * (S.card : ℝ)) = K * log (2/ε) ∧
+      (∑ S : Finset (Site L), maskWeight (down b γ) S * (S.card : ℝ)) ≤ K * log (2/ε) ∧
+      ∃ h0 : 0 ≤ γ, ∃ h1 : γ ≤ 1,
+        let N := depolarizingChannel γ h0 h1
+        Integrable (Paper.Readout.error L d N w b) μ ∧ (∫ U, Paper.Readout.error L d N w b U ∂μ) ≤ ε :=
+  Paper.ArxivTwo.constant_count
+
+-- Corollary on uniform fixed-size masks. Probability is joint in the mask and circuit.
+example :
+    ∃ d₀ : ℕ, 16 ≤ d₀ ∧ ∀ d ≥ d₀, ∃ K : ℝ, 0 < K ∧
+      ∀ (a b : ℝ), 0 < a → 0 < b → ∀ (L k : ℕ), 2 ≤ L → k ≤ L*L →
+        let n := L*L
+        let C := K * (a+b+3)
+        let ε := (n : ℝ) ^ (-(a+b))
+        let δ := ε / (↑n + 1)
+        let w := window L (K * log (2 * ↑n / δ))
+        let f := maskTV L d w (coinBits n (δ/2))
+        let ν := circuitSU (Fin (circuitEdges L d).length)
+        C * log n ≤ k →
+        (w : ℝ) ≤ 4 * (C * log n + 1) ∧
+        uniformMean k (fun S => ν.real {U | (n : ℝ) ^ (-a) < f S U}) ≤ (n : ℝ) ^ (-b) ∧
+        1 - (n : ℝ) ^ (-b) ≤ uniformMean k (fun S => ν.real {U | f S U ≤ (n : ℝ) ^ (-a)}) :=
+  Paper.SpecialMarginal.marginals
+
+-- Corollary on homogeneous readout.
+example :
+    ∃ d₀ : ℕ, 16 ≤ d₀ ∧ ∀ d ≥ d₀, ∃ K : ℝ, 0 < K ∧
+      ∀ (L : ℕ) (N : QubitChannel) (ε : ℝ), 2 ≤ L → 0 < ε → ε ≤ 1 →
+      K * log (2/ε) ≤ ↑(L*L) * gammaEff N →
+      let w := window L (K * log (2 * ↑(L*L) / ε))
+      let b := coinBits (L*L) (ε/2)
+      let μ := circuitSU (Fin (circuitEdges L d).length)
+      Integrable (Paper.Readout.error L d N w b) μ ∧ (∫ U, Paper.Readout.error L d N w b U ∂μ) ≤ ε :=
+  Paper.ArxivTwo.channel
+
+-- Fixed nonunital channel and any positive real exponent.
+example :
+    ∃ d₀ : ℕ, 16 ≤ d₀ ∧ ∀ d ≥ d₀, ∃ K : ℝ, 0 < K ∧
+      ∀ N : QubitChannel, applyChannel N 1 ≠ 1 → ∀ a : ℝ, 0 < a →
+        ∃ L₀ : ℕ, ∀ L ≥ L₀,
+          let n : ℝ := ↑(L * L)
+          let ε := n ^ (-a)
+          let w := ⌈K * log (2*n/ε)⌉₊
+          let b := coinBits (L * L) (ε/2)
+          let μ := circuitSU (Fin (circuitEdges L d).length)
+          K * log (2/ε) ≤ n * gammaEff N ∧ 1 ≤ w ∧ w ≤ L/4 ∧
+            Integrable (Paper.Readout.error L d N w b) μ ∧ (∫ U, Paper.Readout.error L d N w b U ∂μ) ≤ ε :=
+  Paper.SpecialNonunital.inverse_polynomial
+
+-- Product bases and site-dependent channels.
+example :
+    ∃ d₀ : ℕ, 16 ≤ d₀ ∧ ∀ d ≥ d₀, ∃ K : ℝ, 0 < K ∧
+      ∀ (L : ℕ) (hL : 2 ≤ L) (N : Site L → QubitChannel) (W : Site L → Gate Qubit)
+        (ε : ℝ), 0 < ε → ε ≤ 1 →
+      let M := fun i => postRotate (N i) (W i)
+      let g := minRate M
+      K * log (2/ε) ≤ ↑(L*L) * g →
+      let w := window L (K * log (2 * ↑(L*L) / ε))
+      let b := coinBits (L*L) (ε/2)
+      let μ := circuitSU (Fin (circuitEdges L d).length)
+      ∃ hd : 2 ≤ d,
+      let F := fun U => tv (target M U) (sampler M hL hd g w b U)
+      Integrable F μ ∧ (∫ U, F U ∂μ) ≤ ε :=
+  Paper.ProductSampler.sampling
+
+-- Mean absolute error, exact and approximate function values.
+example :
+    ∃ d₀ : ℕ, 16 ≤ d₀ ∧ ∀ d ≥ d₀, ∃ K : ℝ, 0 < K ∧
+      ∀ (L : ℕ) (hL : 2 ≤ L) (W : Site L → Gate Qubit) (ε γ : ℝ),
+      0 < ε → ε ≤ 1 → ∀ (hg : 0 ≤ γ) (hg' : γ ≤ 1),
+      3*K * log (2/ε) ≤ ↑(L*L) * γ →
+      ∀ f : (Site L → Bool) → ℝ, (∀ x, |f x| ≤ 1) →
+      let δ := ε/3
+      let M := fun i => postRotate (depolarizingChannel γ hg hg') (W i)
+      let w := window L (K * log (2 * ↑(L*L) / δ))
+      let b := coinBits (L*L) (δ/2)
+      let μ := circuitSU (Fin (circuitEdges L d).length)
+      ∃ hd : 2 ≤ d,
+      let p := target (d:=d) M
+      let q := sampler M hL hd γ w b
+      let F := fun U => mae ⌈1/δ^2⌉₊ (p U) (q U) f
+      Integrable F μ ∧ (∫ U, F U ∂μ) ≤ ε ∧
+        ∀ f' : (Site L → Bool) → ℝ, (∀ x, |f' x - f x| ≤ δ/2) →
+        let G := fun U => roundedMAE ⌈4/δ^2⌉₊ (p U) (q U) f f'
+        Integrable G μ ∧ (∫ U, G U ∂μ) ≤ ε :=
+  Paper.ArxivObservable.diagonal
+
+open scoped Matrix.L2OpNorm Kronecker
+open Paper.PairedParity
+
+-- Two halves may carry arbitrary operators, including nondiagonal ones.
+example {m r : ℕ} (P Q : Fin r → Half m)
+    (he : ‖observable m - ∑ k, P k ⊗ₖ Q k‖ ≤ 1/2) :
+    3/4 * (2 : ℝ)^m ≤ (r : ℝ) :=
+  Paper.PairedParity.half_error P Q he
+
+end ArxivContracts

@@ -1,0 +1,381 @@
+{
+  "schema": 1,
+  "edition": "Overleaf arXiv export 2026-12-29 17:02 UTC+08",
+  "sha256": {
+    "main_arXiv_version.tex": "c298d94d48767bab928fdb3f6f2071decadd30897b0f8088d0e460ffc6cb9d17",
+    "SM_arXiv_version.tex": "97d45cc1b3471a1342bcbd3332854b608cbf7f6af89da52da12b8b88f69b427e",
+    "assets-12-24/Fig1.png": "2f7393094fec3ce557c9db1c1e5461582afff56819f07ee385572017d2dc5448"
+  },
+  "scope": "24 labelled environments plus selected equations and arguments. Scope is assessed by reviewers. A checked name can prove a narrower result than its associated manuscript label.",
+  "claims": {
+    "thm:main": {
+      "source": "main_arXiv_version.tex",
+      "line": 228,
+      "scope": "partial",
+      "checked": [
+        "Paper.ArxivBounds.basic_accuracy",
+        "Paper.ArxivTwo.depolarizing",
+        "Paper.BandBudget.cut_assignments",
+        "Paper.BandBudget.integer_query_size"
+      ],
+      "what": "原文 K log(n/ε) 充分条件下的编码平均 TV 保证。",
+      "remaining": "逐列收缩实现、与整数参考查询等价及总位复杂度。任意加性近似输入下的稳定编码。显式深度 550 和任意循环次序。"
+    },
+    "thm:main2": {
+      "source": "main_arXiv_version.tex",
+      "line": 237,
+      "scope": "partial",
+      "checked": [
+        "Paper.SpecialRefined.refined",
+        "Paper.ArxivTwo.depolarizing",
+        "Paper.ArxivTwo.constant_count",
+        "Paper.SingleQubit.sample"
+      ],
+      "what": "强界，有限精度下平均 TV ≤ ε，固定 ε 的常数期望替换数与最终短窗口。",
+      "remaining": "逐列收缩实现、与整数参考查询等价及总位复杂度。任意加性近似输入下的稳定编码。显式深度 550 和任意循环次序。"
+    },
+    "cor:fixed": {
+      "source": "main_arXiv_version.tex",
+      "line": 343,
+      "scope": "partial",
+      "checked": [
+        "Paper.SpecialMarginal.marginals"
+      ],
+      "what": "独立 Haar 电路及均匀 k 元掩码的联合成功概率，任意实 a,b>0。",
+      "remaining": "逐列收缩实现、与整数参考查询等价及总位复杂度。任意加性近似输入下的稳定编码。"
+    },
+    "cor:readout": {
+      "source": "main_arXiv_version.tex",
+      "line": 357,
+      "scope": "partial",
+      "checked": [
+        "Paper.SpecialRefined.refined_channel_bound",
+        "Paper.ArxivTwo.channel",
+        "Paper.SpecialNonunital.inverse_polynomial",
+        "Paper.SpecialNonunital.sublinear"
+      ],
+      "what": "同质信道的有效率条件、非保幺极限及逆多项式误差。",
+      "remaining": "逐列收缩实现、与整数参考查询等价及总位复杂度。从近似信道求稳定测量基。"
+    },
+    "cor:diagonal": {
+      "source": "main_arXiv_version.tex",
+      "line": 367,
+      "scope": "partial",
+      "checked": [
+        "Paper.ArxivObservable.diagonal",
+        "Paper.ProductEffects.post_depolarizing",
+        "Paper.ObservableMean.integral_rounded_bound"
+      ],
+      "what": "任意固定局部基下，按联合 POVM 结果对函数求期望。估计量包含抽样和函数求值误差。",
+      "remaining": "逐列收缩实现、与整数参考查询等价及总位复杂度。从给定矩阵定义的可观测量到对角函数的计算及稳定编码。"
+    },
+    "sm:def:model": {
+      "source": "SM_arXiv_version.tex",
+      "line": 99,
+      "scope": "model",
+      "checked": [
+        "Paper.SpecialHaar.gateSU_haar",
+        "Paper.SpecialHaar.circuitSU_det",
+        "Paper.SpecialHaar.circuit_preserving",
+        "Paper.PhaseCircuit.born_eq"
+      ],
+      "what": "零基左上原点，H0 H1 V1 V0，独立 Haar SU(4) 门。",
+      "remaining": "有限输入模型采用旋转后编码。"
+    },
+    "sm:thm:retained": {
+      "source": "SM_arXiv_version.tex",
+      "line": 123,
+      "scope": "partial",
+      "checked": [
+        "Paper.ArxivBounds.both",
+        "Paper.SpecialRefined.refined",
+        "Paper.SpecialRefined.filled_le_retained",
+        "Paper.ArxivTwo.constant_count",
+        "Paper.SingleQubit.retained"
+      ],
+      "what": "同一 SU(4) 电路上的基础界、强界、可积性与公平回填收缩。",
+      "remaining": "逐列收缩实现、与整数参考查询等价及总位复杂度。显式深度 550 和任意循环次序。"
+    },
+    "sm:exchange": {
+      "source": "SM_arXiv_version.tex",
+      "line": 469,
+      "scope": "review",
+      "checked": [],
+      "what": "关联引理供查阅，未逐项认证该环境与原文等价。",
+      "remaining": "将当前稿符号与具体电路上的光锥、加权消去条件逐个绑定。",
+      "related_only": [
+        "FinalLayer.component_exchange",
+        "FinalLayer.cut_from_grid",
+        "Paper.Strip.joint_on_backwardCone"
+      ]
+    },
+    "sm:local": {
+      "source": "SM_arXiv_version.tex",
+      "line": 505,
+      "scope": "review",
+      "checked": [
+        "Paper.BandColumns.condCovOn_max"
+      ],
+      "what": "关联引理供查阅，未逐项认证该环境与原文等价。",
+      "remaining": "完整矩形参数域及文中的常数。",
+      "related_only": [
+        "Paper.LocalEstimateConcrete.concrete_two_point_estimate",
+        "FinalLayer.Repaired.concrete_layerBoxes"
+      ]
+    },
+    "aux:local-cut": {
+      "source": "SM_arXiv_version.tex",
+      "line": 566,
+      "scope": "review",
+      "checked": [
+        "Paper.CircuitDisintegration.terminal_disintegration"
+      ],
+      "what": "关联引理供查阅，未逐项认证该环境与原文等价。",
+      "remaining": "与新版任意矩形、外部记录的几何范围逐项对齐。",
+      "related_only": [
+        "Paper.CircuitDisintegration.terminal_disintegration",
+        "FinalLayer.Repaired.terminal_layer_endpoint"
+      ]
+    },
+    "aux:local-pauli": {
+      "source": "SM_arXiv_version.tex",
+      "line": 725,
+      "scope": "review",
+      "checked": [],
+      "what": "关联引理供查阅，未逐项认证该环境与原文等价。",
+      "remaining": "把对应的输入限制、支撑求和、边界与参数统一成稿件引理。",
+      "related_only": [
+        "FinalLayer.trace_support",
+        "FinalLayer.hit_from_coeff",
+        "FinalLayer.Repaired.avgPauliSq_relax_family"
+      ]
+    },
+    "aux:local-mass": {
+      "source": "SM_arXiv_version.tex",
+      "line": 800,
+      "scope": "review",
+      "checked": [],
+      "what": "关联引理供查阅，未逐项认证该环境与原文等价。",
+      "remaining": "补任意增长区域下的新常数及相应生成函数估计。",
+      "related_only": [
+        "FinalLayer.Repaired.rect_forward_schedule"
+      ]
+    },
+    "aux:local-cost": {
+      "source": "SM_arXiv_version.tex",
+      "line": 949,
+      "scope": "review",
+      "checked": [],
+      "what": "关联引理供查阅，未逐项认证该环境与原文等价。",
+      "remaining": "核对 k≤18d、20dK≤L 等附加条件，补论文的整个参数域和常数。",
+      "related_only": [
+        "FinalLayer.Repaired.rect_backward_paths"
+      ]
+    },
+    "sm:defect": {
+      "source": "SM_arXiv_version.tex",
+      "line": 1104,
+      "scope": "review",
+      "checked": [],
+      "what": "关联引理供查阅，未逐项认证该环境与原文等价。",
+      "remaining": "核对稀疏、稠密和暴露块事件定义，证明所有充分大 d 上 q₀=exp(−c_def d) 的量化强度。",
+      "related_only": [
+        "FinalLayer.Repaired.isDefectBlock",
+        "Paper.FixedInterfaces.strict_joint_of_boxes",
+        "FinalLayer.joint_of_patterns"
+      ]
+    },
+    "aux:defect-rectangle": {
+      "source": "SM_arXiv_version.tex",
+      "line": 1117,
+      "scope": "review",
+      "checked": [],
+      "what": "关联引理供查阅，未逐项认证该环境与原文等价。",
+      "remaining": "按当前事件证明分离、暴露侧和所需数量。",
+      "related_only": [
+        "FinalLayer.Repaired.exists_defectRect",
+        "Paper.CoarseGrid.select_sparse_rect"
+      ]
+    },
+    "aux:defect-pattern": {
+      "source": "SM_arXiv_version.tex",
+      "line": 1192,
+      "scope": "review",
+      "checked": [],
+      "what": "关联引理供查阅，未逐项认证该环境与原文等价。",
+      "remaining": "将新版具体乘子、几何和随 d 变化的代价代入。",
+      "related_only": [
+        "FinalLayer.assigned_cost",
+        "FinalLayer.patterns_cost"
+      ]
+    },
+    "sm:planar": {
+      "source": "SM_arXiv_version.tex",
+      "line": 1265,
+      "scope": "review",
+      "checked": [],
+      "what": "关联引理供查阅，未逐项认证该环境与原文等价。",
+      "remaining": "核对稿件路径、外边界与图论条件的等价性及具体实例。",
+      "related_only": [
+        "FinalLayer.separation",
+        "FinalLayer.anchor"
+      ]
+    },
+    "aux:path-boundary": {
+      "source": "SM_arXiv_version.tex",
+      "line": 1292,
+      "scope": "review",
+      "checked": [],
+      "what": "关联引理供查阅，未逐项认证该环境与原文等价。",
+      "remaining": "补当前路径定义与边界约定的显式对照。",
+      "related_only": [
+        "FinalLayer.rim_link",
+        "FinalLayer.enclosing_region"
+      ]
+    },
+    "sm:one-loss": {
+      "source": "SM_arXiv_version.tex",
+      "line": 1540,
+      "scope": "review",
+      "checked": [
+        "Paper.SingleSiteConcrete.concrete_block_singleData",
+        "Paper.BandMask.given_past_bound"
+      ],
+      "what": "关联引理供查阅，未逐项认证该环境与原文等价。",
+      "remaining": "独立核对原引理的所有参数域。已用于本次具体擦除比较。",
+      "related_only": [
+        "FinalLayer.uniform_loss_rate",
+        "FinalLayer.single_data",
+        "Paper.SingleSiteConcrete.concrete_block_singleData",
+        "FinalLayer.Repaired.residErr_singleData"
+      ]
+    },
+    "sm:thm:channel": {
+      "source": "SM_arXiv_version.tex",
+      "line": 1826,
+      "scope": "partial",
+      "checked": [
+        "Paper.ArxivTwo.channel",
+        "Paper.SpecialNonunital.sublinear",
+        "Paper.SingleQubit.rotated"
+      ],
+      "what": "一般同质读出和非保幺信道，包含单格。",
+      "remaining": "逐列收缩实现、与整数参考查询等价及总位复杂度。任意加性近似输入下的稳定编码。"
+    },
+    "sm:cor:fixed": {
+      "source": "SM_arXiv_version.tex",
+      "line": 1863,
+      "scope": "partial",
+      "checked": [
+        "Paper.SpecialMarginal.fixed_count"
+      ],
+      "what": "均匀固定大小掩码，条件化的均值和 Markov 界。",
+      "remaining": "逐列收缩实现、与整数参考查询等价及总位复杂度。任意加性近似输入下的稳定编码。"
+    },
+    "sm:obsprop": {
+      "source": "SM_arXiv_version.tex",
+      "line": 1936,
+      "scope": "partial",
+      "checked": [
+        "Paper.ProductEffects.effect0_postRotate",
+        "Paper.ProductSampler.sampling",
+        "Paper.ProductRounding.seed_law",
+        "Paper.ArxivObservable.estimate"
+      ],
+      "what": "最小共同擦除率下不同局部测量的 TV 和估计器的 3ε 界。",
+      "remaining": "五标签方案与近简并时的基选择，当前证明使用条件二进制取整。逐列收缩实现、与整数参考查询等价及总位复杂度。"
+    },
+    "sm:uniformprop": {
+      "source": "SM_arXiv_version.tex",
+      "line": 2103,
+      "scope": "open",
+      "checked": [],
+      "what": "全连接随机匹配。",
+      "remaining": "固定子集及噪声输出的平方 TV 界。"
+    },
+    "sm:depth-prop": {
+      "source": "SM_arXiv_version.tex",
+      "line": 2255,
+      "scope": "open",
+      "checked": [],
+      "what": "显式深度定理。",
+      "remaining": "显式深度 550 和任意循环次序。需要在 Lean 内把新的几何归约接到数值证书。"
+    },
+    "eq:refined": {
+      "source": "main_arXiv_version.tex",
+      "line": 509,
+      "scope": "proved",
+      "checked": [
+        "Paper.SpecialRefined.refined",
+        "Paper.SpecialRefined.retained_transfer",
+        "Paper.SpecialRefined.filled_le_retained"
+      ],
+      "what": "式 (11a) 的不等式。L≥2，0≤w≤⌊L/4⌋，0≤γ≤1，充分大固定深度。",
+      "remaining": ""
+    },
+    "sm:bands": {
+      "source": "SM_arXiv_version.tex",
+      "line": 1735,
+      "scope": "proved",
+      "checked": [
+        "Paper.BandColumns.condCovOn_max",
+        "Paper.BandChain.rowSampler_residual_bound",
+        "Paper.BandReserve.whole_bound",
+        "Paper.BandMask.block_bound",
+        "Paper.BandRow.row_bound",
+        "Paper.BandCorner.corner_sum",
+        "Paper.BandTail.absorb_window",
+        "Paper.TheoremTwo.comparison",
+        "Paper.SpecialRefined.refined"
+      ],
+      "what": "S4D 的最终强界，采用替代求和推导。",
+      "remaining": ""
+    },
+    "sm:eq:faruniform": {
+      "source": "SM_arXiv_version.tex",
+      "line": 2070,
+      "scope": "open",
+      "checked": [],
+      "what": "固定深度二维格子上的近乎最大 TV。",
+      "remaining": "不交光锥中偏置事件的统一正概率及随规模的指数下界。"
+    },
+    "paired-parity": {
+      "source": "SM_arXiv_version.tex",
+      "line": 2053,
+      "scope": "proved",
+      "checked": [
+        "Paper.PairedParity.orthogonal",
+        "Paper.WalshRank.lower_bound",
+        "Paper.PairedParity.site_products",
+        "Paper.PairedParity.half_error"
+      ],
+      "what": "S7 配对奇偶函数的乘积项下界，误差 1/2 需至少 (3/4) 2^m 项。",
+      "remaining": ""
+    },
+    "sm:cost": {
+      "source": "SM_arXiv_version.tex",
+      "line": 238,
+      "scope": "partial",
+      "checked": [
+        "Paper.BandBudget.window_strict",
+        "Paper.BandBudget.gate_fractional_bits",
+        "Paper.BandBudget.input_size",
+        "Paper.BandBudget.integer_query_size",
+        "Paper.BandBudget.cut_assignments"
+      ],
+      "what": "窗口、切口赋值数、门和整数查询的位数。",
+      "remaining": "逐列收缩实现、与整数参考查询等价及总位复杂度。任意加性近似输入下的稳定编码。"
+    },
+    "eq:main": {
+      "source": "main_arXiv_version.tex",
+      "line": 498,
+      "scope": "proved",
+      "checked": [
+        "Paper.ArxivBounds.both",
+        "Paper.SpecialRefined.filled_le_retained"
+      ],
+      "what": "理想保留位和公平回填的基础界，取与式 (11a) 相同的常数。",
+      "remaining": ""
+    }
+  }
+}
