@@ -1,6 +1,6 @@
 # Vanishing noise erases quantum sampling advantage
 
-[Manuscript (PDF)](paper/main.pdf) · [Supplemental Material (PDF)](paper/SM.pdf) · [Combined PDF](paper/combined/main_12_21.pdf) · [LaTeX sources](paper/) · [Version history](manuscript-versions/) · [Proof optimizations](proof-optimizations/) · [Lean project](lean/)
+[Manuscript (PDF)](paper/main.pdf) · [Supplemental Material (PDF)](paper/SM.pdf) · [Combined PDF](paper/combined/main_12_21.pdf) · [LaTeX sources](paper/) · [Version history](manuscript-versions/) · [Proof optimizations](proof-optimizations/) · [Lean project](lean/) · [Numerical verification](numerics/README.md)
 
 ## Manuscript
 
@@ -44,3 +44,14 @@ lake env python3 verify_paper.py
 ```
 
 The [joint verifier](lean/verify_paper.py) recompiles all three libraries in a fresh directory, checks statement types and transitive dependencies, and replays the project declarations in the Lean kernel. The [verification guide](lean/README.md) describes the trusted inputs and the separate historical check. See the [joint log](lean/paper_verification.txt) and [historical log](lean/verification.txt).
+
+## Numerical verification
+
+The [numerical supplement](numerics/README.md) contains simulation scripts, saved [Clifford and Haar circuit results](numerics/results/), and [figures](numerics/figures/). Its equation numbers refer to the manuscript version used for these experiments.
+
+With NumPy and Matplotlib installed, run these commands from the repository root to regenerate the supplemental figures and runtime and error-correction plots from saved data.
+
+```sh
+python3 numerics/scripts/plot_figures.py
+python3 numerics/scripts/plot_extrapolation_and_qec.py
+```

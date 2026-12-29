@@ -1,0 +1,15 @@
+# Core Python dependencies (tested on Python 3.12 + CUDA 12.4)
+numpy>=1.26
+matplotlib>=3.8
+numba>=0.60
+stim>=1.14
+cotengra>=0.8
+quimb>=1.10
+opt-einsum>=3.3
+torch>=2.4
+
+# FieldQuantum simulators (install from GitHub at the tested commits below):
+#   FieldStateVector   https://github.com/FieldQuantum/FieldStateVector.git   @ 3423f1e
+#   FieldStabilizer    https://github.com/FieldQuantum/FieldStabilizer.git    @ 73894e7
+#   FieldTensorNetwork https://github.com/FieldQuantum/FieldTensorNetwork.git @ 09b26d4
+#   FieldDensityMatrix https://github.com/FieldQuantum/FieldDensityMatrix.git @ c23ffda
