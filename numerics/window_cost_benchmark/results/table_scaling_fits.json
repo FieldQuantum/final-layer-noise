@@ -1,0 +1,1621 @@
+[
+  {
+    "category": "tv_verified_window",
+    "d": 4,
+    "series": "gamma=0.10, eps_TV=0.10",
+    "model": "ln(C) = a + p*ln(n)",
+    "n_min": 16,
+    "n_max": 100,
+    "n_points": 5,
+    "intercept_a": -9.0921,
+    "slope_p_or_b": 7.8942,
+    "se_slope": 1.1612,
+    "r2": 0.93905,
+    "rmse_lnC": 1.3126,
+    "aic": 6.72,
+    "start_stability": [
+      {
+        "n_min": 16,
+        "n_max": 100,
+        "n_pts": 5,
+        "p": 7.8942,
+        "se_p": 1.1612,
+        "r2": 0.93905
+      },
+      {
+        "n_min": 25,
+        "n_max": 100,
+        "n_pts": 4,
+        "p": 9.4245,
+        "se_p": 1.1529,
+        "r2": 0.97094
+      },
+      {
+        "n_min": 36,
+        "n_max": 100,
+        "n_pts": 3,
+        "p": 11.1527,
+        "se_p": 0.3627,
+        "r2": 0.99894
+      }
+    ]
+  },
+  {
+    "category": "tv_verified_window",
+    "d": 4,
+    "series": "gamma=0.20, eps_TV=0.10",
+    "model": "ln(C) = a + p*ln(n)",
+    "n_min": 16,
+    "n_max": 100,
+    "n_points": 5,
+    "intercept_a": -7.4812,
+    "slope_p_or_b": 7.5147,
+    "se_slope": 0.6494,
+    "r2": 0.97808,
+    "rmse_lnC": 0.7342,
+    "aic": 0.91,
+    "start_stability": [
+      {
+        "n_min": 16,
+        "n_max": 100,
+        "n_pts": 5,
+        "p": 7.5147,
+        "se_p": 0.6494,
+        "r2": 0.97808
+      },
+      {
+        "n_min": 25,
+        "n_max": 100,
+        "n_pts": 4,
+        "p": 8.4909,
+        "se_p": 0.426,
+        "r2": 0.99499
+      },
+      {
+        "n_min": 36,
+        "n_max": 100,
+        "n_pts": 3,
+        "p": 9.1362,
+        "se_p": 0.0431,
+        "r2": 0.99998
+      }
+    ]
+  },
+  {
+    "category": "tv_verified_window",
+    "d": 4,
+    "series": "gamma=0.50, eps_TV=0.10",
+    "model": "ln(C) = a + p*ln(n)",
+    "n_min": 16,
+    "n_max": 100,
+    "n_points": 5,
+    "intercept_a": -2.0651,
+    "slope_p_or_b": 5.9599,
+    "se_slope": 0.4259,
+    "r2": 0.98491,
+    "rmse_lnC": 0.4815,
+    "aic": -3.309,
+    "start_stability": [
+      {
+        "n_min": 16,
+        "n_max": 100,
+        "n_pts": 5,
+        "p": 5.9599,
+        "se_p": 0.4259,
+        "r2": 0.98491
+      },
+      {
+        "n_min": 25,
+        "n_max": 100,
+        "n_pts": 4,
+        "p": 6.3995,
+        "se_p": 0.5553,
+        "r2": 0.98517
+      },
+      {
+        "n_min": 36,
+        "n_max": 100,
+        "n_pts": 3,
+        "p": 6.764,
+        "se_p": 1.0381,
+        "r2": 0.97699
+      }
+    ]
+  },
+  {
+    "category": "fixed_window_path_cost",
+    "d": 4,
+    "series": "fixed_w=1",
+    "model": "ln(C) = a + p*ln(n)",
+    "n_min": 16,
+    "n_max": 1024,
+    "n_points": 11,
+    "intercept_a": 5.9522,
+    "slope_p_or_b": 3.5372,
+    "se_slope": 0.1916,
+    "r2": 0.97427,
+    "rmse_lnC": 0.7292,
+    "aic": -2.947,
+    "start_stability": [
+      {
+        "n_min": 16,
+        "n_max": 1024,
+        "n_pts": 11,
+        "p": 3.5372,
+        "se_p": 0.1916,
+        "r2": 0.97427
+      },
+      {
+        "n_min": 25,
+        "n_max": 1024,
+        "n_pts": 10,
+        "p": 3.3854,
+        "se_p": 0.2141,
+        "r2": 0.96898
+      },
+      {
+        "n_min": 36,
+        "n_max": 1024,
+        "n_pts": 9,
+        "p": 3.2064,
+        "se_p": 0.2417,
+        "r2": 0.96174
+      },
+      {
+        "n_min": 64,
+        "n_max": 1024,
+        "n_pts": 8,
+        "p": 2.792,
+        "se_p": 0.1511,
+        "r2": 0.98272
+      },
+      {
+        "n_min": 100,
+        "n_max": 1024,
+        "n_pts": 7,
+        "p": 2.5682,
+        "se_p": 0.1063,
+        "r2": 0.9915
+      }
+    ]
+  },
+  {
+    "category": "fixed_window_path_cost",
+    "d": 4,
+    "series": "fixed_w=2",
+    "model": "ln(C) = a + p*ln(n)",
+    "n_min": 16,
+    "n_max": 1024,
+    "n_points": 11,
+    "intercept_a": 5.0548,
+    "slope_p_or_b": 3.9224,
+    "se_slope": 0.2647,
+    "r2": 0.96062,
+    "rmse_lnC": 1.0074,
+    "aic": 4.162,
+    "start_stability": [
+      {
+        "n_min": 16,
+        "n_max": 1024,
+        "n_pts": 11,
+        "p": 3.9224,
+        "se_p": 0.2647,
+        "r2": 0.96062
+      },
+      {
+        "n_min": 25,
+        "n_max": 1024,
+        "n_pts": 10,
+        "p": 3.7015,
+        "se_p": 0.2921,
+        "r2": 0.95255
+      },
+      {
+        "n_min": 36,
+        "n_max": 1024,
+        "n_pts": 9,
+        "p": 3.4133,
+        "se_p": 0.3118,
+        "r2": 0.9448
+      },
+      {
+        "n_min": 64,
+        "n_max": 1024,
+        "n_pts": 8,
+        "p": 2.879,
+        "se_p": 0.1954,
+        "r2": 0.97311
+      },
+      {
+        "n_min": 100,
+        "n_max": 1024,
+        "n_pts": 7,
+        "p": 2.5591,
+        "se_p": 0.0881,
+        "r2": 0.99411
+      }
+    ]
+  },
+  {
+    "category": "fixed_window_path_cost",
+    "d": 4,
+    "series": "fixed_w=3",
+    "model": "ln(C) = a + p*ln(n)",
+    "n_min": 16,
+    "n_max": 1024,
+    "n_points": 11,
+    "intercept_a": -6.2701,
+    "slope_p_or_b": 6.9201,
+    "se_slope": 0.5105,
+    "r2": 0.9533,
+    "rmse_lnC": 1.943,
+    "aic": 18.613,
+    "start_stability": [
+      {
+        "n_min": 16,
+        "n_max": 1024,
+        "n_pts": 11,
+        "p": 6.9201,
+        "se_p": 0.5105,
+        "r2": 0.9533
+      },
+      {
+        "n_min": 25,
+        "n_max": 1024,
+        "n_pts": 10,
+        "p": 7.172,
+        "se_p": 0.61,
+        "r2": 0.9453
+      },
+      {
+        "n_min": 36,
+        "n_max": 1024,
+        "n_pts": 9,
+        "p": 7.3478,
+        "se_p": 0.7654,
+        "r2": 0.9294
+      },
+      {
+        "n_min": 64,
+        "n_max": 1024,
+        "n_pts": 8,
+        "p": 7.5999,
+        "se_p": 1.0101,
+        "r2": 0.90417
+      },
+      {
+        "n_min": 100,
+        "n_max": 1024,
+        "n_pts": 7,
+        "p": 8.309,
+        "se_p": 1.2411,
+        "r2": 0.89964
+      }
+    ]
+  },
+  {
+    "category": "full_tn_model_comparison",
+    "d": 4,
+    "series": "Full_TN (w=L-1)",
+    "model": "ln(C) = a + p*ln(n)",
+    "n_min": 16,
+    "n_max": 1024,
+    "n_points": 11,
+    "intercept_a": -118.243,
+    "slope_p_or_b": 34.76107,
+    "se_slope": 10.61135,
+    "r2": 0.54387,
+    "rmse_lnC": 40.3839,
+    "aic": 85.365,
+    "start_stability": [
+      {
+        "n_min": 16,
+        "n_max": 1024,
+        "n_pts": 11,
+        "slope": 34.76107,
+        "r2": 0.54387,
+        "rmse": 40.3839
+      },
+      {
+        "n_min": 25,
+        "n_max": 1024,
+        "n_pts": 10,
+        "slope": 41.17669,
+        "r2": 0.57861,
+        "rmse": 39.9569
+      },
+      {
+        "n_min": 36,
+        "n_max": 1024,
+        "n_pts": 9,
+        "slope": 49.63061,
+        "r2": 0.62135,
+        "rmse": 39.0594
+      },
+      {
+        "n_min": 64,
+        "n_max": 1024,
+        "n_pts": 8,
+        "slope": 63.0807,
+        "r2": 0.68984,
+        "rmse": 36.4836
+      },
+      {
+        "n_min": 100,
+        "n_max": 1024,
+        "n_pts": 7,
+        "slope": 78.17487,
+        "r2": 0.75254,
+        "rmse": 33.7116
+      }
+    ]
+  },
+  {
+    "category": "full_tn_model_comparison",
+    "d": 4,
+    "series": "Full_TN (w=L-1)",
+    "model": "ln(C) = a + b*sqrt(n)",
+    "n_min": 16,
+    "n_max": 1024,
+    "n_points": 11,
+    "intercept_a": -37.0338,
+    "slope_p_or_b": 6.37966,
+    "se_slope": 1.09373,
+    "r2": 0.79081,
+    "rmse_lnC": 27.3485,
+    "aic": 76.791,
+    "start_stability": [
+      {
+        "n_min": 16,
+        "n_max": 1024,
+        "n_pts": 11,
+        "slope": 6.37966,
+        "r2": 0.79081,
+        "rmse": 27.3485
+      },
+      {
+        "n_min": 25,
+        "n_max": 1024,
+        "n_pts": 10,
+        "slope": 6.79873,
+        "r2": 0.80531,
+        "rmse": 27.1591
+      },
+      {
+        "n_min": 36,
+        "n_max": 1024,
+        "n_pts": 9,
+        "slope": 7.33611,
+        "r2": 0.82452,
+        "rmse": 26.5899
+      },
+      {
+        "n_min": 64,
+        "n_max": 1024,
+        "n_pts": 8,
+        "slope": 8.08029,
+        "r2": 0.85198,
+        "rmse": 25.2033
+      },
+      {
+        "n_min": 100,
+        "n_max": 1024,
+        "n_pts": 7,
+        "slope": 8.91967,
+        "r2": 0.87963,
+        "rmse": 23.5122
+      }
+    ]
+  },
+  {
+    "category": "full_tn_model_comparison",
+    "d": 4,
+    "series": "Full_TN (w=L-1)",
+    "model": "ln(C) = a + b*n",
+    "n_min": 16,
+    "n_max": 1024,
+    "n_points": 11,
+    "intercept_a": -0.4124,
+    "slope_p_or_b": 0.19757,
+    "se_slope": 0.01627,
+    "r2": 0.94244,
+    "rmse_lnC": 14.3452,
+    "aic": 62.595,
+    "start_stability": [
+      {
+        "n_min": 16,
+        "n_max": 1024,
+        "n_pts": 11,
+        "slope": 0.19757,
+        "r2": 0.94244,
+        "rmse": 14.3452
+      },
+      {
+        "n_min": 25,
+        "n_max": 1024,
+        "n_pts": 10,
+        "slope": 0.20105,
+        "r2": 0.94444,
+        "rmse": 14.5091
+      },
+      {
+        "n_min": 36,
+        "n_max": 1024,
+        "n_pts": 9,
+        "slope": 0.20578,
+        "r2": 0.94798,
+        "rmse": 14.4769
+      },
+      {
+        "n_min": 64,
+        "n_max": 1024,
+        "n_pts": 8,
+        "slope": 0.2122,
+        "r2": 0.9534,
+        "rmse": 14.1413
+      },
+      {
+        "n_min": 100,
+        "n_max": 1024,
+        "n_pts": 7,
+        "slope": 0.22022,
+        "r2": 0.96051,
+        "rmse": 13.467
+      }
+    ]
+  },
+  {
+    "category": "full_tn_model_comparison",
+    "d": 4,
+    "series": "Full_TN (w=L-1)",
+    "model": "ln(C) = a + p*ln(n) + b*sqrt(n) [p=-62.759, b=15.5167]",
+    "n_min": 16,
+    "n_max": 1024,
+    "n_points": 11,
+    "intercept_a": 142.2713,
+    "slope_p_or_b": 15.51665,
+    "se_slope": null,
+    "r2": 0.94149,
+    "rmse_lnC": 14.4634,
+    "aic": 64.776,
+    "start_stability": []
+  },
+  {
+    "category": "full_tn_model_comparison",
+    "d": 4,
+    "series": "Full_TN (w=L-1)",
+    "model": "ln(C) = a + p*ln(n) + b*n [p=-17.956, b=0.26432]",
+    "n_min": 16,
+    "n_max": 1024,
+    "n_points": 11,
+    "intercept_a": 69.558,
+    "slope_p_or_b": 0.26432,
+    "se_slope": null,
+    "r2": 0.97996,
+    "rmse_lnC": 8.4647,
+    "aic": 52.99,
+    "start_stability": []
+  },
+  {
+    "category": "fixed_window_path_cost",
+    "d": 8,
+    "series": "fixed_w=1",
+    "model": "ln(C) = a + p*ln(n)",
+    "n_min": 16,
+    "n_max": 1024,
+    "n_points": 11,
+    "intercept_a": -190.4368,
+    "slope_p_or_b": 62.7944,
+    "se_slope": 6.5679,
+    "r2": 0.91037,
+    "rmse_lnC": 24.9956,
+    "aic": 74.811,
+    "start_stability": [
+      {
+        "n_min": 16,
+        "n_max": 1024,
+        "n_pts": 11,
+        "p": 62.7944,
+        "se_p": 6.5679,
+        "r2": 0.91037
+      },
+      {
+        "n_min": 25,
+        "n_max": 1024,
+        "n_pts": 10,
+        "p": 69.332,
+        "se_p": 6.8284,
+        "r2": 0.92799
+      },
+      {
+        "n_min": 36,
+        "n_max": 1024,
+        "n_pts": 9,
+        "p": 76.4294,
+        "se_p": 7.1219,
+        "r2": 0.9427
+      },
+      {
+        "n_min": 64,
+        "n_max": 1024,
+        "n_pts": 8,
+        "p": 85.8895,
+        "se_p": 6.946,
+        "r2": 0.96224
+      },
+      {
+        "n_min": 100,
+        "n_max": 1024,
+        "n_pts": 7,
+        "p": 94.2733,
+        "se_p": 6.7136,
+        "r2": 0.97527
+      }
+    ]
+  },
+  {
+    "category": "fixed_window_path_cost",
+    "d": 8,
+    "series": "fixed_w=2",
+    "model": "ln(C) = a + p*ln(n)",
+    "n_min": 16,
+    "n_max": 1024,
+    "n_points": 11,
+    "intercept_a": -202.2819,
+    "slope_p_or_b": 66.272,
+    "se_slope": 6.8233,
+    "r2": 0.9129,
+    "rmse_lnC": 25.9678,
+    "aic": 75.651,
+    "start_stability": [
+      {
+        "n_min": 16,
+        "n_max": 1024,
+        "n_pts": 11,
+        "p": 66.272,
+        "se_p": 6.8233,
+        "r2": 0.9129
+      },
+      {
+        "n_min": 25,
+        "n_max": 1024,
+        "n_pts": 10,
+        "p": 73.0554,
+        "se_p": 7.0977,
+        "r2": 0.92979
+      },
+      {
+        "n_min": 36,
+        "n_max": 1024,
+        "n_pts": 9,
+        "p": 80.0313,
+        "se_p": 7.5905,
+        "r2": 0.94076
+      },
+      {
+        "n_min": 64,
+        "n_max": 1024,
+        "n_pts": 8,
+        "p": 89.5028,
+        "se_p": 7.7785,
+        "r2": 0.95665
+      },
+      {
+        "n_min": 100,
+        "n_max": 1024,
+        "n_pts": 7,
+        "p": 98.1454,
+        "se_p": 8.0347,
+        "r2": 0.96758
+      }
+    ]
+  },
+  {
+    "category": "fixed_window_path_cost",
+    "d": 8,
+    "series": "fixed_w=3",
+    "model": "ln(C) = a + p*ln(n)",
+    "n_min": 16,
+    "n_max": 1024,
+    "n_points": 11,
+    "intercept_a": -291.2659,
+    "slope_p_or_b": 91.2538,
+    "se_slope": 9.6398,
+    "r2": 0.90873,
+    "rmse_lnC": 36.6863,
+    "aic": 83.253,
+    "start_stability": [
+      {
+        "n_min": 16,
+        "n_max": 1024,
+        "n_pts": 11,
+        "p": 91.2538,
+        "se_p": 9.6398,
+        "r2": 0.90873
+      },
+      {
+        "n_min": 25,
+        "n_max": 1024,
+        "n_pts": 10,
+        "p": 101.5869,
+        "se_p": 9.6761,
+        "r2": 0.93233
+      },
+      {
+        "n_min": 36,
+        "n_max": 1024,
+        "n_pts": 9,
+        "p": 112.0397,
+        "se_p": 9.8937,
+        "r2": 0.94824
+      },
+      {
+        "n_min": 64,
+        "n_max": 1024,
+        "n_pts": 8,
+        "p": 125.3229,
+        "se_p": 9.5565,
+        "r2": 0.96629
+      },
+      {
+        "n_min": 100,
+        "n_max": 1024,
+        "n_pts": 7,
+        "p": 135.6056,
+        "se_p": 10.0811,
+        "r2": 0.97311
+      }
+    ]
+  },
+  {
+    "category": "full_tn_model_comparison",
+    "d": 8,
+    "series": "Full_TN (w=L-1)",
+    "model": "ln(C) = a + p*ln(n)",
+    "n_min": 16,
+    "n_max": 576,
+    "n_points": 10,
+    "intercept_a": -528.56,
+    "slope_p_or_b": 153.56792,
+    "se_slope": 33.4785,
+    "r2": 0.72453,
+    "rmse_lnC": 107.8062,
+    "aic": 97.607,
+    "start_stability": [
+      {
+        "n_min": 16,
+        "n_max": 576,
+        "n_pts": 10,
+        "slope": 153.56792,
+        "r2": 0.72453,
+        "rmse": 107.8062
+      },
+      {
+        "n_min": 25,
+        "n_max": 576,
+        "n_pts": 9,
+        "slope": 181.8374,
+        "r2": 0.76449,
+        "rmse": 101.2271
+      },
+      {
+        "n_min": 36,
+        "n_max": 576,
+        "n_pts": 8,
+        "slope": 217.94247,
+        "r2": 0.80697,
+        "rmse": 92.6009
+      },
+      {
+        "n_min": 64,
+        "n_max": 576,
+        "n_pts": 7,
+        "slope": 277.24746,
+        "r2": 0.87627,
+        "rmse": 74.112
+      },
+      {
+        "n_min": 100,
+        "n_max": 576,
+        "n_pts": 6,
+        "slope": 337.43529,
+        "r2": 0.92329,
+        "rmse": 57.4987
+      }
+    ]
+  },
+  {
+    "category": "full_tn_model_comparison",
+    "d": 8,
+    "series": "Full_TN (w=L-1)",
+    "model": "ln(C) = a + b*sqrt(n)",
+    "n_min": 16,
+    "n_max": 576,
+    "n_points": 10,
+    "intercept_a": -184.2386,
+    "slope_p_or_b": 31.04689,
+    "se_slope": 3.51929,
+    "r2": 0.90679,
+    "rmse_lnC": 62.7106,
+    "aic": 86.771,
+    "start_stability": [
+      {
+        "n_min": 16,
+        "n_max": 576,
+        "n_pts": 10,
+        "slope": 31.04689,
+        "r2": 0.90679,
+        "rmse": 62.7106
+      },
+      {
+        "n_min": 25,
+        "n_max": 576,
+        "n_pts": 9,
+        "slope": 33.19348,
+        "r2": 0.92163,
+        "rmse": 58.3927
+      },
+      {
+        "n_min": 36,
+        "n_max": 576,
+        "n_pts": 8,
+        "slope": 35.8488,
+        "r2": 0.93843,
+        "rmse": 52.2986
+      },
+      {
+        "n_min": 64,
+        "n_max": 576,
+        "n_pts": 7,
+        "slope": 39.57228,
+        "r2": 0.96178,
+        "rmse": 41.1923
+      },
+      {
+        "n_min": 100,
+        "n_max": 576,
+        "n_pts": 6,
+        "slope": 43.09496,
+        "r2": 0.97677,
+        "rmse": 31.6386
+      }
+    ]
+  },
+  {
+    "category": "full_tn_model_comparison",
+    "d": 8,
+    "series": "Full_TN (w=L-1)",
+    "model": "ln(C) = a + b*n",
+    "n_min": 16,
+    "n_max": 576,
+    "n_points": 10,
+    "intercept_a": -27.3249,
+    "slope_p_or_b": 1.17233,
+    "se_slope": 0.04075,
+    "r2": 0.99043,
+    "rmse_lnC": 20.0967,
+    "aic": 64.011,
+    "start_stability": [
+      {
+        "n_min": 16,
+        "n_max": 576,
+        "n_pts": 10,
+        "slope": 1.17233,
+        "r2": 0.99043,
+        "rmse": 20.0967
+      },
+      {
+        "n_min": 25,
+        "n_max": 576,
+        "n_pts": 9,
+        "slope": 1.19154,
+        "r2": 0.99227,
+        "rmse": 18.3415
+      },
+      {
+        "n_min": 36,
+        "n_max": 576,
+        "n_pts": 8,
+        "slope": 1.2151,
+        "r2": 0.99446,
+        "rmse": 15.6851
+      },
+      {
+        "n_min": 64,
+        "n_max": 576,
+        "n_pts": 7,
+        "slope": 1.24457,
+        "r2": 0.99707,
+        "rmse": 11.4057
+      },
+      {
+        "n_min": 100,
+        "n_max": 576,
+        "n_pts": 6,
+        "slope": 1.26802,
+        "r2": 0.99821,
+        "rmse": 8.7909
+      }
+    ]
+  },
+  {
+    "category": "full_tn_model_comparison",
+    "d": 8,
+    "series": "Full_TN (w=L-1)",
+    "model": "ln(C) = a + p*ln(n) + b*sqrt(n) [p=-215.239, b=68.7531]",
+    "n_min": 16,
+    "n_max": 576,
+    "n_points": 10,
+    "intercept_a": 367.4825,
+    "slope_p_or_b": 68.75309,
+    "se_slope": null,
+    "r2": 0.99258,
+    "rmse_lnC": 17.688,
+    "aic": 63.458,
+    "start_stability": []
+  },
+  {
+    "category": "full_tn_model_comparison",
+    "d": 8,
+    "series": "Full_TN (w=L-1)",
+    "model": "ln(C) = a + p*ln(n) + b*n [p=-38.634, b=1.39867]",
+    "n_min": 16,
+    "n_max": 576,
+    "n_points": 10,
+    "intercept_a": 111.2123,
+    "slope_p_or_b": 1.39867,
+    "se_slope": null,
+    "r2": 0.99937,
+    "rmse_lnC": 5.1673,
+    "aic": 38.847,
+    "start_stability": []
+  },
+  {
+    "category": "fixed_window_path_cost",
+    "d": 12,
+    "series": "fixed_w=1",
+    "model": "ln(C) = a + p*ln(n)",
+    "n_min": 16,
+    "n_max": 400,
+    "n_points": 9,
+    "intercept_a": -446.0518,
+    "slope_p_or_b": 145.4664,
+    "se_slope": 14.6053,
+    "r2": 0.93409,
+    "rmse_lnC": 40.1577,
+    "aic": 70.471,
+    "start_stability": [
+      {
+        "n_min": 16,
+        "n_max": 400,
+        "n_pts": 9,
+        "p": 145.4664,
+        "se_p": 14.6053,
+        "r2": 0.93409
+      },
+      {
+        "n_min": 25,
+        "n_max": 400,
+        "n_pts": 8,
+        "p": 164.407,
+        "se_p": 13.7472,
+        "r2": 0.95974
+      },
+      {
+        "n_min": 36,
+        "n_max": 400,
+        "n_pts": 7,
+        "p": 182.5489,
+        "se_p": 13.4282,
+        "r2": 0.97366
+      },
+      {
+        "n_min": 64,
+        "n_max": 400,
+        "n_pts": 6,
+        "p": 207.3726,
+        "se_p": 10.0979,
+        "r2": 0.9906
+      },
+      {
+        "n_min": 100,
+        "n_max": 400,
+        "n_pts": 5,
+        "p": 223.2028,
+        "se_p": 9.3757,
+        "r2": 0.99473
+      }
+    ]
+  },
+  {
+    "category": "fixed_window_path_cost",
+    "d": 12,
+    "series": "fixed_w=2",
+    "model": "ln(C) = a + p*ln(n)",
+    "n_min": 16,
+    "n_max": 400,
+    "n_points": 9,
+    "intercept_a": -458.1939,
+    "slope_p_or_b": 149.3482,
+    "se_slope": 14.7662,
+    "r2": 0.93595,
+    "rmse_lnC": 40.6002,
+    "aic": 70.668,
+    "start_stability": [
+      {
+        "n_min": 16,
+        "n_max": 400,
+        "n_pts": 9,
+        "p": 149.3482,
+        "se_p": 14.7662,
+        "r2": 0.93595
+      },
+      {
+        "n_min": 25,
+        "n_max": 400,
+        "n_pts": 8,
+        "p": 168.663,
+        "se_p": 13.7822,
+        "r2": 0.96148
+      },
+      {
+        "n_min": 36,
+        "n_max": 400,
+        "n_pts": 7,
+        "p": 186.494,
+        "se_p": 13.7192,
+        "r2": 0.97365
+      },
+      {
+        "n_min": 64,
+        "n_max": 400,
+        "n_pts": 6,
+        "p": 210.3243,
+        "se_p": 12.0935,
+        "r2": 0.98695
+      },
+      {
+        "n_min": 100,
+        "n_max": 400,
+        "n_pts": 5,
+        "p": 228.4726,
+        "se_p": 12.1216,
+        "r2": 0.99163
+      }
+    ]
+  },
+  {
+    "category": "fixed_window_path_cost",
+    "d": 12,
+    "series": "fixed_w=3",
+    "model": "ln(C) = a + p*ln(n)",
+    "n_min": 16,
+    "n_max": 400,
+    "n_points": 9,
+    "intercept_a": -575.181,
+    "slope_p_or_b": 183.1083,
+    "se_slope": 20.8649,
+    "r2": 0.91668,
+    "rmse_lnC": 57.3688,
+    "aic": 76.891,
+    "start_stability": [
+      {
+        "n_min": 16,
+        "n_max": 400,
+        "n_pts": 9,
+        "p": 183.1083,
+        "se_p": 20.8649,
+        "r2": 0.91668
+      },
+      {
+        "n_min": 25,
+        "n_max": 400,
+        "n_pts": 8,
+        "p": 209.203,
+        "se_p": 20.2892,
+        "r2": 0.94658
+      },
+      {
+        "n_min": 36,
+        "n_max": 400,
+        "n_pts": 7,
+        "p": 235.5847,
+        "se_p": 20.1028,
+        "r2": 0.96487
+      },
+      {
+        "n_min": 64,
+        "n_max": 400,
+        "n_pts": 6,
+        "p": 272.5767,
+        "se_p": 15.3366,
+        "r2": 0.9875
+      },
+      {
+        "n_min": 100,
+        "n_max": 400,
+        "n_pts": 5,
+        "p": 296.5916,
+        "se_p": 14.2721,
+        "r2": 0.9931
+      }
+    ]
+  },
+  {
+    "category": "full_tn_model_comparison",
+    "d": 12,
+    "series": "Full_TN (w=L-1)",
+    "model": "ln(C) = a + p*ln(n)",
+    "n_min": 16,
+    "n_max": 400,
+    "n_points": 9,
+    "intercept_a": -818.0652,
+    "slope_p_or_b": 246.92469,
+    "se_slope": 49.18779,
+    "r2": 0.78261,
+    "rmse_lnC": 135.2434,
+    "aic": 92.327,
+    "start_stability": [
+      {
+        "n_min": 16,
+        "n_max": 400,
+        "n_pts": 9,
+        "slope": 246.92469,
+        "r2": 0.78261,
+        "rmse": 135.2434
+      },
+      {
+        "n_min": 25,
+        "n_max": 400,
+        "n_pts": 8,
+        "slope": 292.18936,
+        "r2": 0.81793,
+        "rmse": 124.4849
+      },
+      {
+        "n_min": 36,
+        "n_max": 400,
+        "n_pts": 7,
+        "slope": 348.47195,
+        "r2": 0.84967,
+        "rmse": 112.462
+      },
+      {
+        "n_min": 64,
+        "n_max": 400,
+        "n_pts": 6,
+        "slope": 445.44745,
+        "r2": 0.90477,
+        "rmse": 86.9427
+      },
+      {
+        "n_min": 100,
+        "n_max": 400,
+        "n_pts": 5,
+        "slope": 548.86089,
+        "r2": 0.94377,
+        "rmse": 63.6377
+      }
+    ]
+  },
+  {
+    "category": "full_tn_model_comparison",
+    "d": 12,
+    "series": "Full_TN (w=L-1)",
+    "model": "ln(C) = a + b*sqrt(n)",
+    "n_min": 16,
+    "n_max": 400,
+    "n_points": 9,
+    "intercept_a": -295.701,
+    "slope_p_or_b": 54.80243,
+    "se_slope": 5.72914,
+    "r2": 0.92893,
+    "rmse_lnC": 77.3271,
+    "aic": 82.265,
+    "start_stability": [
+      {
+        "n_min": 16,
+        "n_max": 400,
+        "n_pts": 9,
+        "slope": 54.80243,
+        "r2": 0.92893,
+        "rmse": 77.3271
+      },
+      {
+        "n_min": 25,
+        "n_max": 400,
+        "n_pts": 8,
+        "slope": 58.72112,
+        "r2": 0.94127,
+        "rmse": 70.6994
+      },
+      {
+        "n_min": 36,
+        "n_max": 400,
+        "n_pts": 7,
+        "slope": 63.45665,
+        "r2": 0.95335,
+        "rmse": 62.6492
+      },
+      {
+        "n_min": 64,
+        "n_max": 400,
+        "n_pts": 6,
+        "slope": 70.38136,
+        "r2": 0.97074,
+        "rmse": 48.1958
+      },
+      {
+        "n_min": 100,
+        "n_max": 400,
+        "n_pts": 5,
+        "slope": 77.32311,
+        "r2": 0.98296,
+        "rmse": 35.0331
+      }
+    ]
+  },
+  {
+    "category": "full_tn_model_comparison",
+    "d": 12,
+    "series": "Full_TN (w=L-1)",
+    "model": "ln(C) = a + b*n",
+    "n_min": 16,
+    "n_max": 400,
+    "n_points": 9,
+    "intercept_a": -46.9334,
+    "slope_p_or_b": 2.39881,
+    "se_slope": 0.06421,
+    "r2": 0.99501,
+    "rmse_lnC": 20.4923,
+    "aic": 58.361,
+    "start_stability": [
+      {
+        "n_min": 16,
+        "n_max": 400,
+        "n_pts": 9,
+        "slope": 2.39881,
+        "r2": 0.99501,
+        "rmse": 20.4923
+      },
+      {
+        "n_min": 25,
+        "n_max": 400,
+        "n_pts": 8,
+        "slope": 2.43564,
+        "r2": 0.99625,
+        "rmse": 17.8721
+      },
+      {
+        "n_min": 36,
+        "n_max": 400,
+        "n_pts": 7,
+        "slope": 2.47696,
+        "r2": 0.99737,
+        "rmse": 14.8846
+      },
+      {
+        "n_min": 64,
+        "n_max": 400,
+        "n_pts": 6,
+        "slope": 2.52616,
+        "r2": 0.99845,
+        "rmse": 11.0849
+      },
+      {
+        "n_min": 100,
+        "n_max": 400,
+        "n_pts": 5,
+        "slope": 2.57051,
+        "r2": 0.99906,
+        "rmse": 8.2412
+      }
+    ]
+  },
+  {
+    "category": "full_tn_model_comparison",
+    "d": 12,
+    "series": "Full_TN (w=L-1)",
+    "model": "ln(C) = a + p*ln(n) + b*sqrt(n) [p=-328.295, b=120.0701]",
+    "n_min": 16,
+    "n_max": 400,
+    "n_points": 9,
+    "intercept_a": 478.9628,
+    "slope_p_or_b": 120.07005,
+    "se_slope": null,
+    "r2": 0.99474,
+    "rmse_lnC": 21.0281,
+    "aic": 60.825,
+    "start_stability": []
+  },
+  {
+    "category": "full_tn_model_comparison",
+    "d": 12,
+    "series": "Full_TN (w=L-1)",
+    "model": "ln(C) = a + p*ln(n) + b*n [p=-47.730, b=2.77501]",
+    "n_min": 16,
+    "n_max": 400,
+    "n_points": 9,
+    "intercept_a": 114.1499,
+    "slope_p_or_b": 2.77501,
+    "se_slope": null,
+    "r2": 0.99978,
+    "rmse_lnC": 4.3208,
+    "aic": 32.342,
+    "start_stability": []
+  },
+  {
+    "category": "fixed_window_path_cost",
+    "d": 16,
+    "series": "fixed_w=1",
+    "model": "ln(C) = a + p*ln(n)",
+    "n_min": 16,
+    "n_max": 196,
+    "n_points": 7,
+    "intercept_a": -643.8308,
+    "slope_p_or_b": 212.2283,
+    "se_slope": 29.073,
+    "r2": 0.91422,
+    "rmse_lnC": 56.0661,
+    "aic": 60.371,
+    "start_stability": [
+      {
+        "n_min": 16,
+        "n_max": 196,
+        "n_pts": 7,
+        "p": 212.2283,
+        "se_p": 29.073,
+        "r2": 0.91422
+      },
+      {
+        "n_min": 25,
+        "n_max": 196,
+        "n_pts": 6,
+        "p": 249.7,
+        "se_p": 28.4193,
+        "r2": 0.95074
+      },
+      {
+        "n_min": 36,
+        "n_max": 196,
+        "n_pts": 5,
+        "p": 284.6492,
+        "se_p": 31.6015,
+        "r2": 0.96434
+      },
+      {
+        "n_min": 64,
+        "n_max": 196,
+        "n_pts": 4,
+        "p": 347.672,
+        "se_p": 24.4018,
+        "r2": 0.99024
+      },
+      {
+        "n_min": 100,
+        "n_max": 196,
+        "n_pts": 3,
+        "p": 391.3125,
+        "se_p": 28.9391,
+        "r2": 0.99456
+      }
+    ]
+  },
+  {
+    "category": "fixed_window_path_cost",
+    "d": 16,
+    "series": "fixed_w=2",
+    "model": "ln(C) = a + p*ln(n)",
+    "n_min": 16,
+    "n_max": 196,
+    "n_points": 7,
+    "intercept_a": -649.9939,
+    "slope_p_or_b": 214.2906,
+    "se_slope": 29.1912,
+    "r2": 0.9151,
+    "rmse_lnC": 56.2939,
+    "aic": 60.428,
+    "start_stability": [
+      {
+        "n_min": 16,
+        "n_max": 196,
+        "n_pts": 7,
+        "p": 214.2906,
+        "se_p": 29.1912,
+        "r2": 0.9151
+      },
+      {
+        "n_min": 25,
+        "n_max": 196,
+        "n_pts": 6,
+        "p": 252.1337,
+        "se_p": 28.3461,
+        "r2": 0.95188
+      },
+      {
+        "n_min": 36,
+        "n_max": 196,
+        "n_pts": 5,
+        "p": 286.7516,
+        "se_p": 31.721,
+        "r2": 0.96459
+      },
+      {
+        "n_min": 64,
+        "n_max": 196,
+        "n_pts": 4,
+        "p": 346.1262,
+        "se_p": 31.4674,
+        "r2": 0.98374
+      },
+      {
+        "n_min": 100,
+        "n_max": 196,
+        "n_pts": 3,
+        "p": 407.7114,
+        "se_p": 21.5699,
+        "r2": 0.99721
+      }
+    ]
+  },
+  {
+    "category": "fixed_window_path_cost",
+    "d": 16,
+    "series": "fixed_w=3",
+    "model": "ln(C) = a + p*ln(n)",
+    "n_min": 16,
+    "n_max": 196,
+    "n_points": 7,
+    "intercept_a": -712.6927,
+    "slope_p_or_b": 233.462,
+    "se_slope": 34.3022,
+    "r2": 0.90258,
+    "rmse_lnC": 66.1504,
+    "aic": 62.687,
+    "start_stability": [
+      {
+        "n_min": 16,
+        "n_max": 196,
+        "n_pts": 7,
+        "p": 233.462,
+        "se_p": 34.3022,
+        "r2": 0.90258
+      },
+      {
+        "n_min": 25,
+        "n_max": 196,
+        "n_pts": 6,
+        "p": 275.6683,
+        "se_p": 35.1676,
+        "r2": 0.93888
+      },
+      {
+        "n_min": 36,
+        "n_max": 196,
+        "n_pts": 5,
+        "p": 315.4602,
+        "se_p": 41.792,
+        "r2": 0.94998
+      },
+      {
+        "n_min": 64,
+        "n_max": 196,
+        "n_pts": 4,
+        "p": 393.4879,
+        "se_p": 41.7618,
+        "r2": 0.97797
+      },
+      {
+        "n_min": 100,
+        "n_max": 196,
+        "n_pts": 3,
+        "p": 469.9442,
+        "se_p": 45.3497,
+        "r2": 0.99077
+      }
+    ]
+  },
+  {
+    "category": "full_tn_model_comparison",
+    "d": 16,
+    "series": "Full_TN (w=L-1)",
+    "model": "ln(C) = a + p*ln(n)",
+    "n_min": 16,
+    "n_max": 196,
+    "n_points": 7,
+    "intercept_a": -706.5297,
+    "slope_p_or_b": 229.5459,
+    "se_slope": 38.68767,
+    "r2": 0.87563,
+    "rmse_lnC": 74.6075,
+    "aic": 64.371,
+    "start_stability": [
+      {
+        "n_min": 16,
+        "n_max": 196,
+        "n_pts": 7,
+        "slope": 229.5459,
+        "r2": 0.87563,
+        "rmse": 74.6075
+      },
+      {
+        "n_min": 25,
+        "n_max": 196,
+        "n_pts": 6,
+        "slope": 273.99616,
+        "r2": 0.9142,
+        "rmse": 61.3063
+      },
+      {
+        "n_min": 36,
+        "n_max": 196,
+        "n_pts": 5,
+        "slope": 319.83682,
+        "r2": 0.92905,
+        "rmse": 52.9099
+      },
+      {
+        "n_min": 64,
+        "n_max": 196,
+        "n_pts": 4,
+        "slope": 403.88336,
+        "r2": 0.95048,
+        "rmse": 38.497
+      },
+      {
+        "n_min": 100,
+        "n_max": 196,
+        "n_pts": 3,
+        "slope": 519.11789,
+        "r2": 0.97667,
+        "rmse": 22.0678
+      }
+    ]
+  },
+  {
+    "category": "full_tn_model_comparison",
+    "d": 16,
+    "series": "Full_TN (w=L-1)",
+    "model": "ln(C) = a + b*sqrt(n)",
+    "n_min": 16,
+    "n_max": 196,
+    "n_points": 7,
+    "intercept_a": -274.5616,
+    "slope_p_or_b": 59.97024,
+    "se_slope": 5.40538,
+    "r2": 0.96096,
+    "rmse_lnC": 41.7987,
+    "aic": 56.26,
+    "start_stability": [
+      {
+        "n_min": 16,
+        "n_max": 196,
+        "n_pts": 7,
+        "slope": 59.97024,
+        "r2": 0.96096,
+        "rmse": 41.7987
+      },
+      {
+        "n_min": 25,
+        "n_max": 196,
+        "n_pts": 6,
+        "slope": 64.86082,
+        "r2": 0.97372,
+        "rmse": 33.9276
+      },
+      {
+        "n_min": 36,
+        "n_max": 196,
+        "n_pts": 5,
+        "slope": 69.42856,
+        "r2": 0.97734,
+        "rmse": 29.8984
+      },
+      {
+        "n_min": 64,
+        "n_max": 196,
+        "n_pts": 4,
+        "slope": 76.58205,
+        "r2": 0.97976,
+        "rmse": 24.6103
+      },
+      {
+        "n_min": 100,
+        "n_max": 196,
+        "n_pts": 3,
+        "slope": 87.98684,
+        "r2": 0.98901,
+        "rmse": 15.1482
+      }
+    ]
+  },
+  {
+    "category": "full_tn_model_comparison",
+    "d": 16,
+    "series": "Full_TN (w=L-1)",
+    "model": "ln(C) = a + b*n",
+    "n_min": 16,
+    "n_max": 196,
+    "n_points": 7,
+    "intercept_a": -50.3061,
+    "slope_p_or_b": 3.38805,
+    "se_slope": 0.08805,
+    "r2": 0.99663,
+    "rmse_lnC": 12.2731,
+    "aic": 39.104,
+    "start_stability": [
+      {
+        "n_min": 16,
+        "n_max": 196,
+        "n_pts": 7,
+        "slope": 3.38805,
+        "r2": 0.99663,
+        "rmse": 12.2731
+      },
+      {
+        "n_min": 25,
+        "n_max": 196,
+        "n_pts": 6,
+        "slope": 3.45566,
+        "r2": 0.99797,
+        "rmse": 9.4239
+      },
+      {
+        "n_min": 36,
+        "n_max": 196,
+        "n_pts": 5,
+        "slope": 3.4828,
+        "r2": 0.99753,
+        "rmse": 9.8705
+      },
+      {
+        "n_min": 64,
+        "n_max": 196,
+        "n_pts": 4,
+        "slope": 3.49814,
+        "r2": 0.99598,
+        "rmse": 10.9703
+      },
+      {
+        "n_min": 100,
+        "n_max": 196,
+        "n_pts": 3,
+        "slope": 3.6762,
+        "r2": 0.99676,
+        "rmse": 8.2258
+      }
+    ]
+  },
+  {
+    "category": "full_tn_model_comparison",
+    "d": 16,
+    "series": "Full_TN (w=L-1)",
+    "model": "ln(C) = a + p*ln(n) + b*sqrt(n) [p=-282.439, b=129.4468]",
+    "n_min": 16,
+    "n_max": 196,
+    "n_points": 7,
+    "intercept_a": 293.2891,
+    "slope_p_or_b": 129.44682,
+    "se_slope": null,
+    "r2": 0.99686,
+    "rmse_lnC": 11.8618,
+    "aic": 40.627,
+    "start_stability": []
+  },
+  {
+    "category": "full_tn_model_comparison",
+    "d": 16,
+    "series": "Full_TN (w=L-1)",
+    "model": "ln(C) = a + p*ln(n) + b*n [p=-35.680, b=3.85758]",
+    "n_min": 16,
+    "n_max": 196,
+    "n_points": 7,
+    "intercept_a": 56.4333,
+    "slope_p_or_b": 3.85758,
+    "se_slope": null,
+    "r2": 0.99865,
+    "rmse_lnC": 7.7766,
+    "aic": 34.716,
+    "start_stability": []
+  }
+]
