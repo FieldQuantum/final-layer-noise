@@ -33,7 +33,7 @@ private lemma draw_congr {A : Finset (Site L)} {x y : Site L → Bool}
     simp only [mem_filter, he']
   rw [draw, draw, he, he]
 
-private lemma prefix_iff (T : Finset (Site L)) (w : ℕ) (E : Site L → List (WordGate L))
+lemma prefix_iff (T : Finset (Site L)) (w : ℕ) (E : Site L → List (WordGate L))
     (seed : ↥T → Fin (2 ^ b)) (z : ↥T → Bool) (k : ℕ) :
     let B := retainedWindow T w
     (∀ i : ↥T, rank i.val < k → sweep T B E seed k i.val = z i) ↔

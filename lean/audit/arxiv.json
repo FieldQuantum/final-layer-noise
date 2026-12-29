@@ -6,7 +6,7 @@
     "SM_arXiv_version.tex": "97d45cc1b3471a1342bcbd3332854b608cbf7f6af89da52da12b8b88f69b427e",
     "assets-12-24/Fig1.png": "2f7393094fec3ce557c9db1c1e5461582afff56819f07ee385572017d2dc5448"
   },
-  "scope": "24 labelled environments plus selected equations and arguments. Scope is assessed by reviewers. A checked name can prove a narrower result than its associated manuscript label.",
+  "scope": "24 labelled environments plus selected equations and arguments. A proved entry is limited to its stated model. Check remaining for the full manuscript claim.",
   "claims": {
     "thm:main": {
       "source": "main_arXiv_version.tex",
@@ -19,20 +19,28 @@
         "Paper.BandBudget.integer_query_size"
       ],
       "what": "原文 K log(n/ε) 充分条件下的编码平均 TV 保证。",
-      "remaining": "逐列收缩实现、与整数参考查询等价及总位复杂度。任意加性近似输入下的稳定编码。显式深度 550 和任意循环次序。"
+      "remaining": "需要将定理 2 的逐列算法和计费证明接到本条的参数及输出模型。显式深度 550 和任意循环次序。"
     },
     "thm:main2": {
       "source": "main_arXiv_version.tex",
       "line": 237,
       "scope": "partial",
       "checked": [
+        "Paper.ColumnTheorem.polynomial_time",
+        "Paper.ColumnTheorem.mean",
+        "Paper.ColumnProgram.execute_spec",
+        "Paper.ColumnProgram.law_eq",
+        "Paper.ColumnTime.per_seed",
+        "Paper.ColumnTime.polynomial",
+        "Paper.ColumnAccuracy.accuracy",
+        "Paper.ColumnProfile.profile",
         "Paper.SpecialRefined.refined",
         "Paper.ArxivTwo.depolarizing",
         "Paper.ArxivTwo.constant_count",
         "Paper.SingleQubit.sample"
       ],
-      "what": "强界，有限精度下平均 TV ≤ ε，固定 ε 的常数期望替换数与最终短窗口。",
-      "remaining": "逐列收缩实现、与整数参考查询等价及总位复杂度。任意加性近似输入下的稳定编码。显式深度 550 和任意循环次序。"
+      "what": "固定图 1a 循环及充分大固定深度。对满足加性精度的逐门可测输入和噪声近似，同一个整数程序在显式位成本模型下逐种子耗时 ≤ C(n/ε)^q，SU(4) 平均 TV ≤ ε。另证式 (11a) 与固定精度的常数期望替换数。",
+      "remaining": "定理后声明的显式深度 550、其他循环次序。扫描与控制按显式预算计费，未验证编译器或机器指令的逐步模拟。"
     },
     "cor:fixed": {
       "source": "main_arXiv_version.tex",
@@ -42,7 +50,7 @@
         "Paper.SpecialMarginal.marginals"
       ],
       "what": "独立 Haar 电路及均匀 k 元掩码的联合成功概率，任意实 a,b>0。",
-      "remaining": "逐列收缩实现、与整数参考查询等价及总位复杂度。任意加性近似输入下的稳定编码。"
+      "remaining": "需要将定理 2 的逐列算法和计费证明接到本条的参数及输出模型。"
     },
     "cor:readout": {
       "source": "main_arXiv_version.tex",
@@ -55,7 +63,7 @@
         "Paper.SpecialNonunital.sublinear"
       ],
       "what": "同质信道的有效率条件、非保幺极限及逆多项式误差。",
-      "remaining": "逐列收缩实现、与整数参考查询等价及总位复杂度。从近似信道求稳定测量基。"
+      "remaining": "需要将定理 2 的逐列算法和计费证明接到本条的参数及输出模型。从近似信道求稳定测量基。"
     },
     "cor:diagonal": {
       "source": "main_arXiv_version.tex",
@@ -67,7 +75,7 @@
         "Paper.ObservableMean.integral_rounded_bound"
       ],
       "what": "任意固定局部基下，按联合 POVM 结果对函数求期望。估计量包含抽样和函数求值误差。",
-      "remaining": "逐列收缩实现、与整数参考查询等价及总位复杂度。从给定矩阵定义的可观测量到对角函数的计算及稳定编码。"
+      "remaining": "需要将定理 2 的逐列算法和计费证明接到本条的参数及输出模型。从给定矩阵定义的可观测量到对角函数的计算及稳定编码。"
     },
     "sm:def:model": {
       "source": "SM_arXiv_version.tex",
@@ -79,8 +87,8 @@
         "Paper.SpecialHaar.circuit_preserving",
         "Paper.PhaseCircuit.born_eq"
       ],
-      "what": "零基左上原点，H0 H1 V1 V0，独立 Haar SU(4) 门。",
-      "remaining": "有限输入模型采用旋转后编码。"
+      "what": "零基左上原点，H0 H1 V1 V0，独立 Haar SU(4) 门。退极化输入为逐门可测的加性二进制近似和有符号噪声近似。",
+      "remaining": "其他读出信道仍采用旋转后编码。"
     },
     "sm:thm:retained": {
       "source": "SM_arXiv_version.tex",
@@ -94,7 +102,7 @@
         "Paper.SingleQubit.retained"
       ],
       "what": "同一 SU(4) 电路上的基础界、强界、可积性与公平回填收缩。",
-      "remaining": "逐列收缩实现、与整数参考查询等价及总位复杂度。显式深度 550 和任意循环次序。"
+      "remaining": "需要将定理 2 的逐列算法和计费证明接到本条的参数及输出模型。显式深度 550 和任意循环次序。"
     },
     "sm:exchange": {
       "source": "SM_arXiv_version.tex",
@@ -260,7 +268,7 @@
         "Paper.SingleQubit.rotated"
       ],
       "what": "一般同质读出和非保幺信道，包含单格。",
-      "remaining": "逐列收缩实现、与整数参考查询等价及总位复杂度。任意加性近似输入下的稳定编码。"
+      "remaining": "需要将定理 2 的逐列算法和计费证明接到本条的参数及输出模型。"
     },
     "sm:cor:fixed": {
       "source": "SM_arXiv_version.tex",
@@ -270,7 +278,7 @@
         "Paper.SpecialMarginal.fixed_count"
       ],
       "what": "均匀固定大小掩码，条件化的均值和 Markov 界。",
-      "remaining": "逐列收缩实现、与整数参考查询等价及总位复杂度。任意加性近似输入下的稳定编码。"
+      "remaining": "需要将定理 2 的逐列算法和计费证明接到本条的参数及输出模型。"
     },
     "sm:obsprop": {
       "source": "SM_arXiv_version.tex",
@@ -283,7 +291,7 @@
         "Paper.ArxivObservable.estimate"
       ],
       "what": "最小共同擦除率下不同局部测量的 TV 和估计器的 3ε 界。",
-      "remaining": "五标签方案与近简并时的基选择，当前证明使用条件二进制取整。逐列收缩实现、与整数参考查询等价及总位复杂度。"
+      "remaining": "需要将定理 2 的逐列算法和计费证明接到本条的参数及输出模型。五标签方案与近简并时的基选择，当前证明使用条件二进制取整。"
     },
     "sm:uniformprop": {
       "source": "SM_arXiv_version.tex",
@@ -361,10 +369,24 @@
         "Paper.BandBudget.gate_fractional_bits",
         "Paper.BandBudget.input_size",
         "Paper.BandBudget.integer_query_size",
-        "Paper.BandBudget.cut_assignments"
+        "Paper.BandBudget.cut_assignments",
+        "Paper.ColumnInput.cone_eq",
+        "Paper.ColumnPrecision.mass_error",
+        "Paper.ColumnPrecision.rule_accuracy",
+        "Paper.ColumnOracle.close",
+        "Paper.ColumnOracle.gate_bits",
+        "Paper.ColumnOracle.round_cost",
+        "Paper.ColumnNoise.clip_error",
+        "Paper.ColumnReadout.law",
+        "Paper.ColumnReadout.seed_count",
+        "Paper.ColumnNoise.depolarizing",
+        "Paper.ColumnParameters.align",
+        "Paper.ColumnParameters.choose",
+        "Paper.ColumnProgram.loadCode_eq",
+        "Paper.ColumnSweep.setup_covers"
       ],
-      "what": "窗口、切口赋值数、门和整数查询的位数。",
-      "remaining": "逐列收缩实现、与整数参考查询等价及总位复杂度。任意加性近似输入下的稳定编码。"
+      "what": "退极化下的列收缩及其分子等式、有限位运算、任意符合精度的可测门近似、双向噪声取整、随机位和完整抽样开销。",
+      "remaining": "其他信道与可观测量的输入变换和总成本。这里给出足以证明多项式性的较宽中间寄存器界。"
     },
     "eq:main": {
       "source": "main_arXiv_version.tex",
@@ -375,6 +397,57 @@
         "Paper.SpecialRefined.filled_le_retained"
       ],
       "what": "理想保留位和公平回填的基础界，取与式 (11a) 相同的常数。",
+      "remaining": ""
+    },
+    "sm:eq:time": {
+      "source": "SM_arXiv_version.tex",
+      "line": 257,
+      "scope": "proved",
+      "checked": [
+        "Paper.ColumnTheorem.polynomial_time",
+        "Paper.ColumnTime.per_seed",
+        "Paper.ColumnContract.run_eq",
+        "Paper.GateHistory.expansion",
+        "Paper.ColumnPack.query_width",
+        "Paper.ColumnPack.sum_packed",
+        "Paper.ColumnLocal.local_eq",
+        "Paper.ColumnDP.execute_eq",
+        "Paper.ColumnDP.execute_ops",
+        "Paper.ColumnDP.execute_peak",
+        "Paper.ColumnSchedule.draw_cost",
+        "Paper.ColumnFactorBits.cell_spec",
+        "Paper.ColumnArithmetic.correct",
+        "Paper.BinaryCost.times_spec",
+        "Paper.ColumnRefine.refine_execute",
+        "Paper.ColumnBitDraw.draw_spec",
+        "Paper.ColumnBitSweep.run_spec",
+        "Paper.ColumnSweep.visit_eq",
+        "Paper.ColumnBudget.polynomial",
+        "Paper.ColumnGrowth.poly_alphabet",
+        "Paper.ColumnProgram.execute_spec",
+        "Paper.ColumnProfile.profile"
+      ],
+      "what": "定理 2 的退极化采样。H=d(w+2d+1)，Q=16^H，表执行量为关于 Q、边长和局部开销的多项式。在本文档明确的扫描计费和每个实分量的输入成本下，逐种子的总位费用关于 n/ε 多项式有界。",
+      "remaining": ""
+    },
+    "eq:runtime": {
+      "source": "main_arXiv_version.tex",
+      "line": 524,
+      "scope": "proved",
+      "checked": [
+        "Paper.ColumnTheorem.polynomial_time",
+        "Paper.ColumnTime.per_seed",
+        "Paper.ColumnTime.oracle_bound",
+        "Paper.ColumnBudget.poly_registers",
+        "Paper.ColumnBudget.poly_words",
+        "Paper.ColumnBudget.polynomial",
+        "Paper.ColumnTime.polynomial",
+        "Paper.ColumnGrowth.poly_alphabet",
+        "Paper.ColumnParameters.align",
+        "Paper.ColumnTime.align_rate",
+        "Paper.ColumnTime.scale_rate"
+      ],
+      "what": "正文运行时间公式的最终多项式上界，限于定理 2。图 1a 固定循环、充分大固定深度和 Methods 的噪声条件下，成本常数和次数先于大小、精度和具体输入选定。使用显式位成本模型，含逐分量多项式查询费用、列表扫描和控制预算。",
       "remaining": ""
     }
   }

@@ -165,7 +165,7 @@ def legacy_check(sources: dict[str, bytes]) -> None:
 def controls(joint: bool) -> dict[str, bytes]:
     names = ["verify.py", "audit/Replay.lean", "lean-toolchain", "lakefile.toml", "lake-manifest.json"]
     if joint:
-        names.extend(["verify_paper.py", "audit/Contracts.lean", "audit/SweepSmoke.lean"])
+        names.extend(["verify_paper.py", "audit/Contracts.lean", "audit/SweepSmoke.lean", "audit/ColumnSmoke.lean"])
     return {name: (ROOT / name).read_bytes() for name in names}
 
 
@@ -298,9 +298,14 @@ def main(headlines: list[str] | None = None):
                 if smoke.strip() != "Integer sweep passed all four joint seeds and both marginal seeds.":
                     raise ValueError(f"Unexpected sampler output: {smoke}")
                 print(smoke, end="", flush=True)
+                column = run(["lean", "-DwarningAsError=true", "--run", "audit/ColumnSmoke.lean"], env=env)
+                if column.strip() != ("Column sweep passed 6 events, 4 draws, masked readout, "
+                                      "a binary sample and 289 signed input pairs."):
+                    raise ValueError(f"Unexpected column sampler output: {column}")
+                print(column, end="", flush=True)
             print("Auditing declarations and replaying proofs in the kernel...", flush=True)
             audit = run(["lean", "-DwarningAsError=true", "--run", "audit/Replay.lean", *sorted(sources)], env=env)
-            check_replay(audit, len(sources), paths=23 if joint else 0)
+            check_replay(audit, len(sources), paths=29 if joint else 0)
             print(audit, end="")
             if inventory(libs)[0] != sources or controls(joint) != config:
                 raise ValueError("Sources or verifier inputs changed during verification")

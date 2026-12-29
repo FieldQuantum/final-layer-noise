@@ -54,7 +54,7 @@ def step (r : ℕ) (ψ : State (Site L)) (g : Site L × Site L × Code) : State 
 def approxRun (r : ℕ) (gs : Layer L) : State (Site L) :=
   (gs.map (entry r)).foldl (step r) (ketZero (Site L))
 
-private lemma sum_four {f : EdgeSpace → ℂ} {B : ℝ} (h : ∀ a, ‖f a‖ ≤ B) :
+lemma sum_four {f : EdgeSpace → ℂ} {B : ℝ} (h : ∀ a, ‖f a‖ ≤ B) :
     ‖∑ a, f a‖ ≤ 4 * B := by
   apply (norm_sum_le _ _).trans
   apply (sum_le_sum (s := univ) (fun a _ => h a)).trans
@@ -152,7 +152,7 @@ def estimate (U : Gates L d) (m : ℕ) (A : Finset (Site L)) (i : Site L)
     (x : Site L → Bool) : Bool → ℝ :=
   joint (bornProb (approxRun (precision L d m) (gatesOn U A i))) A i x
 
-private lemma budget (n M m : ℕ) :
+lemma budget (n M m : ℕ) :
     (2 : ℝ) ^ n * (2 * (1 / 2 ^ (n + 1 + 6 * M + m)) * 64 ^ M) = 1 / 2 ^ m := by
   rw [pow_add, pow_add, pow_succ, pow_mul]
   norm_num

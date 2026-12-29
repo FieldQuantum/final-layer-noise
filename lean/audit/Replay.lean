@@ -196,6 +196,85 @@ def main (args : List String) : IO Unit := do
       #[`Paper.SpecialRefined.refined,
         `Paper.SpecialRefined.filled_le_retained,
         `Paper.ArxivBounds.compare]
+    checkPath env `Paper.ColumnContract.run_eq
+      #[`Paper.GateHistory.expansion,
+        `Paper.GateHistory.amplitude,
+        `Paper.ColumnContract.run_eq_sum,
+        `Paper.ColumnContract.regroup,
+        `Paper.ColumnLocal.local_eq,
+        `Paper.GateHistory.state_local,
+        `Paper.ColumnPack.sum_packed,
+        `Paper.ColumnPack.address_injective,
+        `Paper.ColumnDP.execute_eq,
+        `Paper.ColumnDP.message]
+    checkPath env `Paper.ColumnProfile.profile
+      #[`Paper.ColumnSweep.setup_covers,
+        `Paper.ColumnSweep.scan_bound,
+        `Paper.ColumnSample.resource,
+        `Paper.ColumnDP.execute_within,
+        `Paper.ColumnArithmetic.correct,
+        `Paper.ColumnOracle.gate_bits,
+        `Paper.ColumnOracle.noise_bits,
+        `Paper.ColumnPack.query_width,
+        `Paper.Strip.query_inside,
+        `Paper.Strip.query_sublist]
+    checkPath env `Paper.ColumnBitDraw.draw_spec
+      #[`Paper.ColumnBitDraw.event_spec,
+        `Paper.ColumnFactorBits.cell_spec,
+        `Paper.ColumnFactorBits.gate_product_spec,
+        `Paper.ColumnFactorBits.site_product_spec,
+        `Paper.ColumnRefine.refine_execute,
+        `Paper.ColumnArithmetic.mul_spec,
+        `Paper.ColumnArithmetic.add_spec,
+        `Paper.ColumnArithmetic.threshold_spec,
+        `Paper.BinaryCost.times_spec,
+        `Paper.BinaryCost.minus_spec,
+        `Paper.BinaryCost.plus_spec,
+        `Paper.BinaryCost.signed_cost]
+    checkPath env `Paper.ColumnTime.per_seed
+      #[`Paper.ColumnTime.oracle_bound,
+        `Paper.ColumnProgram.execute_spec,
+        `Paper.ColumnProgram.loadCode_eq,
+        `Paper.ColumnOracle.round_cost,
+        `Paper.ColumnBitSweep.run_spec,
+        `Paper.ColumnBitDraw.draw_spec,
+        `Paper.ColumnSample.resource,
+        `Paper.ColumnSweep.step_bound,
+        `Paper.ColumnSchedule.draw_cost,
+        `Paper.ColumnDP.execute_ops,
+        `Paper.ColumnDP.tables_bound,
+        `Paper.ColumnLocal.products_le]
+    checkPath env `Paper.ColumnTheorem.mean
+      #[`Paper.ColumnProgram.law_eq,
+        `Paper.ColumnAccuracy.accuracy,
+        `Paper.ColumnAccuracy.pointwise,
+        `Paper.ColumnNoise.depolarizing,
+        `Paper.ColumnNoise.mask_error,
+        `Paper.ColumnOracle.close,
+        `Paper.ColumnSample.law,
+        `Paper.ColumnReadout.law,
+        `Paper.ColumnPrecision.output_law,
+        `Paper.ColumnContract.run_eq,
+        `Paper.ColumnPrecision.mass_error,
+        `Paper.ColumnPrecision.rule_accuracy,
+        `Paper.SpecialHaar.circuit_preserving]
+    checkPath env `Paper.ColumnTheorem.polynomial_time
+      #[`Paper.ColumnMean.ready,
+        `Paper.TheoremTwo.comparison,
+        `Paper.BandChain.rounded_bound,
+        `Paper.ColumnMean.full_bound,
+        `Paper.ColumnMean.short_bound,
+        `Paper.ColumnParameters.choose,
+        `Paper.ColumnParameters.align,
+        `Paper.ColumnTime.align_rate,
+        `Paper.ColumnTime.polynomial,
+        `Paper.ColumnBudget.polynomial,
+        `Paper.ColumnGrowth.poly_alphabet,
+        `Paper.AdaptiveWindow.strip_factor,
+        `Paper.ColumnTime.per_seed,
+        `Paper.ColumnTheorem.mean,
+        `Paper.ColumnReadout.seed_count,
+        `Paper.ColumnOracle.inhabited_inputs]
   let base ← importModules external {}
   if base.header.moduleNames.any project then
     throw <| IO.userError "Project imported into replay base"

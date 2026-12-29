@@ -18,6 +18,13 @@ from verify import ROOT, controls, fingerprint, inspect_source, inventory, sourc
 from verify_paper import HEADLINE_THEOREMS
 
 INDEX = ROOT / "audit" / "arxiv.json"
+# Some Lean namespaces span more than one source module.
+DECLARATION_MODULE = {
+    "Paper.ColumnDP.execute_ops": "Paper.ColumnDPCost",
+    "Paper.ColumnDP.execute_peak": "Paper.ColumnDPCost",
+    "Paper.ColumnPrecision.mass_error": "Paper.ColumnPrecisionRule",
+    "Paper.ColumnPrecision.rule_accuracy": "Paper.ColumnPrecisionRule",
+}
 SCOPES = {"proved", "partial", "model", "review", "open"}
 SPECIAL = {"sm:bands": r"{sm:bands}", "sm:cost": r"{sm:cost}",
            "paired-parity": r"\textit{Beyond tensor products.}"}
@@ -76,6 +83,7 @@ def validate(index):
             if name in positions:
                 continue
             module, short = name.rsplit(".", 1)
+            module = DECLARATION_MODULE.get(name, module)
             path = source_path(module)
             code, _ = inspect_source(module, (ROOT / path).read_text(encoding="utf-8"))
             matches = list(re.finditer(r"^theorem " + re.escape(short) + r"(?=\s)", code, re.M))

@@ -21,6 +21,31 @@ class ReviewIndex(unittest.TestCase):
         self.assertIn("Paper.SpecialRefined.refined", positions)
         self.assertIn("Paper.ArxivTwo.depolarizing", positions)
 
+    def test_column_time_scope(self):
+        rows = self.index["claims"]
+        main = rows["thm:main2"]
+        cost = rows["sm:eq:time"]
+        self.assertEqual(main["scope"], "partial")
+        self.assertIn("550", main["remaining"])
+        self.assertEqual(cost["scope"], "proved")
+        runtime = rows["eq:runtime"]
+        self.assertEqual(runtime["scope"], "proved")
+        for name in ("Paper.ColumnTime.oracle_bound", "Paper.ColumnTime.align_rate",
+                     "Paper.ColumnTime.scale_rate", "Paper.ColumnTheorem.polynomial_time"):
+            self.assertIn(name, runtime["checked"])
+        self.assertIn("Paper.ColumnTheorem.polynomial_time", main["checked"])
+        for name in ("Paper.ColumnContract.run_eq", "Paper.ColumnBitDraw.draw_spec",
+                     "Paper.ColumnDP.execute_ops", "Paper.ColumnTime.per_seed",
+                     "Paper.ColumnProgram.execute_spec", "Paper.ColumnTheorem.polynomial_time"):
+            self.assertIn(name, cost["checked"])
+        positions = check_arxiv.validate(self.index)
+        self.assertRegex(positions["Paper.ColumnDP.execute_ops"], r"^Paper/ColumnDPCost\.lean:[0-9]+$")
+
+    def test_missing_column_proof(self):
+        self.index["claims"]["sm:eq:time"]["checked"] = []
+        with self.assertRaisesRegex(ValueError, "Inconsistent proof status"):
+            check_arxiv.validate(self.index)
+
     def test_weaker_status_cannot_be_relabelled(self):
         self.index["claims"]["thm:main2"]["scope"] = "proved"
         with self.assertRaisesRegex(ValueError, "Inconsistent proof status"):

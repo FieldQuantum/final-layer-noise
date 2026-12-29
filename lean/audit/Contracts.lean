@@ -338,3 +338,55 @@ example {m r : ℕ} (P Q : Fin r → Half m)
   Paper.PairedParity.half_error P Q he
 
 end ArxivContracts
+
+namespace ColumnContracts
+open Real Finset MeasureTheory FinalLayer
+open Paper.Circuit Paper.Sampler Paper.FinitePrecision Paper.SpecialHaar
+open Paper.ColumnReadout Paper.ColumnParameters Paper.ColumnPrecision Paper.ColumnOracle
+open Paper.IntegerQuery Paper.ColumnPack Paper.ChannelsConcrete
+
+-- Both components of a query. Keep the original numerator on the right.
+example {L H : ℕ} (gs : List (WordGate L)) (h : Fits gs H) (M : ℕ)
+    (A : Finset (Site L)) (i : Site L) (x : Site L → Bool) (s : Bool) :
+    (Paper.ColumnContract.run H M gs A i x s).val = (numerator gs A i x s : GaussianInt) :=
+  Paper.ColumnContract.run_eq h M A i x s
+
+-- The bit transfer refines the actual shared word tables and their charge.
+example {α : Type} [Inhabited α] [DecidableEq α] (k : ℕ) (xs : List α)
+    (L : ℕ) (f : Paper.ColumnDP.Factor α) (M : ℕ)
+    (hk : (Paper.ColumnDP.execute xs L f M).peak ≤ 2^k) :
+    (Paper.ColumnRefine.execute k xs L f M).val = (Paper.ColumnDP.execute xs L f M).val ∧
+    (Paper.ColumnRefine.execute k xs L f M).ops ≤
+      (Paper.ColumnDP.execute xs L f M).ops * (16 * (100 * (2*k+4+2)^2)) :=
+  Paper.ColumnRefine.refine_execute k xs L f M hk
+
+-- Hold the tolerance and integer schedule fixed before varying the
+-- lattice, rate, approximate answers and seeds. Expand the input error,
+-- total time and true output law independently of the top-level wrappers.
+example :
+    ∃ d₀ : ℕ, 16 ≤ d₀ ∧ ∀ d ≥ d₀, ∃ t : ℕ, 0 < (t:ℝ)/log 2 ∧
+      ∀ A r : ℕ, ∃ C : ℝ, 0 < C ∧ ∃ q : ℕ,
+      ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∃ m : ℕ, ε/2 ≤ 1/2^m ∧ 1/2^m ≤ ε ∧
+      ∀ L : ℕ, 2 ≤ L → ∀ γ : ℝ, ∀ (hg : 0 ≤ γ) (hg' : γ ≤ 1),
+      3 * ((t:ℝ)/log 2) * log (2/ε) ≤ ↑(L*L) * γ →
+      let b := Nat.log2 (L*L) + 1 + m + 3
+      let p := L*L + 1 + 6*(d*(L*L)) + (L*L+b)
+      Fintype.card (Seeds L b) = 2^(3*(L*L)*b) ∧
+      (∃ (E : Encoder) (y : ℤ), Measurable E ∧ Accurate p E ∧
+        |(y:ℝ)/2^(b+1)-γ| ≤ 1/2^(b+1)) ∧
+      ∀ (E : Encoder) (y : ℤ), Measurable E →
+        (∀ (G : Gate EdgeSpace) (u v : EdgeSpace),
+          |((E G u v).1 : ℝ)/2^(p+2) - (G.val u v).re| ≤ 1/2^(p+2) ∧
+          |((E G u v).2 : ℝ)/2^(p+2) - (G.val u v).im| ≤ 1/2^(p+2)) →
+        |(y:ℝ)/2^(b+1)-γ| ≤ 1/2^(b+1) →
+        (∀ (U : Gates L d) (a : Seeds L b),
+          ((↑(Paper.ColumnTime.queryBill A r d b (coded E U) +
+            (Paper.ColumnProgram.sample t d m (coded E U) y a).ops)) : ℝ) ≤ C * (↑(L*L)/ε)^q) ∧
+        let μ := circuitSU (Fin (circuitEdges L d).length)
+        let f := fun U : Gates L d =>
+          tv (noisyBorn (depolarizingChannel γ hg hg') (circuitState L d U))
+            (prob (fun a : Seeds L b => (Paper.ColumnProgram.sample t d m (coded E U) y a).val))
+        Integrable f μ ∧ (∫ U, f U ∂μ) ≤ ε :=
+  Paper.ColumnTheorem.polynomial_time
+
+end ColumnContracts

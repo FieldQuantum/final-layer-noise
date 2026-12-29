@@ -1,6 +1,6 @@
 # 具体随机线路的 Lean 证明
 
-**arXiv 稿入口**　[版本与审查路线](../ARXIV.md) · [式 (11a)](SpecialRefined.lean) · [定理 2 误差](ArxivTwo.lean) · [固定掩码](SpecialMarginal.lean) · [一般信道](SpecialNonunital.lean) · [乘积基](ArxivObservable.lean)
+**arXiv 稿入口**　[版本与审查路线](../ARXIV.md) · [式 (11a)](SpecialRefined.lean) · [定理 2 时间和平均误差](ColumnTheorem.lean#L57) · [计费和输入条件](../THEOREM2.md) · [固定掩码](SpecialMarginal.lean) · [一般信道](SpecialNonunital.lean) · [乘积基](ArxivObservable.lean)
 
 下表保留早期基础界的入口。旧名 `concrete_theorem2_channel` 指同质信道结论。当前 arXiv 的定理 2 讨论固定精度。门序已按图 1a 对齐，基础库的 Haar U(4) 通过 [SpecialHaar](SpecialHaar.lean) 和 [PhaseCircuit](PhaseCircuit.lean) 接到独立 Haar SU(4)。
 
@@ -53,8 +53,8 @@
 ## 资源模型和未覆盖的部分
 
 * [query_cut_polynomial](Strip.lean) 将每个跨列门有 $D\ge1$ 种标签时的赋值数上界写成关于 $n/\eta$ 的多项式，次数只依赖固定深度、窗口常数和 $D$。整数幅度界与这个切口界分别成立。
-* [整数参考实现](IntegerQuery.lean) 会枚举计算基配置。尚未构造并验证多项式时间的张量网络缩并器，也未证明 RAM 或图灵机步数。对枚举实现运行小例子可以检查数值行为，无法证明论文中的时间复杂度。
-* 输入模型给出按规定精度编码的门。信道结论先在数学上精确吸收本征基旋转，然后编码旋转后的门，并使用取整后的读出参数。从任意实数近似接口计算这些编码、谱分解自身的数值误差和耗时均未形式化。
+* [整数参考实现](IntegerQuery.lean) 会枚举计算基配置。[ColumnContract](ColumnContract.lean) 以逐列收缩得到同一分子。[ColumnTheorem](ColumnTheorem.lean) 在显式位成本模型下证明多项式时间，非算术操作按扫描和控制预算计费。
+* 新的退极化程序使用有符号定点近似输入。一般信道结论先在数学上精确吸收本征基旋转，然后编码旋转后的门，并使用取整后的读出参数。从任意实数近似接口计算这些编码、谱分解自身的数值误差和耗时均未形式化。
 * 上表的信道结果使用同一已知单比特信道。[ProductSampler](ProductSampler.lean) 另覆盖不同站点的信道和乘积基。[ProductRounding](ProductRounding.lean) 对给定掩码和保留串使用逐位二进制阈值，证明整组随机字的分布。补充材料中的五标签实现和近简并谱基的计算仍待验证。
 
 完整命令与信任边界见[验证指南](../README.md)，可复核的最近一次本地联合运行见[验证日志](../paper_verification.txt)。

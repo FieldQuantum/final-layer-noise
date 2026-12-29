@@ -43,15 +43,15 @@ noncomputable section
 
 def asComplex (z : Pair) : ℂ := ⟨z.1, z.2⟩
 
-private theorem mul_eq (u v : Pair) :
+theorem mul_eq (u v : Pair) :
     asComplex (mul u v) = asComplex u * asComplex v := by
   apply Complex.ext <;> simp [asComplex, mul]
 
-private theorem sum_eq (f : EdgeSpace → Pair) :
+theorem sum_eq (f : EdgeSpace → Pair) :
     asComplex (∑ a, f a) = ∑ a, asComplex (f a) := by
   apply Complex.ext <;> simp [asComplex, Complex.re_sum, Complex.im_sum, Prod.fst_sum, Prod.snd_sum]
 
-private theorem coeff_eq (r : ℕ) (c : Code) (a b : EdgeSpace) :
+theorem coeff_eq (r : ℕ) (c : Code) (a b : EdgeSpace) :
     asComplex (c a b) = coeff r c a b * (2 : ℂ)^(r+1) := by
   rw [← show ((2 : ℝ) : ℂ) = 2 by norm_num, ← Complex.ofReal_pow]
   apply Complex.ext <;> simp only [asComplex, coeff, Complex.mul_re, Complex.mul_im,
@@ -102,7 +102,7 @@ theorem amplitude_size (gs : Layer L) (r : ℕ) (x : Config (Site L)) :
   · exact_mod_cast h₁
   · exact_mod_cast h₂
 
-private theorem square_eq (z : Pair) : (square z : ℝ) = ‖asComplex z‖ ^ 2 := by
+theorem square_eq (z : Pair) : (square z : ℝ) = ‖asComplex z‖ ^ 2 := by
   rw [Complex.sq_norm, Complex.normSq_apply]
   simp only [square, Nat.cast_add, Nat.cast_pow, Int.cast_natAbs, Int.cast_abs,
     sq_abs, asComplex]
@@ -138,7 +138,7 @@ theorem numerator_size (gs : Layer L) (r : ℕ) (A : Finset (Site L)) (i : Site 
     rw [pow_add, pow_succ, Nat.mul_comm 2 ((r + 4) * gs.length), pow_mul]
     exact le_of_eq (by ring)
 
-private theorem tickets_eq (b u v : ℕ) {D : ℝ} (hD : 0 < D) :
+theorem tickets_eq (b u v : ℕ) {D : ℝ} (hD : 0 < D) :
     tickets b u v = ⌊FinitePrecision.normalize (u / D) (v / D) * 2 ^ b⌋₊ := by
   unfold FinitePrecision.normalize tickets
   rw [max_eq_right (by positivity : (0 : ℝ) ≤ u / D),
