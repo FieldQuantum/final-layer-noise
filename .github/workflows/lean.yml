@@ -1,0 +1,36 @@
+name: Lean verification
+
+on:
+  push:
+    paths: ["lean/**", ".github/workflows/lean.yml"]
+  pull_request:
+    paths: ["lean/**", ".github/workflows/lean.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  proofs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: lean
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install elan and load the pinned dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y elan
+          lake exe cache get
+      - name: Exercise all default targets
+        run: lake build
+      - name: Test the verifier and integer sampler
+        run: |
+          lake env python3 -m unittest -v test_verify
+          lake env lean -DwarningAsError=true --run audit/SweepSmoke.lean
+      - name: Rebuild all libraries and replay project declarations
+        run: lake env python3 verify_paper.py -j 2

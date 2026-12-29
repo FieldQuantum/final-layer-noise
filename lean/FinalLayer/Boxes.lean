@@ -15,7 +15,7 @@ def crossClosed (V : Finset Point) : Prop :=
   ∀ x ∈ V, ∀ y ∈ V, (x.1,y.2) ∈ V
 
 def allSides (V : Finset Point) (E : Finset Edge) : Prop :=
-  ∀ x ∈ V, ∀ y ∈ V, x ≠ y → side x y → (x,y) ∈ E ∨ (y,x) ∈ E
+  ∀ x ∈ V, ∀ y ∈ V, side x y → (x,y) ∈ E ∨ (y,x) ∈ E
 
 variable {V S : Finset Point} {E : Finset Edge}
 
@@ -52,9 +52,7 @@ theorem line_same {a b : ℕ} (d : Bool) (i : ℕ) (hr : rectangle V)
 theorem side_same (h : allSides V E) {x y : Point} (hx : x ∈ V) (hy : y ∈ V)
     (he : side x y) (h₁ : ∀ e ∈ badEdges E S, e.1 ≠ x)
     (h₂ : ∀ e ∈ badEdges E S, e.1 ≠ y) : x ∈ S ↔ y ∈ S := by
-  by_cases hxy : x = y
-  · subst hxy; rfl
-  rcases h _ hx _ hy hxy he with hh | hh
+  rcases h _ hx _ hy he with hh | hh
   · exact Classical.byContradiction (fun hn =>
       h₁ (x,y) (mem_filter.mpr ⟨hh,hn⟩) rfl)
   · symm

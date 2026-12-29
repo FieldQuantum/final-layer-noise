@@ -1,27 +1,46 @@
-# Classical Sampling of Shallow Two-Dimensional Random Circuits with Weak Final-Layer Noise
+# Vanishing noise erases quantum sampling advantage
 
-[Manuscript and Supplemental Material (PDF)](paper/Final-Layer-Noise.pdf) · [LaTeX sources](paper/) · [Lean project](lean/) · [Verification log](lean/verification.txt)
+[Manuscript (PDF)](paper/main.pdf) · [Supplemental Material (PDF)](paper/SM.pdf) · [Combined PDF](paper/combined/main_12_21.pdf) · [LaTeX sources](paper/) · [Version history](manuscript-versions/) · [Proof optimizations](proof-optimizations/) · [Lean project](lean/)
 
 ## Manuscript
 
-[main.tex](paper/main.tex) includes the supplement [SM.tex](paper/SM.tex) after the references. Build with pdfLaTeX and BibTeX from the repository root.
+The working manuscript uses [main.tex](paper/main.tex) for the text maintained in Overleaf as `main_12_21.tex` and [SM.tex](paper/SM.tex) for the supplement. The [combined build](paper/combined/main_12_21.tex) reads these two sources and shares their figures. To build all three PDFs with pdfLaTeX and BibTeX, run the following from the repository root.
 
 ```sh
 cd paper
 latexmk -pdf main.tex
+latexmk -pdf SM.tex
+cd combined
+latexmk -pdf main_12_21.tex
 ```
+
+The separate builds use printed cross-references when auxiliary files are unavailable. The combined build checks the printed numbers and uses a single bibliography.
+
+The main text gives the single-site error estimate in Methods. Theorem S1 in the supplement also gives the stronger bound from two orders of comparison within a block row. At fixed accuracy and sufficiently large fixed depth, its sufficient mean number of independent replacements is constant in the lattice size.
 
 The [numerical verification script](paper/verification.py) and the figure data are in the same directory.
 
 ## Lean proofs
 
-The main formal statement is [`FinalLayer.sampling_of_regions`](lean/FinalLayer/Chain.lean). It derives the sampling bound under explicit hypotheses on circuit geometry, measurement records and the sampling process. The [proof guide](lean/README.md) lists the hypotheses that still require a construction for the physical circuit.
+[Verification log](lean/verification.txt) · [Joint verification log](lean/paper_verification.txt) · [Band comparison and loss-count audit](proof-optimizations/2026-12-24_214417/#lean-handoff)
 
-The project pins Lean and mathlib v4.19.0. With elan and Python 3 installed, run the following from the repository root.
+Start with the [concrete proof guide](lean/Paper/README.md) and the [statement checks](lean/audit/Contracts.lean). The two error bounds for the physical Haar circuit and its noisy output are `Paper.MainTheorems.concrete_theorem1_retained` and `Paper.MainTheorems.concrete_theorem2_channel` in [MainTheorems.lean](lean/Paper/MainTheorems.lean). Both quantify over all sufficiently large depths. The proof supplies an existence threshold.
+
+[Consequences.lean](lean/Paper/Consequences.lean) covers a fixed number of erasures and the large-grid limit for a fixed nonunital channel. Its sampler uses a finite array of uniform random words. [Readout.lean](lean/Paper/Readout.lean) includes rounding the erasure and fill probabilities. [SeedSampler.lean](lean/Paper/SeedSampler.lean) proves the output law of the integer sweep. [Strip.lean](lean/Paper/Strip.lean) bounds crossing gate counts and [IntegerQuery.lean](lean/Paper/IntegerQuery.lean) bounds integer magnitudes. The reference routine enumerates configurations. A polynomial-time contraction implementation and its running-time proof remain open.
+
+The [Unconditional proof guide](lean/Unconditional/README.md) describes an independent derivation with an explicit sufficient depth of `(10 ^ 32) ^ 4`. Use `import Unconditional` for the four `FinalLayer.unconditional_*` theorems in [MainTheorems.lean](lean/Unconditional/MainTheorems.lean). Its finite-precision result combines assumed error budgets. The `Paper` library above gives the integer sampler construction.
+
+The [historical library](lean/README.md) includes conditional theorems. [VacuityAudit.lean](lean/Paper/VacuityAudit.lean) proves that some of their proposed inputs cannot exist. The concrete proofs use [repaired interfaces](lean/Paper/FixedInterfaces.lean). The audit keeps the historical sources fixed as a negative control.
+
+With elan and Python 3.9 or later, run from the repository root. The project uses Lean 4.19.0 and the locked mathlib checkout.
 
 ```sh
 cd lean
-lake update
 lake exe cache get
-lake env python3 verify.py
+lake build
+lake env python3 -m unittest -v test_verify
+lake env lean -DwarningAsError=true --run audit/SweepSmoke.lean
+lake env python3 verify_paper.py
 ```
+
+The [joint verifier](lean/verify_paper.py) recompiles all three libraries in a fresh directory, checks statement types and transitive dependencies, and replays the project declarations in the Lean kernel. The [verification guide](lean/README.md) describes the trusted inputs and the separate historical check. See the [joint log](lean/paper_verification.txt) and [historical log](lean/verification.txt).

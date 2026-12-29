@@ -1,0 +1,11 @@
+# SM.tex reads the labels in main.aux through xr-hyper.
+add_cus_dep('tex', 'aux', 0, 'main_labels');
+
+sub main_labels {
+    my ($name) = fileparse($_[0]);
+    return 0 if $name ne 'main' || $root_filename eq 'main';
+
+    # One draft pass writes labels without producing a second PDF.
+    return system('pdflatex', '-no-shell-escape', '-draftmode',
+                  '-interaction=batchmode', '-halt-on-error', 'main.tex');
+}
