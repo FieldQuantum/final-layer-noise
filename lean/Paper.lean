@@ -1,7 +1,8 @@
 /-
 Root library module for the strict, concrete Lean 4 formalization of
 *Vanishing noise erases quantum sampling advantage*
-(`paper/main.tex` and `paper/SM.tex`).
+(`paper/main.tex` and `paper/SM.tex`), plus a separate proof of S3 for the
+Overleaf arXiv manuscript. See ARXIV_S3.md for the exact statements and scope.
 
 Run `lake env python3 verify_paper.py` to rebuild both libraries, check statement
 regressions and replay the project declarations. See Paper/README.md for scope.
@@ -49,6 +50,47 @@ import Paper.ArticleSampling
 import Paper.ArticleServices
 import Paper.ArticleWindow
 import Paper.ArticleWindowIntegrals
+import Paper.ArxivAssignment
+import Paper.ArxivBoundaryMark
+import Paper.ArxivBox
+import Paper.ArxivBoxPhysical
+import Paper.ArxivBoxRate
+import Paper.ArxivBoxScale
+import Paper.ArxivBoxShell
+import Paper.ArxivBoxSparse
+import Paper.ArxivConsistency
+import Paper.ArxivCounting
+import Paper.ArxivDefect
+import Paper.ArxivFigure
+import Paper.ArxivJoint
+import Paper.ArxivLocalInterface
+import Paper.ArxivLocalInterfaceExchange
+import Paper.ArxivLocalInterfaceHistory
+import Paper.ArxivLocalInterfaceLines
+import Paper.ArxivLocalInterfaceWitness
+import Paper.ArxivLocalScale
+import Paper.ArxivPartition
+import Paper.ArxivPattern
+import Paper.ArxivPatternBase
+import Paper.ArxivPatternEndpoints
+import Paper.ArxivPatternRemainder
+import Paper.ArxivPlanar
+import Paper.ArxivPlanarBits
+import Paper.ArxivPlanarDetail
+import Paper.ArxivPlanarDetailComponents
+import Paper.ArxivPlanarDetailCost
+import Paper.ArxivPlanarDetailSigned
+import Paper.ArxivPlanarHole
+import Paper.ArxivPlanarMark
+import Paper.ArxivPlanarPair
+import Paper.ArxivPlanarSigned
+import Paper.ArxivRectangle
+import Paper.ArxivReveal
+import Paper.ArxivRevealOrder
+import Paper.ArxivRevealPrefix
+import Paper.ArxivRevealRounding
+import Paper.ArxivScales
+import Paper.ArxivSigned
 import Paper.BandAssembly
 import Paper.BandChain
 import Paper.BandChainCompare
