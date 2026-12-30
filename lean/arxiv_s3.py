@@ -19,7 +19,7 @@ import manuscript
 
 ROOT = Path(__file__).resolve().parent
 TABLE = "audit/ArxivS3.tsv"
-TABLE_SHA256 = "e864d3b923b1d49d46caf5ed18aca56870c8de6b7c59c9583765aa2653632022"
+TABLE_SHA256 = "8166689e2480413508fa85fcc8b76acc50eaa55052493ad7a935da0df11e9cc9"
 FILES = {"main": "main_arXiv_version.tex", "SM": "SM_arXiv_version.tex"}
 DIGESTS = {
     FILES["main"]: "33ac4c8fc072f721f26e1dbf4269084e05301ce588823ef860848eff787018e3",
@@ -80,11 +80,23 @@ def source_files(source: Path) -> dict[str, bytes]:
         raise ValueError(f"bad Overleaf zip {source}") from exc
 
 
+def section_numbers(lines: list[str]) -> None:
+    """Check the two section references that differ between V2 and the export."""
+    sections = [line.split("%", 1)[0].strip() for line in lines
+                if line.lstrip().startswith(r"\SMsection{")]
+    for number, label in ((3, "sm:blocks"), (9, "sm:explicit-depth")):
+        if len(sections) < number or not sections[number-1].endswith("{" + label + "}"):
+            raise ValueError(f"expected {label} in arXiv S{number}")
+    if r"\ref{sm:explicit-depth}" not in lines[1498].split("%", 1)[0]:
+        raise ValueError("missing forward reference to S9 on SM line 1499")
+
+
 def check_source(source: Path, rows: list[manuscript.Claim]) -> None:
     files = source_files(source)
     for name, digest in DIGESTS.items():
         if sha256(files[name]).hexdigest() != digest:
             raise ValueError(f"Overleaf input differs from the reviewed version: {name}")
+    section_numbers(files[FILES["SM"]].decode().splitlines())
     # Preserve line numbers while excluding other sections from the scan.
     selected = {s: [""] * n for s, n in LENGTHS.items()}
     for s, a, b in SCOPE:
@@ -118,6 +130,8 @@ def validate(inputs: dict[str, bytes], source: Path | None = None) -> list[manus
     for s, i, name in ANCHORS:
         if name not in proved.get((s, i), ()):
             raise ValueError(f"missing {name} at {s} line {i}")
+    if rows[-1].title != "Forward reference to S9":
+        raise ValueError("expected the arXiv forward reference to S9")
     if sha256(inputs[TABLE]).hexdigest() != TABLE_SHA256:
         raise ValueError("arXiv S3 map changed since review")
     if source is not None:

@@ -62,6 +62,10 @@ class ArxivMapTests(unittest.TestCase):
             a.validate(self.changed("Paper.ArxivDefect.fourth_root_hole",
                                     "Paper.RouteRectangles.fourth_root_hole"))
 
+    def test_legacy_section_number(self):
+        with self.assertRaisesRegex(ValueError, "reference to S9"):
+            a.validate(self.changed("Forward reference to S9", "Forward reference to S11"))
+
     def test_changed_map(self):
         with self.assertRaisesRegex(ValueError, "changed since review"):
             a.validate(self.changed("Four layers", "Five layers"))
@@ -95,6 +99,10 @@ class ArxivMapTests(unittest.TestCase):
             env = "auxlemma" if label.startswith("aux:") else "lemma"
             sm[first-1] = r"\begin{" + env + r"}\label{" + label + "}"
             sm[last-1] = r"\end{" + env + "}"
+        for number, line in enumerate([96, 238, 321, 1501, 1824, 1860, 1926, 2061, 2253], 1):
+            label = {3: "sm:blocks", 9: "sm:explicit-depth"}.get(number, "other")
+            sm[line-1] = r"\SMsection{Heading}{" + label + "}"
+        sm[1498] = r"Section~\ref{sm:explicit-depth}"
         sm[319] = r"\begin{lemma}"
         sm[323] = r"% \begin{lemma}"
 
@@ -106,6 +114,10 @@ class ArxivMapTests(unittest.TestCase):
                 a.check_source(Path("."), self.rows)
 
         scan()
+        sm[2252] = r"\SMsection{Numerics}{sm:numerics}"
+        with self.assertRaisesRegex(ValueError, "S9"):
+            scan()
+        sm[2252] = r"\SMsection{Depth}{sm:explicit-depth}"
         sm[1103] = r"\begin{lemma}\label{other}"
         with self.assertRaisesRegex(ValueError, "sm:defect"):
             scan()

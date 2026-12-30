@@ -26,7 +26,7 @@ $$
 
 [单块分支](Paper/ArxivPlanarHole.lean) 用协方差上界处理 $N=1$。它不需要在小格子上强行划分单元格。$R=0$、$m=0$ 和零概率记录也保留在证明中。
 
-四次方根尺度使用 V2 的 [`Local.threshold`](Paper/CycleCircuitLocalRate.lean#L22)，即 $\max(16,\lceil\exp(10^6)\rceil)$。它仅给出一个充分阈值。SM 1499 引用的深度 550 由 S11 的另一套壳层估计处理。本次索引没有把 550 代入这里的缺陷界，也未据此认证 arXiv 全文。
+四次方根尺度使用 V2 的 [`Local.threshold`](Paper/CycleCircuitLocalRate.lean#L22)，即 $\max(16,\lceil\exp(10^6)\rceil)$。它仅给出一个充分阈值。SM 第 1499 行引用的深度 550 来自 arXiv 稿 S9（第 2253 行起）的另一套壳层估计。相同主题在 V2 仓库稿中编号为 S11。本次索引没有把 550 代入这里的缺陷界，也未据此认证 arXiv 全文。
 
 ## 逐步审查
 
@@ -45,6 +45,16 @@ $$
 | SM 1466–1499 | [ArxivLocalScale](Paper/ArxivLocalScale.lean)、[ArxivScales](Paper/ArxivScales.lean)、[enlarged](Paper/ArxivDefect.lean#L98) | 对 $K=\lfloor\delta\sqrt d\rfloor$，先固定 $0<\delta\le1/3$ 且 $9\delta^2\log8\le1/4608000$，再选充分大的深度。可取 $\delta=1/10000$ |
 
 **为何需要新证明。** 当 $K\ge11$ 且每块只占一个单元格时，所有块都是稀疏且被占用的缺陷块，但 V2 的暴露侧判据给出空集。[`differs_from_exposed`](Paper/ArxivConsistency.lean#L68) 在实际格点子集上给出了该例。这解释了为什么保留两套入口。[重放器](audit/Replay.lean) 对新的主要结论检查实际依赖，防止旧缺陷谓词或旧联合界混入证明。通用几何、归一化和局部抑制定理仍可共用。
+
+**局部抑制的两条证明。** [单副本估计](Paper/ArxivPatternRemainder.lean#L89) 直接复用 V2 的 `ReviewSlideCyclic.Setup.product_le`。同时，[`ArxivLocalInterface.family`](Paper/ArxivLocalInterface.lean#L58) 按 arXiv 稿的计费方法独立推出同一上界。两条路径都保留同一外部平均。
+
+**选择规则。** [稀疏矩形](Paper/ArxivRectangle.lean) 证明原文要求的起点、优先副本和最小半径选择。[联合估计](Paper/ArxivAssignment.lean) 只需每个保留中心存在满足代价与几何界的矩形。它优先使用有可行矩形的第一副本。最终分配允许使用另一组满足这些界的见证，不断言每次都返回此前构造的特定矩形。
+
+## 本地核验记录
+
+[全库内核重放日志](audit/ArxivS3-replay.txt) 对应本分支的 1,490 个 Lean 模块。共通过 35,433 个安全声明、121 组依赖检查，包含 27,198 个定理常量。重放只使用 `propext`、`Classical.choice` 和 `Quot.sound`。计数包含 V2、私有证明和自动生成的等式。
+
+本地先在隔离目录从源码编译 1,448 个不变模块，再编译 41 个新增模块和根文件，核对源码指纹后重放。另一次从空目录开始的联合命令完成全库重编、陈述检查和采样测试，在重复重放时停止。S9 章节号与路径说明的校订未改变 Lean 文件、任何定理引用或对应行号。校订后的 52 项测试通过。
 
 ## 复现与机器索引
 
