@@ -1,0 +1,18 @@
+{
+  "cotengra": "0.8.4",
+  "counting": "all retained sites, two scalar weights, no environment reuse, minimum of explicit and folded, excluding classical readout overhead",
+  "depth": 4,
+  "hashseed": "0",
+  "mask_sampling": "uniform k-subsets, paired across windows and nested across k",
+  "max_tensor_elems": 67108864,
+  "numpy": "2.4.6",
+  "path_seed_width": "full if first conditioned row=0, else target row minus first conditioned row",
+  "python": "3.11.6",
+  "repeats": 24,
+  "seed": 20261228,
+  "sources": {
+    "core.py": "c4ce17ad4dfff78e11392d1a08ba139e7637453c9d4c719e5d9d58449f94ff33",
+    "mask_cost.py": "67f11da7443d285e1a573fd0529225b0c03baa9e282b2b49cbe443cd84f76387"
+  },
+  "windows": null
+}

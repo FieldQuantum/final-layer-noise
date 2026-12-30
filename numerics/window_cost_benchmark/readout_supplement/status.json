@@ -1,0 +1,140 @@
+{
+  "updated": "2026-12-30T08:18:23+08:00",
+  "errors": [],
+  "records": {
+    "lastrow_d4": {
+      "found": 256,
+      "expected": 256
+    },
+    "lastrow_d6": {
+      "found": 256,
+      "expected": 256
+    },
+    "square_L4": {
+      "found": 20,
+      "expected": 20
+    },
+    "mask_L4": {
+      "found": 18,
+      "expected": 18
+    },
+    "bernoulli_L4": {
+      "found": 24,
+      "expected": 24
+    },
+    "square_L5": {
+      "found": 20,
+      "expected": 20
+    },
+    "mask_L5": {
+      "found": 21,
+      "expected": 21
+    },
+    "bernoulli_L5": {
+      "found": 24,
+      "expected": 24
+    },
+    "square_L6": {
+      "found": 20,
+      "expected": 20
+    },
+    "mask_L6": {
+      "found": 21,
+      "expected": 21
+    },
+    "bernoulli_L6": {
+      "found": 24,
+      "expected": 24
+    },
+    "square_L7": {
+      "found": 20,
+      "expected": 20
+    },
+    "mask_L7": {
+      "found": 21,
+      "expected": 21
+    },
+    "bernoulli_L7": {
+      "found": 24,
+      "expected": 24
+    },
+    "square_L8": {
+      "found": 20,
+      "expected": 20
+    },
+    "mask_L8": {
+      "found": 21,
+      "expected": 21
+    },
+    "bernoulli_L8": {
+      "found": 24,
+      "expected": 24
+    },
+    "square_L9": {
+      "found": 20,
+      "expected": 20
+    },
+    "mask_L9": {
+      "found": 21,
+      "expected": 21
+    },
+    "bernoulli_L9": {
+      "found": 24,
+      "expected": 24
+    },
+    "square_L10": {
+      "found": 20,
+      "expected": 20
+    },
+    "mask_L10": {
+      "found": 21,
+      "expected": 21
+    },
+    "bernoulli_L10": {
+      "found": 24,
+      "expected": 24
+    },
+    "square_L11": {
+      "found": 20,
+      "expected": 20
+    },
+    "mask_L11": {
+      "found": 21,
+      "expected": 21
+    },
+    "bernoulli_L11": {
+      "found": 24,
+      "expected": 24
+    },
+    "square_L12": {
+      "found": 20,
+      "expected": 20
+    },
+    "mask_L12": {
+      "found": 21,
+      "expected": 21
+    },
+    "bernoulli_L12": {
+      "found": 24,
+      "expected": 24
+    },
+    "square_tables": {
+      "found": 9,
+      "expected": 9
+    },
+    "fixed_k_tables": {
+      "found": 9,
+      "expected": 9
+    },
+    "bernoulli_tables": {
+      "found": 9,
+      "expected": 9
+    },
+    "lastrow_tables": {
+      "found": 2,
+      "expected": 2
+    }
+  },
+  "all_exited": true,
+  "complete": true
+}

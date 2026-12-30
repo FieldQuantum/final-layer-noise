@@ -1,0 +1,94 @@
+{
+  "jobs": {
+    "tx1": {
+      "tv0": "CUDA_VISIBLE_DEVICES=0 python3 -B -u tvrep.py tx1 0",
+      "tv1": "CUDA_VISIBLE_DEVICES=1 python3 -B -u tvrep.py tx1 1",
+      "tv2": "CUDA_VISIBLE_DEVICES=2 python3 -B -u tvrep.py tx1 2",
+      "tv3": "CUDA_VISIBLE_DEVICES=3 python3 -B -u tvrep.py tx1 3",
+      "tv4": "CUDA_VISIBLE_DEVICES=4 python3 -B -u tvrep.py tx1 4",
+      "tv5": "CUDA_VISIBLE_DEVICES=5 python3 -B -u tvrep.py tx1 5",
+      "tv6": "CUDA_VISIBLE_DEVICES=6 python3 -B -u tvrep.py tx1 6",
+      "sweep": "python3 -B -u check_rows.py && python3 -B -u cost.py tx1 sweep 48 --repeats 8",
+      "ideal": "python3 -B -u idealtn.py --out results/idealtn.json",
+      "tree": "python3 -B -u treeplan.py && python3 -B -u cost.py tx1 tree 16 --repeats 8"
+    },
+    "tx2": {
+      "tv0": "CUDA_VISIBLE_DEVICES=0 python3 -B -u tvrep.py tx2 0",
+      "tv1": "CUDA_VISIBLE_DEVICES=1 python3 -B -u tvrep.py tx2 1",
+      "tv2": "CUDA_VISIBLE_DEVICES=2 python3 -B -u tvrep.py tx2 2",
+      "tv3": "CUDA_VISIBLE_DEVICES=3 python3 -B -u tvrep.py tx2 3",
+      "tv4": "CUDA_VISIBLE_DEVICES=4 python3 -B -u tvrep.py tx2 4",
+      "tv5": "CUDA_VISIBLE_DEVICES=5 python3 -B -u tvrep.py tx2 5",
+      "tv6": "CUDA_VISIBLE_DEVICES=6 python3 -B -u tvrep.py tx2 6",
+      "sweep": "python3 -B -u check_rows.py && python3 -B -u cost.py tx2 sweep 26 --repeats 8",
+      "ideal": "CUDA_VISIBLE_DEVICES=7 python3 -B -u check_ideal.py",
+      "tree": "python3 -B -u treeplan.py && python3 -B -u cost.py tx2 tree 8 --repeats 8"
+    }
+  },
+  "protocol": {
+    "L": [
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "d": 4,
+    "order": "H0 H1 V1 V0",
+    "haar": "Independent SU(4) gates per edge and layer",
+    "gamma": [
+      0.1,
+      0.2,
+      0.25,
+      0.3,
+      0.35,
+      0.4,
+      0.45,
+      0.5
+    ],
+    "tv": "Full retained-string conditional TV averaged over circuits, erasure masks and shots. Upper bound on mixed output TV in expectation. Born probabilities use complex128, no truncation. Statistical estimates, not exact certificates.",
+    "threshold": 0.1,
+    "replication": "New independent circuit IDs start at 20. 4..10 use 40 x 128, 11 uses 80 x 32, 12 uses 64 x 16. Fresh samples with nested Bernoulli masks across gamma.",
+    "cost": "FLOPs per sample at fixed d=4. Mask draws 64 each at 0.1 and 0.2, 32 each otherwise. Sweep or cached binary tree on each row. Each implementation applied equally to masked full history and ideal full then noise. Unsliced. Excludes path search, memory traffic, random sampling overhead and classical replacements. Peak logs and cache sizes stored separately.",
+    "idealtn": "Additional order-flexible exact paired-column ideal MPS sampler then classical replacement at gamma, with its own sample arithmetic including Born draw and setup. See idealtn.py for details.",
+    "earlier": "../readout_supplement/ for earlier gamma 0.10,0.20,0.50 TV estimates and independent no-reuse baseline, ../results/tv_cache/tv_L10_d4.json for 100-qubit earlier TV."
+  },
+  "snapshot": {
+    "file": "sources.tar.gz",
+    "sha256": "33506f8b094ef59f06e7b5bcf517a7577c37dc7a17fc46a1b7a22e1406e1e34c",
+    "source_sha256": {
+      "core.py": "c4ce17ad4dfff78e11392d1a08ba139e7637453c9d4c719e5d9d58449f94ff33",
+      "readout_supplement/square_tv.py": "fe722065b7b6146c159c6aed27d4544d4c48fdcb87f5a2905f33060af3fbc5fa",
+      "advantage_study/run_dir1_strips_haar.py": "8cb03cc7e574090d0b43da758b03a97de15b858a3c4b02aa442b98d412e54b4a",
+      "advantage_study/run_dir2_unsliced_and_reuse.py": "4b2a03d81973d48e2d980ea00b8befbbeb839659b7f4dddb5125716aa114e3ae",
+      "reuse_tv/check_ideal.py": "71010900bda97699a30218dbdcd0f276224c4ffefb8c39651677a8c297fc9c0e",
+      "reuse_tv/check_rows.py": "34c49c694e85554de9ba2e21d55a0f7895de184d81dd402c27dc04a19f63fe0f",
+      "reuse_tv/cost.py": "b375d55ed8d8d79ba010ba67579e94aedb25a7c9afdc54dfe7945fc9e2d6fdb6",
+      "reuse_tv/idealtn.py": "b41255741b1fcf82ccfff5d1eda62c3b1fea438c8fefcd42f57e96fddad0bf30",
+      "reuse_tv/rowplan.py": "2f79dbd72b6e863a0c351b1620c85b8729f44a51f0a58bb0c0a7afdff834b466",
+      "reuse_tv/treeplan.py": "7ea20979e8852b192c497fa4c93338f15d0f948da8ab43d4d25465c0f2b1bf63",
+      "reuse_tv/tvrep.py": "8924c3907c0c9cf544b3afd0b15ac3a46fc28c8250416939ef088eb64cf4ec6a"
+    }
+  },
+  "cluster_versions": {
+    "python": "3.11.6",
+    "torch": "2.7.1+cu126",
+    "numpy": "2.4.6",
+    "autoray": "0.11.0",
+    "cotengra": "0.8.4",
+    "opt_einsum": "3.4.0",
+    "gpu": "V100-SXM2-32GB"
+  },
+  "analysis": {
+    "python": "3.12.13",
+    "numpy": "2.4.6",
+    "scipy": "1.17.1",
+    "method": "New circuits only for confirmatory means. Pilot-only rows remain flagged until at least eight new circuits are available. ready=1 requires all requested new circuits and cost masks for a point. row_best chooses the cheaper exact reuse schedule per row before seeing its outcomes. Uppers are approximate one-sided t limits adjusted across windows at each size and gamma. Bootstraps redraw circuits and masks independently and reselect the qualifying window per replicate. All ratios are baseline/window. Peak tensor estimates omit total working memory. A log2 tensor size above 31 exceeds 32 GiB for complex128.",
+    "provisional_bootstraps": 1000,
+    "final_bootstraps": 20000
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "cotengra": "0.8.4",
+  "depth": 4,
+  "gamma": [
+    0.1,
+    0.2,
+    0.5
+  ],
+  "hashseed": "0",
+  "max_tensor_elems": 67108864,
+  "method": "Paired TN path costs for independent Bernoulli readout replacements.\n\nDraws are independent. Within each draw one uniform vector couples all gamma\nthresholds and all windows. Each retained site costs two scalar marginals,\nwithout environment reuse. These are FLOP estimates, not wall times or TV.\n",
+  "numpy": "2.4.6",
+  "python": "3.11.6",
+  "repeats": 24,
+  "seed": 20261228,
+  "sources": {
+    "bernoulli_cost.py": "c16d1149b0f7a7d032585f3706f9bfef1f4b7e82339c1454b27e6ddea1019afd",
+    "core.py": "c4ce17ad4dfff78e11392d1a08ba139e7637453c9d4c719e5d9d58449f94ff33",
+    "mask_cost.py": "67f11da7443d285e1a573fd0529225b0c03baa9e282b2b49cbe443cd84f76387"
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "snapshot": "source_20261230.tar.gz",
+  "jobs": [
+    {
+      "host": "tx1",
+      "name": "mask",
+      "command": "python3 -B -u mask_cost.py --L 6,8,10,12 --d 4 --k 0,1,2,4,8,16 --windows all --masks 4 --workers 8 --repeats 24 --out results/mask_cost"
+    },
+    {
+      "host": "tx1",
+      "name": "maskExtra",
+      "command": "python3 -B -u mask_cost.py --L 4,5,7,9,11 --d 4 --k 0,1,2,4,8,16 --windows all --masks 4 --workers 5 --repeats 24 --out results/mask_cost"
+    },
+    {
+      "host": "tx1",
+      "name": "square100",
+      "command": "CUDA_VISIBLE_DEVICES=6 python3 -B -u square_tv.py --grid 10 --shots 256 --stop 20 --k 0,1,2,3,4,5,6,8,16 --gamma 0.003,0.01,0.05 --out results/square"
+    },
+    {
+      "host": "tx2",
+      "name": "lastrow",
+      "command": "CUDA_VISIBLE_DEVICES=6 python3 -B -u lastrow.py --out results/lastrow --device cuda:0 --circuits 64 --shots 16"
+    },
+    {
+      "host": "tx2",
+      "name": "squareScale",
+      "command": "CUDA_VISIBLE_DEVICES=6 python3 -B -u square_tv.py --grid 4,5,6,7,8,9 --shots 256 --stop 20 --k 0,1,2,3,4,5,6,8,16 --gamma 0.003,0.01,0.05,0.1,0.2,0.5 --out results/square"
+    },
+    {
+      "host": "tx2",
+      "name": "square144",
+      "command": "READOUT_GPU_FRAC=0.48 CUDA_VISIBLE_DEVICES=4 python3 -B -u square_tv.py --grid 12 --shots 16 --batch 1 --stop 20 --k 0,1,2,3,4,8,16 --gamma 0.01,0.1,0.2,0.5 --out results/square"
+    },
+    {
+      "host": "tx2",
+      "name": "square121",
+      "command": "CUDA_VISIBLE_DEVICES=6 python3 -B -u square_tv.py --grid 11 --shots 48 --stop 20 --k 0,1,2,3,4,5,6,8,16 --gamma 0.003,0.01,0.05,0.1,0.2,0.5 --out results/square"
+    },
+    {
+      "host": "tx2",
+      "name": "lastrow256",
+      "command": "CUDA_VISIBLE_DEVICES=5 python3 -B -u lastrow.py --out results/lastrow --device cuda:0 --circuits 256 --shots 16"
+    },
+    {
+      "host": "tx1",
+      "name": "bernoulli",
+      "command": "python3 -B -u bernoulli_cost.py --L 4,5,6,7,8,9,10,11,12 --gamma 0.1,0.2,0.5 --masks 8 --workers 8 --repeats 24 --ideal-dir results/mask_cost/8453f749e460 --out results/bernoulli_cost"
+    },
+    {
+      "host": "tx2",
+      "name": "thresholds",
+      "command": "python3 -B -u low_noise_table.py --expected 256 --reps 2000"
+    }
+  ],
+  "snapshot_sha256": "d0d7abe9ce1563c4381338124da190f71f60d75f9fe9cd8442ed6344ff1f36d5",
+  "extra_source_sha256": {
+    "low_noise_table.py": "1e1ac6f13600abd66128d22655da1c241e4a6c02fe6ec515a97717d2a55f290a",
+    "bernoulli_cost.py": "c16d1149b0f7a7d032585f3706f9bfef1f4b7e82339c1454b27e6ddea1019afd"
+  },
+  "existing_TV_n100_gamma_0_1_to_0_5": "../results/tv_cache/tv_L10_d4.json",
+  "source_sha256": {
+    "window_cost_benchmark/core.py": "c4ce17ad4dfff78e11392d1a08ba139e7637453c9d4c719e5d9d58449f94ff33",
+    "window_cost_benchmark/advantage_study/run_dir1_strips_haar.py": "d5621212739e51fd1d309f392e076acbd0215a966d2e96ad5355b24837d94528",
+    "window_cost_benchmark/readout_supplement/square_tv.py": "fe722065b7b6146c159c6aed27d4544d4c48fdcb87f5a2905f33060af3fbc5fa",
+    "window_cost_benchmark/readout_supplement/mask_cost.py": "67f11da7443d285e1a573fd0529225b0c03baa9e282b2b49cbe443cd84f76387",
+    "window_cost_benchmark/readout_supplement/lastrow.py": "9a539e34ddc06eabbe969ce03506055283ca2c220871e2021b236272c86607db",
+    "scripts/exp8_supplement_runs.py": "18645400cdb00d0418f9633dd1f74ba1dc542adeb2a4fdfd38f747f99528b391",
+    "scripts/fq_common.py": "60b55c5654454931590df73d50a3e4add638e64c187ed1a917638ce29c61e0e8"
+  },
+  "existing_TV_n100_sha256": "339e06414a2618b128e18f4ef523755da6f92420bb4161d992fd260d75a5c9b6",
+  "protocol": {
+    "gamma": "per-site replacement probability; bit-flip probability is gamma/2",
+    "primary_lastrow": {
+      "grid": [
+        16,
+        6
+      ],
+      "layers": [
+        "H0",
+        "H1",
+        "V0",
+        "V1"
+      ],
+      "depths": [
+        4,
+        6
+      ],
+      "circuits_per_depth": 256,
+      "shots_per_circuit": 16,
+      "metric": "mean absolute final-row conditional prediction error, including zero for a lost target",
+      "precision": "k=0..12 weighted with binomial masses for gamma<=0.01; direct Bernoulli draws for higher gamma",
+      "selection": "thresholds.csv uses integer windows. Additional bulk proxy is a log interpolation of strictly positive means only. Empty interpolation cells are undefined or outside the positive window range."
+    },
+    "primary_square": {
+      "L": [
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "layers": [
+        "H0",
+        "H1",
+        "V1",
+        "V0"
+      ],
+      "depth": 4,
+      "circuits_per_L": 20,
+      "shots_per_circuit": {
+        "4": 256,
+        "5": 256,
+        "6": 256,
+        "7": 256,
+        "8": 256,
+        "9": 256,
+        "10": 256,
+        "11": 48,
+        "12": 16
+      },
+      "metric": "mean conditional total variation on retained strings, Monte Carlo using untruncated probabilities",
+      "windows": "0,...,L-1",
+      "note": "Use fixed_k records for k sweeps. Use stratified (with tail errors) or direct Bernoulli values for gamma sweeps. At L=10, reuse existing 20 x 1000 validation for gamma=0.1,0.2,0.5."
+    },
+    "square_cost": {
+      "metric": "estimated real FLOPs per sample; independent scalar contractions without environment reuse",
+      "fixed_k": [
+        0,
+        1,
+        2,
+        4,
+        8,
+        16
+      ],
+      "masks_per_nontrivial_k": 4,
+      "bernoulli": [
+        0.1,
+        0.2,
+        0.5
+      ],
+      "masks_per_gamma": 8,
+      "baselines": [
+        "masked full history",
+        "ideal full history then classical readout noise"
+      ],
+      "note": "Costs and TV use independent mask draws under the same law. Wall times in logs include sampling, path optimization or verification and are not sampler runtimes."
+    },
+    "exclude_from_production": [
+      "results/smoke",
+      "results/pilot12",
+      "results/lastrow64_snapshot"
+    ]
+  }
+}

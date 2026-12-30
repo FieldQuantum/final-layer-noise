@@ -1,0 +1,78 @@
+{
+  "updated": "2026-12-30T10:56:29+08:00",
+  "errors": [],
+  "records": {
+    "tx1_tree": {
+      "checked": 1971,
+      "expected": 1971
+    },
+    "tx1_sweep": {
+      "checked": 1971,
+      "expected": 1971
+    },
+    "tx1_tv_L4": {
+      "checked": 40,
+      "expected": 40
+    },
+    "tx1_tv_L5": {
+      "checked": 40,
+      "expected": 40
+    },
+    "tx1_tv_L6": {
+      "checked": 40,
+      "expected": 40
+    },
+    "tx1_tv_L7": {
+      "checked": 40,
+      "expected": 40
+    },
+    "tx1_tv_L8": {
+      "checked": 40,
+      "expected": 40
+    },
+    "tx1_tv_L9": {
+      "checked": 40,
+      "expected": 40
+    },
+    "tx1_tv_L11": {
+      "checked": 40,
+      "expected": 40
+    },
+    "tx1_tv_L12": {
+      "checked": 32,
+      "expected": 32
+    },
+    "tx1_ideal": {
+      "checked": 1,
+      "expected": 1
+    },
+    "tx2_tree": {
+      "checked": 927,
+      "expected": 927
+    },
+    "tx2_sweep": {
+      "checked": 927,
+      "expected": 927
+    },
+    "tx2_tv_L10": {
+      "checked": 40,
+      "expected": 40
+    },
+    "tx2_tv_L11": {
+      "checked": 40,
+      "expected": 40
+    },
+    "tx2_tv_L12": {
+      "checked": 32,
+      "expected": 32
+    },
+    "tx2_ideal": {
+      "checked": 1,
+      "expected": 1
+    }
+  },
+  "all_exited": true,
+  "data_ready": true,
+  "complete": true,
+  "comparison": "TV rows 576 cost rows 1728 comparisons 216 ready 216 final True\n"
+}
