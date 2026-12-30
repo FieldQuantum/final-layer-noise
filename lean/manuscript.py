@@ -69,16 +69,21 @@ def read_inputs() -> dict[str, bytes]:
 
 def parse(table: str, sources: dict[str, list[str]]) -> list[Claim]:
     expected = [(s, i+1) for s in FILES for i in range(len(sources[s]))]
+    return parse_ranges(table, {s: len(lines) for s, lines in sources.items()}, expected)
+
+
+def parse_ranges(table: str, lengths: dict[str, int], expected: list[tuple[str, int]]) -> list[Claim]:
+    """Check a line-by-line map against its independently supplied ordered scope."""
     actual, rows = [], []
     for index, line in enumerate(table.splitlines(), 1):
         fields = line.split("\t")
         if len(fields) != 7 or not all(f.strip() and f.strip() == f for f in fields):
             raise ValueError(f"row {index} must have seven complete fields")
         src, begin, end, kind, title, refs, note = fields
-        if src not in FILES or kind not in STATUS or not begin.isdecimal() or not end.isdecimal():
+        if src not in lengths or kind not in STATUS or not begin.isdecimal() or not end.isdecimal():
             raise ValueError(f"bad location or status on row {index}")
         lo, hi = int(begin), int(end)
-        if not 1 <= lo <= hi <= len(sources[src]):
+        if not 1 <= lo <= hi <= lengths[src]:
             raise ValueError(f"invalid interval on row {index}")
         names = () if refs == "-" else tuple(refs.split(" "))
         if (len(set(names)) != len(names) or any(not THEOREM.fullmatch(n) for n in names)

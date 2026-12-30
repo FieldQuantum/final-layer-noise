@@ -1638,3 +1638,79 @@ example {d : ℕ} (hd : depthThreshold ≤ d) :
   FinalLayer.unconditional_finite_precision_budget hd
 
 end FinalLayer.Repaired
+
+/- Overleaf arXiv manuscript, SM S3. These types force the actual supports,
+the entropy constants, the shared gate law and the order of quantifiers.
+The last estimate has no tiling assumption. -/
+namespace Audit.ArxivS3
+open Finset MeasureTheory Real Filter FinalLayer
+open Paper Paper.Circuit Paper.CoarseGrid Paper.CycleCircuit Paper.SpecialUnitary
+open Paper.RouteRectangles (Lcost L1 bitSum)
+open scoped Classical
+
+variable {σ : ℕ → Fin 4} {L d K : ℕ} {M : Finset (Site L)}
+
+-- Direct statement in terms of counts of occupied cells, independent
+-- of the pattern filtration and assignment definitions.
+example (hd : 1 ≤ d) (p : SupportPair ↥M) :
+    ArxivPlanar.marks d (K_of_d d) (occupied p) =
+      defectBlocks L d (p.1.image Subtype.val ∪ p.2.image Subtype.val) :=
+  ArxivConsistency.site_masks hd p
+
+example (hσ : DepthGeometry.Cyclic σ) (hL : 2 ≤ L) (hd : 4 ≤ d)
+    (R : Site L → Gate Qubit) {i j : ↥M} (hij : i ≠ j) (U A B : Labels) :
+    Lcost σ d R M i j (fun p =>
+      if (ArxivPattern.cells d K U p.1, ArxivPattern.cells d K U p.2) = (A,B)
+      then 1 else 0) ≤
+      8 * √(L1 σ d R M (ArxivPattern.indicator d K U A) *
+        L1 σ d R M (ArxivPattern.indicator d K U B)) :=
+  ArxivPattern.joint_pattern hσ hL hd R hij K U A B
+
+example (ε : ℝ) (he : 0 < ε) :
+    ∀ᶠ d : ℕ in atTop, ∀ L K : ℕ, d ≤ K^4 → 9*K^2 ≤ d → 1 ≤ ReviewSlide.count L d K →
+      ∀ (A B : Labels) (v : Point),
+        v ∈ ArxivBoundaryMark.defects (ReviewSlide.count L d K) K A B →
+        ∃ (copy : Bool) (b : ReviewSlide.Box L d K),
+          b.cells ⊆ nhbdCells (ReviewSlide.count L d K) K v ∧
+          b.occupied = (if copy then B else A) ∩ b.cells ∧
+          ArxivRectangle.Branch (ReviewSlide.count L d K) K A B v copy b.cells b.k b.b ∧
+          (b.b:ℝ)*log d / b.k ≤ ε ∧
+          ∀ σ, DepthGeometry.Cyclic σ → ∀ (M : Finset (Site L)) (R : Site L → Gate Qubit),
+            Integrable (fun S => ReviewSlide.boxL1 b M (measurement σ L d R S))
+              (productHaar (Index σ L d)) ∧
+            (∫ S, ReviewSlide.boxL1 b M (measurement σ L d R S) ∂productHaar (Index σ L d)) ≤
+              exp (-(1/46080:ℝ)*d) :=
+  ArxivBox.auxiliary ε he
+
+example (hσ : DepthGeometry.Cyclic σ) (hd : Local.threshold ≤ d)
+    (hn : 1 ≤ N_of_Ld L d) (R : Site L → Gate Qubit) {i j : ↥M} (hij : i ≠ j) (W : Labels) :
+    let g := fun p : SupportPair ↥M => ∏ v ∈ W,
+      ShellJoint.flag (v ∈ ArxivPlanar.marks d (K_of_d d) (occupied p))
+    let B := bitSum σ d R M i j g
+    let C := Lcost σ d R M i j g
+    let E := ∫ S, B S ∂productHaar (Index σ L d)
+    Integrable B (productHaar (Index σ L d)) ∧ E = C / 4 ∧
+      C ≤ 8 * exp (-(1/4608000:ℝ)*d*W.card) ∧ E ≤ 2 * exp (-(1/4608000:ℝ)*d*W.card) :=
+  ArxivDefect.fourth_root_joint hσ hd hn R hij W
+
+example {δ : ℝ} (hδ : 0 < δ) (hu : δ ≤ 1/3)
+    (hc : 9*δ^2*log 8 ≤ (1/46080:ℝ)/100) :
+    ∀ᶠ d : ℕ in atTop, let K := ⌊δ * √(d:ℝ)⌋₊
+      ∀ {σ : ℕ → Fin 4} {L : ℕ}, DepthGeometry.Cyclic σ →
+        1 ≤ ReviewSlide.count L d K → ∀ (R : Site L → Gate Qubit)
+          {M : Finset (Site L)} {i j : ↥M}, i ≠ j → ∀ W : Labels,
+          Lcost σ d R M i j (ArxivJoint.prescribed d K W) ≤
+            8 * exp (-(1/4608000:ℝ)*d*W.card) :=
+  ArxivDefect.enlarged hδ hu hc
+
+example (hσ : DepthGeometry.Cyclic σ) (hd : Local.threshold ≤ d)
+    (R : Site L → Gate Qubit) (F : Finset (Site L)) (i j : Site L) (P : Labels)
+    (hij : i ≠ j) (hi : i ∉ F) (hj : j ∉ F) (hp : P ⊆ grid (coarseCount L d))
+    (hu : unread (coarseBlock L d) (insert i (insert j F)) P) (hs : separate P) :
+    let r := blockGap (coarseBlock L d i) (coarseBlock L d j)
+    let A := (coarseCount L d:ℝ)^2 * exp (-log 2 * r) +
+      exp (-(((1/4608000:ℝ)*d-log 2)/24) * P.card)
+    specialCov σ L d R F i j ≤ 32 * A ∧ specialDelta σ L d R F i j ≤ 16 * A :=
+  ArxivDefect.fourth_root_hole hσ hd R F i j P hij hi hj hp hu hs
+
+end Audit.ArxivS3

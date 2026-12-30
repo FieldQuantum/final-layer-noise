@@ -206,6 +206,8 @@ def controls(joint: bool) -> dict[str, bytes]:
         import manuscript
         files["manuscript.py"] = (ROOT / "manuscript.py").read_bytes()
         files.update(manuscript.read_inputs())
+        import arxiv_s3
+        files.update(arxiv_s3.read_inputs())
     return files
 
 
@@ -309,6 +311,8 @@ def check_replay(output: str, modules: int, paths: dict[str, tuple[str, ...]] | 
 def main(headlines: list[str] | None = None, paths: dict[str, tuple[str, ...]] | None = None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("-j", "--jobs", type=int, default=3, help="concurrent modules (default 3)")
+    if headlines is not None:
+        parser.add_argument("--arxiv-source", type=Path, help="check arXiv S3 against an Overleaf zip or directory")
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error("jobs must be positive")
@@ -321,6 +325,8 @@ def main(headlines: list[str] | None = None, paths: dict[str, tuple[str, ...]] |
         if joint:
             import manuscript
             manuscript.validate(config)
+            import arxiv_s3
+            arxiv_s3.validate(config, args.arxiv_source)
             check_coverage(sources)
             legacy_check(sources)
             inspect_source("Audit.Contracts", config["audit/Contracts.lean"].decode())
@@ -347,6 +353,7 @@ def main(headlines: list[str] | None = None, paths: dict[str, tuple[str, ...]] |
                 print(f"Unconditional public theorem reports: {len(repaired)}", flush=True)
                 print(f"Paper, band and Unconditional named regression checks: {len(headlines)}", flush=True)
                 print(manuscript.check(config, run, env), flush=True)
+                print(arxiv_s3.check(config, run, env, args.arxiv_source), flush=True)
                 contracts = run(["lean", "-j1", "-DwarningAsError=true", "audit/Contracts.lean"], env=env)
                 if contracts:
                     raise ValueError(f"Unexpected contract output: {contracts}")

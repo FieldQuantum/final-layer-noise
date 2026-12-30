@@ -30,7 +30,7 @@ jobs:
         run: lake build
       - name: Test the verifier and integer sampler
         run: |
-          lake env python3 -m unittest -v test_verify
+          lake env python3 -B -m unittest -v test_verify test_manuscript test_arxiv_s3 test_depth test_empirical
           lake env lean -DwarningAsError=true --run audit/SweepSmoke.lean
       - name: Rebuild all libraries and replay project declarations
         run: lake env python3 verify_paper.py -j 2

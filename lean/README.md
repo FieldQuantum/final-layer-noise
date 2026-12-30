@@ -1,8 +1,10 @@
 # 末层噪声采样的 Lean 验证
 
-[本次结论与范围](AUDIT_V2.md) · [五处修订说明](ERRATA.md) · [22 个命题与推导入口](Paper/README.md) · [逐段对应表](audit/Claims.tsv)
+[Overleaf arXiv 版 S3](ARXIV_S3.md) · [V2 结论与范围](AUDIT_V2.md) · [五处修订说明](ERRATA.md) · [22 个命题与推导入口](Paper/README.md) · [逐段对应表](audit/Claims.tsv)
 
-从 [Paper.Article.complete](Paper/ArticleComplete.lean) 开始。它给出同一组常数下的正文主定理、三个推论和 S1 的增强结论。也可以直接核对 [固定精度的期望损失](Paper/ArticleLoss.lean)、[任意循环顺序和相位的充分深度](Paper/LiteralScale.lean)、[二进制输入和位复杂度](Paper/OperationalBinary.lean)。
+**arXiv 稿的 S3** 从 [联合缺陷界](Paper/ArxivDefect.lean#L55)、[双点界](Paper/ArxivDefect.lean#L86) 和 [独立索引](audit/ArxivS3.tsv) 进入。新证明按两个支撑的并集定义稀疏与密集。可用 `--arxiv-source` 对照 Overleaf 导出文件，详见 [适用范围和机器索引](ARXIV_S3.md)。
+
+**仓库中 V2 原稿** 从 [Paper.Article.complete](Paper/ArticleComplete.lean) 开始。它给出同一组常数下的正文主定理、三个推论和 S1 的增强结论。也可以直接核对 [固定精度的期望损失](Paper/ArticleLoss.lean)、[任意循环顺序和相位的充分深度](Paper/LiteralScale.lean)、[二进制输入和位复杂度](Paper/OperationalBinary.lean)。
 
 [五处修订说明](ERRATA.md) 分别列出正文两处和补充材料三处需要调整的陈述、反例或证明。此分支保留原稿，逐段对应表中的 `derived` 标明采用修订的段落。
 
@@ -25,8 +27,9 @@ lake env python3 -B verify_paper.py -j 3
 | 清单与依赖 | [verify.py](verify.py) 对照根文件、Lean 文件、锁定的依赖修订和历史库固定摘要，拒绝遗漏模块、占位、危险声明和额外选项 |
 | 编译 | 项目代码仅从本轮生成的对象导入。依赖使用锁定版本的已有编译缓存。警告按错误处理。完成前再次比对输入 |
 | 原稿对应 | [manuscript.py](manuscript.py) 核对原稿和图件等输入的摘要，保证行号覆盖连续、原稿命题环境位置一致，引用都解析为项目定理且有源文件范围 |
-| 陈述 | 核对历史库 410 条公开定理、分带文件内的 14 份公理报告、独立推导的 400 条公开定理和 484 个选定入口（部分重叠）。再编译 [92 个独立类型检查](audit/Contracts.lean)，检查 [边界样例](audit/SweepSmoke.lean) |
-| 公理与依赖 | [Replay.lean](audit/Replay.lean) 检查所有项目安全声明，包括私有引理和生成的等式。传递公理只允许 `propext`、`Classical.choice`、`Quot.sound`。现行证明不得依赖列出的旧接口和反例代码。111 个入口还需包含指定的证明步骤 |
+| arXiv S3 | [arxiv_s3.py](arxiv_s3.py) 单独核对新版的 11 个引理及辅助引理、正文相应公式和图 1a 的引用。未提供导出文件时明确标出仅核对索引 |
+| 陈述 | 核对历史库 410 条公开定理、分带文件内的 14 份公理报告、独立推导的 400 条公开定理和 514 个选定入口（部分重叠）。再编译 [98 个独立类型检查](audit/Contracts.lean)，检查 [边界样例](audit/SweepSmoke.lean) |
+| 公理与依赖 | [Replay.lean](audit/Replay.lean) 检查所有项目安全声明，包括私有引理和生成的等式。传递公理只允许 `propext`、`Classical.choice`、`Quot.sound`。现行证明不得依赖列出的旧接口和反例代码。121 个入口还需包含指定的证明步骤 |
 | 内核重放 | 从不含项目模块的外部环境开始，按模块批次重放声明，逐个检查最终环境。跨模块同名的生成等式只有在类型、证明和元数据相同的情况下才合并 |
 
 编译器产生的非安全辅助代码不进入逻辑重放。核验器拒绝任何安全声明对这些名字的依赖。可信基础包括 Lean 内核、标准逻辑公理、外部依赖缓存和核验工具链。这里没有从源码重建所有外部依赖，也没有验证 Lean 编译器的机器码。自然语言与定理类型的对应仍需要阅读原稿和证明。
@@ -48,8 +51,8 @@ LEAN
 
 - 离线页面支持 `main 233`、`SM 2805` 等行号、章节、证据类型及定理名。选中定理可查看 Lean 类型、源码及有源位置的直接引用。完整逻辑依赖由联合核验器单独检查。
 - 增加新的证明文件时，在 [Paper.lean](Paper.lean) 导入，核对 [逐段对应表](audit/Claims.tsv) 与原稿，修改相应摘要和锚点。改变核心结论时同步更新 [独立类型检查](audit/Contracts.lean) 及 [依赖约束](audit/Replay.lean) 和 [预期输出](verify_paper.py)。不要仅为消除失败而放宽依赖约束。
-- 回归测试覆盖[核验器](test_verify.py)、[计数表](test_depth.py)、[输入映射](test_manuscript.py)和[存档记录](test_empirical.py)。S9 与 S10 仅将记录作为输入，细节见 [数据说明](empirical/README.md)。
-- [verification.txt](verification.txt) 和 [paper_verification.txt](paper_verification.txt) 均为主分支保留的历史记录。本次交付不附新的联合核验日志。[第一轮记录](AUDIT_20261229.md) 保留了早期发现的缺口。
+- 回归测试覆盖[核验器](test_verify.py)、[计数表](test_depth.py)、[V2 输入映射](test_manuscript.py)、[arXiv S3 映射](test_arxiv_s3.py)和[存档记录](test_empirical.py)。S9 与 S10 仅将记录作为输入，细节见 [数据说明](empirical/README.md)。
+- [verification.txt](verification.txt) 和 [paper_verification.txt](paper_verification.txt) 均为主分支保留的历史记录。[第一轮记录](AUDIT_20261229.md) 保留了早期发现的缺口。
 
 ## 历史库的条件定理
 

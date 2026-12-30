@@ -1,8 +1,10 @@
 # 从正文和补充材料定位 Lean 证明
 
-[本轮结论](../AUDIT_V2.md) · [原稿修订](../ERRATA.md) · [逐段原始对应表](../audit/Claims.tsv) · [核验方法](../README.md)
+[Overleaf arXiv 稿 S3](../ARXIV_S3.md) · [V2 结论](../AUDIT_V2.md) · [原稿修订](../ERRATA.md) · [逐段原始对应表](../audit/Claims.tsv) · [核验方法](../README.md)
 
-先读 [`Article.complete`](ArticleComplete.lean#L42)。这一定理同时给出固定精度实例、带二进制输入的主采样器、一般测量、给定损失数的边缘采样和可观测量估计。阅读具体陈述时可跟到定义，尤其是 [OracleGuarantee](OracleInputRunnable.lean#L21)、[BinaryGuarantee](ArticleBinaryAccuracy.lean) 和 [ConstantExperiment](ArticleLoss.lean)。
+核对新版缺陷块证明请读 [`ArxivDefect.fourth_root_joint`](ArxivDefect.lean#L55)。以下 22 个命题环境属于 V2 仓库稿。
+
+阅读 V2 时先读 [`Article.complete`](ArticleComplete.lean#L42)。这一定理同时给出固定精度实例、带二进制输入的主采样器、一般测量、给定损失数的边缘采样和可观测量估计。阅读具体陈述时可跟到定义，尤其是 [OracleGuarantee](OracleInputRunnable.lean#L21)、[BinaryGuarantee](ArticleBinaryAccuracy.lean) 和 [ConstantExperiment](ArticleLoss.lean)。
 
 ## 原稿的 22 个命题环境
 

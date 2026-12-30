@@ -60,6 +60,14 @@ private def checkPath (env : Environment) (root : Name) (required : Array Name) 
     for n in #[`FinalLayer.spans, `FinalLayer.allSides, `FinalLayer.LayerInput,
                `FinalLayer.swapFlow, `FinalLayer.localWeight] do
       if s.visited.contains n then throw <| IO.userError s!"{root} uses superseded definition {n}"
+  -- These S3 statements must use the two-copy dense/sparse markings.
+  -- The old exposed-side theorem remains a separate V2 regression target.
+  if Name.isPrefixOf `Paper.ArxivDefect root || Name.isPrefixOf `Paper.ArxivPlanar root ||
+     Name.isPrefixOf `Paper.ArxivFigure root then
+    for n in #[`Paper.RouteRectangles.boundary, `Paper.ReviewWhole.Variable.defects,
+               `Paper.RouteRectangles.physical_joint, `Paper.RouteRectangles.fourth_root_joint,
+               `Paper.RouteRectangles.fourth_root_hole] do
+      if s.visited.contains n then throw <| IO.userError s!"{root} uses the exposed-side path {n}"
   for n in s.visited do
     if Name.isPrefixOf `Paper.VacuityAudit n then
       throw <| IO.userError s!"{root} uses the negative control {n}"
@@ -615,6 +623,77 @@ private def checkQuantifiers (env : Environment) : IO Unit := do
         `Paper.ProtocolWeight.Coupled.forget_bits,
         `Paper.ProtocolWeight.Coupled.given_lists]
 
+private def checkArxivS3 (env : Environment) : IO Unit := do
+    checkPath env `Paper.ArxivDefect.fourth_root_joint
+      #[`Paper.ArxivDefect.estimate,
+        `Paper.ArxivJoint.fourth_entropy,
+        `Paper.ArxivJoint.series,
+        `Paper.ArxivJoint.partition,
+        `Paper.ArxivJoint.physical_sum,
+        `Paper.ArxivPlanar.marks_pair,
+        `Paper.ArxivBoundaryMark.defects,
+        `Paper.ArxivJoint.assigned_pattern,
+        `Paper.ArxivJoint.physical_separation,
+        `Paper.ArxivBox.select,
+        `Paper.ArxivRectangle.select_local,
+        `Paper.ArxivBox.Sparse.least_shell,
+        `Paper.ArxivPattern.joint_pattern,
+        `Paper.ArxivPattern.one_copy,
+        `Paper.ArxivPattern.split_projection,
+        `Paper.ReviewSlideCyclic.Setup.product_le,
+        `Paper.RouteRectangles.largest,
+        `Paper.RouteRectangles.bit_normalization]
+    checkPath env `Paper.ArxivBox.auxiliary
+      #[`Paper.ArxivBox.uniform,
+        `Paper.ArxivBox.select_physical,
+        `Paper.ArxivBox.absorb,
+        `Paper.ArxivRectangle.Branch.extend,
+        `Paper.ArxivBox.Sparse.least_shell,
+        `Paper.ReviewSlideCyclic.family_suppression]
+    checkPath env `Paper.ArxivPattern.restricted_mass
+      #[`Paper.ArxivPattern.endpoint_mean,
+        `Paper.ArxivPattern.restricted_eq]
+    checkPath env `Paper.ArxivPlanar.path_boundary
+      #[`Paper.ArxivBoundaryMark.marked,
+        `Paper.RouteDual.path_boundary_curve]
+    checkPath env `Paper.ArxivPlanar.measurement_mobius
+      #[`Paper.ArxivPlanar.measurement_identity,
+        `Paper.ArxivPlanar.event_determinant,
+        `Paper.ArxivPlanar.overlap_determinant,
+        `Paper.ArxivPlanar.weight_eq_one]
+    checkPath env `Paper.ArxivDefect.fourth_root_hole
+      #[`Paper.ArxivDefect.hole,
+        `Paper.ArxivJoint.joint,
+        `Paper.ArxivJoint.physical_joint,
+        `Paper.ArxivPlanar.all_sizes,
+        `Paper.ArxivPlanar.physical_cover,
+        `Paper.ArxivPlanar.measured_cover,
+        `Paper.ArxivBoundaryMark.marked,
+        `Paper.RouteDual.planar,
+        `Paper.ReviewWhole.union_bound,
+        `Paper.ReviewWhole.two_terms,
+        `Paper.ReviewWhole.near_bound,
+        `Paper.ReviewWhole.large_bound]
+    checkPath env `Paper.ArxivDefect.enlarged
+      #[`Paper.ArxivJoint.enlarged_width,
+        `Paper.ArxivJoint.physical_joint,
+        `Paper.ArxivJoint.count_cost]
+    checkPath env `Paper.ArxivDefect.enlarged_hole
+      #[`Paper.ArxivJoint.enlarged_width,
+        `Paper.ArxivDefect.hole,
+        `Paper.ArxivJoint.joint,
+        `Paper.ArxivPlanar.all_sizes]
+    checkPath env `Paper.ArxivFigure.defect
+      #[`Paper.ArxivFigure.admissible,
+        `Paper.ArxivConsistency.site_masks,
+        `Paper.ArxivDefect.fourth_root_joint,
+        `Paper.Methods.cells_ceil]
+    checkPath env `Paper.ArxivPlanar.physical_chain
+      #[`Paper.ArxivJoint.joint,
+        `Paper.ArxivPlanar.physical_cover,
+        `Paper.ReviewWhole.large_bound,
+        `Paper.ReviewWhole.near_bound]
+
 private def checkRepaired (env : Environment) : IO Unit := do
     checkPath env `FinalLayer.Repaired.unconditional_retained_and_fill
       #[`FinalLayer.Repaired.sampling_of_regions, `FinalLayer.Repaired.rowSampler_regionalSite,
@@ -687,6 +766,7 @@ def main (args : List String) : IO Unit := do
     checkPrecision env
     checkApplications env
     checkQuantifiers env
+    checkArxivS3 env
   if args.contains "Unconditional" then
     checkRepaired env
   let base ← importModules external {}
