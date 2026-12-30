@@ -1,0 +1,5 @@
+# Offline table reproduction, tested with Python 3.12
+numpy==2.4.6
+cotengra==0.8.4
+autoray==0.11.0
+opt_einsum==3.4.0

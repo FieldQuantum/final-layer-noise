@@ -1,0 +1,61 @@
+{
+  "asof": "2026-12-30T14:36:24.880920+08:00",
+  "complete": true,
+  "hosts": {
+    "part1": {
+      "banks": 2400,
+      "expected": 2400,
+      "rows": 200,
+      "expected_rows": 200,
+      "rc": {
+        "paths": 0,
+        "integration": 0
+      }
+    },
+    "part2": {
+      "banks": 288,
+      "expected": 288,
+      "rows": 24,
+      "expected_rows": 24,
+      "rc": {
+        "paths": 0,
+        "integration": 0
+      }
+    },
+    "part3": {
+      "banks": 108,
+      "expected": 108,
+      "rows": 9,
+      "expected_rows": 9,
+      "rc": {
+        "paths": 0,
+        "integration": 0
+      }
+    }
+  },
+  "banks": 2796,
+  "expected_banks": 2796,
+  "validated_rows": 233,
+  "total_rows": 233,
+  "scan": 322,
+  "conditions": 34,
+  "review": [
+    "R01",
+    "R02",
+    "R03",
+    "R04",
+    "X8",
+    "R09",
+    "R10",
+    "R11",
+    "R12",
+    "X24"
+  ],
+  "scan_flags": {
+    "search|reference_search": 35,
+    "ok": 251,
+    "wide_interval": 1,
+    "reference_search": 28,
+    "wide_interval|reference_search": 7
+  }
+}

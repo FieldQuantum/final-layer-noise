@@ -1,0 +1,1 @@
+{"analytic":{"exhaustive_masks":248,"numeric_replays":210,"max_abs_error":4.545902364027965e-16,"mean_checks":100,"max_mean_relative_error":4.09704582088078e-16},"adaptive":{"scenarios":21,"mask_configurations":2145,"strata":150,"large_population_checks":3},"guides":{"trees":21,"numeric_replays":84,"max_abs_error":5.552020891475186e-16}}

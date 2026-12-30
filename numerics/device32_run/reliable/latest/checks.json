@@ -1,0 +1,45 @@
+{
+  "main": {
+    "count": 34,
+    "max_mask_bound_width": 0.008211445717611546,
+    "max_raw_mask_RSE": 0.0006566544128731219,
+    "max_search_gap": 0.07792837132347641,
+    "search_gap_gt_10pct": 0,
+    "raw_outside_bounds": 7
+  },
+  "full_grid": {
+    "count": 322,
+    "max_mask_bound_width": 0.06317911012796451,
+    "max_raw_mask_RSE": 0.0013732561604253449,
+    "max_search_gap": 0.1200543476354956,
+    "search_gap_gt_10pct": 5,
+    "raw_outside_bounds": 63
+  },
+  "finished": {
+    "part1": "2026-12-30T14:33:21+08:00",
+    "part2": "2026-12-30T14:35:01+08:00",
+    "part3": "2026-12-30T14:35:58+08:00",
+    "stability": "2026-12-30T14:35:34+08:00",
+    "follow": "2026-12-30T14:37:34+08:00"
+  },
+  "tests": {
+    "analytic": {
+      "exhaustive_masks": 248,
+      "numeric_replays": 210,
+      "max_abs_error": 4.545902364027965e-16,
+      "mean_checks": 100,
+      "max_mean_relative_error": 4.09704582088078e-16
+    },
+    "adaptive": {
+      "scenarios": 21,
+      "mask_configurations": 2145,
+      "strata": 150,
+      "large_population_checks": 3
+    },
+    "guides": {
+      "trees": 21,
+      "numeric_replays": 84,
+      "max_abs_error": 5.552020891475186e-16
+    }
+  }
+}

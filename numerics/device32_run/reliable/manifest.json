@@ -1,0 +1,43 @@
+{
+  "engine": "b8da40bc88d6b1b6adeaf35f9f8a7a8b6047d43a706898cd4c4acbb7627d09fa",
+  "run_bank_signature": "8f19f6907b1c8cb5290bca22460dcb5736f087f5a6ef418ac037ce868341c358",
+  "run_integration_signature": "503c5ea619fcae8395e6f41fc8352a2eb6be3b8d3ecca40b1be10d3d41c7c089",
+  "records": {
+    "n08.json.xz": {
+      "sha256": "fd3f2fe553c523df2047aabaa8a2795d15dd714953446d8abfe037294104fd11",
+      "rows": 7,
+      "live_paths": 160,
+      "extra_candidates": 1008
+    },
+    "n16.json.xz": {
+      "sha256": "e71382b582d65a973ba8d4fc5003c6a70d70a811f39aa2a4dd2930847653b4f1",
+      "rows": 16,
+      "live_paths": 173,
+      "extra_candidates": 5376
+    },
+    "n24.json.xz": {
+      "sha256": "a45d83eb608eaa70ea28604d68f4d4ab5a1cbd63318abc67eaaaa3a8255400a5",
+      "rows": 29,
+      "live_paths": 177,
+      "extra_candidates": 9744
+    },
+    "n31.json.xz": {
+      "sha256": "6c05a8cded53dcf772f3934c1854bea73cf86d9be4d115e87c1fa60dd30b4a7e",
+      "rows": 46,
+      "live_paths": 101,
+      "extra_candidates": 6624
+    },
+    "n67.json.xz": {
+      "sha256": "c3b9600e66e823b5f49c379f0b8e6d76306aba76b219f3377a07cb7092fcc20b",
+      "rows": 56,
+      "live_paths": 151,
+      "extra_candidates": 0
+    },
+    "n83.json.xz": {
+      "sha256": "146feb15beaee245d225b117d697f78321a1ac1bbc595ecdbc6719e0b16a2624",
+      "rows": 79,
+      "live_paths": 105,
+      "extra_candidates": 0
+    }
+  }
+}
