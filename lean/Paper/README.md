@@ -1,56 +1,61 @@
-# 具体随机线路的 Lean 证明
+# 从正文和补充材料定位 Lean 证明
 
-[正文](../../paper/main.tex)讨论四种近邻匹配循环排列的二维随机线路，[补充材料](../../paper/SM.tex)给出误差和计算成本分析。这里将数学目标分为具体线路的平均误差、有限精度下的输出分布、计算资源三个问题。可以先读 [Contracts.lean](../audit/Contracts.lean) 中独立列出的定理类型，再沿下表检查使用的定义和引理。
+[本轮结论](../AUDIT_V2.md) · [原稿修订](../ERRATA.md) · [逐段原始对应表](../audit/Claims.tsv) · [核验方法](../README.md)
 
-设 $n=L^2$，$U$ 为给定深度 $d$ 的独立 Haar 双比特门列，$S$ 为擦除集合，$T$ 为保留集合。每次先对给定的 $U$ 和目标分布计算总变差距离，再对电路取平均。保留位定理还对独立的掩码取平均。
+先读 [`Article.complete`](ArticleComplete.lean#L42)。这一定理同时给出固定精度实例、带二进制输入的主采样器、一般测量、给定损失数的边缘采样和可观测量估计。阅读具体陈述时可跟到定义，尤其是 [OracleGuarantee](OracleInputRunnable.lean#L21)、[BinaryGuarantee](ArticleBinaryAccuracy.lean) 和 [ConstantExperiment](ArticleLoss.lean)。
 
-| 要核对的结论 | Lean 入口 | 假设与范围 |
+## 原稿的 22 个命题环境
+
+表内定理均在 `Paper` 命名空间下。表内每行对应一个原稿命题。按行查看完整推导可用 [Claims.tsv](../audit/Claims.tsv) 或离线索引。
+
+| 原稿行号 | 内容 | 证明入口 |
 | --- | --- | --- |
-| 理想算术下的保留位采样和公平回填 | [MainTheorems.concrete_theorem1_retained](MainTheorems.lean) | $L\ge1$，$w\le\lfloor L/4\rfloor$，$\gamma\in[0,1]$。保留位平均 TV 至多 $C_d n^3(e^{-c_dw}+e^{-c_dn\gamma})$。公平回填后误差不增 |
-| 理想算术下的同一单比特信道 | [MainTheorems.concrete_theorem2_channel](MainTheorems.lean) | $L\ge2$。有效替换率为 $1-(\lambda_+-\lambda_-)$。信道非保幺时该值严格为正 |
-| 无需预设对数窗口能装入网格 | [AdaptiveWindow.adaptive_retained](AdaptiveWindow.lean) 和 `adaptive_channel` | $n\ge2$，$0<\varepsilon\le1$，$n\gamma\ge K_d\log(n/\varepsilon)$。理想算术下平均误差至多 $\varepsilon/2$，包含全历史分支 |
-| 门与条件概率取整后的保留位误差 | [FinitePrecision.concrete_dyadic_retained](PrecisionBounds.lean) | 在相同形式的速率条件下，平均误差至多 $\varepsilon$。常数 $K_d$ 由预测误差界独立给出 |
-| 均匀固定 $k$ 个擦除位 | [Consequences.concrete_fixed_count](Consequences.lean) | $K_d\log(n(n+1)/\varepsilon)\le k\le n$。整数逐行采样的平均 TV 至多 $\varepsilon$，联合抽取掩码与电路时 $\Pr[\mathrm{TV}\ge t]\le\varepsilon/t$，$t>0$ |
-| 掩码与回填也使用二进制有限精度 | [Readout.finite_channel](Readout.lean) 和 `finite_nonunital` | 用 $\varepsilon/2$ 选择宽度和精度。对每个固定非保幺信道及固定正容差，存在 $L_0$，使所有 $L\ge L_0$ 满足短窗口条件和平均 TV 上界 $\varepsilon$ |
+| [正文 233–235](../../paper/main.tex#L233) | 浅层随机电路采样 | [`Article.complete`](ArticleComplete.lean#L42) · [`Article.main`](ArticleSampling.lean#L35) · [`Article.binary_accuracy`](ArticleBinaryAccuracy.lean#L72) |
+| [正文 353–355](../../paper/main.tex#L353) | 固定数目损失的理想边缘 | [`CyclePrecision.fixed_threshold`](CyclePrecisionFixedThreshold.lean#L20) · [`CyclePrecision.fixed_article`](CyclePrecisionFixedThreshold.lean#L32) · [`OperationalRates.actual_success`](OperationalRates.lean#L129) |
+| [正文 367–370](../../paper/main.tex#L367) | 一般读出信道 | [`ReviewBlockorder.channel`](ReviewBlockorderReadout.lean#L81) · [`Article.readout`](ArticleServices.lean#L26) · [`RouteNonunital.readout`](RouteNonunital.lean#L103) |
+| [正文 378–380](../../paper/main.tex#L378) | 全局观测量估计 | [`Article.product_basis`](ArticleServices.lean#L146) · [`Article.global_observable`](ArticleObservables.lean#L149) |
+| [S1 124–138](../../paper/SM.tex#L124) | 保留结果的采样 | [`ArticleWindow.literal_mean`](ArticleWindowIntegrals.lean#L67) · [`ReviewOracle.sampling`](ReviewOracleSampling.lean#L66) · [`OperationalBinary.physical`](OperationalBinary.lean#L65) |
+| [S3 544–546](../../paper/SM.tex#L544) | 连通分量交换 | [`CycleCircuit.WalshCost.exchange`](CycleCircuitWalshSigns.lean#L136) · [`ReviewBandchain.measurement_exchange`](ReviewBandchainCircuit.lean#L67) |
+| [S3 580–587](../../paper/SM.tex#L580) | 局部抑制与分离矩形 | [`ReviewS8squareCyclic.fourth_root_local`](ReviewS8squareCyclic.lean#L43) · [`ReviewS8squareCyclic.fourth_root_family`](ReviewS8squareCyclic.lean#L24) |
+| [S3 641–648](../../paper/SM.tex#L641) | 终端电路和外部记录 | [`ReviewSlideCyclic.terminal_disintegration`](ReviewSlideCyclicCut.lean#L152) · [`ReviewSlideCyclic.Record.born_weights`](ReviewSlideCyclicSplit.lean#L106) |
+| [S3 800–802](../../paper/SM.tex#L800) | 输入端支撑限制 | [`ReviewSlideCyclic.Setup.restricted_comparison`](ReviewSlideCyclicInput.lean#L76) · [`ReviewSlideCyclic.Setup.mixed_input`](ReviewSlideCyclicInput.lean#L112) |
+| [S3 875–881](../../paper/SM.tex#L875) | 增长区域的碰撞估计 | [`ReviewSlide.Box.scheduledMidpoint_estimate`](ReviewS8squareCyclicMidpoint.lean#L130) · [`ReviewSlideCyclic.Setup.midpoint`](ReviewSlideCyclicPath.lean#L58) |
+| [S3 1024–1029](../../paper/SM.tex#L1024) | 受约束历史的权重 | [`ReviewSlide.Box.history_mass`](ReviewS8squareCyclicAverage.lean#L39) · [`ReviewSlide.Box.cost`](ReviewSlideEvents.lean#L102) |
+| [S3 1174–1180](../../paper/SM.tex#L1174) | 联合缺陷估计 | [`RouteRectangles.fourth_root_joint`](RouteRectanglesHole.lean#L63) |
+| [S3 1191–1196](../../paper/SM.tex#L1191) | 相互分离的暴露侧边 | [`RouteRectangles.sides_all_sizes`](RouteRectanglesLattice.lean#L86) |
+| [S3 1239–1245](../../paper/SM.tex#L1239) | Walsh 乘子的乘积代价 | [`RouteRectangles.physical_product`](RouteRectanglesTransfer.lean#L85) |
+| [S3 1323–1328](../../paper/SM.tex#L1323) | 平面分离 | [`RouteDual.planar`](RouteDual.lean#L115) |
+| [S3 1350–1352](../../paper/SM.tex#L1350) | 路径一侧的边界 | [`RouteDual.path_boundary_curve`](RouteDualCurve.lean#L78) |
+| [S4 1684–1693](../../paper/SM.tex#L1684) | 单比特比较 | [`CycleCircuit.uniform_special_prior_loss`](CycleCircuitPrior.lean#L115) · [`BlockDeletion.prior_loss`](BlockDeletion.lean#L64) |
+| [S5 1982–1989](../../paper/SM.tex#L1982) | 一般末层噪声 | [`ReviewBlockorder.cptp_iff`](ReviewBlockorderCPTP.lean#L61) · [`ReviewBlockorder.channel`](ReviewBlockorderReadout.lean#L81) · [`RouteNonunital.effective_eq`](RouteNonunital.lean#L47) |
+| [S6 2019–2025](../../paper/SM.tex#L2019) | 固定缺失数的采样 | [`CyclePrecision.fixed_threshold`](CyclePrecisionFixedThreshold.lean#L20) · [`ReviewOracle.original_fixed`](ReviewOracleFixed.lean#L108) |
+| [S7 2098–2107](../../paper/SM.tex#L2098) | 乘积基采样和估计 | [`Article.observable_proposition`](ReviewDeletionProposition.lean#L21) · [`OperationalRates.product_binary`](OperationalRates.lean#L80) |
+| [S8 2264–2279](../../paper/SM.tex#L2264) | 全连接电路的均匀采样 | [`AllToAll.uniform_sampling_log`](AllToAll.lean#L142) · [`AllToAll.uniform_sampling_exists`](AllToAll.lean#L149) |
+| [S11 2805–2807](../../paper/SM.tex#L2805) | 行采样器的显式充分深度 | [`LiteralScale.uniform_scale`](LiteralScale.lean#L71) · [`DepthProof.retained`](DepthProofThreshold.lean#L80) · [`ArticleWindow.explicit`](ArticleWindow.lean#L181) |
 
-以上渐近结果的深度量词是 $\exists d_0\ge16,\ \forall d\ge d_0$。证明在 [CoarseGrid.exists_d0_feasibility](CoarseGrid.lean) 中得到可行阈值，再在 [LocalEstimateConcrete.lean](LocalEstimateConcrete.lean) 中取它和 4097 的最大值。单独指定 $d=16$ 或 $4097$ 仍缺少可行性的数值证书。
+## 从论文的结论反查证明
 
-## 从电路到条件预测误差
+| 需要核对的环节 | 建议入口 |
+| --- | --- |
+| 同一物理电路的保留分布与回填分布 | [`Article.average_of_scale`](ArticleComplete.lean#L35) · [`ReviewOracle.depolarizing_mixture`](ReviewOracleSampling.lean#L34) |
+| S2 中整数列收缩、缓存、按随机带计时 | [列收缩实现](OperationalCostDot.lean) · [直接循环与参考程序对应](OperationalCostAccess.lean) · [`OperationalCost.laws`](OperationalCostResult.lean#L21) · [`OperationalBinary.physical`](OperationalBinary.lean#L65) |
+| S3 中两种矩形宽度的渐近结论 | [`RouteRectangles.fourth_root_program`](RouteRectangles.lean#L60) · [`RouteRectangles.enlarged_program`](RouteRectangles.lean#L67) |
+| S4 中不能重复付出的全局误差 | [`RoutePrior.induction_on_first`](RoutePriorInduction.lean#L126) · [`RouteReveal.physical_order`](RouteRevealSelection.lean#L56) · [`LiteralScale.mask_bound`](LiteralScaleMask.lean#L46) |
+| S5–S7 读出、均匀选取的固定损失集合与观测值 | [`RouteNonunital.effective_eq`](RouteNonunital.lean#L47) · [`OperationalRates.fixed_binary`](OperationalRates.lean#L46) · [`OperationalRates.product_binary`](OperationalRates.lean#L80) |
+| S8 全连接均匀采样的适用条件 | [`OperationalUniform.mean_tv_iff`](OperationalUniformLimit.lean#L71) · [`ShallowUniform.coefficient_counterexample`](ShallowUniform.lean#L70) |
+| S9 同一批样本计算 TV 估计和 XEB 的联合概率律 | [`ProtocolWeight.displayed`](ProtocolWeightCounts.lean#L35) · [`ProtocolWeight.Coupled.replay`](ProtocolWeightReplay.lean#L27) |
+| S10 切宽、Clifford 约束和图中上界 | [`Empirical.Cuts.last_iff_even`](EmpiricalCutParity.lean#L20) · [`RouteClifford.retained_tv`](RouteClifford.lean#L126) · [`RouteClifford.crossing_gap`](RouteCliffordFigure.lean#L88) |
+| S11 壳层、权重、计数与解析余量 | [`LiteralPrice.one_copy`](LiteralPrice.lean#L68) · [`LiteralSigned.joint_of_oneCopy`](LiteralSigned.lean#L49) · [`DepthProof.Precision.finite_exact`](DepthProofReproduction.lean#L30) · [`DepthProof.ExactSchedule.analytic_minimum`](RouteS11NumbersTable.lean#L136) |
+| 用户给定输入假设有实例，关键上界有非平凡情形 | [`OperationalReplies.common`](OperationalReplies.lean#L46) · [`OperationalWitness.column`](OperationalWitnessColumn.lean#L24) · [`OperationalWitness.damping_pair`](OperationalWitnessServices.lean#L81) |
 
-1. [HaarMeasure.lean](HaarMeasure.lean) 构造 Haar 乘积测度。[Circuit.lean](Circuit.lean) 定义实际门序、振幅和 Born 概率。[LightCone.lean](LightCone.lean) 用因果支撑和乘积初态证明远距区域的 Walsh 因子分解。
-2. [CoarseGrid.lean](CoarseGrid.lean)、[LocalGeometry.lean](LocalGeometry.lean) 和 [SwapScheduleConcrete.lean](SwapScheduleConcrete.lean) 把格点、块距离、终端区域与交换更新的几何条件接起来。[CircuitDisintegration.lean](CircuitDisintegration.lean) 对所选的门分解积分。[LocalEstimateConcrete.concrete_two_point_estimate](LocalEstimateConcrete.lean) 构造实际线路的双点记录并证明上界。
-3. [SphereAxis.lean](SphereAxis.lean) 与 [SingleSiteConcrete.lean](SingleSiteConcrete.lean) 处理单点 Haar 旋转、单点删除和行掩码耦合。[Sampler.lean](Sampler.lean) 定义顺序、窗口、条件自旋、残差和逐步揭示。[MainTheorems.concrete_prediction_bound](MainTheorems.lean) 给出可在引入数值误差之前使用的预测误差界。同文件还包含条件二阶矩结果。
-4. [ChannelsConcrete.lean](ChannelsConcrete.lean) 将同一单比特 CPTP 信道写为测量基旋转、独立掩码和偏置回填。旋转吸收到每个站点最后一次参与的门中。左乘保持 Haar 测度，因而可先处理保留位，再使用随机回填的 TV 收缩性。
+[BandClosure.lean](BandClosure.lean) 和 [BandConsequences.lean](BandConsequences.lean) 仍提供带抽象输入的通用引理。本文的具体结果从 [LiteralScale.lean](LiteralScale.lean) 得到适用于物理线路的统一界，沿 [ArticleSampling.lean](ArticleSampling.lean) 和 [ArticleComplete.lean](ArticleComplete.lean) 进入采样结论。核对完整性时要查看最终定理的类型和它所用的构造。
 
-### 检查空真风险
+## 历史接口为什么需要单独看
 
-历史接口的两个反例原已存在于 [VacuityAudit.lean](VacuityAudit.lean)。独立的[回归样例](../audit/Contracts.lean)在相同的 $d=2,k=1$ 参数下检查了旧的 `MarkedSweep` 无实例以及修复版有实例。
+历史接口的反例见 [VacuityAudit.lean](VacuityAudit.lean)。独立的[回归样例](../audit/Contracts.lean)在相同的 $d=2,k=1$ 参数下检查了旧的 `MarkedSweep` 无实例以及修复版有实例。
 
 * 原 `LayerInput.run` 在 $r=0$ 时同时提供 `tag : V → Fin 0` 与 `e : ℕ → V × V`，于是 `tag (e 0).1` 落入空类型。空集合也是 `LayerBoxes.localize` 必须处理的输入，因此 `PairRecords.region` 这一分支无法实例化。旧类型还有边界和混合分支。
 * 原 [Animals.side](../FinalLayer/Animals.lean) 允许自环。含四个邻居的内点会被迫拥有至少五条关联边，与度数上限冲突。[FixedInterfaces.lean](FixedInterfaces.lean) 用 `strictSide` 排除自环，并提供独立的零区域构造。`strictRound_inhabited` 适用于任意有限格点集。`strictMarkedSweep_inhabited` 的通用见证假设 $d\ge1,k\le18$。另一个引理 `strict_marked_charges` 在已给出扫掠时使用 $k\le18d$。
 * 代表性见证只检查了相应参数。物理模型所需的实例由具体线路证明构造。[Replay.lean](../audit/Replay.lean) 检查重要入口的依赖闭包，拒绝它们依赖指定的旧接口或上述反例。
 
-## 有限精度和随机比特
-
-给定保留位目标容差 $\eta$，令 $b=\lceil\log_2(4n/\eta)\rceil$、$m=n+b$、$z=K_d\log(n/\eta)$。若 $\lceil z\rceil\le\lfloor L/4\rfloor$，窗口取 $\lceil z\rceil$，否则取 $L$。[full_history](AdaptiveWindow.lean) 证明全历史的理想采样律与边缘分布逐点相等。数值误差仍需单独控制。
-
-| 环节 | 已证明的关系 |
-| --- | --- |
-| [Strip.lean](Strip.lean) | 对窗口记录及下一位的每个值，先用原始酉门消去光锥外的门，两个未归一化联合概率均保持不变。每个纵向切口最多有 $d(w+2d+1)$ 个跨列门，同一条边上重复出现的门逐次计数 |
-| [GatePrecision.lean](GatePrecision.lean) | 整个门列长度至多 $dn$。保留门的实、虚部分别向下取整到 $r+1$ 位小数，其中 $r=n+1+6dn+m$。`estimate_error` 给出每个联合概率的绝对误差至多 $2^{-m}$，允许取整后矩阵失去酉性。通过整数编码的可数值域证明采样律可测 |
-| [IntegerQuery.lean](IntegerQuery.lean) | 在经过 $j$ 个门后，用两个有符号整数表示复振幅，公共分母为 $2^{(r+1)j}$。每个分量的绝对值至多 $2^{(r+4)j}$，事件分子至多 $2^{n+1+2(r+4)j}$。两项分母相消后用整数除法得到产生 false 的种子个数 |
-| [SeedSampler.lean](SeedSampler.lean) | 每个保留位分配一个独立均匀的 $b$ 比特字。`output_iff` 证明逐行更新的输出由逐步条件共同刻画。`output_law` 通过计数证明生成某个输出串的种子占比等于 `WindowRule.law`，涵盖空保留集 |
-| [FinitePrecision.lean](FinitePrecision.lean) | 对可能带符号的联合估计先裁剪，零总质量时用公平转移，再将条件概率向下取整。使用真实前缀加权，数值贡献至多 $n(2^n2^{-m}+2^{-b})\le\eta/2$，无需假设最小非零条件概率 |
-| [PrecisionBounds.lean](PrecisionBounds.lean) | 预测贡献至多 $\eta/2$。与数值贡献相加，再做电路与掩码平均，得到 $\eta$。单独证明可积性，避免借助未定义积分的默认值 |
-| [Readout.lean](Readout.lean) | 将掩码率 $\gamma$ 和回填概率 $q$ 分别向下取整为 $g,u$。对任意归一化的保留位采样律，额外 TV 至多 $n((\gamma-g)+(q-u))\le2n2^{-b}$。取 $\eta=\varepsilon/2$ 后，总误差至多 $\varepsilon$。`coin` 给出单个取整概率的有限均匀阈值实现 |
-
-[FixedCount.lean](FixedCount.lean) 处理给定大小的掩码。取 $p=k/n$，比较相邻二项质量时不除以 $p$ 或 $1-p$，因此也覆盖 $k=0,n$。$\Pr(|S|=k)\ge1/(n+1)$，条件化最多将非负误差的上界放大 $n+1$ 倍。取 $\eta=\varepsilon/(n+1)$ 后再条件化即可。[Consequences.lean](Consequences.lean) 还证明对固定正容差且 $L$ 足够大，固定擦除数下限向上取整后介于 1 和 $L/4$ 之间，因而确有同时包含擦除位与保留位的可选参数。
-
-## 资源模型和未覆盖的部分
-
-* [query_cut_polynomial](Strip.lean) 将每个跨列门有 $D\ge1$ 种标签时的赋值数上界写成关于 $n/\eta$ 的多项式，次数只依赖固定深度、窗口常数和 $D$。整数幅度界与这个切口界分别成立。
-* [整数参考实现](IntegerQuery.lean) 会枚举计算基配置。尚未构造并验证多项式时间的张量网络缩并器，也未证明 RAM 或图灵机步数。对枚举实现运行小例子可以检查数值行为，无法证明论文中的时间复杂度。
-* 输入模型给出按规定精度编码的门。信道结论先在数学上精确吸收本征基旋转，然后编码旋转后的门，并使用取整后的读出参数。从任意实数近似接口计算这些编码、谱分解自身的数值误差和耗时均未形式化。
-* 读出使用同一已知单比特信道。掩码及回填在分布层建模，保留位另有整条种子数组的执行证明。不同站点采用不同信道、一般乘积基可观测量估计等补充材料扩展仍需单独证明。
-
-完整命令与信任边界见[验证指南](../README.md)，可复核的最近一次本地联合运行见[验证日志](../paper_verification.txt)。
+[历史库](../FinalLayer.lean) 的原始常数和旧编号仅供回溯。当前的 [逐个入口依赖要求](../verify_paper.py) 和 [核验器](../audit/Replay.lean) 对应本次证明版本。

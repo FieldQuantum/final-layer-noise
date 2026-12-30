@@ -176,6 +176,16 @@ theorem measurable_error (N : QubitChannel) (w b : ℕ) : Measurable (error L d 
   exact (Finset.measurable_sum _ fun x _ =>
     continuous_abs.measurable.comp ((hn x).sub (hc x))).div measurable_const
 
+theorem readout_budget {n : ℕ} (hn : 0 < n) {η : ℝ} (hη : 0 < η) :
+    let b := coinBits n η
+    (n : ℝ) * (1 / 2 ^ b + 1 / 2 ^ b) ≤ η / 2 := by
+  intro b
+  have he : (2 : ℝ) ^ n * (1 / 2 ^ (n+b)) = 1 / 2 ^ b := by
+    rw [pow_add, ← mul_div_assoc, mul_div_mul_left _ _ (by positivity)]
+  have hh := dyadic_budget hn hη
+  change (n : ℝ) * ((2 : ℝ) ^ n * (1 / 2 ^ (n+b)) + 1 / 2 ^ b) ≤ η / 2 at hh
+  rwa [he] at hh
+
 theorem finite_channel {K : ℝ} (hd : 2 ≤ d) (h : RoundedGuarantee d K)
     (N : QubitChannel) (hL : 2 ≤ L) {ε : ℝ} (hε : 0 < ε) (hε' : ε ≤ 1)
     (hr : K * log (↑(L * L) / (ε / 2)) ≤ ↑(L * L) * gammaEff N) :
@@ -188,12 +198,7 @@ theorem finite_channel {K : ℝ} (hd : 2 ≤ d) (h : RoundedGuarantee d K)
     tv (noisyBorn N (circuitState L d U)) (dyadicChannel N w b U)
   obtain ⟨hi, hi'⟩ := dyadic_channel hd h N hL (half_pos hε) (by linarith) hr
   have hb : (↑(L*L) : ℝ) * (1 / 2 ^ b + 1 / 2 ^ b) ≤ ε / 2 := by
-    have he : (2 : ℝ) ^ (L*L) * (1 / 2 ^ (L*L+b)) = 1 / 2 ^ b := by
-      rw [pow_add, ← mul_div_assoc, mul_div_mul_left _ _ (by positivity)]
-    have hh := dyadic_budget (show 0 < L*L by nlinarith) (half_pos hε)
-    change (↑(L*L) : ℝ) * ((2 : ℝ) ^ (L*L) * (1 / 2 ^ (L*L+b)) + 1 / 2 ^ b) ≤ ε / 2 / 2 at hh
-    rw [he] at hh
-    linarith
+    exact (readout_budget (show 0 < L*L by nlinarith) (half_pos hε)).trans (by linarith)
   have he (U : Gates L d) : error L d N w b U ≤ f U + ε / 2 :=
     (tv_triangle _ (dyadicChannel N w b U) _).trans
       (add_le_add le_rfl ((readout_rounding N w b U).trans hb))

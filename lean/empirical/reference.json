@@ -1,0 +1,85 @@
+{
+  "revision": "af5aa4067b8bfbf5a12fdc90b8c0da9ac92f3e54",
+  "files": {
+    "numerics/results/exp3a_haar_large.json": {
+      "source": "numerics/results/exp3a_haar_large.json",
+      "sha256": "9020bae761177657c46ccbd9d02e29d866804b393d5ff52d19431dc7550fcc69"
+    },
+    "numerics/results/exp3b_col_sweep_cuts.json": {
+      "source": "numerics/results/exp3b_col_sweep_cuts.json",
+      "sha256": "d8ea9584dcf2e6f60cc91cf4798c256c6a53a088b98b92e265bcbfed732ab2ca"
+    },
+    "numerics/results/exp3b_tn_scaling.json": {
+      "source": "numerics/results/exp3b_tn_scaling.json",
+      "sha256": "76646d9283cd7bc539e4ca60d4ccc6943b276262073ddf2979d1302721dc1a22"
+    },
+    "numerics/results/exp4a_clifford_highstat.json": {
+      "source": "numerics/results/exp4a_clifford_highstat.json",
+      "sha256": "51962d9c52334697031d3c63a3337e78b1e26f334924315cced1c2eba4018334"
+    },
+    "numerics/results/exp4c_exact_cor2.json": {
+      "source": "numerics/results/exp4c_exact_cor2.json",
+      "sha256": "7d2ea90ef60adf5b785a6783502958f22619097285b45fefe09a8288fe4e1b2e"
+    },
+    "numerics/results/exp5a_scaling_ultra.json": {
+      "source": "numerics/results/exp5a_scaling_ultra.json",
+      "sha256": "27ee1a9d340f7b475fe8062b5016e188a2e0e07298d672221325b7098df883ad"
+    },
+    "numerics/results/exp6_haar_192_200q.json": {
+      "source": "numerics/results/exp6_haar_192_200q.json",
+      "sha256": "a322fab16e595f6ce92bb41a8afc686f25a5bce63609a5a0e14f69a617fae803"
+    },
+    "numerics/results/exp7a_haar_deep_d8.json": {
+      "source": "numerics/results/exp7a_haar_deep_d8.json",
+      "sha256": "d8ec295a9d457d1f64020867c82b41a5b7515e47f63ec77ad9fabaa92999eeb5"
+    },
+    "numerics/results/exp7b_channels_256c.json": {
+      "source": "numerics/results/exp7b_channels_256c.json",
+      "sha256": "bb6b0bfd436e7dda4825f4e0df673aa1886d8edb6b11507406aa9d5255ca73cb"
+    },
+    "numerics/results/exp7b_haar_cov_128c.json": {
+      "source": "numerics/results/exp7b_haar_cov_128c.json",
+      "sha256": "d1044e2757e6a6f6e744dc10592f182338a67df99649c9246ff561dbc426a764"
+    },
+    "numerics/results/exp7b_kraus_verify_3x4.json": {
+      "source": "numerics/results/exp7b_kraus_verify_3x4.json",
+      "sha256": "3d6dfb0b01e6013f450f09558e9a267de018d20c6f78525f3cf9b44ca948f818"
+    },
+    "numerics/results/exp7b_single_site_512c.json": {
+      "source": "numerics/results/exp7b_single_site_512c.json",
+      "sha256": "5f7720e2d04e7f8bef3ddc00e59bffbbf9dc66419d47f8cb56dcc56917e76a08"
+    },
+    "numerics/results/exp8a_runtime_v100.json": {
+      "source": "numerics/results/exp8a_runtime_v100.json",
+      "sha256": "26b299948851fe715e62469c6243e89efded5d1fa9267f41ee8550cb75aad9e6"
+    },
+    "numerics/results/exp8b_haar192_wide_windows.json": {
+      "source": "numerics/results/exp8b_haar192_wide_windows.json",
+      "sha256": "f4c240684704a10f3ec79ca11607a4f42c8f6403ddde1b97f481d8f4e8563275"
+    },
+    "numerics/results/exp8c_qec_midcircuit_clifford.json": {
+      "source": "numerics/results/exp8c_qec_midcircuit_clifford.json",
+      "sha256": "2092fe3548b43bcf03ab2f70df0c4c01f474dd1cd4a20092d509817da60a922f"
+    },
+    "paper/figures-SM/fig_channels.pdf": {
+      "source": "numerics/figures/fig_channels.pdf",
+      "sha256": "462e6778b7b24ff2d90334390fb05178c8c4eb43d5590bbfb0d18fecb5319715"
+    },
+    "paper/figures-SM/fig_losses.pdf": {
+      "source": "numerics/figures/fig_losses.pdf",
+      "sha256": "beb5faa3284f486c7c0ad758aa3179faaa093759cb8f6824e5f860bf36d28e29"
+    },
+    "paper/figures-SM/fig_window.pdf": {
+      "source": "numerics/figures/fig_window.pdf",
+      "sha256": "6cce6798bb6ae425319ed1785e03a29a42644ea5fd8262100d825aef235bd23d"
+    },
+    "paper/figures-SM/fig_runtime_v100.pdf": {
+      "source": "numerics/figures/fig_runtime_v100.pdf",
+      "sha256": "498b577d5b9d9da659b8fd58d0e4662bdbd9315a216a60cf7aa0656366408508"
+    },
+    "paper/figures-main/Fig4.pdf": {
+      "source": "numerics/figures/fig_cost_vs_error_qec.pdf",
+      "sha256": "bb5b3bfaba17a31de8404b871f6b8e60541f8c4b4c344bf26c852b2c53553563"
+    }
+  }
+}

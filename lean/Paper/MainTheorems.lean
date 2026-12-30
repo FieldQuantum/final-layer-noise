@@ -4,10 +4,11 @@ import Paper.ChannelsConcrete
 import Paper.SingleSiteConcrete
 
 /-!
-# End-to-End Concrete Verification of Theorems 1 & 2 and SM Section VI
+# Concrete bounds for logarithmic windows and logarithmic expected loss
 
-This module establishes the exact-arithmetic error bounds of the paper
-*Classical Sampling of Shallow Two-Dimensional Random Circuits with Weak Final-Layer Noise*
+The numbering below follows the earlier manuscript. The current S1 has a stronger
+tail without a polynomial prefactor on the loss term. See Paper/README.md for
+the correspondence. This module proves the earlier exact-arithmetic bounds
 directly on the actual depth-`d` 2D Haar-random quantum circuit (`Paper.Circuit.circuitBorn L d U`),
 actual sequential row sampler (`Paper.Sampler.rowSampler`), and actual CPTP qubit channels
 (`Paper.ChannelsConcrete.QubitChannel`):
@@ -1526,7 +1527,7 @@ private theorem concrete_theorem1_asymptotic {L d w : ℕ} {γ c K_sr : ℝ}
   exact ⟨herr_bd, herr_eps⟩
 
 /-- **Concrete Theorem 1 (`thm:retained`, Main Text Theorem 1 & SM Section VI.A):**
-There exists an explicit constant depth threshold `d₀ ≥ 16` such that for EVERY depth `d ≥ d₀`,
+There exists a constant depth threshold `d₀ ≥ 16` such that for EVERY depth `d ≥ d₀`,
 there exist constants `C, c, K > 0` depending only on `d` such that for ALL lattice sizes `L ≥ 1`,
 ALL window widths `w ≤ L / 4`, and ALL noise rates `γ ∈ [0, 1]`, the actual sequential row
 sampler `Paper.Sampler.rowSampler` on the actual depth-`d` 2D Haar-random quantum circuit
@@ -1672,7 +1673,7 @@ theorem concrete_theorem1_retained :
 /-! ## 4. Concrete Theorem 2 (`concrete_theorem2_channel`) -/
 
 /-- **Concrete Theorem 2 (`thm:channel`, Main Text Theorem 2 & SM Section VII.A):**
-There exists an explicit constant depth threshold `d₀ ≥ 16` such that for EVERY depth `d ≥ d₀`,
+There exists a constant depth threshold `d₀ ≥ 16` such that for EVERY depth `d ≥ d₀`,
 there exist constants `C, c, K > 0` depending only on `d` such that for ANY concrete single-qubit
 CPTP channel `N : QubitChannel`, ALL lattice sizes `L ≥ 2`, and ALL window widths `w ≤ L / 4`:
 1. If `N` is non-unital (`applyChannel N 1 ≠ 1`), then `gammaEff N > 0`;

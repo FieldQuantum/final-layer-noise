@@ -7,10 +7,39 @@ the mathematical libraries. Its unit of coverage is a module, including private 
 open Lean
 
 private def project (n : Name) : Bool :=
-  Name.isPrefixOf `FinalLayer n || Name.isPrefixOf `Paper n || Name.isPrefixOf `Unconditional n
+  Name.isPrefixOf `FinalLayer n || Name.isPrefixOf `Paper n ||
+    Name.isPrefixOf `Unconditional n || n == `BandNoiseAudit
 
-private def checkedClosure (env : Environment) (roots : Array Name) : IO NameSet := do
-  let (_, s) := ((roots.forM CollectAxioms.collect).run env).run {}
+/-- Lean 4.19 emits unsafe declarations for specialization and lambda lifting.
+An unsafe axiom with such a name must also have its compiled definition in this
+same object. Every safe root is checked separately for use of excluded names. -/
+private def compilerAxiom (data : ModuleData) (ax : AxiomVal) : Bool :=
+  let generated := match ax.name with
+    | .str _ suffix => ["_spec_", "_elambda_"].any fun p =>
+        suffix.startsWith p && (suffix.drop p.length).isNat
+    | _ => false
+  ax.isUnsafe && generated && data.constants.any fun
+    | .defnInfo d => d.safety == .unsafe && d.name == Name.mkStr ax.name "_cstage2"
+    | _ => false
+
+private def legacy := #[`FinalLayer.sampling_of_regions, `FinalLayer.LayerBoxes,
+  `FinalLayer.PairRecords, `FinalLayer.MarkedSweep, `FinalLayer.Round,
+  `FinalLayer.LayerInput, `FinalLayer.LayerEndpoint, `FinalLayer.RectanglePaths]
+
+/-- Start with every current paper, band or repaired declaration, including private proofs.
+The historical sources and the negative controls still receive the full axiom check. -/
+private def checkedClosure (env : Environment) (roots active : Array Name) : IO NameSet := do
+  let (_, current) := ((active.forM CollectAxioms.collect).run env).run {}
+  for n in legacy do
+    if current.visited.contains n then
+      throw <| IO.userError s!"Current library uses legacy interface {n}"
+  for n in current.visited do
+    let fromControl := match env.getModuleIdxFor? n with
+      | some idx => env.header.moduleNames[idx.toNat]! == `Paper.VacuityAudit
+      | none => false
+    if fromControl || Name.isPrefixOf `Paper.VacuityAudit n then
+      throw <| IO.userError s!"Current library uses the negative control {n}"
+  let (_, s) := ((roots.forM CollectAxioms.collect).run env).run current
   for n in s.axioms do
     unless #[`propext, `Classical.choice, `Quot.sound].contains n do
       throw <| IO.userError s!"Unexpected axiom: {n}"
@@ -25,8 +54,7 @@ private def checkPath (env : Environment) (root : Name) (required : Array Name) 
   let (_, s) := ((CollectAxioms.collect root).run env).run {}
   for n in required do
     unless s.visited.contains n do throw <| IO.userError s!"{root} no longer uses {n}"
-  for n in #[`FinalLayer.sampling_of_regions, `FinalLayer.LayerBoxes, `FinalLayer.PairRecords,
-             `FinalLayer.MarkedSweep, `FinalLayer.Round] do
+  for n in legacy do
     if s.visited.contains n then throw <| IO.userError s!"{root} uses legacy interface {n}"
   if Name.isPrefixOf `FinalLayer.Repaired root then
     for n in #[`FinalLayer.spans, `FinalLayer.allSides, `FinalLayer.LayerInput,
@@ -37,51 +65,20 @@ private def checkPath (env : Environment) (root : Name) (required : Array Name) 
       throw <| IO.userError s!"{root} uses the negative control {n}"
   IO.println s!"Dependency check: {root} uses {required}"
 
-def main (args : List String) : IO Unit := do
-  initSearchPath (← findSysroot)
-  let roots := if args.contains "Paper" then #[`FinalLayer, `Paper, `Unconditional] else #[`FinalLayer]
-  let env ← importModules (roots.map fun n => { module := n }) {}
-  let mut external := #[]
-  let mut batches := #[]
-  let mut names := #[]
-  let mut seen : Std.HashMap Name ConstantInfo := {}
-  let mut thms := 0
-  let mut mods := 0
-  let mut unsafeNames := #[]
-  for mod in env.header.moduleNames, data in env.header.moduleData do
-    if project mod then
-      unless args.contains mod.toString do throw <| IO.userError s!"Unlisted module: {mod}"
-      mods := mods + 1
-      for i in data.imports do
-        unless project i.module || i.runtimeOnly do external := external.push i
-      let mut decls : Std.HashMap Name ConstantInfo := {}
-      for ci in data.constants do
-        if ci.isUnsafe || ci.isPartial then
-          unsafeNames := unsafeNames.push ci.name
-          continue
-        if let .axiomInfo _ := ci then
-          throw <| IO.userError s!"Project axiom: {ci.name}"
-        if decls.contains ci.name then
-          throw <| IO.userError s!"Duplicate project constant: {ci.name}"
-        -- Sibling modules can independently generate the same equation theorem.
-        -- Share a replay only if the entire TheoremVal, including its proof, agrees.
-        if let some prev := seen[ci.name]? then
-          match prev, ci with
-          | .thmInfo a, .thmInfo b => if a == b then continue
-          | _, _ => pure ()
-          throw <| IO.userError s!"Conflicting project declarations: {ci.name}"
-        seen := seen.insert ci.name ci
-        if let .thmInfo _ := ci then thms := thms + 1
-        decls := decls.insert ci.name ci
-        names := names.push ci.name
-      batches := batches.push decls
-  unless args.length == mods do throw <| IO.userError "Module count mismatch"
-  IO.println s!"{mods} modules, {names.size} constants, {thms} theorem constants"
-  IO.println s!"Compiler helpers excluded from replay: {unsafeNames.size}"
-  let used ← checkedClosure env names
-  for n in unsafeNames do
-    if used.contains n then throw <| IO.userError s!"Used unsafe declaration {n}"
-  if args.contains "Paper" then
+/-- Siblings can each ask Lean to generate the same equational theorem.
+Accept one kernel declaration only for structurally equal theorem records,
+including the proof, universe parameters and mutual block. -/
+private def sameEquation (a b : ConstantInfo) : Bool :=
+  match a, b with
+  | .thmInfo x, .thmInfo y =>
+    match x.name with
+    | .str _ suffix => suffix.startsWith "eq_" && (suffix.drop 3).isNat &&
+        x == y && x.type.equal y.type && x.value.equal y.value
+    | _ => false
+  | _, _ => false
+
+-- Small batches avoid deeply nested elaboration of sequential IO actions.
+private def checkOriginal (env : Environment) : IO Unit := do
     checkPath env `Paper.MainTheorems.concrete_theorem1_retained
       #[`Paper.LocalEstimateConcrete.concrete_two_point_estimate,
         `Paper.FixedInterfaces.strict_sampling_of_regions, `Paper.Sampler.hybridDist_prefixChange,
@@ -113,6 +110,512 @@ def main (args : List String) : IO Unit := do
       #[`Paper.Readout.mask_tv, `Paper.Readout.fill_tv, `Paper.Readout.finite_channel,
         `Paper.FinitePrecision.dyadic_channel, `Paper.GatePrecision.estimate_error,
         `Paper.IntegerQuery.output_law, `Paper.Consequences.feasible_windows]
+    checkPath env `Paper.SpecialUnitary.retained_bound
+      #[`Paper.SpecialUnitary.transfer, `Paper.SpecialUnitary.representative,
+        `Paper.SpecialUnitary.born_eq, `Paper.MainTheorems.concrete_theorem1_retained]
+    checkPath env `Paper.LossCount.high_probability
+      #[`Paper.LossCount.mode_lower, `Paper.LossCount.first_moment,
+        `Paper.LossCount.condition, `Paper.SpecialUnitary.finite_retained,
+        `Paper.SpecialUnitary.mask_integrable, `Paper.IntegerQuery.output_law]
+    checkPath env `Paper.LossCount.fixed_of_band
+      #[`BandAudit.precision, `Paper.LossCount.absorb_factor, `Paper.LossCount.condition]
+    checkPath env `Paper.ReadoutSeeds.channel_bound
+      #[`Paper.SpecialUnitary.prediction_transfer, `Paper.SpecialUnitary.born_eq,
+        `Paper.MainTheorems.concrete_prediction_bound, `Paper.GatePrecision.estimate_error,
+        `Paper.FinitePrecision.dyadic_channel_eq, `Paper.Readout.readout_rounding,
+        `Paper.ReadoutSeeds.mask_law, `Paper.ReadoutSeeds.complete_law,
+        `Paper.ReadoutSeeds.queries_eq, `Paper.ReadoutSeeds.simulate_law,
+        `Paper.ReadoutSeeds.execute_law, `Paper.IntegerQuery.output_iff]
+    checkPath env `Paper.InverseAccuracy.eventual_nonunital
+      #[`Paper.ReadoutSeeds.channel_bound,
+        `Paper.ChannelsConcrete.nonunital_gammaEff_pos,
+        `Paper.InverseAccuracy.feasible_inverse_windows]
+    checkPath env `Paper.SingleQubit.pauli_three_quarters
+      #[`Paper.SingleQubit.tv_eq,
+        `Paper.SingleQubit.noisyBorn_bit,
+        `Paper.SingleQubit.probZero_pauli,
+        `Paper.SingleQubit.law_bit]
+    checkPath env `Paper.ProductBasis.channel_bound
+      #[`Paper.SpecialUnitary.finite_retained,
+        `Paper.ProductBasis.pointwise,
+        `Paper.ReadoutSeeds.simulate_law,
+        `Paper.Circuit.circuitState_absorb_singles]
+    checkPath env `Paper.ObservableMean.channel_bound
+      #[`Paper.ReadoutSeeds.channel_bound,
+        `Paper.ObservableMean.mae_bound,
+        `Paper.ObservableMean.empirical_variance,
+        `Paper.ObservableMean.bias]
+    checkPath env `Paper.Heterogeneous.haar_tv_reduction
+      #[`Paper.Heterogeneous.common_mask_tv,
+        `Paper.Heterogeneous.hybridNoisyBorn_eq_product,
+        `Paper.Heterogeneous.post_stochastic]
+    checkPath env `Paper.Contraction.query_contract_polynomial
+      #[`Paper.Strip.query_cut_polynomial,
+        `Paper.Contraction.contract_bound,
+        `Paper.Contraction.forward_cost]
+    checkPath env `Paper.ColumnPair.same_row_witness
+      #[`Paper.ColumnPair.concrete_two_point_estimate,
+        `Paper.ColumnPair.strict_local_pair,
+        `Paper.ColumnPair.bound_holes]
+    checkPath env `Paper.BandGeometry.sliding_reveal
+      #[`Paper.LocalEstimateConcrete.concrete_two_point_estimate,
+        `Paper.BandGeometry.sliding_two_point,
+        `Paper.BandGeometry.complete_rows_lower]
+    checkPath env `Paper.BandFlags.maskWeight_le_trials_of_flags
+      #[`Paper.BandFlags.maskWeightOn_flags,
+        `Paper.MainTheorems.maskWeight_split]
+    checkPath env `Paper.BandClosure.strong_S1
+      #[`BandAudit.one_target,
+        `BandAudit.combine,
+        `BandAudit.sum_target_bounds,
+        `Paper.BandClosure.rate_exists]
+    checkPath env `Paper.RoundingBridge.weighted_su
+      #[`Paper.RoundingBridge.tv_additive,
+        `Paper.FinitePrecision.window_average,
+        `Paper.GatePrecision.rule_accuracy,
+        `Paper.IntegerQuery.output_law,
+        `Paper.FinitePrecision.dyadic_budget]
+
+private def checkManuscript (env : Environment) : IO Unit := do
+    checkPath env `Paper.BandConsequences.fixed
+      #[`Paper.BandClosure.strong_S1,
+        `Paper.RoundingBridge.weighted_su,
+        `Paper.AdaptiveWindow.full_history,
+        `Paper.LossCount.fixed_of_band]
+    checkPath env `Paper.BandConsequences.channel
+      #[`Paper.BandClosure.strong_S1, `Paper.RoundingBridge.shifted_transfer,
+        `Paper.RoundingBridge.weighted_pointwise, `Paper.ReadoutSeeds.simulate_law,
+        `Paper.SpecialUnitary.pointwise_channel, `BandAudit.precision]
+    checkPath env `Paper.ReadoutApplications.basis_mean
+      #[`Paper.ProductBasis.channel_bound, `Paper.ObservableMean.rounded_estimation,
+        `Paper.ObservableMean.empirical_variance, `Paper.ReadoutSeeds.simulate_law]
+    checkPath env `Paper.ReadoutApplications.heterogeneous
+      #[`Paper.SpecialUnitary.finite_retained, `Paper.Heterogeneous.hybridNoisyBorn_tv,
+        `Paper.Heterogeneous.common_mask_tv, `Paper.Circuit.circuitState_absorb_singles]
+    checkPath env `Paper.Manuscript.readout
+      #[`Paper.Manuscript.log_budget, `Paper.ReadoutSeeds.channel_bound]
+    checkPath env `Paper.Manuscript.depolarizing
+      #[`Paper.Manuscript.readout, `Paper.ChannelsConcrete.table1_depolarizing,
+        `Paper.ReadoutSeeds.simulate_law]
+    checkPath env `Paper.Manuscript.observable
+      #[`Paper.Manuscript.log_budget, `Paper.ReadoutApplications.basis_mean,
+        `Paper.ObservableMean.rounded_estimation]
+    checkPath env `Paper.FullBand.retained
+      #[`Paper.FullBand.physical,
+        `Paper.BandAssembly.assemble,
+        `Paper.BandChain.decomposition_twice,
+        `Paper.SlidingCost.cost_le,
+        `Paper.MaskAverage.block_error_trials,
+        `Paper.BlockIteration.symBlockErr_le,
+        `Paper.WholeCost.deleted,
+        `Paper.ColumnPair.concrete_two_point_estimate,
+        `Paper.LocalEstimateConcrete.concrete_two_point_estimate,
+        `Paper.BandClosure.strong_S1,
+        `Paper.RoundingBridge.shifted_transfer]
+    checkPath env `Paper.FullBand.depolarized
+      #[`Paper.SquareFar.noisyBorn_depolarizing,
+        `Paper.MainTheorems.depol_tv_le_retained,
+        `Paper.FullBand.physical]
+    checkPath env `Paper.FullBand.channel
+      #[`Paper.BandConsequences.channel,
+        `Paper.FullBand.physical,
+        `Paper.ReadoutSeeds.simulate_law]
+    checkPath env `Paper.FullBand.fixed_count
+      #[`Paper.BandConsequences.fixed,
+        `Paper.FullBand.physical,
+        `Paper.LossCount.mode_lower,
+        `Paper.IntegerQuery.output_law]
+    checkPath env `Paper.DepthProof.retained
+      #[`Paper.DepthProof.uniform_scale,
+        `Paper.DepthProof.shellInput,
+        `Paper.DepthProof.one_copy,
+        `Paper.DepthProof.record_price,
+        `Paper.DepthGeometry.record_periods,
+        `Paper.DepthProof.price_of_periods,
+        `Paper.ContourPressure.record_pressure,
+        `Paper.ContourWalk.counts,
+        `Paper.ContourSplit.pressure_exp,
+        `Paper.DepthCount.Walk.pressure_bounds,
+        `Paper.DepthCount.Walk.weighted_sum,
+        `Paper.ShellCut.record_bound,
+        `Paper.ShellJoint.exists_first,
+        `Paper.ShellTransfer.pairEstimate_of_oneCopy,
+        `Paper.GroupAssembly.uniform_scale_of_oneCopy,
+        `Paper.GroupCost.deleted_of_rate,
+        `Paper.GroupCost.cost_le,
+        `Paper.GroupAssembly.fair_tv,
+        `Paper.CycleCircuit.born_transfer]
+    checkPath env `Paper.Article.main
+      #[`Paper.Article.sampling,
+        `Paper.LiteralScale.uniform_scale,
+        `Paper.LiteralPrice.one_copy,
+        `Paper.CyclePrecision.Simulation.service,
+        `Paper.CyclePrecision.Service.polynomial,
+        `Paper.CyclePrecision.programLaw_tv,
+        `Paper.CyclePrecision.Service.Model.invoke_eq,
+        `Paper.CycleColumns.bitFromInput_law,
+        `Paper.TensorCost.bitEvent_refines,
+        `Paper.TensorCost.bitMachine_refines,
+        `Paper.CyclePrecision.Service.Model.time_le,
+        `Paper.CyclePrecision.Accuracy.worst_mean,
+        `Paper.CycleColumns.bitFromInput_costAt,
+        `Paper.CycleColumns.cost_polynomial]
+    checkPath env `Paper.Article.global_observable
+      #[`Paper.Article.sampling,
+        `Paper.Article.corollary,
+        `Paper.Article.depolarizing_estimate,
+        `Paper.Article.from_draws,
+        `Paper.BasisTrace.law_eq_hybrid,
+        `Paper.EffectTableDepolarizing.Supplied.supplied,
+        `Paper.EffectTableDepolarizing.program_cost,
+        `Paper.ObservableProgram.scheduled_estimation,
+        `Paper.ObservableProgram.estimation,
+        `Paper.EffectSampler.table_tv,
+        `Paper.EffectSampler.program_cost,
+        `Paper.EffectSampler.budget_polynomial,
+        `Paper.ObservableCost.total_polynomial,
+        `Paper.EffectHybrid.tv_le,
+        `Paper.EffectPrecision.Code.Valid.basis,
+        `Paper.LabelCounts.counts_sum_tv,
+        `Paper.CycleColumns.binaryLabels_cost,
+        `Paper.LiteralScale.uniform_scale,
+        `Paper.CycleEffectTable.machine_accurate]
+    checkPath env `Paper.CyclePrecision.fixed_threshold
+      #[`Paper.LiteralScale.uniform_scale,
+        `Paper.CyclePrecision.fixed_of_scale,
+        `Paper.CyclePrecision.high_of_scale,
+        `Paper.CyclePrecision.fixedBound_mean,
+        `Paper.CyclePrecision.keptLaw_tv,
+        `Paper.LossCount.mode_lower,
+        `Paper.CyclePrecision.failure_measurable]
+    checkPath env `Paper.ArticleWindow.explicit
+      #[`Paper.LiteralScale.uniform_scale,
+        `Paper.ArticleWindow.bound_mean,
+        `Paper.ArticleWindow.admissible,
+        `Paper.ArticleWindow.cutoff_le,
+        `Paper.ArticleWindow.before_le,
+        `Paper.ArticleWindow.after_le,
+        `Paper.ArticleWindow.retained_cost,
+        `Paper.ArticleWindow.filled_cost]
+    checkPath env `Paper.Article.product_basis
+      #[`Paper.Article.sampling,
+        `Paper.Article.service_trace,
+        `Paper.Article.service_product,
+        `Paper.ArticleEvaluator.estimation,
+        `Paper.ArticleEvaluator.Model.output,
+        `Paper.ArticleEvaluator.execute_eq,
+        `Paper.ObservableProgram.costed_estimation_of_bound,
+        `Paper.EffectTableDepolarizing.Access.Regular.mean,
+        `Paper.EffectTableDepolarizing.Access.polynomial,
+        `Paper.EffectSampler.Service.mean,
+        `Paper.EffectSampler.Service.polynomial,
+        `Paper.LiteralScale.uniform_scale,
+        `Paper.Article.workBound_poly]
+    checkPath env `Paper.Article.readout
+      #[`Paper.Article.sampling,
+        `Paper.EffectSampler.Simulation.service,
+        `Paper.EffectSampler.Service.worst_mean,
+        `Paper.CyclePrecision.Simulation.service,
+        `Paper.CyclePrecision.Accuracy.worst_mean]
+    checkPath env `Paper.ReviewBlockorder.uniform_access
+      #[`Paper.ReviewBlockorder.dominate,
+        `Paper.ReviewBlockorder.cptp_iff,
+        `Paper.ReviewBlockorder.physical,
+        `Paper.EffectSampler.table_tv,
+        `Paper.LiteralScale.uniform_scale,
+        `Paper.ReviewBlockorder.bound_mean]
+    checkPath env `Paper.ReviewOracle.sampling
+      #[`Paper.ReviewOracle.masked_service,
+        `Paper.ReviewOracle.filled_accuracy,
+        `Paper.ArticleWindow.before_le,
+        `Paper.ArticleWindow.after_le,
+        `Paper.LiteralScale.uniform_scale]
+    checkPath env `Paper.AllToAll.uniform_sampling_exists
+      #[`Paper.AllToAll.uniform_sampling_sufficientDepth,
+        `Paper.AllToAll.uniform_sampling_log,
+        `Paper.AllToAll.uniform_sampling_of_mass,
+        `Paper.AllToAll.uniform_fixed_of_mass,
+        `Paper.AllToAll.uniform_noise_of_mass,
+        `Paper.AllToAll.mean_of_square]
+    checkPath env `Paper.Empirical.Binary.figure_four
+      #[`Paper.Empirical.Binary.physical_bound,
+        `Paper.Empirical.Binary.filled_bound,
+        `Paper.Empirical.Binary.target_flags,
+        `Paper.Empirical.Binary.target_readout]
+
+private def checkPrecision (env : Environment) : IO Unit := do
+    checkPath env `Paper.DepthProof.Precision.finite_exact
+      #[`Paper.DepthProof.Precision.script_exact,
+        `Paper.DepthProof.Precision.column_certificate]
+    checkPath env `Paper.Article.fixed_accuracy
+      #[`Paper.Article.main,
+        `Paper.CyclePrecision.Simulation.service,
+        `Paper.LiteralScale.uniform_scale]
+    checkPath env `Paper.Article.nonunital
+      #[`Paper.Article.sampling,
+        `Paper.Article.sufficient_eventually,
+        `Paper.Article.uniformRate_le,
+        `Paper.BlochRate.nonunital_all_bases,
+        `Paper.LiteralScale.uniform_scale]
+    checkPath env `Paper.DepthProof.Corner.grouped_retained
+      #[`Paper.DepthProof.Corner.grouped_scale,
+        `Paper.DepthProof.Corner.grouped_error,
+        `Paper.DepthProof.Corner.grouped_sum,
+        `Paper.DepthProof.Corner.target,
+        `Paper.DepthProof.Corner.position_sum,
+        `Paper.DepthProof.one_copy]
+    checkPath env `Paper.ReviewBlockorder.channel
+      #[`Paper.ReviewBlockorder.readout_of_cptp,
+        `Paper.ReviewBlockorder.cptp_iff,
+        `Paper.ReviewBlockorder.accurate,
+        `Paper.ReviewBlockorder.explicit,
+        `Paper.LiteralScale.uniform_scale]
+    checkPath env `Paper.Article.observable_proposition
+      #[`Paper.ArticleEvaluator.estimation,
+        `Paper.EffectSampler.Service.mean,
+        `Paper.Article.sampling]
+    checkPath env `Paper.ReviewWhole.Variable.physical_hole
+      #[`Paper.ReviewWhole.Variable.joint,
+        `Paper.ReviewWhole.Variable.local_moments,
+        `Paper.ReviewWhole.measured_pair,
+        `Paper.ReviewWhole.pair_of_joint]
+    checkPath env `Paper.AllToAll.mean_tv_log_rate
+      #[`Paper.AllToAll.mean_tv_tendsto_zero,
+        `Paper.AllToAll.uniform_sampling_log]
+    checkPath env `Paper.ReviewOracle.original_fixed
+      #[`Paper.LiteralScale.uniform_scale,
+        `Paper.ReviewOracle.original_mean,
+        `Paper.ReviewOracle.original_runtime]
+    checkPath env `Paper.ReviewS8square.comparison
+      #[`Paper.ReviewS8square.inverse_power,
+        `Paper.ReviewS8square.ideal_error_zero,
+        `Paper.SquareFar.Scheduled.far_uniform_limit,
+        `Paper.LiteralScale.uniform_scale]
+    checkPath env `Paper.Methods.main_inequalities
+      #[`Paper.Methods.sharp_scale,
+        `Paper.Methods.physical_parameters,
+        `Paper.MaskAverage.block_error_trials]
+    checkPath env `Paper.Empirical.Patch.estimate_bound
+      #[`Paper.Empirical.Patch.estimate_mask,
+        `Paper.Empirical.Patch.target_eq,
+        `Paper.Empirical.Patch.restore_stochastic,
+        `Paper.Empirical.Patch.exact_mask]
+    checkPath env `Paper.ReviewIterate.Hardware.rate31
+      #[`Paper.ReviewIterate.Regression.rates]
+    checkPath env `Paper.Article.constant_mean
+      #[`Paper.Article.main,
+        `Paper.OracleInput.mask_mean,
+        `Paper.Article.witness,
+        `Paper.CyclePrecision.Service.exists_regular]
+    checkPath env `Paper.Article.inverse_accuracy
+      #[`Paper.Article.main,
+        `Paper.ReviewS8square.rate_at_size,
+        `Paper.ReviewS8square.mean_lost_count,
+        `Paper.Article.witness]
+    checkPath env `Paper.Empirical.Calibration.tail_score
+      #[`Paper.Empirical.Calibration.retained_score_bounds,
+        `Paper.Empirical.Calibration.fair_score]
+    checkPath env `Paper.Empirical.Patch.proposal_block
+      #[`Paper.Empirical.Patch.before_prod]
+    checkPath env `Paper.ReviewIterate.Hardware.percentages
+      #[`Paper.ReviewIterate.Hardware.rate31,
+        `Paper.ReviewIterate.Hardware.rate83,
+        `Paper.ReviewIterate.Hardware.rate67,
+        `Paper.ReviewIterate.Regression.rates]
+    checkPath env `Paper.ReviewS8square.necessary_inverse
+      #[`Paper.ReviewS8square.inverse_power,
+        `Paper.Article.readout]
+    checkPath env `Paper.ReviewS8square.shift_decay
+      #[`Paper.ReviewS8square.deltaSite_le_tv,
+        `Paper.LiteralScale.uniform_scale]
+    checkPath env `Paper.FigureOne.empirical_mean
+      #[`Paper.FigureOne.spins]
+
+private def checkApplications (env : Environment) : IO Unit := do
+    checkPath env `Paper.ReviewIterate.Dense.online_bulk
+      #[`Paper.ReviewIterate.Compact.online_row,
+        `Paper.Empirical.Cuts.Routing.slots_bound,
+        `Paper.Empirical.Cuts.Routing.slots_eq,
+        `Paper.Empirical.Cuts.Routing.joint_common,
+        `Paper.Empirical.Cuts.Routing.tight_expectation]
+    checkPath env `Paper.Empirical.Calibration.calibration_table
+      #[`Paper.Empirical.USTC.rates31,
+        `Paper.Empirical.USTC.rates83,
+        `Paper.Empirical.Idle.sycamore_rounding,
+        `Paper.Empirical.Idle.sycamore_interval]
+    checkPath env `Paper.Empirical.Calibration.singleton_interval
+      #[`Paper.Empirical.Calibration.singleton_sum,
+        `Paper.Empirical.Calibration.tail_score]
+    checkPath env `Paper.Empirical.Patch.Split.proposal_kernel
+      #[`Paper.Empirical.Patch.proposal_block,
+        `Paper.Empirical.Patch.Split.block_kernel]
+    checkPath env `Paper.WalshProduct.controlled_lower
+      #[`Paper.WalshProduct.physical_product_lower,
+        `Paper.WalshProduct.cz_observable]
+    checkPath env `Paper.Article.binary_accuracy
+      #[`Paper.AccuracyInput.read_spec,
+        `Paper.AccuracyInput.budget,
+        `Paper.Article.sampling]
+    checkPath env `Paper.RouteCostModel.physical
+      #[`Paper.RouteCostModel.service_budget,
+        `Paper.RouteCostModel.call_count,
+        `Paper.RouteCostModel.arithmetic,
+        `Paper.RouteCostModel.supplied_law]
+    checkPath env `Paper.RouteBudget.article
+      #[`Paper.RouteBudget.allocate,
+        `Paper.RouteBudget.depolarizing_mean,
+        `Paper.RouteBudget.readout_mean,
+        `Paper.RouteBudget.physical_label_coupling,
+        `Paper.RouteBudget.basis_chain]
+    checkPath env `Paper.RouteLogBits.mask_run
+      #[`Paper.RouteLogBits.cube]
+    checkPath env `Paper.RouteNonunital.readout
+      #[`Paper.RouteNonunital.effective_eq,
+        `Paper.ReviewBlockorder.channel]
+    checkPath env `Paper.RouteRectangles.fourth_root_program
+      #[`Paper.RouteRectangles.sampling]
+    checkPath env `Paper.RouteRectangles.enlarged_program
+      #[`Paper.RouteRectangles.sampling]
+    checkPath env `Paper.RouteDual.path_boundary_curve
+      #[`Paper.RouteDual.ordered_cut,
+        `Paper.RouteDual.rim_connected]
+    checkPath env `Paper.RouteBond.simultaneous_paths
+      #[`Paper.RouteBond.simple_eight_path,
+        `Paper.RouteBond.gap_le_steps]
+    checkPath env `Paper.RouteContour.record_pressure
+      #[`Paper.RouteContour.decompose_walls,
+        `Paper.RouteContour.survivor_exact]
+    checkPath env `Paper.RouteAreas.ordinary_cutoff
+      #[`Paper.RouteAreas.doubled_rectangle]
+    checkPath env `Paper.RouteSigned.physical_counted
+      #[`Paper.RouteSigned.best_color]
+    checkPath env `Paper.DepthProof.Front.holder_recurrence_log
+      #[`Paper.DepthProof.Front.holder_step,
+        `Paper.DepthProof.holder_mix,
+        `Paper.DepthProof.eta_lt_one]
+    checkPath env `Paper.DepthGeometry.MissGrid.record_neighbor_zero
+      #[`Paper.DepthGeometry.MissGrid.facing_middle,
+        `Paper.DepthGeometry.MissGrid.neighbor_changes]
+    checkPath env `Paper.DepthProof.ExactSchedule.analytic_minimum
+      #[`Paper.DepthProof.ExactSchedule.margin_interval,
+        `Paper.DepthProof.ExactSchedule.value_interval]
+    checkPath env `Paper.RouteSphere.nonzero_ae
+      #[`Paper.RouteSphere.last_expansion,
+        `Paper.RouteSphere.affine_null,
+        `Paper.RouteSphere.zero_set]
+    checkPath env `Paper.RouteConditional.sparse_survival
+      #[`Paper.RouteConditional.sparse_losses,
+        `Paper.RouteConditional.uniform_survival,
+        `Paper.RouteConditional.independent_survival]
+    checkPath env `Paper.RouteQuantifiers.root_program
+      #[`Paper.RouteQuantifiers.root_word]
+    checkPath env `Paper.RouteClifford.crossing_gap
+      #[`Paper.RouteClifford.empirical_interval]
+
+private def checkQuantifiers (env : Environment) : IO Unit := do
+    checkPath env `Paper.Article.complete
+      #[`Paper.LiteralScale.uniform_scale,
+        `Paper.LiteralPrice.one_copy,
+        `Paper.LiteralPeriods.record_periods,
+        `Paper.LiteralSigned.joint_of_oneCopy,
+        `Paper.RouteContour.record_pressure,
+        `Paper.DepthProof.price_physical_holder,
+        `Paper.RoutePrior.induction_on_first,
+        `Paper.LiteralScale.edge_sum,
+        `Paper.CyclePrecision.high_of_scale,
+        `Paper.EffectSampler.Simulation.service,
+        `Paper.Article.binary_of_simulation,
+        `Paper.Article.constant_of_oracle,
+        `Paper.Article.programs_of_simulations]
+    checkPath env `Paper.LiteralScale.uniform_scale
+      #[`Paper.LiteralPrice.one_copy,
+        `Paper.LiteralSigned.joint_of_oneCopy,
+        `Paper.RouteReveal.whole,
+        `Paper.RouteReveal.sliding_mean,
+        `Paper.RouteReveal.physical_order,
+        `Paper.RouteReveal.success_pattern,
+        `Paper.RoutePrior.sphere_rate,
+        `Paper.RoutePrior.induction_on_first,
+        `Paper.RoutePrior.fixed_tail,
+        `Paper.LiteralScale.mask_bound,
+        `Paper.LiteralScale.edge_sum,
+        `Paper.GroupChain.decomposition_twice,
+        `Paper.RoutePrior.scale_from_three]
+    checkPath env `Paper.LiteralPrice.one_copy
+      #[`Paper.LiteralPeriods.record_common_zero,
+        `Paper.DepthGeometry.MissGrid.record_neighbor_zero,
+        `Paper.DepthProof.Front.holder_recurrence,
+        `Paper.DepthProof.Front.holder_step,
+        `Paper.RouteContour.record_pressure,
+        `Paper.RouteContour.decompose_walls,
+        `Paper.RouteContour.survivor_exact,
+        `Paper.DepthCount.Walk.weighted_sum]
+    checkPath env `Paper.LiteralSigned.joint_of_oneCopy
+      #[`Paper.RouteSigned.surviving_card,
+        `Paper.RouteSigned.counted_cost,
+        `Paper.LiteralSigned.conflict_budget,
+        `Paper.LiteralSigned.available_le]
+    checkPath env `Paper.OperationalUniform.reciprocal_counterexample
+      #[`Paper.OperationalUniform.mean_lower,
+        `Paper.OperationalUniform.three_bases_lower,
+        `Paper.OperationalUniform.bloch_identity,
+        `Paper.OperationalUniform.signedKernel_cancel,
+        `Paper.OperationalUniform.schedule_rotation]
+    checkPath env `Paper.OperationalUniform.haarMean_tv_iff
+      #[`Paper.OperationalUniform.mean_tv_iff,
+        `Paper.OperationalUniform.necessary_count,
+        `Paper.OperationalUniform.sufficient_count,
+        `Paper.AllToAll.uniform_sampling_log]
+    checkPath env `Paper.OperationalUniform.uniform_sampling_u4
+      #[`Paper.OperationalUniform.noisy_transfer]
+    checkPath env `Paper.RouteConditional.Hidden.hidden_decay
+      #[`Paper.RouteConditional.Hidden.hidden_bit,
+        `Paper.RouteConditional.Hidden.correction_zero]
+    checkPath env `Paper.RouteClifford.signed_batch
+      #[`Paper.RouteClifford.forget_signed,
+        `Paper.RouteClifford.unsigned_retained,
+        `Paper.RouteClifford.figure_batch]
+    checkPath env `Paper.RouteDual.geometric_boundary
+      #[`Paper.RouteDual.edge_frontier_iff]
+    checkPath env `Paper.RouteInterior.meanTV_limit
+      #[`Paper.RouteInterior.grid_separated,
+        `Paper.RoutePacking.fixed_string]
+    checkPath env `Paper.Empirical.ProtocolSum.marked_score
+      #[`Paper.Empirical.ProtocolSum.scan_reduced,
+        `Paper.Empirical.ProtocolSum.output_reduced]
+    checkPath env `Paper.ShallowUniform.coefficient_counterexample
+      #[`Paper.ShallowUniform.shallow_limit,
+        `Paper.ShallowUniform.deep_limit,
+        `Paper.ShallowMoment.single_site,
+        `Paper.ShallowPack.packing,
+        `Paper.ShallowUniform.ensemble_bounds,
+        `Paper.ShallowUniform.budget_diverges]
+    checkPath env `Paper.OperationalCost.service_bound
+      #[`Paper.OperationalCost.keep_simulates,
+        `Paper.OperationalCost.run_simulates,
+        `Paper.RouteCostModel.service_budget]
+    checkPath env `Paper.OperationalBinary.physical
+      #[`Paper.OperationalBinary.scan_cost,
+        `Paper.OperationalBinary.auxiliary,
+        `Paper.AccuracyInput.budget,
+        `Paper.OperationalCost.keep_simulates,
+        `Paper.OperationalCost.run_simulates,
+        `Paper.RouteCostModel.service_budget,
+        `Paper.OperationalCost.laws,
+        `Paper.LiteralScale.uniform_scale,
+        `Paper.ReviewOracle.masked_service,
+        `Paper.ReviewOracle.filled_accuracy]
+    checkPath env `Paper.ProtocolWeight.Coupled.replay
+      #[`Paper.ProtocolWeight.Coupled.tv_mean,
+        `Paper.ProtocolWeight.Coupled.xeb_mean,
+        `Paper.ProtocolWeight.Device.invisible,
+        `Paper.ProtocolWeight.Plan.unbiased,
+        `Paper.ProtocolWeight.Coupled.iid_product,
+        `Paper.ProtocolWeight.Coupled.record_bits,
+        `Paper.ProtocolWeight.Coupled.forget_bits,
+        `Paper.ProtocolWeight.Coupled.given_lists]
+
+private def checkRepaired (env : Environment) : IO Unit := do
     checkPath env `FinalLayer.Repaired.unconditional_retained_and_fill
       #[`FinalLayer.Repaired.sampling_of_regions, `FinalLayer.Repaired.rowSampler_regionalSite,
         `FinalLayer.Repaired.concrete_layerBoxes]
@@ -124,6 +627,68 @@ def main (args : List String) : IO Unit := do
         `FinalLayer.Repaired.povmProb_eq_mask_expansion, `FinalLayer.Repaired.circuitMeasure_absorb_rotations]
     checkPath env `FinalLayer.Repaired.unconditional_finite_precision_budget
       #[`FinalLayer.Repaired.unconditional_channel_sampling, `FinalLayer.Repaired.total_error_budget]
+
+def main (args : List String) : IO Unit := do
+  initSearchPath (← findSysroot)
+  let roots := #[`FinalLayer] ++ (if args.contains "Paper" then #[`Paper] else #[]) ++
+    (if args.contains "Unconditional" then #[`Unconditional] else #[])
+  let env ← importModules (roots.map fun n => { module := n }) {}
+  let mut external := #[]
+  let mut batches := #[]
+  let mut names := #[]
+  let mut active := #[]
+  let mut thms := 0
+  let mut mods := 0
+  let mut shared := 0
+  let mut seen : Std.HashMap Name ConstantInfo := {}
+  let mut unsafeNames := #[]
+  for mod in env.header.moduleNames, data in env.header.moduleData do
+    if project mod then
+      unless args.contains mod.toString do throw <| IO.userError s!"Unlisted module: {mod}"
+      mods := mods + 1
+      for i in data.imports do
+        unless project i.module || i.runtimeOnly do external := external.push i
+      let mut decls : Std.HashMap Name ConstantInfo := {}
+      let mut localNames : NameSet := {}
+      for ci in data.constants do
+        if localNames.contains ci.name then
+          throw <| IO.userError s!"Duplicate local constant: {ci.name}"
+        localNames := localNames.insert ci.name
+        if let .axiomInfo ax := ci then
+          unless compilerAxiom data ax do
+            throw <| IO.userError s!"Project axiom: {ci.name}"
+        if ci.isUnsafe || ci.isPartial then
+          unsafeNames := unsafeNames.push ci.name
+          continue
+        if (Name.isPrefixOf `Paper mod && mod != `Paper.VacuityAudit) ||
+            Name.isPrefixOf `Unconditional mod || mod == `BandNoiseAudit then
+          active := active.push ci.name
+        if let some prev := seen[ci.name]? then
+          unless sameEquation prev ci do
+            throw <| IO.userError s!"Conflicting project constant: {ci.name}"
+          shared := shared + 1
+          continue
+        seen := seen.insert ci.name ci
+        if let .thmInfo _ := ci then thms := thms + 1
+        decls := decls.insert ci.name ci
+        names := names.push ci.name
+      batches := batches.push decls
+  unless args.length == mods && args.eraseDups.length == mods do
+    throw <| IO.userError "Module count mismatch"
+  IO.println s!"{mods} modules, {names.size} constants, {thms} theorem constants"
+  IO.println s!"Compiler helpers excluded from replay: {unsafeNames.size}"
+  IO.println s!"Identical shared equational theorem records: {shared}"
+  let used ← checkedClosure env names active
+  for n in unsafeNames do
+    if used.contains n then throw <| IO.userError s!"Used unsafe declaration {n}"
+  if args.contains "Paper" then
+    checkOriginal env
+    checkManuscript env
+    checkPrecision env
+    checkApplications env
+    checkQuantifiers env
+  if args.contains "Unconditional" then
+    checkRepaired env
   let base ← importModules external {}
   if base.header.moduleNames.any project then
     throw <| IO.userError "Project imported into replay base"

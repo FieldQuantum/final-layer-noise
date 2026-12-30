@@ -13,12 +13,20 @@ import tempfile
 
 
 ROOT = Path(__file__).resolve().parent
+BAND = "BandNoiseAudit"
+BAND_DIR = Path("../proof-optimizations/2026-12-24_214417")
+BAND_REPORTS = ["BandAudit." + name for name in (
+    "band_comparison", "bit_extension", "flags_independent", "row_column_discount",
+    "window_budget", "contraction", "iterate_tree", "one_target", "sum_target_bounds",
+    "physical_rows", "choose_c", "combine", "short_window", "precision",
+)]
 # Historical inputs, including the negative controls, from a445848.
 LEGACY_SHA256 = "68f9e722e430c9c743b5d4486d39b7786813191f48e1e44fbfe577aade3777f6"
 STANDARD = {"propext", "Classical.choice", "Quot.sound"}
 FORBIDDEN = re.compile(
     r"\b(sorry|admit|axiom|unsafe|opaque|constant|sorryAx|implemented_by|extern|"
-    r"native_decide|partial|run_cmd|run_tac|run_elab|elab|macro|syntax|initialize)\b"
+    r"native_decide|partial|run_cmd|run_tac|run_elab|run_meta|elab|elab_rules|macro|"
+    r"macro_rules|syntax|initialize|builtin_initialize)\b"
     r"|#(guard_msgs|eval|run|exit)\b"
 )
 # Each finite, declaration-local budget may occur at most once in its own module.
@@ -110,7 +118,10 @@ def inspect_source(module: str, source: str) -> tuple[str, list[str]]:
             if line not in budgets:
                 raise ValueError(f"{module}: unexpected option: {line}")
             budgets.remove(line)
-        if re.match(r"import\b", line):
+        if re.search(r"#(?:print|check|reduce|synth)\b", line):
+            if module not in ("FinalLayer", BAND) or not re.fullmatch(r"#print axioms [\w.]+", line):
+                raise ValueError(f"{module}: unexpected diagnostic command: {line}")
+        if re.search(r"\bimport\b", line):
             match = re.fullmatch(r"import\s+([\w.]+)", line)
             if not match:
                 raise ValueError(f"{module}: expected one import per line: {line}")
@@ -123,6 +134,13 @@ def inspect_source(module: str, source: str) -> tuple[str, list[str]]:
 def inventory(libraries: list[str], root: Path = ROOT):
     sources, graph, codes = {}, {}, {}
     for lib in libraries:
+        if lib == BAND:
+            source = root / BAND_DIR / source_path(BAND)
+            if source.is_symlink() or BAND in sources:
+                raise ValueError(f"Ambiguous module: {source}")
+            sources[BAND] = source.read_bytes()
+            codes[BAND], graph[BAND] = inspect_source(BAND, sources[BAND].decode())
+            continue
         paths = [root / source_path(lib), *sorted((root / lib).rglob("*.lean"))]
         for path in paths:
             name = ".".join(path.relative_to(root).with_suffix("").parts)
@@ -140,6 +158,23 @@ def inventory(libraries: list[str], root: Path = ROOT):
             raise ValueError(f"{name}: unknown dependencies {missing}")
         graph[name] = {dep for dep in imports if dep in sources}
     return sources, graph, codes
+
+
+def check_coverage(sources, root: Path = ROOT) -> None:
+    """A new proof outside the listed libraries must not silently bypass the joint audit."""
+    expected = {source_path(n) for n in sources if n != BAND}
+    expected.update(Path("audit") / f for f in ("Contracts.lean", "Replay.lean", "SweepSmoke.lean"))
+    actual = {p.relative_to(root) for base in root.iterdir() if base.name != ".lake"
+              for p in ([base] if base.is_file() else base.rglob("*.lean")) if p.suffix == ".lean"}
+    band = (root / BAND_DIR / source_path(BAND)).resolve()
+    extras = set((root.parent / "proof-optimizations").rglob("*.lean"))
+    if (root.parent / ".git").exists():
+        # Catch tracked proofs elsewhere without inspecting unrelated, untracked research.
+        tracked = run(["git", "-C", str(root.parent), "ls-files", "-z", "--", "*.lean"])
+        extras.update(root.parent / name for name in tracked.split("\0")
+                      if name and not (root.parent / name).is_relative_to(root))
+    if expected != actual or extras != {band}:
+        raise ValueError(f"Unaccounted Lean sources: {sorted((expected ^ actual) | (extras ^ {band}))}")
 
 
 def run(cmd, *, env=None, stdin=None) -> str:
@@ -166,7 +201,12 @@ def controls(joint: bool) -> dict[str, bytes]:
     names = ["verify.py", "audit/Replay.lean", "lean-toolchain", "lakefile.toml", "lake-manifest.json"]
     if joint:
         names.extend(["verify_paper.py", "audit/Contracts.lean", "audit/SweepSmoke.lean"])
-    return {name: (ROOT / name).read_bytes() for name in names}
+    files = {name: (ROOT / name).read_bytes() for name in names}
+    if joint:
+        import manuscript
+        files["manuscript.py"] = (ROOT / "manuscript.py").read_bytes()
+        files.update(manuscript.read_inputs())
+    return files
 
 
 def dependencies() -> list[str]:
@@ -219,7 +259,15 @@ def rebuild(graph, out: Path, env, jobs: int) -> str:
         path = source_path(name)
         obj = (out / path).with_suffix(".olean")
         obj.parent.mkdir(parents=True, exist_ok=True)
-        result = run(["lean", "-j4", "-DwarningAsError=true", "-o", str(obj), str(path)], env=env)
+        # Only the input lives outside lean/. Keep output under the temporary root.
+        extra = ["-R", str(BAND_DIR)] if name == BAND else []
+        src = BAND_DIR / path if name == BAND else path
+        # The worker pool controls parallelism between modules. Some of the
+        # independent kernel reductions in the S11 certificate are large.
+        result = run(["lean", "-j1", "-DwarningAsError=true", *extra, "-o", str(obj), str(src)], env=env)
+        if name == BAND:
+            check_reports(result, BAND_REPORTS)
+            result = ""
         if not obj.is_file() or (name != "FinalLayer" and result):
             raise ValueError(f"{path}: missing object or unexpected output\n{result}")
         return result
@@ -240,36 +288,43 @@ def rebuild(graph, out: Path, env, jobs: int) -> str:
     return done["FinalLayer"]
 
 
-def check_replay(output: str, modules: int, paths: int) -> None:
+def check_replay(output: str, modules: int, paths: dict[str, tuple[str, ...]] | None = None) -> None:
     lines = output.splitlines()
+    expected = [f"Dependency check: {root} uses #[{', '.join(deps)}]"
+                for root, deps in (paths or {}).items()]
     match = re.fullmatch(r"(\d+) modules, ([1-9]\d*) constants, [1-9]\d* theorem constants",
                          lines[0] if lines else "")
-    if (not match or int(match[1]) != modules or len(lines) != paths + 4 or
+    if (not match or int(match[1]) != modules or len(lines) != len(expected) + 5 or
             not re.fullmatch(r"Compiler helpers excluded from replay: \d+", lines[1]) or
-            not re.fullmatch(r"Axioms: #\[[^\]]*\]", lines[2]) or
-            not all(line.startswith("Dependency check: ") for line in lines[3:-1]) or
+            not re.fullmatch(r"Identical shared equational theorem records: \d+", lines[2]) or
+            not re.fullmatch(r"Axioms: #\[[^\]]*\]", lines[3]) or
+            lines[4:-1] != expected or
             lines[-1] != f"Kernel replay passed for {match[2]} constants"):
         raise ValueError(f"Incomplete or unexpected replay output: {output}")
-    axioms = set(lines[2].removeprefix("Axioms: #[").removesuffix("]").split(", "))
+    axioms = set(lines[3].removeprefix("Axioms: #[").removesuffix("]").split(", "))
     if axioms != STANDARD:
         raise ValueError(f"Unexpected project axiom set: {axioms}")
 
 
-def main(headlines: list[str] | None = None):
+def main(headlines: list[str] | None = None, paths: dict[str, tuple[str, ...]] | None = None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("-j", "--jobs", type=int, default=3, help="concurrent modules (default 3)")
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error("jobs must be positive")
-    libs = ["FinalLayer"] + (["Paper", "Unconditional"] if headlines is not None else [])
+    libs = ["FinalLayer"] + ([BAND, "Paper", "Unconditional"] if headlines is not None else [])
     try:
         joint = headlines is not None
         config = controls(joint)
         deps = dependencies()
         sources, graph, codes = inventory(libs)
         if joint:
+            import manuscript
+            manuscript.validate(config)
+            check_coverage(sources)
             legacy_check(sources)
             inspect_source("Audit.Contracts", config["audit/Contracts.lean"].decode())
+            inspect_source("Audit.SweepSmoke", config["audit/SweepSmoke.lean"].decode())
             print("Historical FinalLayer sources match a445848.", flush=True)
         print(f"Scanned {len(sources)} files. Lean source SHA256 {fingerprint(sources)}", flush=True)
         print(f"Verifier and environment SHA256 {fingerprint(config)}", flush=True)
@@ -281,29 +336,41 @@ def main(headlines: list[str] | None = None):
             check_reports(reports, expected)
             print(f"FinalLayer public theorem reports: {len(expected)}", flush=True)
             if headlines is not None:
+                print(f"Band audit inline reports: {len(BAND_REPORTS)}", flush=True)
                 # Keep the unconditional branch's per-theorem audit, including the
                 # replacements for statements that used the old interfaces.
                 repaired = ["FinalLayer.Repaired." + t for mod in sorted(graph["Unconditional"])
                             for t in re.findall(r"^theorem (\S+)", codes[mod], re.M)]
                 checks = headlines + [n for n in repaired if n not in headlines]
                 script = "import Paper\nimport Unconditional\n" + "".join(f"#print axioms {n}\n" for n in checks)
-                check_reports(run(["lean", "-DwarningAsError=true", "--stdin"], env=env, stdin=script), checks)
+                check_reports(run(["lean", "-j1", "-DwarningAsError=true", "--stdin"], env=env, stdin=script), checks)
                 print(f"Unconditional public theorem reports: {len(repaired)}", flush=True)
-                print(f"Paper + Unconditional named regression checks: {len(headlines)}", flush=True)
-                contracts = run(["lean", "-DwarningAsError=true", "audit/Contracts.lean"], env=env)
+                print(f"Paper, band and Unconditional named regression checks: {len(headlines)}", flush=True)
+                print(manuscript.check(config, run, env), flush=True)
+                contracts = run(["lean", "-j1", "-DwarningAsError=true", "audit/Contracts.lean"], env=env)
                 if contracts:
                     raise ValueError(f"Unexpected contract output: {contracts}")
                 print("Statement and boundary checks passed.", flush=True)
-                smoke = run(["lean", "-DwarningAsError=true", "--run", "audit/SweepSmoke.lean"], env=env)
-                if smoke.strip() != "Integer sweep passed all four joint seeds and both marginal seeds.":
+                smoke = run(["lean", "-j1", "-DwarningAsError=true", "--run", "audit/SweepSmoke.lean"], env=env)
+                if smoke.splitlines() != [
+                    "Both expansions passed at 65 dyadic tolerances.",
+                    "Integer sweep passed all four joint seeds and both marginal seeds.",
+                    "Full readout passed 256 seed pairs and threshold endpoints.",
+                    "Repeated wire pair passed in both circuits.",
+                    "Single-site effects, empty inputs and zero-weight transitions passed.",
+                    "Three joint event implementations agreed on reversed horizontal wires.",
+                    "Last-touch rotations passed all 64 entries and signed rounding ties.",
+                ]:
                     raise ValueError(f"Unexpected sampler output: {smoke}")
                 print(smoke, end="", flush=True)
             print("Auditing declarations and replaying proofs in the kernel...", flush=True)
-            audit = run(["lean", "-DwarningAsError=true", "--run", "audit/Replay.lean", *sorted(sources)], env=env)
-            check_replay(audit, len(sources), paths=13 if joint else 0)
+            audit = run(["lean", "-j1", "-DwarningAsError=true", "--run", "audit/Replay.lean", *sorted(sources)], env=env)
+            check_replay(audit, len(sources), paths)
             print(audit, end="")
             if inventory(libs)[0] != sources or controls(joint) != config:
                 raise ValueError("Sources or verifier inputs changed during verification")
+            if joint:
+                check_coverage(sources)
     except (OSError, ValueError, KeyError) as exc:
         raise SystemExit(f"Verification failed: {exc}") from exc
     print(f"Verified {' + '.join(libs)} in an empty project output directory.")
