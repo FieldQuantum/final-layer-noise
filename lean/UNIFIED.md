@@ -1,6 +1,8 @@
 # 合并后的 Lean 证明导览
 
-阅读 12 月 30 日 arXiv 稿，先看 [23 个命题及逐段索引](ARXIV.md) 和 [修订说明与反例](ARXIV_ERRATA.md)。比较两个定理 2 的构造，先看下表和 [电路模型对应证明](Paper/SeededBridge.lean)。执行 `import Paper` 可以同时使用两套证明。
+阅读 12 月 31 日 UTC 的 arXiv 稿，先看 [23 个命题及逐段索引](ARXIV.md) 和 [修订说明与反例](ARXIV_ERRATA.md)。比较两个定理 2 的构造，先看下表和 [电路模型对应证明](Paper/SeededBridge.lean)。执行 `import Paper` 可以同时使用两套证明。
+
+本页的分支图和重放计数记录首次合并。后续的[发布审查](RELEASE.md)覆盖 51 个新增模块、34 个主声明的独立类型检查和完整证明块定位。入口为 [`Paper.ReleaseEncoding.complete`](Paper/ReleaseSampling.lean#L103)。
 
 ## 各分支贡献
 
@@ -60,4 +62,4 @@ lake exe cache get
 lake env python3 -B verify_paper.py -j 3
 ```
 
-[联合验证器](verify_paper.py) 从空目录重编译项目模块，核对 [类型](audit/Contracts.lean)、[证明依赖与内核重放](audit/Replay.lean)，并执行 [三列程序](audit/ColumnSmoke.lean) 和 [循环顺序程序](audit/SweepSmoke.lean) 的小规模测试。提供 `--arxiv-source /path/to/export.zip` 可比对 12 月 30 日的导出稿。逐段索引另外区分实验记录、外部结论、修订后的推导和背景文字。
+[联合验证器](verify_paper.py) 从空目录重编译项目模块，核对 [类型](audit/Contracts.lean)、[证明依赖与内核重放](audit/Replay.lean)，并执行 [三列程序](audit/ColumnSmoke.lean) 和 [循环顺序程序](audit/SweepSmoke.lean) 的小规模测试。提供 `--arxiv-source /path/to/export.zip` 可比对 12 月 31 日 UTC 的导出稿。逐段索引另外区分实验记录、外部结论、修订后的推导和背景文字。

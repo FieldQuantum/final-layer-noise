@@ -161,7 +161,9 @@ def inventory(libraries: list[str], root: Path = ROOT):
 
 
 # These files are independently compiled or executed, outside the proof imports.
-AUDIT_SOURCES = ("Contracts.lean", "SweepSmoke.lean", "ColumnSmoke.lean", "Trace.lean")
+CONTRACTS = ("Contracts.lean", "ArxivStatements.lean")
+AUDIT_SOURCES = (*CONTRACTS, "SweepSmoke.lean", "ColumnSmoke.lean", "ReleaseSmoke.lean",
+                 "DepthCheck.lean", "Trace.lean")
 
 
 def check_coverage(sources, root: Path = ROOT) -> None:
@@ -344,6 +346,7 @@ def main(headlines: list[str] | None = None, paths: dict[str, tuple[str, ...]] |
             check_arxiv.validate(json.loads(config["audit/arxiv.json"]))
             for name in AUDIT_SOURCES:
                 inspect_source("Audit." + Path(name).stem, config[f"audit/{name}"].decode())
+            arxiv_full.check_contracts(config["audit/ArxivStatements.lean"].decode(), paths)
             print("Historical FinalLayer sources match a445848.", flush=True)
         print(f"Scanned {len(sources)} files. Lean source SHA256 {fingerprint(sources)}", flush=True)
         print(f"Verifier and environment SHA256 {fingerprint(config)}", flush=True)
@@ -368,9 +371,10 @@ def main(headlines: list[str] | None = None, paths: dict[str, tuple[str, ...]] |
                 print(manuscript.check(config, run, env), flush=True)
                 print(arxiv_s3.check(config, run, env, args.arxiv_source), flush=True)
                 print(arxiv_full.check(config, run, env, args.arxiv_source), flush=True)
-                contracts = run(["lean", "-j1", "-DwarningAsError=true", "audit/Contracts.lean"], env=env)
-                if contracts:
-                    raise ValueError(f"Unexpected contract output: {contracts}")
+                for contract in CONTRACTS:
+                    report = run(["lean", "-j1", "-DwarningAsError=true", f"audit/{contract}"], env=env)
+                    if report:
+                        raise ValueError(f"Unexpected output from {contract}: {report}")
                 print("Statement and boundary checks passed.", flush=True)
                 smoke = run(["lean", "-j1", "-DwarningAsError=true", "--run", "audit/SweepSmoke.lean"], env=env)
                 if smoke.splitlines() != [
@@ -389,6 +393,18 @@ def main(headlines: list[str] | None = None, paths: dict[str, tuple[str, ...]] |
                                            "a binary sample and 289 signed input pairs."]:
                     raise ValueError(f"Unexpected column sampler output: {column}")
                 print(column, end="", flush=True)
+                release = run(["lean", "-j1", "-DwarningAsError=true", "--run", "audit/ReleaseSmoke.lean"], env=env)
+                if release.splitlines() != ["Finite inputs passed 70 signed conversions and 32 three-sweep runs."]:
+                    raise ValueError(f"Unexpected finite-input sampler output: {release}")
+                print(release, end="", flush=True)
+                depth = run(["lean", "-j1", "-DwarningAsError=true", "--run", "audit/DepthCheck.lean"], env=env)
+                if depth.splitlines() != [
+                    "Four-site reference passed 8 branch combinations at depth 4.",
+                    "Signed Hadamard pairs passed all 16 masks with and without cancellation.",
+                    "Four-site reference passed full replacement and retention at depth 550.",
+                ]:
+                    raise ValueError(f"Unexpected finite-input reference output: {depth}")
+                print(depth, end="", flush=True)
                 name = "Paper.Seeded.ColumnTheorem.polynomial_time"
                 trace = run(["lean", "-j1", "-DwarningAsError=true", "--run",
                              "audit/Trace.lean", name], env=env)

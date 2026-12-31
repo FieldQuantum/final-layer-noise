@@ -4,7 +4,7 @@
 
 ## Manuscript
 
-The working manuscript uses [main.tex](paper/main.tex) for the text maintained in Overleaf as `main_12_21.tex` and [SM.tex](paper/SM.tex) for the supplement. The [combined build](paper/combined/main_12_21.tex) reads these two sources and shares their figures. To build all three PDFs with pdfLaTeX and BibTeX, run the following from the repository root.
+The repository preserves the V2 manuscript in [main.tex](paper/main.tex) and [SM.tex](paper/SM.tex). The Lean release also covers the [separately identified Overleaf arXiv export](lean/ARXIV_S3.md#版本校验) of 31 December 2026. Use its own [statement index](lean/ARXIV.md#原稿-23-个命题环境) when reviewing the latest proofs. The [combined build](paper/combined/main_12_21.tex) reads these two sources and shares their figures. To build all three PDFs with pdfLaTeX and BibTeX, run the following from the repository root.
 
 ```sh
 cd paper
@@ -24,11 +24,15 @@ The [numerical verification script](paper/verification.py) and the figure data a
 
 The [branch comparison](lean/UNIFIED.md) lists the five proof branches now available through `import Paper`. The [fixed-order column sampler](lean/THEOREM2.md) retains its own depth and precision hypotheses. [SeededBridge](lean/Paper/SeededBridge.lean) proves that the two Figure 1a models agree on the ordered gates, input measure and physical output distributions.
 
-Start with the [arXiv proof guide](lean/ARXIV.md), the [revisions and counterexamples](lean/ARXIV_ERRATA.md) and the [line map](lean/audit/ArxivFull.tsv). The locked arXiv export has 23 statement environments. Its line numbers differ from those of the [22 statements in the repository manuscript](lean/Paper/README.md).
+Start with the [release audit](lean/RELEASE.md), the [arXiv proof guide](lean/ARXIV.md), the [revisions and counterexamples](lean/ARXIV_ERRATA.md) and the [line map](lean/audit/ArxivFull.tsv). The locked arXiv export has 23 statement environments. Its line numbers differ from those of the [22 statements in the repository manuscript](lean/Paper/README.md).
 
+- [`Paper.ReleaseEncoding.complete`](lean/Paper/ReleaseSampling.lean#L103) combines the two sampling rates, all three corollaries and the uniform finite-input extension. The program consumes a precision prefix, signed tables and random bits. [Its statement](lean/Paper/ReleaseSampling.lean#L34) separates mean total variation over circuits from worst-case cost over tapes.
+- The [34 primary signatures](lean/audit/ArxivStatements.lean) cover all 23 statement environments. Each of the 12 explicit proof blocks can be located separately in the [offline review index](lean/arxiv_full_review.py).
 - [`Paper.ArxivResults.complete`](lean/Paper/ArxivResults.lean#L35) gives simultaneous bounds at each fixed depth $d\ge550$ in the stated binary input and cost model. [`CoreReview.main_results`](lean/Paper/CoreReview.lean#L42) specializes the direct sampler to the gate order in Figure 1a.
 - [`Paper.NewBranch.polynomial_time`](lean/Paper/NewBranch.lean#L143) bounds the running time of the finite-input sampling loop on every tape. [`Paper.UniformAccuracy.theorem_two`](lean/Paper/UniformAccuracy.lean#L66) proves a depth-only coefficient for $\log(1/\varepsilon)$ using an additional high-tolerance sampling construction. The direct conversion of logarithmic thresholds requires an upper cap below one.
 - [Type contracts](lean/audit/Contracts.lean) and [dependency checks](lean/audit/Replay.lean) guard selected proof statements and paths. The line map separates derived statements, experimental records, external claims and context. Source coverage alone cannot certify the interpretation of prose, experiments or external literature.
+
+The [recorded kernel audit](lean/audit/Release-replay.txt) lists the Lean and verifier fingerprints. The [path query tool](lean/proof_paths.py) traces each of 1,261 required pairs through proof terms and definition bodies. The [S3 route](lean/Paper/ReleaseRowsSweep.lean#L202) has its own sufficiently large depth hypothesis. The [S9 route](lean/Paper/ReleaseRowsSweep.lean#L248) supplies the explicit sufficient depth of 550 matching layers.
 
 For a quick check with Python, run from the repository root.
 

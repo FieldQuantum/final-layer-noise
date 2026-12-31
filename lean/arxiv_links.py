@@ -21,12 +21,12 @@ from arxiv_s3 import DIGESTS, FILES
 
 
 SNAPSHOT = Path(__file__).resolve().parent / "audit" / "ArxivLinks.json"
-SNAPSHOT_SHA256 = "27529d681b09fff62bf748cfe2cf3024eef5e716716fffb5d81b35af6a4aeac5"
+SNAPSHOT_SHA256 = "097989006e280ae07c7f0291d0516bbbf7a7dc2a78d2d5659fe9ae722e483528"
 ASSETS = "assets-12-24/"
 DORMANT = ASSETS + "Fig4.pdf"
 KNOWN = (
     ("main", 18, "metadata-title", "Fragility of quantum advantage in shallow random circuits"),
-    *(("SM", line, "missing-label", "fig:resource") for line in (236, 3016, 3143, 3152, 3178)),
+    *(("SM", line, "missing-label", "fig:resource") for line in (237, 3020, 3149, 3159, 3186)),
 )
 MAX_FILE = 4_000_000
 

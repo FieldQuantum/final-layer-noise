@@ -84,6 +84,7 @@ def lint(sources, codes):
     v2, _, _ = manuscript.validate(files)
     s3 = arxiv_s3.validate(files)
     full = arxiv_full.validate(files)
+    arxiv_full.check_contracts(files["audit/ArxivStatements.lean"].decode(), verify_paper.PATHS)
     n = check_names(codes, [*v2, *s3, *full], verify_paper.HEADLINE_THEOREMS)
     print(f"Source lint: {len(sources)} project modules, {n} distinct indexed theorem names. "
           "arXiv map only. No TeX export or kernel replay in this step.")

@@ -19,35 +19,35 @@ import manuscript
 
 ROOT = Path(__file__).resolve().parent
 TABLE = "audit/ArxivS3.tsv"
-TABLE_SHA256 = "8166689e2480413508fa85fcc8b76acc50eaa55052493ad7a935da0df11e9cc9"
+TABLE_SHA256 = "66dcd57cea840faa2c1f72b74ae3adee862b650e35997604625fd36dbd1deefa"
 FILES = {"main": "main_arXiv_version.tex", "SM": "SM_arXiv_version.tex"}
 DIGESTS = {
-    FILES["main"]: "33ac4c8fc072f721f26e1dbf4269084e05301ce588823ef860848eff787018e3",
-    FILES["SM"]: "c22f4d221694c4eb3491e7fe693cd4ec9eb7780b2fc58d0c94cc512b4553685d",
+    FILES["main"]: "bea925925316ba39c41d54ceb6636ee25ab223e385862742323ac96eb76943c8",
+    FILES["SM"]: "6cd28108915fd4b9005ea49dd2e11e02365feae9fe8cfe72f75c4e2966a372a0",
     "assets-12-24/Fig1.png": "2f7393094fec3ce557c9db1c1e5461582afff56819f07ee385572017d2dc5448",
 }
-SCOPE = (("main", 166, 168), ("main", 436, 543), ("SM", 97, 97), ("SM", 321, 1499))
+SCOPE = (("main", 171, 173), ("main", 447, 554), ("SM", 98, 98), ("SM", 323, 1501))
 # These names, line ranges and labels are independent of the contents of TABLE.
 LEMMAS = (
-    (469, 471, "sm:exchange", "Paper.ArxivLocalInterface.measurement_exchange"),
-    (505, 512, "sm:local", "Paper.ReviewS8squareCyclic.fourth_root_family"),
-    (566, 573, "aux:local-cut", "Paper.ReviewSlideCyclic.terminal_disintegration"),
-    (725, 727, "aux:local-pauli", "Paper.ReviewSlideCyclic.Setup.restricted_comparison"),
-    (800, 806, "aux:local-mass", "Paper.ReviewSlideCyclic.Setup.midpoint"),
-    (949, 954, "aux:local-cost", "Paper.ArxivLocalInterface.constrained_mass"),
-    (1104, 1110, "sm:defect", "Paper.ArxivDefect.fourth_root_joint"),
-    (1117, 1119, "aux:defect-rectangle", "Paper.ArxivBox.auxiliary"),
-    (1192, 1198, "aux:defect-pattern", "Paper.ArxivPattern.joint_pattern"),
-    (1265, 1270, "sm:planar", "Paper.ArxivPlanar.planar_pair"),
-    (1292, 1294, "aux:path-boundary", "Paper.ArxivPlanar.path_boundary"),
+    (471, 473, "sm:exchange", "Paper.ArxivLocalInterface.measurement_exchange"),
+    (507, 514, "sm:local", "Paper.ReviewS8squareCyclic.fourth_root_family"),
+    (568, 575, "aux:local-cut", "Paper.ReviewSlideCyclic.terminal_disintegration"),
+    (727, 729, "aux:local-pauli", "Paper.ReviewSlideCyclic.Setup.restricted_comparison"),
+    (802, 808, "aux:local-mass", "Paper.ReviewSlideCyclic.Setup.midpoint"),
+    (951, 956, "aux:local-cost", "Paper.ArxivLocalInterface.constrained_mass"),
+    (1106, 1112, "sm:defect", "Paper.ArxivDefect.fourth_root_joint"),
+    (1119, 1121, "aux:defect-rectangle", "Paper.ArxivBox.auxiliary"),
+    (1194, 1200, "aux:defect-pattern", "Paper.ArxivPattern.joint_pattern"),
+    (1267, 1272, "sm:planar", "Paper.ArxivPlanar.planar_pair"),
+    (1294, 1296, "aux:path-boundary", "Paper.ArxivPlanar.path_boundary"),
 )
 ANCHORS = (
-    ("main", 168, "Paper.ArxivFigure.figure_edges"),
-    ("main", 529, "Paper.ArxivDefect.fourth_root_joint"),
-    ("main", 542, "Paper.ArxivDefect.fourth_root_hole"),
-    ("SM", 406, "Paper.ArxivDefect.fourth_root_hole"),
-    ("SM", 1237, "Paper.ArxivJoint.partition"),
-    ("SM", 1495, "Paper.ArxivDefect.enlarged"),
+    ("main", 173, "Paper.ArxivFigure.figure_edges"),
+    ("main", 540, "Paper.ArxivDefect.fourth_root_joint"),
+    ("main", 553, "Paper.ArxivDefect.fourth_root_hole"),
+    ("SM", 408, "Paper.ArxivDefect.fourth_root_hole"),
+    ("SM", 1239, "Paper.ArxivJoint.partition"),
+    ("SM", 1497, "Paper.ArxivDefect.enlarged"),
 )
 
 
@@ -87,8 +87,8 @@ def section_numbers(lines: list[str]) -> None:
     for number, label in ((3, "sm:blocks"), (9, "sm:explicit-depth")):
         if len(sections) < number or not sections[number-1].endswith("{" + label + "}"):
             raise ValueError(f"expected {label} in arXiv S{number}")
-    if r"\ref{sm:explicit-depth}" not in lines[1498].split("%", 1)[0]:
-        raise ValueError("missing forward reference to S9 on SM line 1499")
+    if r"\ref{sm:explicit-depth}" not in lines[1500].split("%", 1)[0]:
+        raise ValueError("missing forward reference to S9 on SM line 1501")
 
 
 def check_source(source: Path, rows: list[manuscript.Claim]) -> None:
@@ -114,7 +114,7 @@ def check_source(source: Path, rows: list[manuscript.Claim]) -> None:
             raise ValueError(f"missing {label} on SM line {a}")
 
 
-LENGTHS = {"main": 641, "SM": 3190}
+LENGTHS = {"main": 652, "SM": 3199}
 
 
 def validate(inputs: dict[str, bytes], source: Path | None = None) -> list[manuscript.Claim]:

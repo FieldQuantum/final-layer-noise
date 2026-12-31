@@ -32,6 +32,39 @@ class SourceChecks(unittest.TestCase):
         self.assertTrue(set(dict(expected)) <= set(verify_paper.HEADLINE_THEOREMS))
         self.assertIn("checkArxivFull env", text.split("def main (args", 1)[1])
 
+    def test_arxiv_statements_and_release_paths(self):
+        import arxiv_full
+        config = verify.controls(True)
+        self.assertIn("ArxivStatements.lean", verify.CONTRACTS)
+        self.assertTrue({"audit/DepthCheck.lean", "audit/ReleaseSmoke.lean"} <= config.keys())
+        specs = config["audit/ArxivStatements.lean"].decode()
+        arxiv_full.check_contracts(specs, verify_paper.PATHS)
+        first = "@Paper.NewBasic.theorem_one"
+        for broken in (specs.replace(first, "-- " + first), specs.replace(first, "@Other.proof"),
+                       specs + "\n  " + first + "\n", specs.replace("example :", "example  :", 1)):
+            with self.assertRaisesRegex(ValueError, "arXiv statement check"):
+                arxiv_full.check_contracts(broken, verify_paper.PATHS)
+        with self.assertRaisesRegex(ValueError, "missing arXiv proof path"):
+            arxiv_full.check_contracts(specs, {**verify_paper.PATHS, first[1:]: ()})
+        replay = config["audit/Replay.lean"].decode()
+        body = replay.split("private def checkRelease ", 1)[1].split("private def ", 1)[0]
+        calls = re.findall(r"checkPath env `([\w.]+)\s+#\[([^\]]+)\]", body)
+        expected = [(root, tuple(re.findall(r"`([\w.]+)", names))) for root, names in calls]
+        self.assertIn("Paper.ReleaseUniform.theorem_two", dict(expected))
+        self.assertIn("Paper.ReleaseRates.abstract_rates", dict(expected))
+        self.assertIn("Paper.ReleaseReference.draw_eq", dict(expected))
+        self.assertIn("Paper.ReleaseEncoding.Sampling.charges", dict(expected))
+        self.assertIn("Paper.ReleaseRectangular.domain_iff", dict(expected))
+        self.assertIn("Paper.ReleaseMaskCharge.certified", dict(expected))
+        self.assertIn("Paper.ReleasePauliSpectrum.multiplicities", dict(expected))
+        self.assertIn("Paper.ReleaseInterference.draw", dict(expected))
+        self.assertIn("Paper.ReleaseReaderCharge.event_cost", dict(expected))
+        paths = list(verify_paper.PATHS.items())
+        start = paths.index(expected[0])
+        self.assertEqual(paths[start:start + len(expected)], expected)
+        self.assertTrue(set(dict(expected)) <= set(verify_paper.HEADLINE_THEOREMS))
+        self.assertEqual(replay.count("checkRelease env"), 2)
+
     def test_seeded_proof_paths(self):
         config = verify.controls(True)
         self.assertTrue({"audit/arxiv.json", "audit/Trace.lean", "audit/ColumnSmoke.lean",
@@ -156,10 +189,24 @@ class SourceChecks(unittest.TestCase):
             verify.check_reports(output.split("\n", 1)[1], verify.BAND_REPORTS)
 
     def test_new_repository_proof_is_not_silently_skipped(self):
-        sources = verify.inventory(["FinalLayer", verify.BAND, "Paper", "Unconditional"])[0]
-        with patch.object(verify, "run", return_value="notes/Future.lean\0"):
-            with self.assertRaisesRegex(ValueError, "Future"):
-                verify.check_coverage(sources)
+        # A downloaded source archive need not have .git. Exercise both
+        # paths on a small fixture, independently of the enclosing checkout.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve() / "lean"
+            audit = root / "audit"
+            audit.mkdir(parents=True)
+            for name in ("Replay.lean", *verify.AUDIT_SOURCES):
+                (audit / name).touch()
+            band = root / verify.BAND_DIR / verify.source_path(verify.BAND)
+            band.parent.mkdir(parents=True)
+            band.touch()
+            with patch.object(verify, "run", return_value="notes/Future.lean\0") as git:
+                verify.check_coverage({verify.BAND}, root)
+                git.assert_not_called()
+                (root.parent / ".git").mkdir()
+                with self.assertRaisesRegex(ValueError, "Future"):
+                    verify.check_coverage({verify.BAND}, root)
+                git.assert_called_once()
 
 
 class ReportChecks(unittest.TestCase):

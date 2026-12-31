@@ -843,6 +843,479 @@ private def checkArxivFull (env : Environment) : IO Unit := do
       #[`Paper.NewCost.supplied_cost,
         `Paper.NewCost.printed_le]
 
+private def checkRelease (env : Environment) : IO Unit := do
+    checkPath env `Paper.NewSampler.fixed_direct
+      #[`Paper.NewSampler.shared,
+        `Paper.NewLogScale.sufficient_fixed,
+        `Paper.NewBasic.resources,
+        `Paper.NewSampler.draw_measurable]
+    checkPath env `Paper.NewObservable.joint
+      #[`Paper.Article.sampling,
+        `Paper.NewObservable.sampling_of_simulations,
+        `Paper.NewObservable.binary_mono,
+        `Paper.NewObservable.estimating_of_simulations]
+    checkPath env `Paper.NewBounds.shared
+      #[`Paper.NewDepth.uniform_scale,
+        `Paper.CyclePrecision.simulation_with_constants,
+        `Paper.Article.constant_of_oracle,
+        `Paper.NewBounds.of_scale]
+    checkPath env `Paper.NewSampler.uniform
+      #[`Paper.NewSampler.shared,
+        `Paper.NewSampler.of_binary,
+        `Paper.NewBasic.actual_of_binary]
+    checkPath env `Paper.ArxivLocalInterface.measurement_exchange
+      #[`Paper.ReviewBandchain.exchange_record,
+        `Paper.ArxivLocalInterface.physical_moments]
+    checkPath env `Paper.ReviewS8squareCyclic.fourth_root_family
+      #[`Paper.ReviewS8squareCyclic.quarter_sized,
+        `Paper.ReviewSlideCyclic.Setup.physical_mass,
+        `Paper.ReviewS8squareCyclic.sharp_amplitude]
+    checkPath env `Paper.ReviewSlideCyclic.terminal_disintegration
+      #[`Paper.ShellCut.disintegration,
+        `Paper.CircuitDisintegration.measurePreserving_circuitHaar_equiv]
+    checkPath env `Paper.ReviewSlideCyclic.Setup.restricted_comparison
+      #[`Paper.ShellCut.restricted_bound,
+        `Paper.ShellCut.Cut.inputCoeff_bound,
+        `Paper.ReviewSlideCyclic.Setup.survivor]
+    checkPath env `Paper.ReviewSlideCyclic.Setup.midpoint
+      #[`Paper.ReviewSlide.Box.scheduledMidpoint_estimate,
+        `Paper.ReviewSlideCyclic.Setup.cyclic,
+        `Paper.ReviewSlide.Box.scheduledSupport_region]
+    checkPath env `Paper.ArxivLocalInterface.constrained_mass
+      #[`Paper.ReviewSlide.Box.scheduledRestricted_exact,
+        `Paper.ArxivLocalInterface.path_cost,
+        `Paper.ReviewSlide.Coins.normalized]
+    checkPath env `Paper.ArxivPattern.joint_pattern
+      #[`Paper.ArxivPattern.joint_eq,
+        `Paper.RouteRectangles.physical_product]
+    checkPath env `Paper.ArxivPlanar.planar_pair
+      #[`Paper.ArxivPlanar.path_linked,
+        `Paper.ArxivPlanar.marks_pair,
+        `Paper.ArxivPlanar.planar]
+    checkPath env `Paper.RoutePrior.uniform_product_loss
+      #[`Paper.RoutePrior.sphere_rate,
+        `Paper.RoutePrior.integral_F,
+        `Paper.RoutePrior.compact_prior_loss]
+    checkPath env `Paper.NewChannel.readout
+      #[`Paper.LiteralScale.uniform_scale,
+        `Paper.NewChannel.of_scale,
+        `Paper.OracleInput.width_constant]
+    checkPath env `Paper.NewFixed.sampling
+      #[`Paper.NewFixed.mean,
+        `Paper.NewFixed.mean_of_scale,
+        `Paper.NewFixed.sampling_of_mean]
+    checkPath env `Paper.ReleaseRates.test_iff
+      #[`Paper.NewLogScale.sufficient_iff,
+        `Paper.ReleaseRates.surplus,
+        `Paper.RouteQuantifiers.log_size_atTop]
+    checkPath env `Paper.ReleaseRates.abstract_rates
+      #[`Paper.ArxivResults.complete,
+        `Paper.ReleaseRates.inverse,
+        `Paper.ReleaseRates.fixed,
+        `Paper.ReleaseRates.power_price,
+        `Paper.ReleaseRates.surplus,
+        `Paper.ReleaseRates.of_finite,
+        `Paper.ReleaseRates.measurable,
+        `Paper.ReleaseRates.of_mean,
+        `Paper.NewBranch.monomial_of_binary]
+    checkPath env `Paper.ReleaseUniform.exact_run
+      #[`Paper.NewBranch.sample_eq,
+        `Paper.ReleaseUniform.blend_table,
+        `Paper.ReleaseUniform.ticket_table]
+    checkPath env `Paper.ReleaseUniform.theorem_two
+      #[`Paper.ArxivResults.complete,
+        `Paper.ReleaseUniform.of_results,
+        `Paper.ReleaseUniform.accuracy,
+        `Paper.ReleaseUniform.finite_control,
+        `Paper.ReleaseUniform.plan_congr,
+        `Paper.ReleaseUniform.scan_congr,
+        `Paper.ReleaseUniform.inputs_exist,
+        `Paper.ReleaseUniform.two_tables,
+        `Paper.ReleaseUniform.risk,
+        `Paper.ReleaseUniform.output,
+        `Paper.ReleaseUniform.polynomial,
+        `Paper.ReleaseUniform.charge,
+        `Paper.UniformAccuracy.blend_time,
+        `Paper.NewBranch.finite_time]
+    checkPath env `Paper.ReleaseUniform.risk
+      #[`Paper.ReleaseUniform.selected_regular,
+        `Paper.ReleaseUniform.selected_model,
+        `Paper.ReleaseUniform.output,
+        `Paper.ReleaseUniform.measurable_run,
+        `Paper.ReleaseRates.of_mean,
+        `Paper.NewBlend.measurable_empirical]
+    checkPath env `Paper.ReleaseUniform.two_tables
+      #[`Paper.ReleaseUniform.cap,
+        `Paper.NewBasic.request_for_bracket,
+        `Paper.NewBasic.resources,
+        `Paper.OracleInput.noise_request]
+    checkPath env `Paper.ReleaseRows.sweep
+      #[`Paper.NewBand.whole,
+        `Paper.ArxivDefect.fourth_root_hole,
+        `Paper.ReleaseRows.of_tilings,
+        `Paper.ReleaseRows.window_error]
+    checkPath env `Paper.ReleaseRows.sweep_550
+      #[`Paper.NewDepth.geometry,
+        `Paper.ReleaseRows.whole_of_sharp,
+        `Paper.NewSingle.whole_grid,
+        `Paper.ReleaseRows.of_tilings,
+        `Paper.ReleaseRows.uniform,
+        `Paper.ReleaseRows.early_error,
+        `Paper.ReleaseRows.window_error,
+        `Paper.ReleaseRows.late_count,
+        `Paper.ReleaseRows.pointwise,
+        `Paper.ReleaseRows.selected_law,
+        `Paper.ReleaseRows.conditional_flags,
+        `Paper.ReleaseRows.slice_flags,
+        `Paper.ReleaseRows.retention_mass,
+        `Paper.ReleaseRows.average,
+        `Paper.NewBand.parameters,
+        `Paper.NewBand.selected_bound,
+        `Paper.NewMethods.sweep]
+    checkPath env `Paper.ReleaseRows.flag_error
+      #[`Paper.ReleaseRows.weighted_error,
+        `Paper.ReleaseRows.selection,
+        `Paper.RouteReveal.first_lost,
+        `Paper.ReleaseRows.iteration,
+        `Paper.ReleaseRows.selected_law,
+        `Paper.MaskAverage.restrict_uniform,
+        `Paper.Sampler.residual_monotone]
+    checkPath env `Paper.ReleaseRows.binomial
+      #[`Paper.ReleaseRows.count_test,
+        `Paper.ReleaseRows.conditional_rows,
+        `Paper.ReleaseRows.joint_flags,
+        `Paper.ReleaseRows.observation_iff,
+        `Paper.ReleaseRows.complete_iff,
+        `Paper.BandFlags.maskWeightOn_flags,
+        `Paper.MaskAverage.successful_rows]
+    checkPath env `Paper.ReleaseRows.mean_order
+      #[`Paper.ReleaseRows.late_count,
+        `Paper.ReleaseRows.band_subset,
+        `Paper.ReleaseRows.mean,
+        `Paper.NewCost.mean_lower,
+        `Paper.NewCost.mean_upper]
+    checkPath env `Paper.ReleaseRows.early_zero
+      #[`Paper.ReleaseRows.no_rows,
+        `Paper.ReleaseRows.mean]
+    checkPath env `Paper.ReleaseRows.capped_moment
+      #[`Paper.ReleaseRows.count_test,
+        `Paper.NewCost.cap]
+    checkPath env `Paper.ReleaseRows.Band.complete
+      #[`Paper.ReleaseRows.Band.rows_eq,
+        `Paper.ReleaseRows.Band.old_eq,
+        `Paper.ReleaseRows.complete_iff]
+    checkPath env `Paper.ReleaseRows.Band.cap_mean
+      #[`Paper.ReleaseRows.Band.rows_eq,
+        `Paper.ReleaseRows.Band.row_law,
+        `Paper.ReleaseRows.slice_flags,
+        `Paper.LiteralScale.row_count,
+        `Paper.LiteralScale.row_law,
+        `BandAudit.capMean]
+    checkPath env `Paper.ReleasePatch.Report.report_mean
+      #[`Paper.ProtocolWeight.Coupled.xeb_mean,
+        `Paper.ProtocolWeight.Coupled.iid_product,
+        `Paper.ProtocolWeight.Coupled.record_bits,
+        `Paper.ReleasePatch.Report.sampled_product,
+        `Paper.ProtocolWeight.patch_atCut,
+        `Paper.Empirical.xeb_iid]
+    checkPath env `Paper.ReleasePatch.Report.transfer
+      #[`Paper.ReleasePatch.Report.report_mean,
+        `Paper.ProtocolWeight.Coupled.tv_mean,
+        `Paper.ReleasePatch.averaged_laws,
+        `Paper.Empirical.Patch.estimate_mask,
+        `Paper.ReleasePatch.external_comparison,
+        `Paper.ReleasePatch.expected_scores,
+        `Paper.ReleasePatch.scores_change,
+        `Paper.ReleasePatch.iid_change,
+        `Paper.ReleasePatch.mean_tv,
+        `FinalLayer.tv_mix]
+    checkPath env `Paper.ReleasePatch.disjoint_records
+      #[`Paper.ReleasePatch.reset_mixture,
+        `Paper.ReleasePatch.reset,
+        `Paper.ReleasePatch.point_tv,
+        `Paper.ReleasePatch.iid_point,
+        `Paper.ReleasePatch.product_score,
+        `Paper.ReleasePatch.program_prob,
+        `Paper.ProtocolWeight.patch_assemble,
+        `Paper.Empirical.Patch.target_eq,
+        `Paper.Empirical.Patch.conditional_mean]
+    checkPath env `Paper.ReleasePatch.reported_curve
+      #[`Paper.ReleasePatch.product_score,
+        `Paper.ReleasePatch.patch_score,
+        `Paper.ReleasePatch.program_prob,
+        `Paper.Empirical.Fit.log_fit]
+    checkPath env `Paper.ReleasePatch.Deletion.removed_gate
+      #[`Paper.ReleasePatch.Deletion.full_tv,
+        `Paper.ReleasePatch.Deletion.forward,
+        `Paper.ReleasePatch.Deletion.reverse,
+        `Paper.ReleasePatch.Deletion.cut_law,
+        `Paper.ReleasePatch.deterministic,
+        `Paper.ReleasePatch.deterministic_proposal,
+        `Paper.ReleasePatch.no_discard,
+        `Paper.Sampler.marginalOn_mul_condBitOn]
+    checkPath env `Paper.ReleaseClifford.Grid.unbiased
+      #[`Paper.ReleaseClifford.signed_confidence,
+        `Paper.RouteClifford.signed_batch]
+    checkPath env `Paper.ReleaseClifford.Grid.physical_scan
+      #[`Paper.ReleaseClifford.lower_tail,
+        `Paper.ReleaseClifford.cover,
+        `Paper.NewResources.admissible,
+        `Paper.ReviewIterate.Crossing.locate,
+        `Paper.RouteClifford.signed_batch]
+    checkPath env `Paper.ReleaseClifford.Grid.bound_scan
+      #[`Paper.ReleaseClifford.signed_estimate,
+        `Paper.ReleaseClifford.two_sided,
+        `Paper.RouteClifford.hits_card]
+    checkPath env `Paper.ReleaseClifford.Grid.underestimate_iff
+      #[`Paper.ReleaseClifford.signed_zero,
+        `Paper.ReleaseClifford.chance_zero]
+    checkPath env `Paper.ReleaseClifford.Grid.zero_scan
+      #[`Paper.ReleaseClifford.signed_zero,
+        `Paper.ReleaseClifford.cover]
+    checkPath env `Paper.ReleaseClifford.Bulk.interpolated
+      #[`Paper.ReleaseClifford.Bulk.geometric,
+        `Paper.Empirical.Cuts.parity_interpolate_four,
+        `Paper.Empirical.Cuts.parity_interpolate_six]
+    checkPath env `Paper.ReleaseClifford.Bulk.arithmetic_ratio
+      #[`Paper.ReleaseClifford.Bulk.four_arithmetic,
+        `Paper.ReleaseClifford.Bulk.eight_arithmetic,
+        `Paper.ReleaseClifford.Bulk.six_pair,
+        `Paper.NewResources.eight,
+        `Paper.RouteStatistics.example_ratio]
+    checkPath env `Paper.ReleaseMixing.conditional_law
+      #[`Paper.AllToAll.Perfect.insert,
+        `Paper.AllToAll.Perfect.remove,
+        `Paper.AllToAll.pairings_nonempty]
+    checkPath env `Paper.ReleaseMixing.prefix_exists
+      #[`Paper.AllToAll.prefixCount_step,
+        `Paper.AllToAll.smaller_preserved,
+        `Paper.AllToAll.reveal_count]
+    checkPath env `Paper.ReleaseMixing.conditional_crossing
+      #[`Paper.ReleaseMixing.conditional_law,
+        `Paper.AllToAll.crossing_probability,
+        `Paper.AllToAll.crossing_conditional]
+    checkPath env `Paper.ReleaseCorollary.product
+      #[`Paper.Article.sampling,
+        `Paper.EffectSampler.with_constants,
+        `Paper.Article.service_product,
+        `Paper.EffectSampler.Service.polynomial,
+        `Paper.AccuracyInput.budget,
+        `Paper.NewObservable.triple_spec,
+        `Paper.NewObservable.given_action,
+        `Paper.NewObservable.traceError_action,
+        `Paper.ArticleEvaluator.estimation,
+        `Paper.NewObservable.evaluated,
+        `Paper.NewObservable.bound_of_budget,
+        `Paper.ObservableCost.repetitions_ceil_le]
+    checkPath env `Paper.ReleaseCorollary.nonunital
+      #[`Paper.ReleaseCorollary.product,
+        `Paper.ReleaseCorollary.eventually_uniform,
+        `Paper.ReleaseCorollary.lower_minimum,
+        `Paper.ReleaseCorollary.lower_local,
+        `Paper.RouteNonunital.basis_bound,
+        `Paper.NewObservable.localRate_action,
+        `Paper.NewChannel.threshold_limit]
+    checkPath env `Paper.ReleaseCorollary.seed_size
+      #[`Paper.ReleaseCorollary.seedBits,
+        `Paper.OracleInput.seed_size]
+    checkPath env `Paper.ReleaseCorollary.inverse_power
+      #[`Paper.ReleaseCorollary.nonunital,
+        `Paper.ReleaseCorollary.resources,
+        `Paper.ReviewS8square.resource_bound,
+        `Paper.OracleInput.randomBits_polynomial,
+        `Paper.RouteNonunital.log_inverse_power]
+    checkPath env `Paper.ReleaseCost.arithmetic_logarithmic
+      #[`Paper.CycleColumns.exactWork_bound,
+        `Paper.TensorChain.dim_pow,
+        `Paper.TensorChain.height_le,
+        `Paper.TensorChain.height_le_L]
+    checkPath env `Paper.ReleaseCost.retained_time
+      #[`Paper.NewCost.keep_simulates,
+        `Paper.CyclePrecision.stage_and_retain,
+        `Paper.OracleInput.base_polynomial,
+        `Paper.ReleaseCost.clipped_exponent]
+    checkPath env `Paper.ReleaseCost.printed_retained
+      #[`Paper.ReleaseCost.retained_logarithmic,
+        `Paper.ReleaseCost.retained_time,
+        `Paper.OracleInput.request_linear,
+        `Paper.NewCost.keep_accuracy,
+        `Paper.AdaptiveWindow.full_history]
+    checkPath env `Paper.ReleaseMethods.observed
+      #[`Paper.ReleaseMethods.branch,
+        `Paper.BandChain.reads_update,
+        `Paper.Methods.signed_bit,
+        `Paper.Sampler.marginalOn_mul_condBitOn,
+        `Paper.CycleCircuit.Reveal.numerator]
+    checkPath env `Paper.ReleaseMethods.records
+      #[`Paper.ReleaseMethods.absolute,
+        `Paper.ReleaseMethods.branch,
+        `Paper.ArxivReveal.reveal_records,
+        `Paper.ArxivReveal.positive_records,
+        `Paper.CycleCircuit.Reveal.averageCov_eq_delta,
+        `Paper.CycleCircuit.Reveal.covariance_bit]
+    checkPath env `Paper.ReleaseMethods.identity_branch
+      #[`Paper.ReleaseMethods.branch,
+        `Paper.SquareFar.Scheduled.identity_probability,
+        `Paper.SquareFar.Scheduled.identity_state,
+        `Paper.Circuit.applyGate_one]
+    checkPath env `Paper.ReleaseEncoding.complete
+      #[`Paper.ArxivResults.complete,
+        `Paper.ReleaseRates.both,
+        `Paper.ReleaseUniform.of_results,
+        `Paper.ReleaseEncoding.of_program,
+        `Paper.ReleaseEncoding.count_card,
+        `Paper.ReleaseEncoding.alphabet,
+        `Paper.ReleaseEncoding.total,
+        `Paper.ReleaseEncoding.table_length,
+        `Paper.ReleaseEncoding.scan_length,
+        `Paper.ReleaseEncoding.load_valid,
+        `Paper.ReleaseEncoding.exists_codes,
+        `Paper.ReleaseEncoding.roundtrip,
+        `Paper.NewBranch.pack_accept,
+        `Paper.NewBranch.signed_bits]
+    checkPath env `Paper.ReleaseEncoding.finite_bit
+      #[`Paper.ReleaseUniform.theorem_two,
+        `Paper.ReleaseEncoding.of_program,
+        `Paper.ReleaseUniform.polynomial,
+        `Paper.ReleaseEncoding.load_data,
+        `Paper.ReleaseUniform.risk,
+        `Paper.ReleaseRates.of_mean]
+    checkPath env `Paper.ReleaseEncoding.all_bits
+      #[`Paper.ReleaseEncoding.count,
+        `Paper.ReleaseEncoding.sample,
+        `Paper.ReleaseUniform.cells,
+        `Paper.AccuracyInput.bump_spec,
+        `Paper.NewMain.prefix_cost,
+        `Paper.RouteCostModel.full_charge,
+        `Paper.OperationalCost.load_eq,
+        `Paper.NewSquareTicket.run,
+        `Paper.UniformAccuracy.blend]
+    checkPath env `Paper.ReleaseEncoding.tariff
+      #[`Paper.ReleaseEncoding.auxiliaryBill,
+        `Paper.NewBranch.same_sample,
+        `Paper.NewBranch.word_charge,
+        `Paper.RouteCostModel.gate_charge,
+        `Paper.RouteCostModel.call_count,
+        `Paper.OperationalCost.load_eq]
+    checkPath env `Paper.ReleaseEncoding.Sampling.charges
+      #[`Paper.ReleaseEncoding.all_bits,
+        `Paper.ReleaseEncoding.Sampling,
+        `Paper.ReleaseUniform.finite_control,
+        `Paper.ReleaseUniform.prepare,
+        `Paper.ReleaseEncoding.Sound]
+    checkPath env `Paper.ReleaseRectangular.square
+      #[`Paper.ReleaseRectangular.peak_eq,
+        `Paper.Empirical.Cuts.width_eq,
+        `Paper.ReleaseRectangular.counts,
+        `Paper.ReleaseRectangular.rows_zero]
+    checkPath env `Paper.ReleaseRectangular.plotted
+      #[`Paper.ReleaseRectangular.mean_exponent,
+        `Paper.ReleaseRectangular.widths,
+        `Paper.ReleaseRectangular.pair,
+        `Paper.ReleaseRectangular.parity,
+        `Paper.ReleaseRectangular.paired,
+        `Paper.Empirical.Cuts.pair_span,
+        `Paper.ReleaseRectangular.peak_eq,
+        `Paper.ReleaseRectangular.rows_sub,
+        `Paper.ReleaseClifford.Bulk.geometric]
+    checkPath env `Paper.ReleaseRectangular.domain_iff
+      #[`Paper.ReleaseRectangular.domain,
+        `Paper.ReviewIterate.Windows.checked,
+        `Paper.ReviewIterate.Windows.specification,
+        `Paper.RouteStatistics.envelope]
+    checkPath env `Paper.ReleaseRectangular.wide_count
+      #[`Paper.ReviewIterate.Windows.coverage]
+    checkPath env `Paper.ReleaseRectangular.comparison
+      #[`Paper.ReleaseRectangular.sum_rows,
+        `Paper.ReleaseRectangular.site_peak,
+        `Paper.ReleaseRectangular.peak_eq,
+        `Paper.ReleaseRectangular.counts]
+    checkPath env `Paper.ReleaseEvaluation.evaluate_eq
+      #[`Paper.ReleaseEvaluation.direct_eq,
+        `Paper.ReleaseEvaluation.auxiliary_eq,
+        `Paper.ReleaseEvaluation.core_eq,
+        `Paper.ReleaseEvaluation.machine_eq,
+        `Paper.TensorCost.bitMask_eq,
+        `Paper.TensorCost.bitFinish_eq,
+        `Paper.TensorCost.Bit.lt_spec,
+        `Paper.TensorCost.Bit.le_spec]
+    checkPath env `Paper.ReleaseScale.draw_eq
+      #[`Paper.ReleaseScale.tickets_eq,
+        `Paper.ReleaseScale.numerator_eq,
+        `Paper.ReleaseScale.state_eq,
+        `Paper.ReleaseScale.advance_eq,
+        `Paper.ReleaseScale.multiply,
+        `Paper.ReleaseScale.square_eq]
+    checkPath env `Paper.ReleaseSparse.simulate_eq
+      #[`Paper.ReleaseSparse.prefix_eq,
+        `Paper.ReleaseSparse.choose_eq,
+        `Paper.ReleaseSparse.weight_eq,
+        `Paper.ReleaseSparse.step_eq,
+        `Paper.ReleaseScale.draw_eq,
+        `Paper.OracleInput.lookup_write]
+    checkPath env `Paper.ReleaseReference.draw_eq
+      #[`Paper.ReleaseReference.table_eq,
+        `Paper.ReleaseReference.pair_eq,
+        `Paper.ReleaseReference.direct,
+        `Paper.ReleaseReference.auxiliary,
+        `Paper.NewSquareTicket.ticket_spec,
+        `Paper.CycleColumns.bitFromInput_eq,
+        `Paper.NewBranch.pack_accept,
+        `Paper.NewBranch.extend_model,
+        `Paper.OperationalCost.run_simulates,
+        `Paper.ReleaseSparse.simulate_eq]
+    checkPath env `Paper.ReleaseExamples.draw
+      #[`Paper.ReleaseReference.draw_eq,
+        `Paper.ReleaseExamples.sound,
+        `Paper.ReleaseExamples.accurate,
+        `Paper.ReleaseExamples.component,
+        `Paper.ReleaseExamples.code_eq,
+        `Paper.ReleaseExamples.encoded,
+        `Paper.ReleaseEncoding.roundtrip]
+
+    checkPath env `Paper.ReleaseMaskCharge.comparison_cost
+      #[`Paper.ReleaseMaskCharge.flags, `Paper.ReleaseMaskCharge.fill,
+        `Paper.TensorCost.Bit.lt_spec, `Paper.TensorCost.Bit.le_spec,
+        `Paper.TensorCost.bitMask_eq, `Paper.TensorCost.bitFinish_eq]
+    checkPath env `Paper.ReleaseMaskCharge.machine_le
+      #[`Paper.ReleaseMaskCharge.comparison_cost, `Paper.ReleaseMaskCharge.reserve,
+        `Paper.OracleInput.maskCost, `Paper.OperationalCost.machine]
+    checkPath env `Paper.ReleaseMaskCharge.evaluate_le
+      #[`Paper.ReleaseMaskCharge.direct_le, `Paper.ReleaseMaskCharge.auxiliary_le,
+        `Paper.ReleaseMaskCharge.machine_le, `Paper.ReleaseEncoding.load_valid,
+        `Paper.OracleInput.threshold_spec, `Paper.NewBasicTicket.g_le]
+    checkPath env `Paper.ReleaseMaskCharge.certified
+      #[`Paper.ReleaseMaskCharge.evaluate_le, `Paper.ReleaseEncoding.Sampling.charges,
+        `Paper.ReleaseEncoding.all_bits, `Paper.LabelWords.empirical]
+    checkPath env `Paper.ReleasePauliSpectrum.multiplicities
+      #[`Paper.ReleasePauliSpectrum.spectrum, `Paper.ReleasePauliSpectrum.characteristic,
+        `Paper.ReviewSlide.Pauli.physical_orbit, `FinalLayer.pauli2_orbit]
+    checkPath env `Paper.ReleaseHalf.gate_eq
+      #[`Paper.ReleaseHalf.rounded_eq, `Paper.ReleaseHalf.one_extra,
+        `Paper.OracleInput.quantize, `Paper.OracleInput.nearest]
+    checkPath env `Paper.ReleaseInterference.draw
+      #[`Paper.ReleaseReference.draw_eq, `Paper.ReleaseHalf.gate_eq,
+        `Paper.ReleaseInterference.sound, `Paper.ReleaseInterference.accurate,
+        `Paper.ReleaseInterference.component, `Paper.ReleaseInterference.pair_entry,
+        `Paper.ReleaseInterference.determinant, `Paper.Empirical.Binary.Generator.H,
+        `Paper.ReleaseEncoding.roundtrip]
+
+    checkPath env `Paper.ReleaseReaderCharge.wire_cost
+      #[`Paper.TensorCost.bitRead_cost, `Paper.TensorCost.bitDigit_spec,
+        `Paper.TensorCost.Bit.divMod_spec, `Paper.TensorChain.probeWire_cost,
+        `Paper.TensorChain.probeWire_value, `Paper.TensorCost.bitWire_refines]
+    checkPath env `Paper.ReleaseReaderCharge.gate_cost
+      #[`Paper.TensorCost.bitRead_cost, `Paper.ReleaseReaderCharge.endpoints,
+        `Paper.TensorCost.bitAdjacent, `Paper.TensorCost.Bit.gstar, `Paper.TensorCost.Bit.gmul]
+    checkPath env `Paper.ReleaseReaderCharge.kernel_cost
+      #[`Paper.ReleaseReaderCharge.wire_cost, `Paper.ReleaseReaderCharge.gate_cost,
+        `Paper.ReleaseReaderCharge.filter_cost, `Paper.TensorChain.filterPass_spec,
+        `Paper.TensorChain.getLayer_spec, `Paper.TensorCost.bitProd]
+    checkPath env `Paper.ReleaseReaderCharge.event_cost
+      #[`Paper.ReleaseReaderCharge.selected_cost, `Paper.ReleaseReaderCharge.kernel_cost,
+        `Paper.TensorCost.reader_sizes, `Paper.CycleColumns.binary_query,
+        `Paper.OperationalCost.event_eq, `Paper.OperationalCost.event_simulates]
+
 /-- Focused inspection of the arXiv additions already on the search path.
 It neither builds modules nor replays their proofs. -/
 private def arxivObjects : IO Unit := do
@@ -853,7 +1326,7 @@ private def arxivObjects : IO Unit := do
   let mut thms := 0
   for (mod, data) in (env.header.moduleNames.zip env.header.moduleData).filter
       (fun pair => project pair.1) do
-    if mod.toString.startsWith "Paper.New" ||
+    if mod.toString.startsWith "Paper.New" || mod.toString.startsWith "Paper.Release" ||
         #[`Paper.CoreReview, `Paper.ArxivResults, `Paper.UniformOverlap, `Paper.UniformProgram,
           `Paper.UniformAccuracy].contains mod then
       mods := mods + 1
@@ -872,6 +1345,7 @@ private def arxivObjects : IO Unit := do
   for n in helpers do
     if used.contains n then throw <| IO.userError s!"Used unsafe declaration {n}"
   checkArxivFull env
+  checkRelease env
   IO.println "Focused checks passed on existing objects. No rebuild or kernel replay."
 
 private def checkRepaired (env : Environment) : IO Unit := do
@@ -1146,6 +1620,7 @@ def main (args : List String) : IO Unit := do
     checkQuantifiers env
     checkArxivS3 env
     checkArxivFull env
+    checkRelease env
   if args.contains "Unconditional" then
     checkRepaired env
   if args.contains "Paper" then

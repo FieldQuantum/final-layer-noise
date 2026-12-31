@@ -17,8 +17,8 @@ import manuscript
 class ReviewedIndex(unittest.TestCase):
     def test_real_map(self):
         rows = a.validate(a.read_inputs())
-        self.assertEqual(a.LENGTHS, {"main": 641, "SM": 3190})
-        self.assertEqual(sum(row.end - row.start + 1 for row in rows), 3831)
+        self.assertEqual(a.LENGTHS, {"main": 652, "SM": 3199})
+        self.assertEqual(sum(row.end - row.start + 1 for row in rows), 3851)
         self.assertEqual(Counter(entry[0] for entry in a.ENVIRONMENTS), {"main": 5, "SM": 18})
         self.assertEqual(Counter(entry[3] for entry in a.ENVIRONMENTS),
                          {"theorem": 4, "lemma": 5, "auxlemma": 7, "corollary": 4, "proposition": 3})
@@ -38,8 +38,10 @@ def fixture():
         # Keep the last line independent to exercise partial coverage.
         anchors[src, first] = last - 1, " ".join(names)
         anchors[src, last] = last, "Paper.End.ok"
-    for first, _ in a.DEMONSTRATIONS:
-        anchors["SM", first + 1] = first + 1, "Paper.Step.ok"
+    for first, last, _, begin, end in a.PROOF_LINKS:
+        anchors["SM", first + 1] = first + 1, begin
+        anchors["SM", first + 2] = last - 2, "Paper.Step.ok"
+        anchors["SM", last - 1] = last - 1, end
     for src, line, name in a.arxiv_s3.ANCHORS:
         anchors[src, line] = line, name
     lines = []
@@ -71,8 +73,8 @@ class MapTests(unittest.TestCase):
 
     def test_bad_coverage_and_status(self):
         for old, new, error in (
-            ("main\t1\t167", "main\t1\t166", "coverage"),
-            ("main\t1\t167", "main\t1\t168", "coverage"),
+            ("main\t1\t172", "main\t1\t171", "coverage"),
+            ("main\t1\t172", "main\t1\t173", "coverage"),
             ("context", "open", "open claim"),
             ("Text\t-", "Text\tPaper.VacuityAudit.bad", "negative control"),
             ("Claim\tPaper.", "Claim\tMathlib.", "invalid theorem list"),
@@ -86,13 +88,27 @@ class MapTests(unittest.TestCase):
     def test_anchor_and_statement_coverage(self):
         for old, new, error in (
             ("Paper.NewSampler.fixed", "Paper.NewSampler.uniform", "primary proof for thm:main2"),
-            ("main\t239\t239\tchecked", "main\t239\t239\tcontext", "unmapped statement"),
+            ("main\t246\t246\tchecked", "main\t246\t246\tcontext", "unmapped statement"),
             ("Paper.ArxivBox.auxiliary", "Paper.X.y", "primary proof for aux:defect-rectangle"),
-            ("Paper.ArxivFigure.figure_edges", "Paper.X.y", "at main line 168"),
-            ("SM\t473\t473\tchecked", "SM\t473\t473\texternal", "unmapped demonstration"),
+            ("Paper.ArxivFigure.figure_edges", "Paper.X.y", "at main line 173"),
+            ("SM\t475\t475\tchecked", "SM\t475\t475\texternal", "unmapped demonstration"),
         ):
             with self.subTest(old=old), self.assertRaisesRegex(ValueError, error):
                 a.validate(self.changed(old, new))
+
+    def test_proof_interior_and_endpoints(self):
+        for old, new, error in (
+            ("SM\t476\t486\tchecked", "SM\t476\t486\tcontext", "unmapped demonstration"),
+            ("Paper.ReviewBandchain.bracket_ne", "Paper.Step.ok", "demonstration anchor"),
+            ("Paper.ReviewSlide.Box.history_mass", "Paper.Step.ok", "demonstration anchor"),
+        ):
+            with self.subTest(old=old), self.assertRaisesRegex(ValueError, error):
+                a.validate(self.changed(old, new))
+        first, *tail = a.PROOF_LINKS
+        wrong = (*first[:2], "sm:defect", *first[3:])
+        with patch.object(a, "PROOF_LINKS", (wrong, *tail)), self.assertRaisesRegex(
+                ValueError, "incorrect demonstration label"):
+            a.validate(self.inputs)
 
     def test_resolver_requires_actual_theorem_locations(self):
         names, script = manuscript.script(self.rows)
@@ -147,14 +163,14 @@ class MapTests(unittest.TestCase):
             lines[first - 1 + int(label == "sm:uniformprop")] += r"\label{" + label + "}"
             lines[last - 1] = r"\end{" + kind + "}"
         sm = sources["SM"]
-        sm[98] = r"\begin{definition}\label{sm:def:model}"
-        sm[106] = r"\end{definition}"
+        sm[99] = r"\begin{definition}\label{sm:def:model}"
+        sm[107] = r"\end{definition}"
         for first, label in a.SECTIONS:
             sm[first - 1] = r"\SMsection{Section}{" + label + "}"
         for first, last in a.DEMONSTRATIONS:
             sm[first - 1], sm[last - 1] = r"\begin{demonstration}", r"\end{demonstration}"
-        sm[1498] = r"See \ref{sm:explicit-depth}."
-        sm[2107] = r"\label{sm:eq:uniformfixed}"
+        sm[1500] = r"See \ref{sm:explicit-depth}."
+        sm[2109] = r"\label{sm:eq:uniformfixed}"
         sm[31] = r"% \begin{theorem}"
 
         def scan():
@@ -165,14 +181,14 @@ class MapTests(unittest.TestCase):
 
         scan()
         for src, at, replacement, error in (
-            ("main", 237, r"\begin{theorem}\label{other}", "thm:main2"),
+            ("main", 244, r"\begin{theorem}\label{other}", "thm:main2"),
             ("main", 17, r"\label{thm:main}", "thm:main"),
-            ("SM", 99, r"\begin{definition}\label{other}", "sm:def:model"),
-            ("SM", 2103, r"% \label{sm:uniformprop}", "sm:uniformprop"),
-            ("SM", 2117, "", "theorem environments"),
-            ("SM", 1499, r"See \ref{sm:numerics}", "reference to S9"),
-            ("SM", 3014, r"\SMsection{Old section}{sm:explicit-depth}", "section order"),
-            ("SM", 2119, "% deleted", "proof environments"),
+            ("SM", 100, r"\begin{definition}\label{other}", "sm:def:model"),
+            ("SM", 2105, r"% \label{sm:uniformprop}", "sm:uniformprop"),
+            ("SM", 2119, "", "theorem environments"),
+            ("SM", 1501, r"See \ref{sm:numerics}", "reference to S9"),
+            ("SM", 3018, r"\SMsection{Old section}{sm:explicit-depth}", "section order"),
+            ("SM", 2121, "% deleted", "proof environments"),
         ):
             lines = sources[src]
             original = lines[at - 1]

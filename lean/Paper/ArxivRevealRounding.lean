@@ -61,8 +61,9 @@ theorem rounded_sliding (hp : ∀ x, 0 ≤ p x) (hs : ∑ x, p x = 1)
   rw [← hz,sum_div,sum_div,← sum_add_distrib]
   exact sum_le_sum fun _ hi => prefix_triangle hp q w hi
 
-/-- Arbitrary fallback at zero Born weight. Different fallbacks can
-produce different sampled laws. They all satisfy the same error bound. -/
+/-- For exact positive-mass transitions, arbitrary fallback at zero Born
+weight preserves the sliding-window law (RouteTableau.fallback_independent).
+This estimate uses only agreement on the positive-mass records. -/
 theorem on_support (hp : ∀ x, 0 ≤ p x) (hs : ∑ x, p x = 1) (w : ℕ)
     (hq : ∀ i ∈ T, ∀ x, 0 < marginalOn p (retainedWindow T w i) x →
       q.prob (retainedWindow T w i) i x = condFalseOn p (retainedWindow T w i) i x) :

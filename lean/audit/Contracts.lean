@@ -2153,3 +2153,761 @@ example :
   Paper.Seeded.ColumnTheorem.polynomial_time
 
 end Audit.SeededColumns
+
+namespace Audit.Release
+open Finset Real MeasureTheory FinalLayer
+open Paper.HaarMeasure Paper.Circuit Paper.Sampler Paper.ChannelsConcrete Paper.MainTheorems
+
+section UniformSampling
+open scoped Paper.ReleaseEncoding
+open Filter Paper.CycleCircuit Paper.CyclePrecision Paper.ReleaseUniform
+open Paper.ReleaseRates (InversePowers FixedErrors)
+open Paper.ReleaseEncoding (Sampling RegularTables Tables Sound)
+open Paper.OracleInput (digitFactor)
+open Paper.RouteQuantifiers (size)
+open Paper.DepthGeometry (Cyclic)
+open Paper.AccuracyInput (Represents first_exists)
+open Paper.SpecialUnitary (embed productHaar)
+open Paper.UniformAccuracy (FullTape)
+variable {d K k A : ℕ} {a c Z R B : ℝ}
+
+example (hZ : 0 < Z) :
+    (∀ᶠ L in atTop, Sufficient Z (L*L) (c*log (size L)/size L) (size L ^ (-a))) ↔
+      Z*a < c :=
+  Paper.ReleaseRates.test_iff hZ
+
+example (hd : 550 ≤ d) :
+    ∃ (K : ℕ) (Z : ℝ), 0 < K ∧ 0 < Z ∧
+      ∀ T j : ℕ, ∃ P : ℝ, 0 < P ∧ ∃ p : ℕ,
+        InversePowers d K T j Z P p ∧ FixedErrors d K T j Z P p :=
+  Paper.ReleaseRates.abstract_rates hd
+
+example (hd : 550 ≤ d) :
+    ∃ (C c : ℝ) (K : ℕ) (Z : ℝ), 1 ≤ C ∧ 0 < c ∧ 0 < K ∧ 0 < Z ∧
+      Paper.ArxivResults.Results d C c K Z ∧
+      ∃ (A k : ℕ) (R : ℝ), 0 < k ∧ 0 < R ∧
+      ∀ T j : ℕ,
+        (∃ P : ℝ, 0 < P ∧ ∃ p : ℕ,
+          InversePowers d K T j Z P p ∧ FixedErrors d K T j Z P p) ∧
+        (∃ B : ℝ, 0 < B ∧ ∃ q : ℕ, Sampling d K A k R T j B q) :=
+  Paper.ReleaseEncoding.complete hd
+
+-- Specialize to prepaid words. Check the order of the quantifiers, the
+-- exact cardinality, price on every tape, the two averaging operations,
+-- and both probability statements without relying on the name Sampling.
+example {q : ℕ} (H : Sampling d K A k R 0 0 B q)
+    (ε : ℝ) (he : 0 < ε) (hu : ε ≤ 1) (b : ℕ → Bool) (hb : Represents b ε) :
+    let m := cells k (first_exists hb he)
+    let w := fun i : Fin m => b i.val
+    ∃ hw : ∃ i, Paper.ReleaseUniform.pad w i = true,
+    let p := prepare k w hw
+    ∀ {σ : ℕ → Fin 4}, Cyclic σ → ∀ L : ℕ, 1 ≤ L →
+    ∀ γ : ℝ, ∀ (h₀ : 0 ≤ γ) (h₁ : γ ≤ 1),
+    let n := L*L
+    let μ := productHaar (Index σ L d)
+    Fintype.card ((Fin m → Bool) × Tables σ L d p.M × FullTape L p.M) =
+      2 ^ Paper.ReleaseEncoding.count σ L d m p.M ∧
+    (∃ y : Ensemble σ L d → Tables σ L d p.M, RegularTables y ∧ ∀ X, Sound X γ (y X)) ∧
+    (∀ (X : Ensemble σ L d) (y : Tables σ L d p.M), Sound X γ y →
+      ∀ s : FullTape L p.M, ((Paper.ReleaseEncoding.sample 0 0 K A p y s).2:ℝ) ≤ B*(↑n/ε)^q) ∧
+    (R*log (1/ε) ≤ n*γ →
+      Paper.ReleaseEncoding.count σ L d m p.M ≤
+        Paper.ReleaseEncoding.budget d k (digitFactor d (factor R))*n^2 ∧
+      ∀ y : Ensemble σ L d → Tables σ L d p.M, RegularTables y →
+        (∀ X, Sound X γ (y X)) →
+        let f := fun X => tv (noisyBorn (depolarizingChannel γ h₀ h₁)
+          (state σ L d (embed X))) (Paper.LabelWords.empirical
+            (fun s => (Paper.ReleaseEncoding.sample 0 0 K A p (y X) s).1))
+        Measurable f ∧ Integrable f μ ∧ (∫ X, f X ∂μ) ≤ ε ∧
+        ∀ t : ℝ, 0 < t → μ.real {X | t < f X} ≤ ε/t ∧ 1-ε/t ≤ μ.real {X | f X ≤ t}) :=
+  (H ε he hu).2 b hb
+
+example {L : ℕ} {γ ε : ℝ} (hR : 0 < R) (hL : 1 ≤ L) (he : 0 < ε)
+    (hr : R*log (↑(L*L)/ε) ≤ ↑(L*L)*γ) :
+    R*log (1/ε) ≤ ↑(L*L)*γ :=
+  Paper.ReleaseEncoding.basic_rate hR hL he hr
+end UniformSampling
+
+section PhysicalRows
+open Paper.Circuit Paper.Sampler Paper.CycleCircuit
+open Paper.GroupOrder (Partition blockSites)
+open Paper.ReleaseRows (joint conditional successes)
+open Paper.DepthGeometry (Cyclic)
+variable {L N D w d : ℕ} {γ : ℝ} {i : Site L} {B : Finset (Site L)}
+
+example (G : Partition L N D) (j : ℕ) :
+    j < Paper.ReleaseRows.count G w i ↔
+      j < N ∧ ∀ c < N, blockSites G (j,c) ⊆ oldOf w i :=
+  Paper.ReleaseRows.complete_iff G w i j
+
+example (G : Partition L N D) (hB : B ⊆ windowOf w i) (h₀ : 0 < γ) (h₁ : γ < 1)
+    (m : ℕ) :
+    let k := Paper.ReleaseRows.count G w i
+    let p := 1-(1-γ)^N
+    conditional G γ w i B (fun J S => if successes J S = m then 1 else 0) =
+      (k.choose m : ℝ) * p^m * (1-p)^(k-m) :=
+  Paper.ReleaseRows.binomial G hB
+    ((Paper.ReleaseRows.observation_pos hB h₀.le h₁.le).mpr ⟨h₁,Or.inl h₀⟩) m
+
+example (G : Partition L N D) (hB : B ⊆ windowOf w i) (h₀ : 0 < γ) (h₁ : γ < 1)
+    (hl : 16*D ≤ L) (ht : L < 2*(i.1.val+1)) (hw : 4*w ≤ L) :
+    let μ := conditional G γ w i B (fun J S => (successes J S : ℝ))
+    let v := min ((L:ℝ)^2 * γ) L
+    (1-Real.exp (-1))/(8*(D:ℝ)^2) * v ≤ μ ∧ μ ≤ v :=
+  Paper.ReleaseRows.mean_order G hB
+    ((Paper.ReleaseRows.observation_pos hB h₀.le h₁.le).mpr ⟨h₁,Or.inl h₀⟩)
+    h₀.le h₁.le hl ht hw
+
+example (G : Partition L N D) (ht : i.1.val = 0) :
+    conditional G (1/2) w i (windowOf w i) (fun J S => (successes J S : ℝ)) = 0 :=
+  Paper.ReleaseRows.early_zero G (Finset.Subset.refl _)
+    ((Paper.ReleaseRows.observation_pos (Finset.Subset.refl _) (by norm_num) (by norm_num)).mpr
+      ⟨by norm_num, Or.inr rfl⟩) (by omega)
+
+example (hd : 550 ≤ d) :
+    ∃ C c : ℝ, 1 ≤ C ∧ 0 < c ∧
+    ∀ {L w : ℕ} {σ : ℕ → Fin 4} {γ : ℝ}, Cyclic σ → w ≤ L/4 → 0 ≤ γ → γ ≤ 1 →
+    ∀ (W : Site L → Gate Qubit) (i : Site L),
+      let n := (↑(L*L):ℝ)
+      let M := C*n^2*(Real.exp (-c*w) + Real.exp (-c*(n*γ)))
+      (∀ B ⊆ windowOf w i, 0 < joint γ w i B (fun _ => 1) →
+        (∑ S : Finset (Site L), if i ∉ S ∧ retainedWindow (Finset.univ \ S) w i = B
+          then FinalLayer.maskWeight γ S * Paper.NewBand.shift σ d w W i S else 0) /
+          joint γ w i B (fun _ => 1) ≤ M) ∧
+      (∑ S : Finset (Site L), FinalLayer.maskWeight γ S * Paper.NewBand.shift σ d w W i S) ≤
+        (1-γ)*M :=
+  Paper.ReleaseRows.sweep_550 hd
+
+end PhysicalRows
+
+section CompleteBandRows
+open Paper.Circuit
+open Paper.GroupOrder (Partition blockSites oldRegion blockOf pastRows)
+open Paper.ReleaseRows (Picks successes)
+open Paper.ReleaseRows.Band (anchor)
+variable {L N D w : ℕ} {G : Partition L N D} {i : Site L}
+
+example (j : ℕ) :
+    j ∈ pastRows G w (blockOf G i).1 ↔
+      j < N ∧ ∀ c < N, blockSites G (j,c) ⊆ oldRegion G w (blockOf G i).1 :=
+  Paper.ReleaseRows.Band.complete G w i j
+
+example (J : Picks G w (anchor G i)) {R : Finset (Site L)}
+    (hR : R ⊆ Finset.univ \ oldRegion G w (blockOf G i).1) (γ a : ℝ) :
+    let X := Finset.univ \ oldRegion G w (blockOf G i).1
+    let b := (pastRows G w (blockOf G i).1).card
+    let f := N - ((blockOf G i).1+1)
+    let t := N - ((blockOf G i).2+1)
+    (∑ S : Finset (Site L), if S ∩ X = R then
+      FinalLayer.maskWeight γ S * a^min w (f+t+successes J S) else 0) =
+      Paper.SingleSiteConcrete.maskWeightOn X γ R *
+        FinalLayer.trials (1-(1-γ)^N) b (fun z => a^min w (f+t+z)) :=
+  Paper.ReleaseRows.Band.cap_mean J hR γ a
+
+end CompleteBandRows
+
+section ChannelCorollaries
+open Filter Paper.Circuit Paper.CycleCircuit
+open Paper.ReviewBlockorder (QMap CPTP)
+open Paper.SpecialUnitary (productHaar embed)
+open Paper.DepthGeometry (Cyclic)
+open Paper.NewObservable (Given minimum bound triple traceError productLaw)
+open Paper.ReleaseCorollary (AtAccuracy seedBits)
+open Paper.ArticleEvaluator (Model Evaluation)
+open Paper.AccuracyInput (Represents first_exists)
+variable {d K T j P k C q B u L : ℕ} {σ : ℕ → Fin 4} {ε : ℝ}
+
+example (hd : 550 ≤ d) :
+    ∃ (K : ℕ) (Z : ℝ), 0 < K ∧ 0 < Z ∧
+    ∀ T j P k : ℕ, ∃ C q B u : ℕ,
+    ∀ {σ : ℕ → Fin 4}, Cyclic σ → ∀ (L : ℕ), 1 ≤ L →
+    ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ [Nonempty (Site L)] (Φ : Site L → QMap)
+      (h : ∀ i, CPTP (Φ i)) (V : Site L → Gate Qubit),
+      Z * Real.log (2/ε) / ↑(L*L) ≤ minimum h V →
+      AtAccuracy σ d K T j P k C q B u Φ V ε := by
+  obtain ⟨K,Z,hK,hZ,H⟩ := Paper.ReleaseCorollary.product hd
+  refine ⟨K,Z,hK,hZ,?_⟩
+  intro T j P k
+  obtain ⟨C,q,B,u,h⟩ := H T j P k
+  refine ⟨C,q,B,u,?_⟩
+  intro σ hσ L hL ε he hu _ Φ hΦ V hr
+  exact h hσ L hL ε he hu Φ hΦ V
+    (Or.inl ((Paper.NewObservable.rate_iff (Nat.mul_pos hL hL)).mp hr))
+
+example {Φ : Site L → QMap} {V : Site L → Gate Qubit}
+    (H : AtAccuracy σ d K T j P k C q B u Φ V ε)
+    (he : 0 < ε) (bits : ℕ → Bool) (hb : Represents bits ε) :
+    let t := triple (Paper.AccuracyInput.read bits (first_exists hb he)).1
+    ∀ o : Paper.CyclePrecision.Ensemble σ L d → Paper.EffectSampler.Service σ L d,
+    Paper.EffectSampler.Service.Regular o → (∀ S, (o S).effects t.1 = (o 1).effects t.1) →
+    (∀ S, Given (o S) (embed S) Φ V T j) →
+    let μ := productHaar (Index σ L d)
+    let ψ := fun S => state σ L d (embed S)
+    (∫ S, FinalLayer.tv (productLaw Φ V (ψ S)) ((o S).distribution K t.1) ∂μ) ≤ ε/3 ∧
+    ∀ (f : (Site L → Bool) → ℝ) (g : Evaluation (Site L → Bool)),
+    (∀ x, |f x| ≤ 1) → Model g (L*L) P k f →
+      (∫ S, traceError Φ V (ψ S) (o S) K t.1 f g ∂μ) ≤ ε := by
+  intro t o ho hs hg μ ψ
+  obtain ⟨_,_,_,hTV,_,_,ha⟩ := H he bits hb o ho hs hg
+  exact ⟨hTV,fun f g hf hm => (ha f g hf hm).2.2⟩
+
+example (hd : 550 ≤ d) :
+    ∃ K : ℕ, 0 < K ∧
+    ∀ (T j P k : ℕ) (a : ℝ), 0 < a → ∃ C q B u b p : ℕ,
+    ∀ (Φ : QMap), CPTP Φ → Φ 1 ≠ 1 → ∀ᶠ L : ℕ in atTop,
+      let n := L*L
+      let e := (n:ℝ)^(-a)
+      0 < e ∧ e ≤ 1 ∧
+      (∀ {σ : ℕ → Fin 4}, Cyclic σ → ∀ V : Site L → Gate Qubit,
+        AtAccuracy σ d K T j P k C q B u (fun _ : Site L => Φ) V e) ∧
+      bound n C q e ≤ ↑(b*n^p) ∧ bound n B u e ≤ ↑(b*n^p) ∧
+      ∀ m : ℕ, (m:ℝ) ≤ 6/e → seedBits n m ≤ b*n^p :=
+  Paper.ReleaseCorollary.inverse_power hd
+
+end ChannelCorollaries
+
+section MatchingExposure
+open Paper.AllToAll Paper.ReleaseMixing
+variable {V : Type} [LinearOrder V] [Fintype V] {W R H : Finset V}
+  {P M : Finset (V × V)} {j : ℕ}
+
+example (h : Exposure H j W R P) (hw : Even W.card) :
+    0 < (completions W P).card ∧ (completions W P).card = (pairings R).card ∧
+    ∀ f : Finset (V × V) → ℝ,
+      ((completions W P).card : ℝ)⁻¹ * (∑ M ∈ completions W P, f (M \ P)) = pairingAvg R f :=
+  conditional_law h hw
+
+example (hm : Perfect W M) (hle : (W ∩ H).card ≤ (W ∩ Hᶜ).card)
+    (hj : j ≤ ⌈((W ∩ H).card : ℝ) / 2⌉₊) :
+    ∃ R P, Exposure H j W R P ∧ P ⊆ M ∧ prefixCount j W H M = crossings H P :=
+  prefix_exists hm hle hj
+
+example (h : Exposure H j W R P) (hw : Even W.card) (hle : (W ∩ H).card ≤ (W ∩ Hᶜ).card)
+    (hj : j < ⌈((W ∩ H).card : ℝ) / 2⌉₊) :
+    0 < (completions W P).card ∧ (R ∩ H).Nonempty ∧
+    ∀ x ∈ R ∩ H,
+      let p := givenEdges W P (partnerTest R x (fun y => if y ∈ Hᶜ then 1 else 0))
+      let m := givenEdges W P (partnerTest R x (fun y => edgeFactor H (edge x y)))
+      p = ((R ∩ Hᶜ).card : ℝ) / ((R ∩ H).card + ((R ∩ Hᶜ).card : ℝ) - 1) ∧
+      1/2 ≤ p ∧ m = 1 - p/5 ∧ m ≤ 9/10 :=
+  conditional_crossing h hw hle hj
+
+end MatchingExposure
+
+section DepthEnding
+open Real MeasureTheory FinalLayer Paper.GroupAssembly
+open Paper.Circuit Paper.CycleCircuit Paper.ChannelsConcrete Paper.NewBounds
+open Paper.SpecialUnitary (embed productHaar)
+
+example {d : ℕ} (hd : 550 ≤ d) :
+    ∃ C c : ℝ, 1 ≤ C ∧ 0 < c ∧
+    ∀ (perm : Equiv.Perm (Fin 4)) (e : Fin 4),
+    let σ := ending perm e d
+    σ (d - 1) = perm e ∧
+    ∀ (L w : ℕ) (γ : ℝ), 1 ≤ L → 1 ≤ w → 4*w ≤ L → ∀ (hγ : 0 ≤ γ) (hγ' : γ ≤ 1),
+      let μ := productHaar (Index σ L d)
+      let f := fun X => retainedTV σ L d w γ (embed X)
+      let g := fun X => tv (noisyBorn (depolarizingChannel γ hγ hγ')
+        (state σ L d (embed X))) (fillLaw w γ (1/2) (born σ L d (embed X)))
+      let n : ℝ := ↑(L*L)
+      let sharp := C * (n * exp (-c*w) + exp (-c*(n*γ)))
+      let basic := C * n^3 * (exp (-c*w) + exp (-c*(n*γ)))
+      Integrable f μ ∧ Integrable g μ ∧
+      (∀ X, g X ≤ f X) ∧ (∫ X, g X ∂μ) ≤ (∫ X, f X ∂μ) ∧
+      (∫ X, f X ∂μ) ≤ sharp ∧ (∫ X, g X ∂μ) ≤ sharp ∧
+      (∫ X, f X ∂μ) ≤ basic ∧ (∫ X, g X ∂μ) ≤ basic := by
+  obtain ⟨C,c,hC,hc,bounds⟩ := joint hd
+  exact ⟨C,c,hC,hc, fun perm e => ⟨ending_last perm e d,fun L w γ hL _ hw =>
+    bounds (ending_cyclic perm e d) L w γ hL (by omega)⟩⟩
+
+end DepthEnding
+
+section PatchReports
+open Paper.ObservableMean Paper.ProtocolWeight Paper.Empirical.Patch
+open Paper.ReleasePatch Paper.Empirical
+variable {L B : ℕ} {m : Fin 41 → ℕ} {d : Fin 41}
+  {R : Type} [Fintype R] [DecidableEq R] {I V : R → Type}
+  [∀ r, Fintype (I r)] [∀ r, DecidableEq (I r)]
+  [∀ r, Fintype (V r)] [∀ r, DecidableEq (V r)]
+  {A : ∀ r, I r → Type} [∀ r i, Fintype (A r i)] [∀ r i, DecidableEq (A r i)]
+  (M : ∀ r, Device (A r))
+  (G : ∀ r, Paper.RouteEstimates.Sycamore.Schedule (A r) (M r).layer (V r))
+  (loc : ∀ r, V r ↪ Site L) (w : ℕ) (γ q : Rates V)
+
+example (hq : ∀ r i, q r i ∈ Set.Icc (0 : ℝ) 1)
+    (hG : ∀ r, (M r).TerminalZ (G r)) (hd : ∀ r, d ≤ (M r).depth)
+    (hB : 0 < B) (hm : 0 < m d) :
+    mean (Coupled.run M G loc w γ q B m) (Coupled.xebReport M G B m d) =
+      mean (iid (Report.sampledOutput M G loc w γ q d))
+        (fun xs : Fin (m d) → Outcome V =>
+          Calibration.instanceScore (atCut M G d (fun r => (M r).z)) (fun r j => xs j r)) :=
+  Report.report_mean M G loc w γ q hq hG hd hB hm
+
+example (hγ : ∀ r i, γ r i ∈ Set.Icc (0 : ℝ) 1)
+    (hq : ∀ r i, q r i ∈ Set.Icc (0 : ℝ) 1)
+    (hG : ∀ r, (M r).TerminalZ (G r)) (hd : ∀ r, d ≤ (M r).depth)
+    (hB : 0 < B) (hm : 0 < m d) :
+    let P := Report.exactOutput M G γ q d
+    let Q := Report.sampledOutput M G loc w γ q d
+    let u := Coupled.run M G loc w γ q B m
+    let ε := mean u (Coupled.tvReport M G loc w B m d)
+    let F := mean u (Coupled.xebReport M G B m d)
+    let f := scores (M := m d) (Report.reference M G d)
+    let c := (Fintype.card R : ℝ) * ∏ r, (2 : ℝ) ^ Fintype.card (V r)
+    Normalized P ∧ Normalized Q ∧ tv P Q ≤ ε ∧
+      |F - mean (iid P) f| ≤ c * ε ∧
+      ∀ H : Outcome V → ℝ, Normalized H →
+        |tv H Q - tv H P| ≤ ε ∧ |F - mean (iid H) f| ≤ c * (ε + tv H P) :=
+  Report.transfer M G loc w γ q hγ hq hG hd hB hm
+
+end PatchReports
+
+section PatchLimits
+open Paper.ObservableMean Paper.ReleasePatch Paper.Empirical.Patch Paper.Empirical
+variable {R : Type} [Fintype R] [DecidableEq R] {L M N : ℕ}
+
+example (r₀ : R) (v : ℝ) (hv : v ∈ Set.Icc (-1 : ℝ) 1)
+    (loc : ∀ _ : R, Bool ↪ Site L) (w : ℕ) (hm : 0 < M) (hn : 0 < N) :
+    let gs := benchmark r₀ v hv
+    let γ : Rates (fun _ : R => Bool) := fun _ _ => 1
+    let q := resetBias (output R false)
+    let Q := sample gs loc γ q w
+    let H := point (output R true)
+    target gs γ q = Q ∧ estimate gs loc γ w = 0 ∧ tv Q H = 1 ∧
+      ∀ (xs : Fin M → Outcome (fun _ : R => Bool))
+        (ys : Fin N → Outcome (fun _ : R => Bool)), iid Q xs ≠ 0 → iid H ys ≠ 0 →
+          scores gs xs = v ∧ scores gs ys = v := by
+  have h := disjoint_records (u := fun _ : Unit => 1) (by simp)
+    (fun _ => benchmark r₀ v hv) loc w r₀ v hv hm hn
+  have hs {X : Type} (p : X → ℝ) : push (fun _ : Unit => 1) (fun _ => p) = p := by
+    funext x
+    simp [push]
+  simp only [hs,mean,Fintype.sum_unique,one_mul] at h
+  exact ⟨h.1,h.2.1,h.2.2.1,h.2.2.2.2.2⟩
+
+example {D : Type} [Fintype D] [Nonempty D] (r₀ : R) (v : D → Fin 20 → ℝ)
+    (hv : ∀ d i, v d i ∈ Set.Icc (-1 : ℝ) 1)
+    (hp : ∀ d, 0 < Calibration.twenty (v d))
+    (m : D → Fin 20 → ℕ) (hm : ∀ d i, 0 < m d i) (b : Bool)
+    (x : D → ℝ) (hx : 0 < Fit.spread x) (t : ℝ) :
+    let s := Paper.ReleasePatch.series r₀ v hv m b
+    let μ := fun d => Calibration.twenty (s d)
+    s = v ∧ (∀ d, μ d = Calibration.twenty (v d) ∧
+        circuitSE id (s d) = circuitSE id (v d)) ∧
+      1 - Fit.exponential x μ (t + 1) / Fit.exponential x μ t =
+        Fit.decay x (fun d => Calibration.twenty (v d)) :=
+  reported_curve r₀ v hv hp m hm b x hx t
+
+open Paper.ReleasePatch.Deletion in
+example {i j : R} (h : i ≠ j) (loc : ∀ _ : R, Unit ↪ Site L) (w : ℕ) (hm : 0 < M) :
+    let γ : Rates (fun _ : R => Unit) := fun _ _ => 0
+    let q : Rates (fun _ : R => Unit) := fun _ _ => 1/2
+    tv (full (circuit h true)) (full (circuit h false)) = 1 ∧
+    cut (circuit h true) = cut (circuit h false) ∧
+    ∀ b, let gs := cut (circuit h b)
+         target gs γ q = point (record i) ∧ sample gs loc γ q w = point (record i) ∧
+         estimate gs loc γ w = 0 ∧ ∀ xs : Fin M → Outcome (fun _ : R => Unit),
+           iid (sample gs loc γ q w) xs ≠ 0 → scores gs xs = 1 :=
+  removed_gate h loc w hm
+
+end PatchLimits
+
+section CliffordScan
+open Paper.ReleaseClifford Paper.Empirical Paper.Empirical.Binary
+variable {e : Fin 720 ≃ Generator.Action} {C : Replay.Decoder}
+  {Ω : Type*} [Fintype Ω] {ρ : Ω → ℝ} {draws : ∀ c, Ω → Grid.Batch e c}
+
+example (hC : Replay.Correct C) (h : Grid.IsScan e ρ draws) (c : Grid.Cell) :
+    Grid.physicalTV e c ≤ Grid.bound e c ∧
+      Paper.ObservableMean.mean ρ (Grid.score e C c ∘ draws c) = Grid.bound e c :=
+  Grid.unbiased hC h c
+
+example (hC : Replay.Correct C) (h : Grid.IsScan e ρ draws) {α : ℝ}
+    (hα : α ∈ Set.Ioc (0 : ℝ) 1) :
+    chance ρ (fun ω => ∃ c, Grid.score e C c (draws c ω) +
+      Real.sqrt (Real.log (152 / α) / (2 * Grid.trials c)) ≤ Grid.physicalTV e c) ≤ α :=
+  Grid.physical_scan hC h hα
+
+example (hC : Replay.Correct C) (h : Grid.IsScan e ρ draws) :
+    chance ρ (fun ω => ∃ c, Grid.score e C c (draws c ω) = 0 ∧
+      1 / 64 ≤ Grid.physicalTV e c) ≤ 1 / 20 :=
+  Grid.zero_scan hC h
+
+end CliffordScan
+
+section BulkAveraging
+open Paper.ReleaseClifford.Bulk Paper.RouteStatistics
+
+example {n L r u v : ℕ} (hn : n = 96 ∨ n = 192) (hu : u + 1 ≤ r)
+    (hv : v + 1 ≤ r) (hr : r + 4 ≤ L) (y₀ y₁ target : ℝ) :
+    let x := rowExponent n L r u v y₀ y₁ target
+    let y := rowExponent n L (r+1) u v y₀ y₁ target
+    let G := Paper.ReviewIterate.Windows.work n
+      (Paper.Empirical.Fit.interpolate u v y₀ y₁ target)
+    let A := (dense n x + dense n y) / 2
+    G = Real.sqrt (dense n x * dense n y) ∧ G ≤ A ∧ (G < A ↔ x ≠ y) :=
+  interpolated hn hu hv hr y₀ y₁ target
+
+example :
+    let G := costAt 4 .center / costAt 8 .center
+    let A := arithmeticAt 4 / arithmeticAt 8
+    (82000 < G ∧ G < 85000) ∧ (14000 < A ∧ A < 17000) :=
+  arithmetic_ratio
+
+end BulkAveraging
+
+section RetainedCosts
+open Paper.CycleCircuit Paper.CyclePrecision Paper.CycleColumns
+open Paper.OracleInput (request digitFactor)
+
+example (d K R T j : ℕ) :
+    ∃ B q : ℕ, ∀ {σ : ℕ → Fin 4} {L M : ℕ}, 1 ≤ L → request d (L*L) M ≤ R*(L*L) →
+      ∀ (U : Paper.CycleCircuit.Gates σ L d) (o : Service σ L d), o.Entries U T j →
+      ∀ w ≤ L, ∀ (S : Finset (Site L)) (s : KeptTape S M),
+        (Paper.NewCost.keep o K M w S s).2 ≤ B*(L*L+1)^q * 2^(4*(d+1)*min L (w+2*d+1)) :=
+  Paper.ReleaseCost.retained_time d K R T j
+
+example (d : ℕ) (a : ℝ) :
+    let k := 10*(d+1)
+    ∀ {σ : ℕ → Fin 4} {L w : ℕ}, 1 ≤ L → (w : ℝ) ≤ a * log (↑(L*L)) →
+      ∀ (U : Paper.CycleCircuit.Gates σ L d) (S : Finset (Site L)) records outcomes,
+        let n := L*L
+        let D := 2^(k*(2*d+1)) * n^⌈(k:ℝ)*a*log 2⌉₊
+        exactWork U S w records outcomes ≤ n * (2*((n+2)*D)+2) :=
+  Paper.ReleaseCost.arithmetic_logarithmic d a
+
+example (d T j : ℕ) {Z : ℝ} (hZ : 0 < Z) :
+    ∃ B q k : ℕ, ∀ {σ : ℕ → Fin 4} {L : ℕ} {ε : ℝ},
+      1 ≤ L → 0 < ε → ε ≤ 1 → Z * log (2/ε) ≤ ↑(L*L) →
+      let n := L*L
+      let M := ⌈1/ε⌉₊
+      let w₀ := ⌈Z * log (2 * ↑n / ε)⌉₊
+      let w := if w₀ ≤ L/4 then w₀ else L
+      request d n M ≤ digitFactor d Z * n ∧ w ≤ L ∧ w < 4*w₀ ∧
+      ∀ (U : Paper.CycleCircuit.Gates σ L d) (o : Service σ L d), o.Entries U T j →
+      ∀ S : Finset (Site L),
+        let p := Paper.CycleCircuit.born σ L d U
+        let P := Paper.Sampler.marginalDist p S
+        let Q := Paper.Sampler.rowSampler p S w
+        let run := Paper.NewCost.keep o ⌈2*Z⌉₊ M w S
+        let output := Paper.LabelWords.empirical (fun s => (run s).1)
+        tv P output ≤ tv P Q + ε/4 + ε/8 ∧
+        (L/4 < w₀ → w = L ∧ Q = P ∧ tv P output ≤ 3*ε/8) ∧
+        ∀ s, ((run s).2 : ℝ) ≤ B*(↑n+1)^q*(↑n/ε)^k :=
+  Paper.ReleaseCost.printed_retained d T j hZ
+
+end RetainedCosts
+
+section MethodsReveals
+open Paper.SpecialUnitary (embed SU4)
+open Paper.CycleCircuit Paper.CycleCircuit.Reveal Paper.ReleaseMethods
+
+variable {L d : ℕ} (σ : ℕ → Fin 4) (U : Index σ L d → SU4)
+    {F : Finset (Site L)} {j : Site L} (hj : j ∉ F) (i : Site L) (x : Site L → Bool)
+
+example (hx : 0 < born σ L d (embed U) x) (hb : x j = true) :
+    let p := born σ L d (embed U)
+    0 < condBitOn p F j x true ∧
+    condBitOn p (insert j F) i x true - condBitOn p F i x true =
+      bitCovariance p F i j x / condBitOn p F j x true := by
+  simpa only [hb, if_true, one_mul] using observed (born_nonneg σ L d (embed U)) hj hx i
+
+example (hm : 0 < marginalOn (born σ L d (embed U)) F x)
+    (hz : condBitOn (born σ L d (embed U)) F j x true = 0) :
+    let p := born σ L d (embed U)
+    bitCovariance p F i j x = 0 ∧
+    condBitOn p (insert j F) i (Function.update x j true) true = 1/2 :=
+  (branch (born_nonneg σ L d (embed U)) hj hm i true).2.2.1 hz
+
+example (fallback : (↥F → Bool) → Bool → ℝ) :
+    let p := born σ L d (embed U)
+    let Z := univ.filter (fun z => 0 < marginalDist p F z)
+    let post := fun z b =>
+      let y := Function.update (pad F z) j b
+      if marginalOn p (insert j F) y = 0 then fallback z b
+      else condBitOn p (insert j F) i y true
+    delta p F i j = ∑ z ∈ Z, marginalDist p F z *
+      ∑ b, condBitOn p F j (pad F z) b * |post z b - condBitOn p F i (pad F z) true| :=
+  Paper.ReleaseMethods.records (born_nonneg σ L d (embed U)) hj i fallback
+
+example (d : ℕ) :
+    let p := born σ L d 1
+    let z := fun _ : Site L => false
+    let y := Function.update z j true
+    marginalOn p F z = 1 ∧ marginalOn p (insert j F) y = 0 ∧
+    condBitOn p F j z true = 0 ∧ bitCovariance p F i j z = 0 ∧
+    condBitOn p (insert j F) i y true - condBitOn p F i z true = 1/2 ∧
+    condBitOn p (insert j F) i y true - condBitOn p F i z true ≠
+      bitCovariance p F i j z / condBitOn p F j z true :=
+  identity_branch σ d hj i
+
+end MethodsReveals
+
+section FiniteInputCharge
+open Paper.AccuracyInput (Represents first_exists)
+open Paper.CycleCircuit (edges)
+open Paper.CyclePrecision (Ensemble)
+open Paper.DepthGeometry (Cyclic)
+open Paper.OracleInput (gateBits randomBits)
+open Paper.ReleaseEncoding (Tables Sound Sampling)
+open Paper.ReleaseUniform (Plan cells pad prepare plan)
+open Paper.UniformAccuracy (FullTape)
+variable {σ : ℕ → Fin 4} {L d : ℕ}
+
+example (T j K A k : ℕ) {b : ℕ → Bool} (h : ∃ i, b i = true)
+    (y : Tables σ L d (plan k b h).M) (s : FullTape L (plan k b h).M) :
+    let p := plan k b h
+    max k (Nat.find h + 1) + Paper.ReleaseEncoding.length σ L d p.M +
+      Paper.ReleaseEncoding.length σ L d 4 +
+      (randomBits (L*L) p.M + (1 + randomBits (L*L) 4 + randomBits (L*L) 4)) ≤
+        (Paper.ReleaseEncoding.sample T j K A p y s).2 :=
+  Paper.ReleaseEncoding.all_bits T j K A k h y s
+
+example (T j K A : ℕ) (p : Plan) (y : Tables σ L d p.M) (s : FullTape L p.M) :
+    let base := Paper.ReleaseEncoding.sample 0 0 K A p y s
+    let gates := 32 * (edges σ L d).length
+    let cost := Paper.NewBranch.queryBill T j p.M σ L d + Paper.NewBranch.queryBill T j 4 σ L d +
+      gates * (T * (L*L + (gateBits L d 4 + 2) + 1)^j)
+    Paper.ReleaseEncoding.sample T j K A p y s = (base.1, cost + base.2) :=
+  Paper.ReleaseEncoding.tariff T j K A p y s
+
+example (hd : 550 ≤ d) :
+    ∃ (K A k : ℕ) (R : ℝ), 0 < K ∧ 0 < k ∧ 0 < R ∧
+    ∀ T j : ℕ, ∃ B : ℝ, 0 < B ∧ ∃ q : ℕ, Sampling d K A k R T j B q ∧
+    ∀ ε : ℝ, ∀ he : 0 < ε, ε ≤ 1 → ∀ (b : ℕ → Bool) (hb : Represents b ε),
+      let m := cells k (first_exists hb he)
+      let w := fun i : Fin m => b i.val
+      ∃ hw : ∃ i, pad w i = true,
+      let p := prepare k w hw
+      ∀ {σ : ℕ → Fin 4}, Cyclic σ → ∀ L : ℕ, 1 ≤ L →
+      (Paper.ReleaseEncoding.count σ L d m p.M : ℝ) ≤ B*(↑(L*L)/ε)^q ∧
+      ∀ γ : ℝ, 0 ≤ γ → γ ≤ 1 →
+        ∀ (X : Ensemble σ L d) (y : Tables σ L d p.M), Sound X γ y →
+        ∀ s : FullTape L p.M,
+          ((Paper.ReleaseEncoding.sample T j K A p y s).2 : ℝ) ≤ B*(↑(L*L)/ε)^q := by
+  obtain ⟨K,A,k,R,hK,hk,hR,F⟩ := Paper.ReleaseEncoding.finite_bit hd
+  refine ⟨K,A,k,R,hK,hk,hR,?_⟩
+  intro T j
+  obtain ⟨B,hB,q,H⟩ := F T j
+  exact ⟨B,hB,q,H,fun _ he hu _ hb => H.charges he hu hb⟩
+
+end FiniteInputCharge
+
+section RectangularCutProbes
+open Paper.ReleaseRectangular Paper.ReviewIterate.Windows
+open Paper.Empirical.Fit Paper.ReleaseClifford.Bulk Paper.RouteStatistics
+
+example {H C w : ℕ} (hH : Even H) (hC : 2 ≤ C) (hw : w + 4 ≤ H) :
+    let r := H - 3
+    peak H C r w [true] + peak H C (r+1) w [true] = 2*(16+4*w) ∧
+    peak H C r w [false,true] + peak H C (r+1) w [false,true] = 2*(20+8*w) := by
+  obtain ⟨k,hk⟩ := hH
+  exact parity hC (by omega) (by omega) (by omega)
+
+example :
+    peak 24 8 21 18 [false,true] = 164 ∧ peak 24 8 22 18 [false,true] = 164 ∧
+    peak 24 8 21 20 [false,true] = 180 ∧ peak 24 8 22 20 [false,true] = 180 := by
+  simp only [peak_eq (show 2 ≤ (8:ℕ) by decide) (show 21 < (24:ℕ) by decide),
+    peak_eq (show 2 ≤ (8:ℕ) by decide) (show 22 < (24:ℕ) by decide)]
+  decide
+
+example {t : Trial} (ht : t ∈ accepted) (s : Shift) :
+    let H := if t.n = 192 then 24 else 16
+    let C := if t.n = 192 then 8 else 6
+    let vs := if t.n = 192 then [false,true] else [true]
+    let a := t.left s
+    let b := t.right s
+    let f := fun r =>
+      let p := fun w => (peak H C r w vs : ℝ)
+      if t.idx s = 0 then p b.w else
+        interpolate (p a.w) (p b.w) (score s a) (score s b) t.goal
+    let x := f (H-3)
+    let y := f (H-3+1)
+    let G := work t.n (t.width s)
+    let A := (dense t.n x + dense t.n y)/2
+    G = Real.sqrt (dense t.n x * dense t.n y) ∧ G ≤ A ∧ (G < A ↔ x ≠ y) :=
+  plotted ht s
+
+example {t : Trial} (ht : t ∈ accepted) {y : Entry → ℝ} (hy : Within t y) :
+    let H : ℝ := ↑(if t.n = 192 then 24 else 16 : ℕ)
+    let d : ℝ := ↑(if t.n = 192 then 6 else 4 : ℕ)
+    let W : List Trial := [⟨192,1,3⟩,⟨192,2,3⟩,⟨192,2,2⟩,⟨192,4,2⟩]
+    ∃ x, IsLeast (feasible t y) x ∧ (H < x + 2*d ↔ t ∈ W) ∧ (x + 2*d < H ↔ t ∉ W) :=
+  domain_iff ht hy
+end RectangularCutProbes
+
+section PositionProbes
+open Paper.ReleaseRectangular Finset
+example {H C r j : ℕ} (hC : 2 ≤ C) (hr : r < H) (hj : j < C) (w : ℕ) (vs : List Bool) :
+    sitePeak H C r j w vs = 4 * Paper.Empirical.Cuts.sumRows H ⟨r-w,r⟩ vs :=
+  (site_peak hC hr hj w vs).trans (peak_eq hC hr w vs)
+
+example :
+    let cost := fun w => (↑(16 * ∑ r ∈ range 24, ∑ j ∈ range 8,
+      (2:ℕ)^sitePeak 24 8 r j w [false,true]) : ℝ)
+    let A := cost 3 / Paper.ReviewIterate.Windows.work 192 3
+    let B := cost 4 / Paper.ReviewIterate.Windows.work 192 4
+    6.031 < A ∧ A < 6.032 ∧ 0.750 < B ∧ B < 0.751 :=
+  Paper.ReleaseRectangular.comparison
+end PositionProbes
+
+section ReferenceInputs
+open Paper.CyclePrecision (Ensemble)
+open Paper.CycleCircuit (Index)
+open Paper.ReleaseEncoding (Tables Sound)
+open Paper.ReleaseUniform (Plan)
+open Paper.UniformAccuracy (FullTape)
+variable {σ : ℕ → Fin 4} {L d : ℕ}
+
+-- Arithmetic shortcut in the two mask comparisons, both components checked.
+example (T j K A : ℕ) (p : Plan) (y : Tables σ L d p.M) (s : FullTape L p.M) :
+    Paper.ReleaseEvaluation.evaluate T j K A p y s =
+      Paper.ReleaseEncoding.sample T j K A p y s :=
+  Paper.ReleaseEvaluation.evaluate_eq T j K A p y s
+
+-- The reference does not return a price, so compare the entire string.
+example (T j K A : ℕ) (p : Plan) {y : Tables σ L d p.M} (s : FullTape L p.M)
+    {X : Ensemble σ L d} {γ : ℝ} (h₀ : 0 ≤ γ) (h₁ : γ ≤ 1) (h : Sound X γ y) :
+    (Paper.ReleaseEncoding.sample T j K A p y s).1 = Paper.ReleaseReference.draw T j K A p y s :=
+  Paper.ReleaseReference.draw_eq T j K A p s h₀ h₁ h
+
+-- No service hypothesis or regularity promise for the checked example family.
+example (f : Index σ L d → Bool) (full : Bool)
+    (T j K A : ℕ) (p : Plan) (s : FullTape L p.M) :
+    let y := Paper.ReleaseExamples.tables f full p.M
+    Paper.ReleaseReference.draw T j K A p y s = (Paper.ReleaseEncoding.sample T j K A p y s).1 :=
+  Paper.ReleaseExamples.draw f full T j K A p s
+
+-- The zero-weight fallback is unchanged by exact integer rescaling.
+example (b : ℕ) (c : ℕ) (hc : 0 < c) :
+    Paper.IntegerQuery.tickets b (c*0) (c*0) = 2^b / 2 := by
+  rw [Paper.ReleaseScale.tickets_eq hc]
+  simp [Paper.IntegerQuery.tickets]
+-- Signed half ties use Euclidean division, including negative inputs.
+example (p : ℕ) (x : ℤ) :
+    Paper.OracleInput.quantize p (x,p+1) = (x+1)/2 :=
+  Paper.ReleaseHalf.one_extra p x
+
+example (a : Index σ L d → Bool) (T j K A : ℕ) (p : Plan) (s : FullTape L p.M) :
+    let y := Paper.ReleaseInterference.tables a p.M
+    Sound (Paper.ReleaseInterference.gates a) (1/2) y ∧
+      Paper.ReleaseReference.draw T j K A p y s = (Paper.ReleaseEncoding.sample T j K A p y s).1 :=
+  ⟨Paper.ReleaseInterference.sound a _,Paper.ReleaseInterference.draw a T j K A p s⟩
+
+end ReferenceInputs
+
+section MaskCharge
+open Paper.AccuracyInput (Represents first_exists)
+open Paper.CyclePrecision (Ensemble)
+open Paper.DepthGeometry (Cyclic)
+open Paper.ReadoutSeeds (Seed)
+open Paper.ReleaseEncoding (Tables Sound Sampling)
+open Paper.ReleaseUniform (Plan cells pad prepare)
+open Paper.UniformAccuracy (FullTape)
+open Paper.TensorCost (bitMask opCost)
+open Paper.LabelWords (empirical)
+open Paper.ReleaseMaskCharge (evaluate)
+variable {σ : ℕ → Fin 4} {L d W b g u : ℕ} {γ : ℝ}
+
+example (s : Seed L b) (hb : b < W) (hg : g ≤ 2^b) (hu : u ≤ 2^b) :
+    let S := bitMask W g s.1
+    (∑ i, (Paper.TensorCost.Bit.lt W (s.1 i).val g).2) +
+      (∑ i ∈ S, (Paper.TensorCost.Bit.le W u (s.2 i).val).2) ≤
+      (L*L + S.card) * (32*(W+1)) :=
+  (Paper.ReleaseMaskCharge.comparison_cost s (Vector.ofFn fun _ => false) hb hg hu).2.2
+
+example (S : Finset (Site L)) (W : ℕ) :
+    8*(2*(L*L)*S.card + 2*(L*L))*opCost W ≤ 32*(L*L+1)^2*opCost W :=
+  Paper.ReleaseMaskCharge.scan_room S W
+
+example (T j K A : ℕ) (p : Plan) (h₀ : 0 ≤ γ) (h₁ : γ ≤ 1)
+    {X : Ensemble σ L d} {y : Tables σ L d p.M} (hy : Sound X γ y) (s : FullTape L p.M) :
+    (evaluate T j K A p y s).1 = (Paper.ReleaseEncoding.sample T j K A p y s).1 ∧
+    (evaluate T j K A p y s).2 ≤ (Paper.ReleaseEncoding.sample T j K A p y s).2 :=
+  Paper.ReleaseMaskCharge.evaluate_le T j K A p h₀ h₁ hy s
+
+example (hd : 550 ≤ d) :
+    ∃ (K A k : ℕ) (R : ℝ), 0 < K ∧ 0 < k ∧ 0 < R ∧
+    ∀ T j : ℕ, ∃ B : ℝ, 0 < B ∧ ∃ q : ℕ, Sampling d K A k R T j B q ∧
+    ∀ ε : ℝ, ∀ he : 0 < ε, ε ≤ 1 → ∀ (r : ℕ → Bool) (hr : Represents r ε),
+    let m := cells k (first_exists hr he)
+    let w := fun i : Fin m => r i.val
+    ∃ hw : ∃ i, pad w i = true,
+    let p := prepare k w hw
+    ∀ {σ : ℕ → Fin 4}, Cyclic σ → ∀ L : ℕ, 1 ≤ L →
+    (Paper.ReleaseEncoding.count σ L d m p.M : ℝ) ≤ B*(↑(L*L)/ε)^q ∧
+    ∀ γ : ℝ, 0 ≤ γ → γ ≤ 1 →
+      ∀ (X : Ensemble σ L d) (y : Tables σ L d p.M), Sound X γ y →
+        empirical (fun s => (evaluate T j K A p y s).1) =
+          empirical (fun s => (Paper.ReleaseEncoding.sample T j K A p y s).1) ∧
+        ∀ s : FullTape L p.M, ((evaluate T j K A p y s).2 : ℝ) ≤ B*(↑(L*L)/ε)^q := by
+  obtain ⟨K,A,k,R,hK,hk,hR,F⟩ := Paper.ReleaseEncoding.finite_bit hd
+  refine ⟨K,A,k,R,hK,hk,hR,?_⟩
+  intro T j
+  obtain ⟨B,hB,q,H⟩ := F T j
+  exact ⟨B,hB,q,H,fun _ he hu _ hr => Paper.ReleaseMaskCharge.certified H he hu hr⟩
+
+end MaskCharge
+
+section PauliSpectrumProbe
+open Polynomial
+example {p : FinalLayer.PairLabel} (hp : p ≠ (0,0)) :
+    (FinalLayer.pauli2 p).charpoly = (X - 1)^2 * (X + 1)^2 ∧
+      rootMultiplicity 1 (FinalLayer.pauli2 p).charpoly = 2 ∧
+      rootMultiplicity (-1) (FinalLayer.pauli2 p).charpoly = 2 :=
+  ⟨Paper.ReleasePauliSpectrum.characteristic hp, Paper.ReleasePauliSpectrum.multiplicities hp⟩
+end PauliSpectrumProbe
+
+section ReaderCharge
+open Paper.ReadoutSeeds (Table context queries)
+open Paper.TensorChain (dim probeWire getLayer filterPass owner scanCost)
+open Paper.TensorCost (ReaderFits bitRead bitHistory bitWire opCost bitGate bitAdjacent
+  digitsIn queryBudgetBits stripDim)
+open Paper.IntegerQuery (WordGate numerator)
+open Paper.OperationalCost (slots overhead)
+open Paper.ReleaseReaderCharge (rate access queryBill)
+variable {L d w W r : ℕ}
+
+example (tab : Table L) (A : Finset (Site L)) (i : Site L) (x : Site L → Bool)
+    (s : Bool) (v : Site L) (k : Fin (dim w tab.length i)) (h : ReaderFits w tab.length i W) :
+    let q := bitRead W w tab.length i k v.1
+    let z := bitWire W tab.get A i x s v (bitHistory W w tab.length i k v.1)
+    (probeWire tab A i x s v (rate q 0)).1 = z.1 ∧
+    (probeWire tab A i x s v (rate q 0)).2 * opCost W +
+      ((q 0).2 + (q (Fin.last tab.length)).2 +
+        ∑ t : Fin tab.length, ((q t.castSucc).2 + (q t.succ).2)) ≤ z.2 :=
+  Paper.ReleaseReaderCharge.wire_cost tab A i x s v k h
+
+example (i : Site L) (j : ℕ) (a b : Fin (dim w d i)) (t : Fin d)
+    (g : WordGate L) (h : ReaderFits w d i W) :
+    let q := access W w d i j a b
+    let u := q g.1
+    let v := q g.2.1
+    2*((u t.castSucc).2 + (v t.castSucc).2 + (u t.succ).2 + (v t.succ).2) +
+      62*opCost W ≤
+      (bitGate W t g (bitAdjacent W w d i j a b g.1) (bitAdjacent W w d i j a b g.2.1)).2 :=
+  (Nat.le_add_left _ _).trans (Paper.ReleaseReaderCharge.gate_cost i j a b t g h)
+
+example (tab : Table L) (j : ℕ) :
+    (∑ t : Fin tab.length,
+      let l := getLayer tab t
+      let z := filterPass (fun g => decide ((owner g).val = j)) l.1
+      z.2 + l.2 + 16) + 8*L + 64 ≤ scanCost L tab.length tab.flatten.length :=
+  Paper.ReleaseReaderCharge.filter_cost tab j
+
+example {σ : ℕ → Fin 4} {ls : Table L} {U : Paper.CycleCircuit.Gates σ L d}
+    (h : Paper.CyclePrecision.Accurate U r ls) (T : Finset (Site L)) (hw : w ≤ L)
+    (i : Site L) (x : Site L → Bool) (s : Bool) (b : ℕ) :
+    let W := digitsIn L d r b
+    let B := context T w i
+    let tab := Paper.OracleInput.cone ls B i
+    let D := dim w tab.length i
+    let y := Paper.OperationalCost.event W tab B w i x s
+    y.1 = numerator (queries ls B i) B i x s ∧
+    queryBill tab B w i x s W + (slots D L + D)*overhead W ≤ y.2 ∧
+    y.2 ≤ 3 * queryBudgetBits (stripDim L d w) L d r b :=
+  Paper.ReleaseReaderCharge.event_cost (w := w) h T hw i x s b
+
+end ReaderCharge
+
+end Audit.Release

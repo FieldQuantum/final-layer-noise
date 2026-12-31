@@ -1,5 +1,7 @@
 # 末层读出噪声论文的 Lean 交接文档
 
+> 本页和链接中的 HTML 对应 12 月 30 日的历史版本。12 月 31 日的 Overleaf 导出稿改动了行号和摘要。请按[本次审查指南](RELEASE.md)和[新版索引](ARXIV.md)复核新增结论及其适用条件。
+
 [下载离线证明目录](https://github.com/FieldQuantum/vanishing-noise-erases-quantum-sampling-advantage/raw/2e69d38f959154226f5c9c80c172d1914fee30a0/lean/ProofIndex.html) · [证明指南](ARXIV.md) · [五处修订与反例](ARXIV_ERRATA.md) · [逐段索引](audit/ArxivFull.tsv)
 
 **只读证明时，下载 [ProofIndex.html](ProofIndex.html) 后用浏览器打开即可。** 这是一个约 11 MB 的独立文件，无需安装 Lean。若 GitHub 显示文件过大或源码预览，请选择 **Download raw file**，保存为 `ProofIndex.html`。只有跳转到 GitHub 查看原文件时需要联网。

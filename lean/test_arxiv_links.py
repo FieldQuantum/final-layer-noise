@@ -61,8 +61,10 @@ class LinkTests(unittest.TestCase):
         self.assertEqual((info["citation_count"], info["distinct_citations"], info["bibliography_keys"]),
                          (92, 48, 90))
         self.assertNotIn(a.DORMANT, info["active_graphics"])
+        self.assertIn("figures-main/Fig3.pdf", info["active_graphics"])
+        self.assertNotIn(a.ASSETS + "Fig3.png", info["sha256"])
         self.assertEqual((len(info["active_graphics"]), len(info["tex_inputs"])), (8, 3))
-        self.assertEqual([f["line"] for f in info["findings"]], [18, 236, 3016, 3143, 3152, 3178])
+        self.assertEqual([f["line"] for f in info["findings"]], [18, 237, 3020, 3149, 3159, 3186])
         out = StringIO()
         with redirect_stdout(out):
             self.assertEqual(a.main([]), 0)

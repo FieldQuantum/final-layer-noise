@@ -21,7 +21,7 @@ import manuscript
 
 ROOT = Path(__file__).resolve().parent
 TABLE = "audit/ArxivFull.tsv"
-TABLE_SHA256 = "54b78f3b7775ab57e1a7a673fdf6d16ff5f77a86de38a236fc9f23039586103a"
+TABLE_SHA256 = "63a364cc0efb1a8f0fbff91bac5c116505bf275cb0afd5461e4065a979bed40b"
 FILES = arxiv_s3.FILES
 DIGESTS = arxiv_s3.DIGESTS
 LENGTHS = arxiv_s3.LENGTHS
@@ -30,43 +30,70 @@ SCOPE = tuple((src, 1, length) for src, length in LENGTHS.items())
 # The coordinates and names are independent of the full map. Reuse the
 # reviewed S3 anchors for the eleven local, joint and planar lemmas.
 ENVIRONMENTS = (
-    ("main", 228, 230, "theorem", "thm:main", ("Paper.NewBasic.theorem_one", "Paper.ArxivResults.complete",
+    ("main", 234, 236, "theorem", "thm:main", ("Paper.NewBasic.theorem_one", "Paper.ArxivResults.complete",
       "CoreReview.main_results")),
-    ("main", 237, 239, "theorem", "thm:main2",
+    ("main", 244, 246, "theorem", "thm:main2",
      ("Paper.NewSampler.fixed", "Paper.NewSampler.fixed_direct", "Paper.NewLogScale.uniform_sufficient_iff",
-      "Paper.UniformAccuracy.theorem_two", "Paper.ArxivResults.complete", "CoreReview.main_results")),
-    ("main", 321, 323, "corollary", "cor:fixed", ("Paper.NewFixed.confidence",)),
-    ("main", 335, 337, "corollary", "cor:readout", ("Paper.NewChannel.corollary",)),
-    ("main", 345, 347, "corollary", "cor:diagonal", ("Paper.NewObservable.joint",)),
-    ("SM", 123, 136, "theorem", "sm:thm:retained",
+      "Paper.UniformAccuracy.theorem_two", "Paper.ReleaseUniform.theorem_two", "Paper.ArxivResults.complete", "CoreReview.main_results")),
+    ("main", 331, 333, "corollary", "cor:fixed", ("Paper.NewFixed.confidence",)),
+    ("main", 345, 347, "corollary", "cor:readout", ("Paper.NewChannel.corollary",)),
+    ("main", 355, 357, "corollary", "cor:diagonal", ("Paper.NewObservable.joint",)),
+    ("SM", 124, 137, "theorem", "sm:thm:retained",
      ("Paper.NewBounds.joint", "Paper.NewBounds.shared", "Paper.NewBasic.theorem_one",
       "Paper.NewSampler.uniform", "Paper.ArxivResults.complete", "CoreReview.both_bounds")),
     *(("SM", a, b, "auxlemma" if label.startswith("aux:") else "lemma", label, (proof,))
       for a, b, label, proof in arxiv_s3.LEMMAS),
-    ("SM", 1540, 1549, "lemma", "sm:one-loss", ("Paper.RoutePrior.uniform_product_loss",
+    ("SM", 1542, 1551, "lemma", "sm:one-loss", ("Paper.RoutePrior.uniform_product_loss",
       "CoreReview.single_qubit")),
-    ("SM", 1826, 1833, "theorem", "sm:thm:channel", ("Paper.NewChannel.readout",)),
-    ("SM", 1863, 1869, "corollary", "sm:cor:fixed", ("Paper.NewFixed.sampling",)),
-    ("SM", 1936, 1945, "proposition", "sm:obsprop",
+    ("SM", 1828, 1835, "theorem", "sm:thm:channel", ("Paper.NewChannel.readout",)),
+    ("SM", 1865, 1871, "corollary", "sm:cor:fixed", ("Paper.NewFixed.sampling",)),
+    ("SM", 1938, 1947, "proposition", "sm:obsprop",
      ("Paper.NewObservable.physical", "Paper.NewObservable.joint")),
-    ("SM", 2102, 2117, "proposition", "sm:uniformprop", ("Paper.NewUniform.proposition",)),
-    ("SM", 2255, 2257, "proposition", "sm:depth-prop",
+    ("SM", 2104, 2119, "proposition", "sm:uniformprop", ("Paper.NewUniform.proposition",)),
+    ("SM", 2257, 2259, "proposition", "sm:depth-prop",
      ("Paper.LiteralScale.uniform_scale", "Paper.NewDepth.ending_scale", "Paper.NewBounds.joint")),
 )
-MODEL_DEFINITION = ("SM", 99, 107, "sm:def:model")
+MODEL_DEFINITION = ("SM", 100, 108, "sm:def:model")
 SECTIONS = (
-    (96, "sm:model"), (238, "sm:cost"), (321, "sm:blocks"),
-    (1501, "sm:losses"), (1824, "sm:channels"), (1860, "sm:marginals"),
-    (1926, "sm:observables"), (2061, "sm:uniform"), (2253, "sm:explicit-depth"),
-    (2757, "sm:numerics"), (3014, "sm:verification"),
+    (97, "sm:model"), (240, "sm:cost"), (323, "sm:blocks"),
+    (1503, "sm:losses"), (1826, "sm:channels"), (1862, "sm:marginals"),
+    (1928, "sm:observables"), (2063, "sm:uniform"), (2255, "sm:explicit-depth"),
+    (2759, "sm:numerics"), (3018, "sm:verification"),
 )
 # These are explicit demonstration environments. Other proofs are laid
 # out in ordinary paragraphs, which remain part of the line-by-line map.
-DEMONSTRATIONS = (
-    (472, 486), (575, 637), (739, 794), (817, 943), (965, 1012),
-    (1131, 1180), (1199, 1219), (1296, 1311), (1835, 1858),
-    (1870, 1896), (1946, 2036), (2119, 2251),
+# Pin both ends and the statement attached to each proof. The full
+# interior is checked below, including headings and explanatory prose.
+PROOF_LINKS = (
+    (474, 488, "sm:exchange", "Paper.ReviewBandchain.bracket_ne",
+     "Paper.ArxivLocalInterface.measurement_exchange"),
+    (577, 639, "aux:local-cut", "Paper.ReviewSlide.Slice.empty_average",
+     "Paper.ReviewS8squareCyclic.non_artificial_cell_touched"),
+    (741, 796, "aux:local-pauli", "Paper.ReviewSlide.Paths.successors",
+     "Paper.ReviewSlideCyclic.Setup.mixed_input"),
+    (819, 945, "aux:local-mass", "Paper.DepthProof.Moment.product_swap",
+     "Paper.ReviewSlide.Box.scheduledMidpoint_estimate"),
+    (967, 1014, "aux:local-cost", "Paper.ArxivLocalInterface.slice_disagreements",
+     "Paper.ReviewSlide.Box.history_mass"),
+    (1133, 1182, "aux:defect-rectangle", "Paper.CoarseGrid.select_mixed_rect",
+     "Paper.ArxivBox.select_physical"),
+    (1201, 1221, "aux:defect-pattern", "Paper.ArxivPattern.joint_eq",
+     "Paper.ArxivPattern.joint_pattern"),
+    (1298, 1313, "aux:path-boundary", "Paper.ArxivBoundaryMark.empty_sparse",
+     "Paper.ArxivPlanar.path_boundary"),
+    (1837, 1860, "sm:thm:channel", "Paper.NoiseContent.report_eq_expect",
+     "Paper.NewChannel.binary"),
+    (1872, 1898, "sm:cor:fixed", "Paper.NewFixed.rate",
+     "Paper.NewFixed.literal"),
+    (1948, 2038, "sm:obsprop", "Paper.Heterogeneous.local_stochastic",
+     "Paper.ObservableMean.estimation"),
+    (2121, 2253, "sm:uniformprop", "Paper.AllToAll.product_swap_mass",
+     "Paper.NewUniform.proposition"),
 )
+DEMONSTRATIONS = tuple((a, b) for a, b, *_ in PROOF_LINKS)
+# Only the section headings and two-copy introduction inside proof blocks
+# are context. These lines must still point to the step being introduced.
+PROOF_CONTEXT = {1949, 2122, 2123, 2150, 2151, 2206, 2207}
 
 
 def read_inputs() -> dict[str, bytes]:
@@ -137,9 +164,21 @@ def validate(inputs: dict[str, bytes], source: Path | None = None) -> list[manus
         missing = set(required) - refs
         if missing:
             raise ValueError(f"missing primary proof for {label}: {sorted(missing)}")
-    for a, b in DEMONSTRATIONS:
-        if not any(("SM", i) in proved for i in range(a + 1, b)):
-            raise ValueError(f"unmapped demonstration at SM line {a}")
+    locations = {i: r for r in rows if r.source == "SM" for i in range(r.start, r.end + 1)}
+    seen = set()
+    for a, b, label, first, last in PROOF_LINKS:
+        preceding = [(end, key) for src, _, end, _, key, _ in ENVIRONMENTS
+                     if src == "SM" and end < a]
+        if not preceding or max(preceding)[1] != label or label in seen:
+            raise ValueError(f"incorrect demonstration label at SM line {a}")
+        seen.add(label)
+        for i in range(a + 1, b):
+            row = locations[i]
+            if not row.names or (("SM", i) not in proved and
+                                 not (i in PROOF_CONTEXT and row.status == "context")):
+                raise ValueError(f"unmapped demonstration {label} at SM line {i}")
+        if first not in locations[a + 1].names or last not in locations[b - 1].names:
+            raise ValueError(f"missing demonstration anchor for {label}")
     for src, line, name in arxiv_s3.ANCHORS:
         if name not in proved.get((src, line), ()):
             raise ValueError(f"missing {name} at {src} line {line}")
@@ -148,6 +187,26 @@ def validate(inputs: dict[str, bytes], source: Path | None = None) -> list[manus
     if source is not None:
         check_source(source, rows)
     return rows
+
+
+def check_contracts(source: str, paths: dict) -> None:
+    """Every primary theorem must have its own type check and a dependency check.
+
+    The name test provides inventory coverage. Lean separately elaborates the
+    full signatures and verifies the actual dependency paths.
+    """
+    import verify
+    code, imports = verify.inspect_source("Audit.ArxivStatements", source)
+    if imports != ["Paper"]:
+        raise ValueError("arXiv statement checks must import Paper alone")
+    actual = re.findall(r"^  @([\w.]+)\s*$", code, re.M)
+    expected = list(dict.fromkeys(n for *_, names in ENVIRONMENTS for n in names))
+    examples = re.findall(r"^example :", code, re.M)
+    if actual != expected or len(examples) != len(expected):
+        raise ValueError("missing, reordered or duplicate arXiv statement check")
+    missing = [n for n in expected if not paths.get(n)]
+    if missing:
+        raise ValueError(f"missing arXiv proof path: {missing}")
 
 
 def resolve(rows, run, env):
@@ -206,7 +265,7 @@ def main(argv=None):
             data = dict(scope=SCOPE, files=FILES, sha256=DIGESTS, table_sha256=TABLE_SHA256,
                         export_checked=args.arxiv_source is not None, lean_resolved=refs is not None,
                         sections=SECTIONS, environments=ENVIRONMENTS, model_definition=MODEL_DEFINITION,
-                        demonstrations=DEMONSTRATIONS,
+                        demonstrations=DEMONSTRATIONS, proof_links=PROOF_LINKS,
                         ranges=[asdict(row) for row in rows], locations=refs)
             with args.json.open("x", encoding="utf-8") as out:
                 json.dump(data, out, ensure_ascii=False, indent=2)

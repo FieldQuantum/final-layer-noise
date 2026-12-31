@@ -29,8 +29,8 @@ class ArxivMapTests(unittest.TestCase):
                          {"checked": 222, "context": 24, "external": 1})
         self.assertEqual(sum(r.end - r.start + 1 for r in self.rows), 1291)
         self.assertEqual(len(a.LEMMAS), 11)
-        self.assertEqual(len(manuscript.script(self.rows)[0]), 936)
-        self.assertEqual(a.SCOPE[-1], ("SM", 321, 1499))
+        self.assertEqual(len(manuscript.script(self.rows)[0]), 939)
+        self.assertEqual(a.SCOPE[-1], ("SM", 323, 1501))
         self.assertIn("map only", a.summary(self.rows, {}, None))
         self.assertTrue(self.inputs.items() <= verify.controls(True).items())
 
@@ -44,13 +44,13 @@ class ArxivMapTests(unittest.TestCase):
             self.assertIn("Paper." + name, deps)
 
     def test_gap_and_overlap(self):
-        for end in (439, 441):
+        for end in (450, 452):
             with self.subTest(end=end), self.assertRaisesRegex(ValueError, "coverage"):
-                a.validate(self.changed("main\t436\t440", f"main\t436\t{end}"))
+                a.validate(self.changed("main\t447\t451", f"main\t447\t{end}"))
 
     def test_unmapped_lemma(self):
         with self.assertRaisesRegex(ValueError, "missing statement"):
-            a.validate(self.changed("SM\t949\t955\tchecked", "SM\t949\t955\tcontext"))
+            a.validate(self.changed("SM\t951\t957\tchecked", "SM\t951\t957\tcontext"))
 
     def test_wrong_proof(self):
         with self.assertRaisesRegex(ValueError, "primary proof"):
@@ -58,7 +58,7 @@ class ArxivMapTests(unittest.TestCase):
                                     "Paper.RouteRectangles.fourth_root_joint"))
 
     def test_wrong_anchor(self):
-        with self.assertRaisesRegex(ValueError, "missing .*main line 542"):
+        with self.assertRaisesRegex(ValueError, "missing .*main line 553"):
             a.validate(self.changed("Paper.ArxivDefect.fourth_root_hole",
                                     "Paper.RouteRectangles.fourth_root_hole"))
 
@@ -99,10 +99,10 @@ class ArxivMapTests(unittest.TestCase):
             env = "auxlemma" if label.startswith("aux:") else "lemma"
             sm[first-1] = r"\begin{" + env + r"}\label{" + label + "}"
             sm[last-1] = r"\end{" + env + "}"
-        for number, line in enumerate([96, 238, 321, 1501, 1824, 1860, 1926, 2061, 2253], 1):
+        for number, line in enumerate([97, 240, 323, 1503, 1826, 1862, 1928, 2063, 2255], 1):
             label = {3: "sm:blocks", 9: "sm:explicit-depth"}.get(number, "other")
             sm[line-1] = r"\SMsection{Heading}{" + label + "}"
-        sm[1498] = r"Section~\ref{sm:explicit-depth}"
+        sm[1500] = r"Section~\ref{sm:explicit-depth}"
         sm[319] = r"\begin{lemma}"
         sm[323] = r"% \begin{lemma}"
 
@@ -114,11 +114,11 @@ class ArxivMapTests(unittest.TestCase):
                 a.check_source(Path("."), self.rows)
 
         scan()
-        sm[2252] = r"\SMsection{Numerics}{sm:numerics}"
+        sm[2254] = r"\SMsection{Numerics}{sm:numerics}"
         with self.assertRaisesRegex(ValueError, "S9"):
             scan()
-        sm[2252] = r"\SMsection{Depth}{sm:explicit-depth}"
-        sm[1103] = r"\begin{lemma}\label{other}"
+        sm[2254] = r"\SMsection{Depth}{sm:explicit-depth}"
+        sm[1105] = r"\begin{lemma}\label{other}"
         with self.assertRaisesRegex(ValueError, "sm:defect"):
             scan()
 

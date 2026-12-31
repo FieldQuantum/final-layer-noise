@@ -12,6 +12,8 @@ from unittest.mock import patch
 
 import arxiv_full_review as review
 import manuscript
+import proof_index as browser
+import proof_paths as paths
 
 
 class FullReviewTests(unittest.TestCase):
@@ -38,7 +40,7 @@ class FullReviewTests(unittest.TestCase):
         self.full = SimpleNamespace(
             TABLE="map.tsv", FILES={"main": "main.tex", "SM": "SM.tex"},
             DIGESTS={"main.tex": sha256(self.private.encode()).hexdigest()},
-            LENGTHS={"main": 4, "SM": 2}, SECTIONS=[(1, "sm:model")], DEMONSTRATIONS=[],
+            LENGTHS={"main": 4, "SM": 2}, SECTIONS=[(1, "sm:model")], DEMONSTRATIONS=[], PROOF_LINKS=[],
             ENVIRONMENTS=[("main", 3, 4, "theorem", "thm:main2", (self.name,))],
             read_inputs=lambda: {"map.tsv": b"ranges"},
             validate=lambda inputs, source: self.rows,
@@ -119,6 +121,28 @@ class FullReviewTests(unittest.TestCase):
         self.assertEqual([p["name"] for p in answer["theorems"]], [extra, self.name])
         self.assertEqual(set(answer["theorems"][0]), {"name", "file", "start", "end", "type"})
 
+    def test_explicit_proof_includes_statement_and_steps_only(self):
+        self.full.LENGTHS["SM"] = 7
+        self.full.ENVIRONMENTS.append(("SM", 1, 2, "lemma", "aux:example", (self.name,)))
+        self.full.PROOF_LINKS = [(4, 7, "aux:example", self.name, self.name)]
+        self.rows += [
+            manuscript.Claim("SM", 3, 3, "context", "Other paragraph", (), "Ignored"),
+            manuscript.Claim("SM", 4, 7, "checked", "Argument", (self.name,), "Calculation"),
+        ]
+        self.export()
+        index = review.read_index(self.path)
+        answer = review.query(index, proof="aux:example", compact=True)
+        self.assertEqual([r["start"] for r in answer["ranges"]], [1, 4])
+        self.assertEqual([s["label"] for s in answer["statements"]], ["aux:example"])
+        self.assertEqual(len(review.query(index, label="aux:example")["ranges"]), 1)
+        with self.assertRaisesRegex(ValueError, "no unique explicit proof"):
+            review.query(index, proof="thm:main2")
+        with self.assertRaises(ValueError):
+            review.query(index, label="aux:example", proof="aux:example")
+        with redirect_stdout(StringIO()) as out:
+            review.main(["--index", str(self.path), "--proof", "aux:example", "--compact"])
+        self.assertEqual(json.loads(out.getvalue()), answer)
+
     def test_bad_queries(self):
         self.export()
         index = review.read_index(self.path)
@@ -148,6 +172,49 @@ class FullReviewTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 review.read_index(self.path)
 
+    def test_follow_definition_without_lean(self):
+        self.db["symbols"].append("Paper.Example.U")
+        self.db["lean"]["Paper.Example.U"] = ["Paper.Aux", 3, 3, "type", "", [], [0]]
+        self.db["modules"]["Paper.Aux"][1].append("structure U")
+        self.db["lean"]["Paper.Example.T"][6] = [2]
+        self.export()
+        index = review.read_index(self.path)
+        self.assertEqual(index[0]["definition_count"], 2)
+        first = review.query(index, label="thm:main2", expand_types=True)
+        self.assertEqual([d["lean"] for d in first["definitions"]], ["def T"])
+        self.assertNotIn("definitions", first["manifest"])
+        buf = StringIO()
+        with redirect_stdout(buf), patch("subprocess.run", side_effect=AssertionError):
+            review.main(["--index", str(self.path), "--definition", "Paper.Example.T", "--expand-types"])
+        self.assertEqual([d["lean"] for d in json.loads(buf.getvalue())["definitions"]],
+                         ["def T", "structure U"])
+        with self.assertRaisesRegex(ValueError, "no matching definition"):
+            review.query(index, definition="Paper.Example.h")
+        with self.assertRaisesRegex(ValueError, "compact"):
+            review.query(index, definition="Paper.Example.T", compact=True)
+
+    def test_legacy_without_definitions(self):
+        self.export()
+        data = [json.loads(r) for r in self.path.read_bytes().splitlines()]
+        data[0]["schema"] = review.LEGACY
+        data[0].pop("definition_count")
+        old = self.path.with_name("older.jsonl")
+        review.write_index(old, (r for r in data[:-1] if r["record"] != "definition"))
+        index = review.read_index(old)
+        self.assertEqual(review.query(index, label="thm:main2")["theorems"][0]["name"], self.name)
+        with self.assertRaisesRegex(ValueError, "v2 export"):
+            review.query(index, label="thm:main2", expand_types=True)
+
+    def test_stale_definition_after_resigning(self):
+        self.export()
+        data = [json.loads(r) for r in self.path.read_bytes().splitlines()[:-1]]
+        for key, value in [("lean", "def Q"), ("start", 2), ("definitions", ["Paper.Missing"])]:
+            rows = [dict(d, **{key: value}) if d["record"] == "definition" else d for d in data]
+            other = self.path.with_name(f"invalid-{key}.jsonl")
+            review.write_index(other, rows)
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                review.read_index(other)
+
     def test_wrong_format(self):
         for bad in (b"[]", b"{}", b'{"record":"manifest","schema":"incorrect"}'):
             self.path.write_bytes(bad)
@@ -162,6 +229,127 @@ class FullReviewTests(unittest.TestCase):
             review.write_index(other, bad)
             with self.assertRaises(ValueError):
                 review.read_index(other)
+
+
+class ProofPathTests(unittest.TestCase):
+    """Inspect saved declaration references independently of Lean and mathlib."""
+
+    def setUp(self):
+        self.meta = {"schema": paths.SCHEMA, "modules": {"Paper.X": "Paper/X.lean", "Paper": "Paper.lean"},
+                     "checks": {"t": ["v", "external"]}, "source_sha256": "1" * 64}
+        self.rows = [
+            ["Paper.X"],
+            ["t", "Paper.X", "theorem", 7, ["TypeOnly"], ["h", "u", "d"], []],
+            ["h", "Paper.X", "theorem", None, [], ["t", "u"], []],
+            ["u", "Paper.X", "def", 6, [], ["v", "external"], []],
+            ["v", "Paper.X", "theorem", 2, [], [], []],
+            ["d", "Paper.X", "inductive", 4, [], [], ["ctor"]],
+            ["ctor", "Paper.X", "constructor", 4, ["d"], [], []],
+            ["Paper"],
+        ]
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.index = Path(folder.name) / "paths.jsonl.gz"
+        self.save()
+
+    def save(self):
+        raw = b"".join(json.dumps(row).encode() + b"\n" for row in self.rows)
+        self.index.write_bytes(paths.encode(self.meta, raw))
+
+    def test_shortest_body_paths_and_imported_endpoint(self):
+        meta, graph = paths.read_index(self.index)
+        routes = list(paths.checked_routes(meta, graph))
+        self.assertEqual([[r["name"] for r in path] for path in routes],
+                         [["t", "u", "v"], ["t", "u", "external"]])
+        self.assertEqual(routes[1][-1]["kind"], "external")
+        self.assertEqual(paths.summary(meta, graph)["max_steps"], 2)
+        with self.assertRaisesRegex(ValueError, "unknown project declaration"):
+            paths.search(graph, "external", ["t"])
+
+    def test_type_and_constructor_are_opt_in(self):
+        meta, graph = paths.read_index(self.index)
+        for name, edge in [("TypeOnly", "type"), ("ctor", "constructor")]:
+            with self.assertRaisesRegex(ValueError, "no matching path"):
+                paths.search(graph, "t", [name])
+            tree = paths.search(graph, "t", [name], types=True)
+            self.assertEqual(paths.route(meta, graph, tree, name)[-1]["via"], edge)
+        meta["checks"]["t"] = ["TypeOnly"]
+        with self.assertRaisesRegex(ValueError, "no matching path"):
+            paths.summary(meta, graph)
+
+    def test_replay_mismatch(self):
+        meta, graph = paths.read_index(self.index)
+        stats = paths.summary(meta, graph)
+        text = ("Scanned 2 files. Lean source SHA256 " + "1"*64 + "\n"
+                "2 modules, 6 constants, 3 theorem constants\n"
+                "Dependency check: t uses #[v, external]\n"
+                "Kernel replay passed for 6 constants\n")
+        paths.compare_log(meta, stats, text)
+        for fragment in ("Scanned 2", "3 theorem", "v, external", "passed for 6"):
+            with self.assertRaisesRegex(ValueError, "disagree"):
+                paths.compare_log(meta, stats, text.replace(fragment, ""))
+
+    def test_invalid_graph_and_recomputed_checksum(self):
+        for bad in (["Paper"], self.rows[1], ["bad", "Paper", "theorem", -1, [], [], []],
+                    ["bad", "Paper.X", "def", 1, [], ["t"], []],
+                    ["bad", "Paper", "theorem", None, [], ["t", "t"], []]):
+            self.rows.append(bad)
+            self.save()
+            with self.assertRaises(ValueError):
+                paths.read_index(self.index)
+            self.rows.pop()
+        self.rows.pop()
+        self.save()
+        with self.assertRaisesRegex(ValueError, "inventory mismatch"):
+            paths.read_index(self.index)
+
+    def test_checksum_and_no_partial_output(self):
+        data = paths.gzip.decompress(self.index.read_bytes())
+        self.assertTrue(all(json.loads(x) for x in data.splitlines()))
+        self.index.write_bytes(paths.gzip.compress(data.replace(b"Paper/X.lean", b"other.lean")))
+        with self.assertRaisesRegex(ValueError, "checksum"):
+            paths.read_index(self.index)
+        with self.assertRaises(FileExistsError):
+            paths.export(self.index)
+
+    def test_cli_why_and_all_routes(self):
+        for args, size in [(["--why", "t", "v"], 3), (["--routes"], 2)]:
+            out = StringIO()
+            with redirect_stdout(out):
+                self.assertEqual(paths.main(["--index", str(self.index), *args]), 0)
+            if args[0] == "--why":
+                self.assertEqual(len(json.loads(out.getvalue())), size)
+            else:
+                self.assertEqual(len(out.getvalue().splitlines()), size)
+
+
+class OfflineBrowserTests(unittest.TestCase):
+    def test_titles_match_pinned_statements(self):
+        names = browser.titles((browser.ROOT / "ARXIV.md").read_text(encoding="utf-8"))
+        expected = {e[4] for e in browser.arxiv_full.ENVIRONMENTS}
+        self.assertEqual(set(names), expected)
+        with self.assertRaisesRegex(ValueError, "duplicate label"):
+            browser.titles("| SM 1–3 | A | `x` | proof |\n" * 2)
+
+    def test_offline_json_and_template(self):
+        raw = "</script><div>&</div>@@SHORT@@"
+        data = dict(revision="a"*40, rows=[], proofs={"abc": raw}, statements=[],
+                    routes={"foo": [1]}, demonstrations=[])
+        meta = dict(source_lengths=dict(main=652, SM=3199), status_counts={"derived": 7},
+                    definition_count=0, export_checked=False)
+        template = browser.TEMPLATE.read_text(encoding="utf-8")
+        html = browser.render(template, data, meta)
+        self.assertEqual(html.count("</script>"), 2)
+        self.assertNotIn("</script><div>", html)
+        self.assertIn("本次仅核对索引", html)
+        payload = html.split('id="source" type="application/json">', 1)[1].split("</script>", 1)[0]
+        self.assertEqual(json.loads(payload), data)
+        with self.assertRaisesRegex(ValueError, "template"):
+            browser.render(template + "@@DATA@@", data, meta)
+
+    def test_rejects_wrong_revision_before_git(self):
+        with self.assertRaisesRegex(ValueError, "commit ID"):
+            browser.git_revision("HEAD~1")
 
 
 if __name__ == "__main__":
