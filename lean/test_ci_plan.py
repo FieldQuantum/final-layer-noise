@@ -158,6 +158,28 @@ class PlanTests(unittest.TestCase):
             self.assertEqual([c.args[0][-1] for c in compiler.call_args_list],
                              ["Paper/Leaf.lean", "Paper/Top.lean"])
 
+    def test_large_certificate_keeps_all_imports_and_uses_one_worker(self):
+        cert = ci.COUNT_CERTIFICATE
+        graph = {"Paper.Kernel": set(), cert: {"Paper.Kernel"},
+                 "Paper.Later": {cert}, "Paper.Other": set()}
+        original = list(graph)
+        env = {"LEAN_PATH": "fresh"}
+        with tempfile.TemporaryDirectory() as tmp, redirect_stdout(StringIO()) as log, \
+             patch.object(verify, "rebuild") as build, \
+             patch.object(ci, "wait", side_effect=[SimpleNamespace(done=set()),
+                                                   SimpleNamespace(done={True})]):
+            ci.rebuild_selected(graph, Path(tmp), env)
+            build.assert_called_once_with(graph, Path(tmp), env, 1, report_root=None)
+            self.assertEqual(list(build.call_args.args[0])[-1], cert)
+            self.assertEqual(list(graph), original)
+            self.assertIn("0/4 project objects on disk", log.getvalue())
+
+    def test_large_certificate_failure_propagates(self):
+        with tempfile.TemporaryDirectory() as tmp, redirect_stdout(StringIO()), \
+             patch.object(verify, "rebuild", side_effect=ValueError("reduction failed")):
+            with self.assertRaisesRegex(ValueError, "reduction failed"):
+                ci.rebuild_selected({ci.COUNT_CERTIFICATE: set()}, Path(tmp), {})
+
     def test_lint_only_does_not_read_history_or_compile(self):
         with patch("sys.argv", ["ci_plan.py", "--lint-only"]), \
              patch.object(verify, "inventory", return_value=({}, self.deps, {})), \

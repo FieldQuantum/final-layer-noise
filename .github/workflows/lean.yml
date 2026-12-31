@@ -25,7 +25,9 @@ jobs:
   proofs:
     name: ${{ inputs.full_audit && 'Full Lean audit' || 'Source checks and bounded Lean build' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: ${{ inputs.full_audit && 350 || 35 }}
+    # A focused plan can include 105 large reductions in one certificate.
+    # Leave time for its single-worker build on a cold hosted runner.
+    timeout-minutes: ${{ inputs.full_audit && 350 || 70 }}
     env:
       CI_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
       LEAN_NUM_THREADS: "2"

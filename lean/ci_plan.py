@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import os
+from concurrent.futures import ThreadPoolExecutor, wait
 from dataclasses import dataclass
 from fractions import Fraction
 from graphlib import TopologicalSorter
@@ -15,6 +16,7 @@ from pathlib import Path
 import re
 import subprocess
 import tempfile
+from time import monotonic
 
 import verify
 import verify_paper
@@ -22,6 +24,7 @@ import verify_paper
 
 LIMIT = 64  # Includes all internal dependencies, not just changed files.
 DEPTH = "Paper.DepthNumbers"
+COUNT_CERTIFICATE = "Paper.DepthCountCertificate"
 LOCKS = {"lean/" + f for f in ("lean-toolchain", "lakefile.toml", "lake-manifest.json")}
 PLANNER = {"lean/ci_plan.py", "lean/test_ci_plan.py"}
 CONTROLS = LOCKS | PLANNER | {
@@ -190,6 +193,30 @@ def plan(graph, changed, recent=(), limit=LIMIT):
     return Plan({n: graph[n] for n in order if n in included}, affected, kernel, broad, limit)
 
 
+def rebuild_selected(selected, folder: Path, env):
+    """Keep the large kernel reductions from competing with another Lean process."""
+    if COUNT_CERTIFICATE not in selected:
+        verify.rebuild(selected, folder, env, 2, report_root=None)
+        return
+
+    # Preserve every module and import edge. With one worker the ordinary
+    # ready modules can finish before the 105 exact interpolation checks.
+    ordered = dict(selected)
+    ordered[COUNT_CERTIFICATE] = ordered.pop(COUNT_CERTIFICATE)
+    print(f"Using one Lean worker for a plan containing {COUNT_CERTIFICATE}.", flush=True)
+    start = monotonic()
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        build = pool.submit(verify.rebuild, ordered, folder, env, 1, report_root=None)
+        while not wait([build], timeout=60).done:
+            # File counts give progress only. verify.rebuild checks each return
+            # code, diagnostics and object, and its exceptions must propagate.
+            count = sum((folder / verify.source_path(m)).with_suffix(".olean").is_file()
+                        for m in ordered)
+            print(f"Cold build after {monotonic() - start:.0f}s, "
+                  f"{count}/{len(ordered)} project objects on disk.", flush=True)
+        build.result()
+
+
 def compile_plan(selected, codes):
     """Never load project objects from the checkout, Lake cache or user environment."""
     imports = sorted({m for n in selected for m in re.findall(
@@ -201,7 +228,7 @@ def compile_plan(selected, codes):
     deps = verify.dependencies()
     with tempfile.TemporaryDirectory(prefix="lean-ci-") as tmp:
         env = dict(os.environ, LEAN_PATH=os.pathsep.join([tmp, *deps]), LEAN_ABORT_ON_PANIC="1")
-        verify.rebuild(selected, Path(tmp), env, 2, report_root=None)
+        rebuild_selected(selected, Path(tmp), env)
         if DEPTH in selected:
             subprocess.run(["python3", "-B", "-m", "unittest", "-v", "test_depth"],
                            env=env, cwd=verify.ROOT, check=True)
