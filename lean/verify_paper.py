@@ -524,6 +524,15 @@ HEADLINE_THEOREMS = [
     "Paper.ArxivPattern.empty_family",
     "Paper.ArxivPlanar.planar_pair",
     "Paper.ArxivPlanar.event_product_cost",
+    # arXiv main theorems and supporting checks in S1, S4 and S9.
+    "CoreReview.compare_threshold",
+    "CoreReview.main_results",
+    "CoreReview.inputs_exist",
+    "CoreReview.no_uniform_conversion",
+    "CoreReview.both_bounds",
+    "CoreReview.scaled_interval",
+    "CoreReview.loss_identity",
+    "CoreReview.single_qubit",
     # 23. Independent repaired interfaces, circuit geometry and sampling theorems
     "FinalLayer.Repaired.layerInput_zero_inhabited",
     "FinalLayer.Repaired.round_grid2_inhabited",

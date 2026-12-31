@@ -2,6 +2,10 @@
 
 [Overleaf arXiv 版 S3](ARXIV_S3.md) · [V2 结论与范围](AUDIT_V2.md) · [五处修订说明](ERRATA.md) · [22 个命题与推导入口](Paper/README.md) · [逐段对应表](audit/Claims.tsv)
 
+**arXiv 稿的 Theorem 1 和 Theorem 2** 见 [`CoreReview.main_results`](Paper/CoreReview.lean#L42)。在论文的输入访问模型下，对图 1a 的门序和固定深度 $d\ge550$，同一采样程序满足平均 TV 误差界和每条随机带的多项式时间界。补充材料的 $\log(2/\epsilon)$ 适用于整个 $0<\epsilon<1$。正文 Theorem 2 的 $\log(1/\epsilon)$ 可在 $0<\epsilon\le\epsilon_0<1$ 上统一使用，[转换系数](Paper/CoreReview.lean#L26) 依赖 $\epsilon_0$。
+
+同一模块还核对了 [S1 的强界和粗界](Paper/CoreReview.lean#L117)、[S4 的单比特损失比较](Paper/CoreReview.lean#L197) 和 [S9 的区间估计](Paper/CoreReview.lean#L150)。[本地核验记录](audit/CoreReview-check.txt) 列出了 8 条定理的公理依赖。运行 `lake build Paper.CoreReview` 可以单独编译该模块。
+
 **arXiv 稿的 S3** 从 [联合缺陷界](Paper/ArxivDefect.lean#L55)、[双点界](Paper/ArxivDefect.lean#L86) 和 [独立索引](audit/ArxivS3.tsv) 进入。新证明按两个支撑的并集定义稀疏与密集。可用 `--arxiv-source` 对照 Overleaf 导出文件，详见 [适用范围和机器索引](ARXIV_S3.md)。
 
 **仓库中 V2 原稿** 从 [Paper.Article.complete](Paper/ArticleComplete.lean) 开始。它给出同一组常数下的正文主定理、三个推论和 S1 的增强结论。也可以直接核对 [固定精度的期望损失](Paper/ArticleLoss.lean)、[任意循环顺序和相位的充分深度](Paper/LiteralScale.lean)、[二进制输入和位复杂度](Paper/OperationalBinary.lean)。
@@ -28,7 +32,7 @@ lake env python3 -B verify_paper.py -j 3
 | 编译 | 项目代码仅从本轮生成的对象导入。依赖使用锁定版本的已有编译缓存。警告按错误处理。完成前再次比对输入 |
 | 原稿对应 | [manuscript.py](manuscript.py) 核对原稿和图件等输入的摘要，保证行号覆盖连续、原稿命题环境位置一致，引用都解析为项目定理且有源文件范围 |
 | arXiv S3 | [arxiv_s3.py](arxiv_s3.py) 单独核对新版的 11 个引理及辅助引理、正文相应公式和图 1a 的引用。未提供导出文件时明确标出仅核对索引 |
-| 陈述 | 核对历史库 410 条公开定理、分带文件内的 14 份公理报告、独立推导的 400 条公开定理和 514 个选定入口（部分重叠）。再编译 [98 个独立类型检查](audit/Contracts.lean)，检查 [边界样例](audit/SweepSmoke.lean) |
+| 陈述 | 核对历史库 410 条公开定理、分带文件内的 14 份公理报告、独立推导的 400 条公开定理和 522 个选定入口（部分重叠）。再编译 [98 个独立类型检查](audit/Contracts.lean)，检查 [边界样例](audit/SweepSmoke.lean) |
 | 公理与依赖 | [Replay.lean](audit/Replay.lean) 检查所有项目安全声明，包括私有引理和生成的等式。传递公理只允许 `propext`、`Classical.choice`、`Quot.sound`。现行证明不得依赖列出的旧接口和反例代码。121 个入口还需包含指定的证明步骤 |
 | 内核重放 | 从不含项目模块的外部环境开始，按模块批次重放声明，逐个检查最终环境。跨模块同名的生成等式只有在类型、证明和元数据相同的情况下才合并 |
 
