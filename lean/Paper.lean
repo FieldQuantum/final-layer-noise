@@ -1,11 +1,10 @@
 /-
-Root library module for the strict, concrete Lean 4 formalization of
-*Vanishing noise erases quantum sampling advantage*
-(`paper/main.tex` and `paper/SM.tex`), plus a separate proof of S3 for the
-Overleaf arXiv manuscript. See ARXIV_S3.md for the exact statements and scope.
+Root module for the Lean formalization of
+*Vanishing noise erases quantum sampling advantage*.
 
-Run `lake env python3 verify_paper.py` to rebuild both libraries, check statement
-regressions and replay the project declarations. See Paper/README.md for scope.
+The repository manuscript and the pinned arXiv export are distinct.
+See ARXIV.md for the current statements, source map and scope.
+See Paper/README.md for the original formalization and strict replay.
 -/
 import Paper.AccuracyInput
 import Paper.AccuracyScan
@@ -85,6 +84,7 @@ import Paper.ArxivPlanarMark
 import Paper.ArxivPlanarPair
 import Paper.ArxivPlanarSigned
 import Paper.ArxivRectangle
+import Paper.ArxivResults
 import Paper.ArxivReveal
 import Paper.ArxivRevealOrder
 import Paper.ArxivRevealPrefix
@@ -569,6 +569,111 @@ import Paper.Manuscript
 import Paper.MaskAverage
 import Paper.MaskAverageLaw
 import Paper.MaskAverageUniform
+import Paper.NewApplications
+import Paper.NewApplicationsTests
+import Paper.NewBandCost
+import Paper.NewBandDiscount
+import Paper.NewBandExpansion
+import Paper.NewBandGeometry
+import Paper.NewBandMask
+import Paper.NewBandPhysical
+import Paper.NewBandRetained
+import Paper.NewBandSharp
+import Paper.NewBandSmall
+import Paper.NewBandSweep
+import Paper.NewBasic
+import Paper.NewBasicBudget
+import Paper.NewBasicTicket
+import Paper.NewBounds
+import Paper.NewBoundsAll
+import Paper.NewBoundsFloor
+import Paper.NewBranch
+import Paper.NewBranchBatch
+import Paper.NewBranchPrice
+import Paper.NewBranchWords
+import Paper.NewChannel
+import Paper.NewChannelCore
+import Paper.NewChannelLimit
+import Paper.NewContour
+import Paper.NewCost
+import Paper.NewCostDirect
+import Paper.NewCostKept
+import Paper.NewCostPhysical
+import Paper.NewCostRare
+import Paper.NewCostRows
+import Paper.NewDepth
+import Paper.NewDiscussion
+import Paper.NewFinite
+import Paper.NewFiniteAverage
+import Paper.NewFiniteCancellation
+import Paper.NewFiniteMatched
+import Paper.NewFiniteReadout
+import Paper.NewFiniteRecords
+import Paper.NewFixed
+import Paper.NewFixedConfidence
+import Paper.NewFixedIdeal
+import Paper.NewFixedLiteral
+import Paper.NewFixedProgram
+import Paper.NewFixedSweep
+import Paper.NewGeometry
+import Paper.NewGeometryCut
+import Paper.NewGeometryReverse
+import Paper.NewHardware
+import Paper.NewHardwareFaults
+import Paper.NewHardwareScores
+import Paper.NewIntro
+import Paper.NewIntroShift
+import Paper.NewLocal
+import Paper.NewLocalCycle
+import Paper.NewLocalExamples
+import Paper.NewLocalExchange
+import Paper.NewLocalProduct
+import Paper.NewLogScale
+import Paper.NewLogScaleMask
+import Paper.NewLogScaleMean
+import Paper.NewLogScaleOverlap
+import Paper.NewLogScaleRun
+import Paper.NewMain
+import Paper.NewMainBinary
+import Paper.NewMainBoundary
+import Paper.NewMainCutoff
+import Paper.NewMainWindow
+import Paper.NewMethodsBasic
+import Paper.NewMethodsSweep
+import Paper.NewMethodsTarget
+import Paper.NewMethodsWindow
+import Paper.NewObservable
+import Paper.NewObservableBudget
+import Paper.NewObservableMaps
+import Paper.NewObservablePhysical
+import Paper.NewPlanar
+import Paper.NewPlanarFigures
+import Paper.NewPlanarSampling
+import Paper.NewResources
+import Paper.NewResourcesBell
+import Paper.NewResourcesCosts
+import Paper.NewResourcesLimits
+import Paper.NewResourcesOrder
+import Paper.NewSampler
+import Paper.NewSamplerCost
+import Paper.NewSamplerLaw
+import Paper.NewSamplerWarm
+import Paper.NewSamplerWarmTicket
+import Paper.NewSamplerWitness
+import Paper.NewShell
+import Paper.NewSingle
+import Paper.NewSingleAxes
+import Paper.NewSingleLoss
+import Paper.NewSingleRecords
+import Paper.NewSingleRotation
+import Paper.NewSingleWhole
+import Paper.NewSquare
+import Paper.NewSquareTicket
+import Paper.NewSquareTicketCore
+import Paper.NewUniform
+import Paper.NewUniformBlend
+import Paper.NewXeb
+import Paper.NewXebStrata
 import Paper.NoiseContent
 import Paper.NoiseContentBloch
 import Paper.NoiseContentRange
@@ -1363,6 +1468,9 @@ import Paper.TensorCostSampler
 import Paper.TensorCostSigned
 import Paper.TensorCostToss
 import Paper.TensorCostTransfer
+import Paper.UniformAccuracy
+import Paper.UniformOverlap
+import Paper.UniformProgram
 import Paper.VacuityAudit
 import Paper.WalshProduct
 import Paper.WalshProductControlled

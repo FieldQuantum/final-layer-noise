@@ -208,6 +208,8 @@ def controls(joint: bool) -> dict[str, bytes]:
         files.update(manuscript.read_inputs())
         import arxiv_s3
         files.update(arxiv_s3.read_inputs())
+        import arxiv_full
+        files.update(arxiv_full.read_inputs())
     return files
 
 
@@ -255,7 +257,7 @@ def check_reports(output: str, expected: list[str]) -> None:
         raise ValueError("Missing, reordered or duplicate axiom reports")
 
 
-def rebuild(graph, out: Path, env, jobs: int) -> str:
+def rebuild(graph, out: Path, env, jobs: int, *, report_root: str | None = "FinalLayer") -> str:
     """Compile a file only after all its project imports have completed successfully."""
     def compile_module(name):
         path = source_path(name)
@@ -287,7 +289,7 @@ def rebuild(graph, out: Path, env, jobs: int) -> str:
                 name = running.pop(task)
                 done[name] = task.result()
                 print(f"[{len(done)}/{len(graph)}] {name}", flush=True)
-    return done["FinalLayer"]
+    return done[report_root] if report_root is not None else ""
 
 
 def check_replay(output: str, modules: int, paths: dict[str, tuple[str, ...]] | None = None) -> None:
@@ -312,7 +314,7 @@ def main(headlines: list[str] | None = None, paths: dict[str, tuple[str, ...]] |
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("-j", "--jobs", type=int, default=3, help="concurrent modules (default 3)")
     if headlines is not None:
-        parser.add_argument("--arxiv-source", type=Path, help="check arXiv S3 against an Overleaf zip or directory")
+        parser.add_argument("--arxiv-source", type=Path, help="check the full arXiv source map against an Overleaf zip or directory")
     args = parser.parse_args()
     if args.jobs < 1:
         parser.error("jobs must be positive")
@@ -327,6 +329,8 @@ def main(headlines: list[str] | None = None, paths: dict[str, tuple[str, ...]] |
             manuscript.validate(config)
             import arxiv_s3
             arxiv_s3.validate(config, args.arxiv_source)
+            import arxiv_full
+            arxiv_full.validate(config, args.arxiv_source)
             check_coverage(sources)
             legacy_check(sources)
             inspect_source("Audit.Contracts", config["audit/Contracts.lean"].decode())
@@ -354,6 +358,7 @@ def main(headlines: list[str] | None = None, paths: dict[str, tuple[str, ...]] |
                 print(f"Paper, band and Unconditional named regression checks: {len(headlines)}", flush=True)
                 print(manuscript.check(config, run, env), flush=True)
                 print(arxiv_s3.check(config, run, env, args.arxiv_source), flush=True)
+                print(arxiv_full.check(config, run, env, args.arxiv_source), flush=True)
                 contracts = run(["lean", "-j1", "-DwarningAsError=true", "audit/Contracts.lean"], env=env)
                 if contracts:
                     raise ValueError(f"Unexpected contract output: {contracts}")

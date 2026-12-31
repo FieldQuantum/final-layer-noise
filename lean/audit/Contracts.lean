@@ -1714,3 +1714,120 @@ example (hσ : DepthGeometry.Cyclic σ) (hd : Local.threshold ≤ d)
   ArxivDefect.fourth_root_hole hσ hd R F i j P hij hi hj hp hu hs
 
 end Audit.ArxivS3
+
+namespace Audit.ArxivFull
+open Real MeasureTheory FinalLayer
+open Paper Paper.GroupAssembly Paper.Sampler Paper.Circuit Paper.CycleCircuit Paper.CyclePrecision Paper.ChannelsConcrete
+open Paper.DepthGeometry (Cyclic)
+open Paper.SpecialUnitary (embed productHaar)
+open Paper.AccuracyInput (Represents read first_exists)
+variable {d : ℕ}
+
+/- Keep d, the common constants and the physical domain in this order. -/
+example (hd : 550 ≤ d) :
+    ∃ (C c : ℝ) (K : ℕ) (Z : ℝ), 1 ≤ C ∧ 0 < c ∧ 0 < K ∧ 0 < Z ∧
+      ArxivResults.Results d C c K Z := ArxivResults.complete hd
+
+example (hd : 550 ≤ d) :
+    ∃ (K : ℕ) (Z : ℝ), 0 < K ∧ 0 < Z ∧ ∀ T j : ℕ, ∃ B q : ℕ,
+    ∀ {σ : ℕ → Fin 4}, Cyclic σ →
+    ∀ (L : ℕ) (γ ε : ℝ), 1 ≤ L → 0 < ε → ε ≤ 1 →
+    Z * log (↑(L*L)/ε) ≤ ↑(L*L) * γ → NewBasic.Actual d K T j B q σ L γ ε :=
+  NewBasic.theorem_one hd
+
+example (hd : 550 ≤ d) :
+    ∃ (K : ℕ) (Z : ℝ), 0 < K ∧ 0 < Z ∧ ∀ T j : ℕ, ∃ B q : ℕ,
+    ∀ {σ : ℕ → Fin 4}, Cyclic σ →
+    ∀ (L : ℕ) (γ ε : ℝ), 1 ≤ L → 0 < ε → ε ≤ 1 →
+    Z * log (2/ε) / ↑(L*L) ≤ γ → NewBasic.Actual d K T j B q σ L γ ε :=
+  NewSampler.uniform hd
+
+example (hd : 550 ≤ d) :
+    ∃ (K : ℕ) (Z : ℝ), 0 < K ∧ 0 < Z ∧ ∀ T j : ℕ, ∃ B q : ℕ,
+    ∀ ε : ℝ, 0 < ε → ε < 1 →
+    0 < NewLogScale.coefficient Z ε ∧
+    NewLogScale.coefficient Z ε * log (1/ε) = Z * log (2/ε) ∧
+    ∀ {σ : ℕ → Fin 4}, Cyclic σ →
+    ∀ (L : ℕ) (γ : ℝ), 1 ≤ L →
+    NewLogScale.coefficient Z ε * log (1/ε) / ↑(L*L) ≤ γ →
+      NewBasic.Actual d K T j B q σ L γ ε := NewSampler.fixed hd
+
+example {Z : ℝ} (hz : 0 < Z) {n : ℕ} (hn : 2 ≤ n) {E : Set ℝ}
+    (hE : E ⊆ Set.Ioo (0:ℝ) 1) :
+    (∃ A : ℝ, 0 < A ∧ ∀ ε ∈ E, ∀ γ : ℝ, 0 ≤ γ → γ ≤ 1 →
+      A * log (1/ε) / n ≤ γ → Sufficient Z n γ ε) ↔
+    ∃ a : ℝ, 0 < a ∧ a < 1 ∧ ∀ ε ∈ E, ε ≤ a :=
+  NewLogScale.uniform_sufficient_iff hz hn hE
+
+/- For the second algorithm, expand the accuracy and cost contracts.
+Both must concern the very same program and the same constants. -/
+example (hd : 550 ≤ d) :
+    ∃ (K A k : ℕ) (R : ℝ), 0 < K ∧ 0 < k ∧ 0 < R ∧
+    ∀ T j : ℕ,
+    (∀ {σ : ℕ → Fin 4}, Cyclic σ →
+      ∀ (L : ℕ) (γ ε : ℝ), 1 ≤ L → ∀ he : 0 < ε, ε ≤ 1 →
+      R * log (1/ε) / ↑(L*L) ≤ γ →
+      ∀ (h₀ : 0 ≤ γ) (h₁ : γ ≤ 1) (b : ℕ → Bool) (hb : Represents b ε),
+      let h := first_exists hb he
+      let M := (read b h).1
+      let μ := productHaar (Index σ L d)
+      Fintype.card (UniformAccuracy.FullTape L M) =
+        2 ^ (OracleInput.randomBits (L*L) M +
+          (1+OracleInput.randomBits (L*L) 4+OracleInput.randomBits (L*L) 4)) ∧
+      ∀ o : Ensemble σ L d → Service σ L d, Service.Regular o →
+        (∀ X, (o X).Model (embed X) γ T j) →
+        let F := fun X => tv (noisyBorn (depolarizingChannel γ h₀ h₁)
+          (state σ L d (embed X))) (LabelWords.empirical
+            (fun s => (UniformAccuracy.run (o X) K A k b h s).1))
+        Integrable F μ ∧ (∫ X, F X ∂μ) ≤ ε) ∧
+    ∃ B q D r : ℕ, ∀ {σ : ℕ → Fin 4} {L : ℕ} {γ ε : ℝ}
+      (U : Gates σ L d) (o : Service σ L d), 0 ≤ γ → γ ≤ 1 → o.Model U γ T j →
+      ∀ (he : 0 < ε) (b : ℕ → Bool) (hb : Represents b ε)
+        (s : UniformAccuracy.FullTape L (read b (first_exists hb he)).1),
+      ((UniformAccuracy.run o K A k b (first_exists hb he) s).2 : ℝ) ≤
+        ↑(8*k+1) + (40*(2/ε+1)^2 + 3*B*(↑(L*L)+2/ε+1)^q) + ↑(D*(L*L+5)^r) + 1 :=
+  UniformAccuracy.theorem_two hd
+
+example (hd : 550 ≤ d) :
+    ∃ C c : ℝ, 1 ≤ C ∧ 0 < c ∧
+    ∀ {σ : ℕ → Fin 4}, Cyclic σ →
+    ∀ (L w : ℕ) (γ : ℝ), 1 ≤ L → w ≤ L/4 → ∀ (hγ : 0 ≤ γ) (hγ' : γ ≤ 1),
+      let μ := productHaar (Index σ L d)
+      let f := fun X => retainedTV σ L d w γ (embed X)
+      let g := fun X => tv (noisyBorn (depolarizingChannel γ hγ hγ')
+        (state σ L d (embed X))) (fillLaw w γ (1/2) (born σ L d (embed X)))
+      let n : ℝ := ↑(L*L)
+      let sharp := C * (n * exp (-c*w) + exp (-c*(n*γ)))
+      let basic := C * n^3 * (exp (-c*w) + exp (-c*(n*γ)))
+      Integrable f μ ∧ Integrable g μ ∧
+      (∀ X, g X ≤ f X) ∧ (∫ X, g X ∂μ) ≤ (∫ X, f X ∂μ) ∧
+      (∫ X, f X ∂μ) ≤ sharp ∧ (∫ X, g X ∂μ) ≤ sharp ∧
+      (∫ X, f X ∂μ) ≤ basic ∧ (∫ X, g X ∂μ) ≤ basic :=
+  NewBounds.joint hd
+
+example (hd : 550 ≤ d) :
+    ∃ (K : ℕ) (Z : ℝ), 0 < K ∧ 0 < Z ∧
+      ∀ T j : ℕ, ∃ C : ℝ, 0 < C ∧ ∃ p : ℕ,
+      NewBranch.FiniteRun d K Z T j C p ∧ NewBranch.FiniteRun d K Z 16 1 C p :=
+  NewBranch.polynomial_time hd
+
+example (hd : 550 ≤ d) :
+    ∃ K : ℕ, ∃ D : ℝ, 0 < K ∧ 0 < D ∧ NewFixed.Sampling d K D ∧
+      ∀ a b : ℝ, 0 < a → 0 < b → NewFixed.Confidence d K D a b :=
+  NewFixed.confidence hd
+
+example (hd : 550 ≤ d) :
+    ∃ (C c : ℝ) (K : ℕ) (Z : ℝ), 1 ≤ C ∧ 0 < c ∧ 0 < K ∧ 0 < Z ∧
+      NewChannel.Guarantees d C c K Z := NewChannel.readout hd
+
+example (hd : 550 ≤ d) :
+    ∃ (K : ℕ) (Z : ℝ), 0 < K ∧ 0 < Z ∧ NewObservable.Physical d K Z ∧
+      ∀ R ≥ 3*Z, Article.BinaryGuarantee d K R ∧ NewObservable.Estimating d K R :=
+  NewObservable.physical hd
+
+example (hd : 550 ≤ d) :
+    ∃ C c : ℝ, 1 ≤ C ∧ 0 < c ∧
+      ∀ {σ : ℕ → Fin 4}, Cyclic σ → GroupAssembly.Scale σ d C c :=
+  NewDepth.uniform_scale hd
+
+end Audit.ArxivFull

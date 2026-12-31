@@ -1,5 +1,9 @@
 # 末层噪声采样的 Lean 验证
 
+[arXiv 版全部 23 个命题](ARXIV.md) · [新版修订说明](ARXIV_ERRATA.md) · [新版逐段索引](audit/ArxivFull.tsv) · [AI 审查工具](arxiv_full_review.py)
+
+**从这里开始。** [`Paper.ArxivResults.complete`](Paper/ArxivResults.lean#L35) 汇总两条采样定理、三条推论、深度 550 和位复杂度。[`Paper.UniformAccuracy.theorem_two`](Paper/UniformAccuracy.lean#L66) 另用前缀判断和公平混合，在整个精度区间给出正文 $\log(1/\varepsilon)$ 形式的统一常数。这个额外构造独立于下面的直接换算。阅读 [arXiv 证明指南](ARXIV.md) 可按章节定位原稿，查看局部检查、默认 CI 和全量审计的范围。
+
 [Overleaf arXiv 版 S3](ARXIV_S3.md) · [V2 结论与范围](AUDIT_V2.md) · [五处修订说明](ERRATA.md) · [22 个命题与推导入口](Paper/README.md) · [逐段对应表](audit/Claims.tsv)
 
 **arXiv 稿的 Theorem 1 和 Theorem 2** 见 [`CoreReview.main_results`](Paper/CoreReview.lean#L42)。在论文的输入访问模型下，对图 1a 的门序和固定深度 $d\ge550$，同一采样程序满足平均 TV 误差界和每条随机带的多项式时间界。补充材料的 $\log(2/\epsilon)$ 适用于整个 $0<\epsilon<1$。正文 Theorem 2 的 $\log(1/\epsilon)$ 可在 $0<\epsilon\le\epsilon_0<1$ 上统一使用，[转换系数](Paper/CoreReview.lean#L26) 依赖 $\epsilon_0$。
@@ -32,13 +36,16 @@ lake env python3 -B verify_paper.py -j 3
 | 编译 | 项目代码仅从本轮生成的对象导入。依赖使用锁定版本的已有编译缓存。警告按错误处理。完成前再次比对输入 |
 | 原稿对应 | [manuscript.py](manuscript.py) 核对原稿和图件等输入的摘要，保证行号覆盖连续、原稿命题环境位置一致，引用都解析为项目定理且有源文件范围 |
 | arXiv S3 | [arxiv_s3.py](arxiv_s3.py) 单独核对新版的 11 个引理及辅助引理、正文相应公式和图 1a 的引用。未提供导出文件时明确标出仅核对索引 |
-| 陈述 | 核对历史库 410 条公开定理、分带文件内的 14 份公理报告、独立推导的 400 条公开定理和 522 个选定入口（部分重叠）。再编译 [98 个独立类型检查](audit/Contracts.lean)，检查 [边界样例](audit/SweepSmoke.lean) |
-| 公理与依赖 | [Replay.lean](audit/Replay.lean) 检查所有项目安全声明，包括私有引理和生成的等式。传递公理只允许 `propext`、`Classical.choice`、`Quot.sound`。现行证明不得依赖列出的旧接口和反例代码。121 个入口还需包含指定的证明步骤 |
+| arXiv 正文与 S1–S11 | [arxiv_full.py](arxiv_full.py) 核对全部 3,831 行、23 个命题环境和 12 个显式证明块。若提供导出稿，会额外校验源文件及图 1 |
+| 陈述 | 核对历史库 410 条公开定理、分带文件内的 14 份公理报告、独立推导的 400 条公开定理和 566 个选定入口（部分重叠）。再编译 [110 个独立类型检查](audit/Contracts.lean)，检查 [边界样例](audit/SweepSmoke.lean) |
+| 公理与依赖 | [Replay.lean](audit/Replay.lean) 检查所有项目安全声明，包括私有引理和生成的等式。传递公理只允许 `propext`、`Classical.choice`、`Quot.sound`。现行证明不得依赖列出的旧接口和反例代码。143 个入口还需包含指定的证明步骤 |
 | 内核重放 | 从不含项目模块的外部环境开始，按模块批次重放声明，逐个检查最终环境。跨模块同名的生成等式只有在类型、证明和元数据相同的情况下才合并 |
 
 编译器产生的非安全辅助代码不进入逻辑重放。核验器拒绝任何安全声明对这些名字的依赖。可信基础包括 Lean 内核、标准逻辑公理、外部依赖缓存和核验工具链。这里没有从源码重建所有外部依赖，也没有验证 Lean 编译器的机器码。自然语言与定理类型的对应仍需要阅读原稿和证明。
 
 ## 查看证明和维护索引
+
+新版审查见 [arXiv 全文索引说明](ARXIV.md)。以下离线 HTML 和行号对应 V2 稿件。
 
 若要在开发环境中浏览，`lake build Paper` 会在本地保留对象。随后可以按需生成完全离线的 HTML，或查询定理。以下是可选的阅读工具。
 

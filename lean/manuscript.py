@@ -42,7 +42,7 @@ INPUTS = {
     TABLE: "04f644dddf340d6cf5565ac2e1e6e3030c497817fb48afa3400d7c6d29263d16",
 }
 STATUS = ("checked", "derived", "empirical", "external", "context", "open")
-THEOREM = re.compile(r"(?:FinalLayer|Paper|BandAudit)(?:\.[A-Za-z_][A-Za-z_0-9]*)+")
+THEOREM = re.compile(r"(?:FinalLayer|Paper|BandAudit|CoreReview)(?:\.[A-Za-z_][A-Za-z_0-9]*)+")
 STATED = re.compile(r"\\begin\{(theorem|lemma|auxlemma|corollary|proposition)\}")
 
 

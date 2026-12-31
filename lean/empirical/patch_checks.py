@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exact S9 arithmetic from archived decimal records to the Lean integer tables."""
+"""Exact patch data checks for repository S9 and arXiv S10."""
 from __future__ import annotations
 
 from fractions import Fraction
@@ -86,12 +86,29 @@ def check_hardware(obj, hardware, rounded):
     return total
 
 
+def check_four_cycles(obj, source):
+    """Compare every ideal self score, retaining circuit and patch order."""
+    check(re.findall(r"^def scale : ℕ := (.+)$", source, re.M) == ["10^16"],
+          "four-cycle scale")
+    tables = re.findall(r"^def fourCycles : List \(ℕ × ℕ × ℕ\) := \[([^\]]*)\]$", source, re.M)
+    check(len(tables) == 1, "four-cycle table")
+    rows = tables[0].strip().splitlines()
+    batch = obj["devices"]["67"]["records"]["4"]
+    check(len(rows) == 20 and set(batch) == set(map(str, range(20))), "four-cycle count")
+    for i, row in enumerate(rows):
+        triple = re.fullmatch(r"\s*\((\d+),\s*(\d+),\s*(\d+)\)" + ("," if i < 19 else ""), row)
+        check(triple is not None, f"four-cycle format at instance {i}")
+        numbers = [Fraction(int(s), 10**16) for s in triple.groups()]
+        check(numbers == [p[1] for p in batch[str(i)]], f"four-cycle scores at instance {i}")
+
+
 def verified():
     raw = REFERENCE.read_bytes()
     check(sha256(raw).hexdigest() == SHA, "modified patch records")
     obj = json.loads(raw, parse_float=Fraction)
     count = check_hardware(obj, (TABLES / "ReviewIterateHardware.lean").read_text(),
                            (TABLES / "EmpiricalWeakRoundingData.lean").read_text())
+    check_four_cycles(obj, (TABLES / "NewHardwareScores.lean").read_text())
     print(f"{count} patch records, 25 hardware scores, 100 directed endpoints and d=4 passed.")
 
 

@@ -1,4 +1,4 @@
-"""Regression tests for the independently recorded S9 and S10 calculations."""
+"""Regression tests for repository S9–S10 and arXiv S10–S11 calculations."""
 from __future__ import annotations
 
 from fractions import Fraction
@@ -42,6 +42,22 @@ class Inventory(unittest.TestCase):
             points = [(4, 1), (4, 2), (4, 3), (6, 1), (6, 2), (8, 1)]
             self.assertEqual([cuts.width(side, d, w, side-1) for d, w in points],
                              [12, 20, 20, 20, 32, 32])
+
+    def test_four_cycles(self):
+        ref = json.loads(pins.REFERENCE.read_text(), parse_float=Fraction)
+        source = (pins.TABLES / "NewHardwareScores.lean").read_text()
+        pins.check_four_cycles(ref, source)
+        # Neither perturbation of the first row changes the rounded mean.
+        # Swapping two factors even leaves every product exactly unchanged.
+        a, b = "10264188822832905", "13109535780073829"
+        for name, old, new in (
+            ("scale", "10^16", "10^15"),
+            ("scores", a, str(int(a) - 1)),
+            ("scores", f"{a}, {b}", f"{b}, {a}"),
+            ("format", a, "0 + " + a),
+        ):
+            with self.subTest(case=new), self.assertRaisesRegex(ValueError, "four-cycle " + name):
+                pins.check_four_cycles(ref, source.replace(old, new))
 
     def test_scores(self):
         pins.verified()

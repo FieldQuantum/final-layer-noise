@@ -1,5 +1,7 @@
 # 从正文和补充材料定位 Lean 证明
 
+[arXiv 稿正文与 S1–S11](../ARXIV.md) · [统一采样结论](ArxivResults.lean#L35) · [定理 2 统一常数](UniformAccuracy.lean#L66) · [新版修订说明](../ARXIV_ERRATA.md)
+
 [Overleaf arXiv 稿 S3](../ARXIV_S3.md) · [V2 结论](../AUDIT_V2.md) · [原稿修订](../ERRATA.md) · [逐段原始对应表](../audit/Claims.tsv) · [核验方法](../README.md)
 
 核对新版缺陷块证明请读 [`ArxivDefect.fourth_root_joint`](ArxivDefect.lean#L55)。以下 22 个命题环境属于 V2 仓库稿。

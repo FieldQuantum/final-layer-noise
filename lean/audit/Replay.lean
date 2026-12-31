@@ -694,6 +694,186 @@ private def checkArxivS3 (env : Environment) : IO Unit := do
         `Paper.ReviewWhole.large_bound,
         `Paper.ReviewWhole.near_bound]
 
+private def checkArxivFull (env : Environment) : IO Unit := do
+    checkPath env `CoreReview.main_results
+      #[`CoreReview.compare_threshold,
+        `Paper.Article.binary_accuracy,
+        `Paper.ArxivFigure.admissible,
+        `Paper.OperationalCost.laws,
+        `Paper.OperationalCost.run_simulates]
+    checkPath env `CoreReview.both_bounds
+      #[`Paper.LiteralScale.uniform_scale,
+        `Paper.Article.average_of_scale]
+    checkPath env `CoreReview.single_qubit
+      #[`CoreReview.loss_identity,
+        `Paper.CycleCircuit.uniform_special_prior_loss,
+        `Paper.Sampler.sumOut_residualTable]
+    checkPath env `Paper.ArxivResults.complete
+      #[`Paper.NewDepth.uniform_scale,
+        `Paper.NewBounds.of_scale,
+        `Paper.NewSampler.of_binary,
+        `Paper.NewBranch.monomial_of_binary,
+        `Paper.Article.constant_of_oracle,
+        `Paper.NewFixed.confidence_of_mean,
+        `Paper.NewChannel.of_scale,
+        `Paper.NewObservable.physical_of_sampling,
+        `Paper.NewObservable.of_simulations,
+        `Paper.UniformAccuracy.of_scale]
+    checkPath env `Paper.NewBasic.theorem_one
+      #[`Paper.NewBasic.basic_of_binary,
+        `Paper.NewBasic.actual_of_binary,
+        `Paper.Article.binary_accuracy,
+        `Paper.CyclePrecision.rate_of_sufficient,
+        `Paper.OperationalCost.laws,
+        `Paper.OperationalCost.run_simulates]
+    checkPath env `Paper.NewSampler.fixed
+      #[`Paper.NewSampler.shared,
+        `Paper.NewSampler.of_binary,
+        `Paper.NewLogScale.sufficient_fixed,
+        `Paper.NewLogScale.fixed,
+        `Paper.NewBasic.actual_of_binary]
+    checkPath env `Paper.NewLogScale.uniform_sufficient_iff
+      #[`Paper.NewLogScale.rate_counterexample,
+        `Paper.NewLogScale.sufficient_iff,
+        `Paper.NewLogScale.uniform_gap,
+        `Paper.NewLogScale.sufficient_capped]
+    checkPath env `Paper.UniformAccuracy.theorem_two
+      #[`Paper.NewDepth.uniform_scale,
+        `Paper.UniformAccuracy.of_scale,
+        `Paper.UniformAccuracy.run_time,
+        `Paper.UniformAccuracy.direct_law,
+        `Paper.UniformAccuracy.blend_law,
+        `Paper.NewMain.prefix_low,
+        `Paper.NewMain.prefix_high,
+        `Paper.NewMain.choose_cutoff,
+        `Paper.NewLogScale.sufficient_capped,
+        `Paper.NewBasic.actual_of_binary,
+        `Paper.UniformAccuracy.blend_mean,
+        `Paper.NewLogScale.extra_run,
+        `Paper.NewLogScale.extra_mean,
+        `Paper.NewSquareTicket.law,
+        `Paper.NewSampler.warm_quarter,
+        `Paper.NewBlend.mean_gap,
+        `Paper.NewSquareTicket.polynomial,
+        `Paper.NewBasic.every_tape]
+    checkPath env `Paper.NewBounds.joint
+      #[`Paper.NewDepth.uniform_scale,
+        `Paper.NewBounds.of_average,
+        `Paper.NewBounds.completion,
+        `Paper.ReviewIterate.Rate.cubic,
+        `Paper.GroupAssembly.fillTV_le]
+    checkPath env `Paper.NewSampler.witness
+      #[`Paper.NewSampler.realize,
+        `Paper.NewSampler.rounded_mean,
+        `Paper.AccuracyInput.representable,
+        `Paper.CyclePrecision.Service.exists_regular]
+    checkPath env `Paper.NewBranch.polynomial_time
+      #[`Paper.NewBranch.monomial_of_binary,
+        `Paper.NewBranch.finite_time,
+        `Paper.NewBranch.mean,
+        `Paper.NewBranch.inhabited_inputs,
+        `Paper.NewBranch.sample_extend,
+        `Paper.NewBasic.resources]
+    checkPath env `Paper.NewCost.physical
+      #[`Paper.NewCost.every_kept,
+        `Paper.NewCost.keep_accuracy,
+        `Paper.NewCost.keep_law,
+        `Paper.NewCost.keep_simulates,
+        `Paper.OperationalCost.keepCore_simulates,
+        `Paper.ReviewTensor.retained_budget,
+        `Paper.OperationalCost.service_bound,
+        `Paper.NewCost.charge,
+        `Paper.NewCost.strip,
+        `Paper.RouteCostModel.supplied_law]
+    checkPath env `Paper.NewBand.basic
+      #[`Paper.NewBand.sweep,
+        `Paper.NewBand.hybrid,
+        `Paper.NewSingle.whole_bound,
+        `Paper.ArxivDefect.fourth_root_hole]
+    checkPath env `Paper.NewBand.sharp
+      #[`Paper.NewBand.leaf,
+        `Paper.NewBand.weighted]
+    checkPath env `Paper.NewChannel.corollary
+      #[`Paper.NewChannel.readout,
+        `Paper.NewChannel.inverse_power,
+        `Paper.NewChannel.subexponential,
+        `Paper.NewChannel.threshold_limit,
+        `Paper.NewChannel.ideal_of_scale,
+        `Paper.NewChannel.request_of_scale,
+        `Paper.ReviewBlockorder.admissible,
+        `Paper.ReviewBlockorder.output_count,
+        `Paper.LiteralScale.uniform_scale]
+    checkPath env `Paper.NewFixed.confidence
+      #[`Paper.NewFixed.mean,
+        `Paper.NewFixed.sampling_of_mean,
+        `Paper.NewFixed.confidence_of_mean,
+        `Paper.NewFixed.success,
+        `Paper.NewFixed.markov]
+    checkPath env `Paper.NewObservable.physical
+      #[`Paper.NewObservable.physical_of_sampling,
+        `Paper.NewObservable.joint,
+        `Paper.NewObservable.sampling_of_simulations,
+        `Paper.NewObservable.estimating_of_simulations,
+        `Paper.NewObservable.traceError_action,
+        `Paper.ReviewBlockorder.cptp_iff,
+        `Paper.Article.service_trace,
+        `Paper.ArticleEvaluator.estimation]
+    checkPath env `Paper.NewUniform.proposition
+      #[`Paper.AllToAll.uniform_sampling_log,
+        `Paper.AllToAll.mean_tv_chain,
+        `Paper.OperationalUniform.fixed_transfer,
+        `Paper.OperationalUniform.noisy_transfer]
+    checkPath env `Paper.NewDepth.ending_scale
+      #[`Paper.NewDepth.uniform_scale,
+        `Paper.NewDepth.geometry,
+        `Paper.LiteralScale.of_pairs,
+        `Paper.LiteralScale.sharp_pair,
+        `Paper.NewDepth.covers_bands]
+    checkPath env `Paper.NewShell.physical_path
+      #[`Paper.NewShell.endpoint_active,
+        `Paper.NewShell.crossings,
+        `Paper.NewShell.clearance,
+        `Paper.DepthGeometry.all_shells_on_path,
+        `Paper.ShellTransfer.siteCell_touch]
+    checkPath env `Paper.NewContour.integral
+      #[`Paper.NewContour.extra,
+        `Paper.NewContour.normalized,
+        `Paper.NewContour.linear_log]
+    checkPath env `Paper.NewCost.every_tape
+      #[`Paper.NewCost.supplied_cost,
+        `Paper.NewCost.printed_le]
+
+/-- Focused inspection of the arXiv additions already on the search path.
+It neither builds modules nor replays their proofs. -/
+private def arxivObjects : IO Unit := do
+  let env ← importModules #[{module := `Paper}] {}
+  let mut roots := #[]
+  let mut helpers := #[]
+  let mut mods := 0
+  let mut thms := 0
+  for (mod, data) in (env.header.moduleNames.zip env.header.moduleData).filter
+      (fun pair => project pair.1) do
+    if mod.toString.startsWith "Paper.New" ||
+        #[`Paper.CoreReview, `Paper.ArxivResults, `Paper.UniformOverlap, `Paper.UniformProgram,
+          `Paper.UniformAccuracy].contains mod then
+      mods := mods + 1
+      for ci in data.constants do
+        if let .axiomInfo ax := ci then
+          unless compilerAxiom data ax do
+            throw <| IO.userError s!"Project axiom: {ci.name}"
+        if ci.isUnsafe || ci.isPartial then
+          helpers := helpers.push ci.name
+          continue
+        if let .thmInfo _ := ci then thms := thms + 1
+        roots := roots.push ci.name
+  if roots.isEmpty then throw <| IO.userError "Missing arXiv modules"
+  IO.println s!"Existing arXiv objects: {mods} modules, {roots.size} safe declarations, {thms} theorem constants"
+  let used ← checkedClosure env #[] roots
+  for n in helpers do
+    if used.contains n then throw <| IO.userError s!"Used unsafe declaration {n}"
+  checkArxivFull env
+  IO.println "Focused checks passed on existing objects. No rebuild or kernel replay."
+
 private def checkRepaired (env : Environment) : IO Unit := do
     checkPath env `FinalLayer.Repaired.unconditional_retained_and_fill
       #[`FinalLayer.Repaired.sampling_of_regions, `FinalLayer.Repaired.rowSampler_regionalSite,
@@ -709,6 +889,7 @@ private def checkRepaired (env : Environment) : IO Unit := do
 
 def main (args : List String) : IO Unit := do
   initSearchPath (← findSysroot)
+  if args == ["arxiv-only"] then return ← arxivObjects
   let roots := #[`FinalLayer] ++ (if args.contains "Paper" then #[`Paper] else #[]) ++
     (if args.contains "Unconditional" then #[`Unconditional] else #[])
   let env ← importModules (roots.map fun n => { module := n }) {}
@@ -721,7 +902,8 @@ def main (args : List String) : IO Unit := do
   let mut shared := 0
   let mut seen : Std.HashMap Name ConstantInfo := {}
   let mut unsafeNames := #[]
-  for mod in env.header.moduleNames, data in env.header.moduleData do
+  for (mod, data) in (env.header.moduleNames.zip env.header.moduleData).filter
+      (fun pair => project pair.1) do
     if project mod then
       unless args.contains mod.toString do throw <| IO.userError s!"Unlisted module: {mod}"
       mods := mods + 1
@@ -767,6 +949,7 @@ def main (args : List String) : IO Unit := do
     checkApplications env
     checkQuantifiers env
     checkArxivS3 env
+    checkArxivFull env
   if args.contains "Unconditional" then
     checkRepaired env
   let base ← importModules external {}

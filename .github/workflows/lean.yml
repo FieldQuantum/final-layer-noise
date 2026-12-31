@@ -2,35 +2,78 @@ name: Lean verification
 
 on:
   push:
-    paths: ["lean/**", ".github/workflows/lean.yml"]
+    paths: ["lean/**", "**/*.lean", "paper/**", "numerics/results/**", "numerics/figures/**", ".github/workflows/lean.yml"]
   pull_request:
-    paths: ["lean/**", ".github/workflows/lean.yml"]
+    paths: ["lean/**", "**/*.lean", "paper/**", "numerics/results/**", "numerics/figures/**", ".github/workflows/lean.yml"]
   workflow_dispatch:
+    inputs:
+      full_audit:
+        description: "Recompile every project module and replay the declarations in the Lean kernel"
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
 
+# A new push supersedes its own earlier focused checks. A manual audit runs independently.
+concurrency:
+  group: lean-${{ github.event_name }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+
 jobs:
   proofs:
+    name: ${{ inputs.full_audit && 'Full Lean audit' || 'Source checks and bounded Lean build' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: ${{ inputs.full_audit && 350 || 35 }}
+    env:
+      CI_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+      LEAN_NUM_THREADS: "2"
+      MATHLIB_NO_CACHE_ON_UPDATE: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
     defaults:
       run:
         working-directory: lean
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           persist-credentials: false
-      - name: Install elan and load the pinned dependencies
+      - name: Test the source scanner, review tools, manuscript maps and recorded data
+        run: |
+          python3 -B -m unittest -v test_ci_plan test_verify.SourceChecks test_verify.ReportChecks \
+            test_manuscript test_arxiv_s3 test_arxiv_full test_arxiv_full_review test_arxiv_links \
+            test_empirical test_depth.DepthChecks.test_incomplete_table_rejected
+          python3 -B arxiv_full.py --map-only
+          python3 -B empirical/check.py
+      - name: Check source references and plan the focused build
+        if: ${{ !inputs.full_audit }}
+        id: scope
+        run: python3 -B ci_plan.py --github
+      - name: Install elan for the pinned toolchain
+        if: inputs.full_audit || steps.scope.outputs.build == 'true' || steps.scope.outputs.kernel == 'true'
         run: |
           sudo apt-get update
           sudo apt-get install -y elan
-          lake exe cache get
-      - name: Exercise all default targets
-        run: lake build
-      - name: Test the verifier and integer sampler
+      - name: Replay the small verifier regression fixtures
+        if: inputs.full_audit || steps.scope.outputs.kernel == 'true'
+        run: python3 -B -m unittest -v test_verify.KernelChecks
+      # Never restore project objects, executables or credentials. Only cache
+      # the pinned external package archives for focused pushes.
+      - name: Cache compressed mathlib imports
+        if: github.event_name == 'push' && steps.scope.outputs.build == 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/mathlib/*.ltar
+          key: mathlib-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean/lean-toolchain', 'lean/lake-manifest.json', 'lean/lakefile.toml') }}
+      - name: Compile selected modules with fresh internal dependencies
+        if: steps.scope.outputs.build == 'true'
+        run: python3 -B ci_plan.py --compile
+      - name: Full isolated build, type checks, sampler tests and kernel replay
+        if: github.event_name == 'workflow_dispatch' && inputs.full_audit
         run: |
-          lake env python3 -B -m unittest -v test_verify test_manuscript test_arxiv_s3 test_depth test_empirical
-          lake env lean -DwarningAsError=true --run audit/SweepSmoke.lean
-      - name: Rebuild all libraries and replay project declarations
-        run: lake env python3 verify_paper.py -j 2
+          python3 -B ci_plan.py --lint-only
+          lake exe cache get
+          lake build Paper.DepthNumbers
+          lake env python3 -B -m unittest -v test_depth.DepthChecks.test_exact_lean_data
+          lake env python3 -B verify_paper.py -j 2

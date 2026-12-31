@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import re
 from pathlib import Path
 import subprocess
 import tempfile
@@ -13,6 +14,24 @@ import verify_paper
 
 
 class SourceChecks(unittest.TestCase):
+    def test_arxiv_controls_and_proof_paths(self):
+        import arxiv_full
+        config = verify.controls(True)
+        self.assertTrue(arxiv_full.read_inputs().items() <= config.items())
+        self.assertTrue({n for *_, names in arxiv_full.ENVIRONMENTS for n in names}
+                        <= set(verify_paper.HEADLINE_THEOREMS))
+        text = config["audit/Replay.lean"].decode()
+        body = text.split("private def checkArxivFull ", 1)[1].split("private def ", 1)[0]
+        calls = re.findall(r"checkPath env `([\w.]+)\s+#\[([^\]]+)\]", body)
+        expected = [(root, tuple(re.findall(r"`([\w.]+)", names))) for root, names in calls]
+        self.assertTrue(expected)
+        self.assertIn("Paper.UniformAccuracy.theorem_two", dict(expected))
+        paths = list(verify_paper.PATHS.items())
+        start = paths.index(expected[0])
+        self.assertEqual(paths[start:start + len(expected)], expected)
+        self.assertTrue(set(dict(expected)) <= set(verify_paper.HEADLINE_THEOREMS))
+        self.assertIn("checkArxivFull env", text.split("def main (args", 1)[1])
+
     def test_comments_and_strings(self):
         verify.inspect_source("Paper.Example", r'''/- /- sorry -/ axiom -/
             -- native_decide
@@ -209,6 +228,10 @@ class KernelChecks(unittest.TestCase):
                 code, log = self.siblings(proof, other)
                 self.assertNotEqual(code, 0, log)
                 self.assertIn("Conflicting project constant: shared", log)
+
+    def test_focused_output_is_not_a_kernel_replay(self):
+        with self.assertRaisesRegex(ValueError, "Incomplete"):
+            verify.check_replay("Focused checks passed on existing objects. No rebuild or kernel replay.", 1)
 
     def test_isolated_replay(self):
         code, log = self.replay_fixture("private theorem witness : True := True.intro\n")
