@@ -1,5 +1,7 @@
 # 末层噪声采样的 Lean 验证
 
+[协作交接文档](HANDOFF.md) · [下载离线证明目录](https://github.com/FieldQuantum/vanishing-noise-erases-quantum-sampling-advantage/raw/refs/heads/codex/lean-arxiv-complete-20261231/lean/ProofIndex.html)　保存为 `ProofIndex.html`，用浏览器打开即可检索原文行号和 Lean 定理。
+
 [arXiv 版全部 23 个命题](ARXIV.md) · [新版修订说明](ARXIV_ERRATA.md) · [新版逐段索引](audit/ArxivFull.tsv) · [AI 审查工具](arxiv_full_review.py)
 
 **从这里开始。** [`Paper.ArxivResults.complete`](Paper/ArxivResults.lean#L35) 汇总两条采样定理、三条推论、深度 550 和位复杂度。[`Paper.UniformAccuracy.theorem_two`](Paper/UniformAccuracy.lean#L66) 另用前缀判断和公平混合，在整个精度区间给出正文 $\log(1/\varepsilon)$ 形式的统一常数。这个额外构造独立于下面的直接换算。阅读 [arXiv 证明指南](ARXIV.md) 可按章节定位原稿，查看局部检查、默认 CI 和全量审计的范围。
