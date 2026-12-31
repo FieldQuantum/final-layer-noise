@@ -1,6 +1,6 @@
 # 末层读出噪声论文的 Lean 交接文档
 
-[下载离线证明目录](https://github.com/FieldQuantum/vanishing-noise-erases-quantum-sampling-advantage/raw/refs/heads/codex/lean-arxiv-complete-20261231/lean/ProofIndex.html) · [证明指南](ARXIV.md) · [五处修订与反例](ARXIV_ERRATA.md) · [逐段索引](audit/ArxivFull.tsv)
+[下载离线证明目录](https://github.com/FieldQuantum/vanishing-noise-erases-quantum-sampling-advantage/raw/2e69d38f959154226f5c9c80c172d1914fee30a0/lean/ProofIndex.html) · [证明指南](ARXIV.md) · [五处修订与反例](ARXIV_ERRATA.md) · [逐段索引](audit/ArxivFull.tsv)
 
 **只读证明时，下载 [ProofIndex.html](ProofIndex.html) 后用浏览器打开即可。** 这是一个约 11 MB 的独立文件，无需安装 Lean。若 GitHub 显示文件过大或源码预览，请选择 **Download raw file**，保存为 `ProofIndex.html`。只有跳转到 GitHub 查看原文件时需要联网。
 
@@ -11,10 +11,10 @@
 
 离线目录和下列检查结果对应 [Lean 证明提交 `203fc9f`](https://github.com/FieldQuantum/vanishing-noise-erases-quantum-sampling-advantage/commit/203fc9febc6db53b3e05cab9d73b05013dbc7ae4)。其父提交 [`805c1eb`](https://github.com/FieldQuantum/vanishing-noise-erases-quantum-sampling-advantage/commit/805c1ebd912580e5d2c4e66981a025ce0a3c649f) 包含独立核心核对，上一层 [`725184d`](https://github.com/FieldQuantum/vanishing-noise-erases-quantum-sampling-advantage/commit/725184d627c6fbf062578a0e62ac407cabdb5748) 是 S3 基线。此后若分支继续更新，离线目录仍指向这份快照。
 
-要继续开发，可在新目录中克隆交付分支。以下命令仅获取该分支，保留已有工作区。
+要继续开发，可在新目录中克隆 [统一证明分支](UNIFIED.md)。以下命令仅获取该分支，保留已有工作区。
 
 ```sh
-git clone --branch codex/lean-arxiv-complete-20261231 --single-branch \
+git clone --branch codex/lean-unified-arxiv --single-branch \
   https://github.com/FieldQuantum/vanishing-noise-erases-quantum-sampling-advantage.git lean-arxiv-review
 cd lean-arxiv-review/lean
 ```
