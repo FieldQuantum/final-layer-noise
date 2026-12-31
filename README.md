@@ -22,6 +22,8 @@ The [numerical verification script](paper/verification.py) and the figure data a
 
 ## Lean proofs
 
+The [branch comparison](lean/UNIFIED.md) lists the five proof branches now available through `import Paper`. The [fixed-order column sampler](lean/THEOREM2.md) retains its own depth and precision hypotheses. [SeededBridge](lean/Paper/SeededBridge.lean) proves that the two Figure 1a models agree on the ordered gates, input measure and physical output distributions.
+
 Start with the [arXiv proof guide](lean/ARXIV.md), the [revisions and counterexamples](lean/ARXIV_ERRATA.md) and the [line map](lean/audit/ArxivFull.tsv). The locked arXiv export has 23 statement environments. Its line numbers differ from those of the [22 statements in the repository manuscript](lean/Paper/README.md).
 
 - [`Paper.ArxivResults.complete`](lean/Paper/ArxivResults.lean#L35) gives simultaneous bounds at each fixed depth $d\ge550$ in the stated binary input and cost model. [`CoreReview.main_results`](lean/Paper/CoreReview.lean#L42) specializes the direct sampler to the gate order in Figure 1a.

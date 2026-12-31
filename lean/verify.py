@@ -160,10 +160,14 @@ def inventory(libraries: list[str], root: Path = ROOT):
     return sources, graph, codes
 
 
+# These files are independently compiled or executed, outside the proof imports.
+AUDIT_SOURCES = ("Contracts.lean", "SweepSmoke.lean", "ColumnSmoke.lean", "Trace.lean")
+
+
 def check_coverage(sources, root: Path = ROOT) -> None:
     """A new proof outside the listed libraries must not silently bypass the joint audit."""
     expected = {source_path(n) for n in sources if n != BAND}
-    expected.update(Path("audit") / f for f in ("Contracts.lean", "Replay.lean", "SweepSmoke.lean"))
+    expected.update(Path("audit") / f for f in ("Replay.lean", *AUDIT_SOURCES))
     actual = {p.relative_to(root) for base in root.iterdir() if base.name != ".lake"
               for p in ([base] if base.is_file() else base.rglob("*.lean")) if p.suffix == ".lean"}
     band = (root / BAND_DIR / source_path(BAND)).resolve()
@@ -200,7 +204,8 @@ def legacy_check(sources: dict[str, bytes]) -> None:
 def controls(joint: bool) -> dict[str, bytes]:
     names = ["verify.py", "audit/Replay.lean", "lean-toolchain", "lakefile.toml", "lake-manifest.json"]
     if joint:
-        names.extend(["verify_paper.py", "audit/Contracts.lean", "audit/SweepSmoke.lean"])
+        names.extend(["verify_paper.py", "check_arxiv.py", "audit/arxiv.json"])
+        names.extend(f"audit/{f}" for f in AUDIT_SOURCES)
     files = {name: (ROOT / name).read_bytes() for name in names}
     if joint:
         import manuscript
@@ -245,7 +250,9 @@ def dependencies() -> list[str]:
 
 def check_reports(output: str, expected: list[str]) -> None:
     names = []
-    for line in output.splitlines():
+    # Lean wraps long #print axioms lists after commas. Join continuations
+    # only there. Every axiom, report and newline outside a list is checked.
+    for line in output.replace(",\n ", ", ").splitlines():
         m = re.fullmatch(r"'([^']+)' (?:depends on axioms: \[([^\]]+)\]|does not depend on any axioms)", line)
         if not m:
             raise ValueError(f"Unexpected audit output: {line!r}")
@@ -333,8 +340,10 @@ def main(headlines: list[str] | None = None, paths: dict[str, tuple[str, ...]] |
             arxiv_full.validate(config, args.arxiv_source)
             check_coverage(sources)
             legacy_check(sources)
-            inspect_source("Audit.Contracts", config["audit/Contracts.lean"].decode())
-            inspect_source("Audit.SweepSmoke", config["audit/SweepSmoke.lean"].decode())
+            import check_arxiv
+            check_arxiv.validate(json.loads(config["audit/arxiv.json"]))
+            for name in AUDIT_SOURCES:
+                inspect_source("Audit." + Path(name).stem, config[f"audit/{name}"].decode())
             print("Historical FinalLayer sources match a445848.", flush=True)
         print(f"Scanned {len(sources)} files. Lean source SHA256 {fingerprint(sources)}", flush=True)
         print(f"Verifier and environment SHA256 {fingerprint(config)}", flush=True)
@@ -375,6 +384,19 @@ def main(headlines: list[str] | None = None, paths: dict[str, tuple[str, ...]] |
                 ]:
                     raise ValueError(f"Unexpected sampler output: {smoke}")
                 print(smoke, end="", flush=True)
+                column = run(["lean", "-j1", "-DwarningAsError=true", "--run", "audit/ColumnSmoke.lean"], env=env)
+                if column.splitlines() != ["Column sweep passed 6 events, 4 draws, masked readout, "
+                                           "a binary sample and 289 signed input pairs."]:
+                    raise ValueError(f"Unexpected column sampler output: {column}")
+                print(column, end="", flush=True)
+                name = "Paper.Seeded.ColumnTheorem.polynomial_time"
+                trace = run(["lean", "-j1", "-DwarningAsError=true", "--run",
+                             "audit/Trace.lean", name], env=env)
+                record = json.loads(trace)
+                if (record["name"] != name or record["module"] != "Paper.Seeded.ColumnTheorem"
+                        or not record["is_theorem"] or "Paper.Seeded.ColumnTheorem.mean" not in record["body_refs"]):
+                    raise ValueError("Unexpected declaration trace for the seeded sampler")
+                print("Seeded sampler declaration trace passed.", flush=True)
             print("Auditing declarations and replaying proofs in the kernel...", flush=True)
             audit = run(["lean", "-j1", "-DwarningAsError=true", "--run", "audit/Replay.lean", *sorted(sources)], env=env)
             check_replay(audit, len(sources), paths)

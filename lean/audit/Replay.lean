@@ -887,6 +887,202 @@ private def checkRepaired (env : Environment) : IO Unit := do
     checkPath env `FinalLayer.Repaired.unconditional_finite_precision_budget
       #[`FinalLayer.Repaired.unconditional_channel_sampling, `FinalLayer.Repaired.total_error_budget]
 
+/-- The ee08158 column sampler has its own circuit schedule. Check all its
+original dependency paths, sharing the four repaired paths above. -/
+private def checkSeeded (env : Environment) : IO Unit := do
+    checkPath env `Paper.Seeded.MainTheorems.concrete_theorem1_retained
+      #[`Paper.Seeded.LocalEstimateConcrete.concrete_two_point_estimate,
+        `Paper.FixedInterfaces.strict_sampling_of_regions, `Paper.Seeded.Sampler.hybridDist_prefixChange,
+        `Paper.Seeded.MainTheorems.step_error_strictRegionalSite, `Paper.Seeded.SphereAxis.concreteAxisLaw]
+    checkPath env `Paper.Seeded.FixedCount.fixed_count_retained
+      #[`Paper.Seeded.AdaptiveWindow.full_history, `Paper.Seeded.MainTheorems.concrete_theorem1_retained,
+        `Paper.Seeded.FixedCount.mode_mass]
+    checkPath env `Paper.Seeded.MainTheorems.concrete_theorem2_channel
+      #[`Paper.Seeded.MainTheorems.concrete_theorem1_retained, `Paper.Seeded.ChannelsConcrete.noisyCircuit_tv_reduction]
+    checkPath env `Paper.Seeded.Strip.query_cut_polynomial
+      #[`Paper.Seeded.Strip.query_cut, `Paper.Seeded.Strip.query_inside, `Paper.Seeded.Strip.query_sublist,
+        `Paper.Seeded.MainTheorems.backward_cone_strip_height, `Paper.Seeded.AdaptiveWindow.strip_factor]
+    checkPath env `Paper.Seeded.GatePrecision.estimate_error
+      #[`Paper.Seeded.Strip.joint_on_backwardCone, `Paper.Seeded.GatePrecision.amplitude_bounds,
+        `Paper.Seeded.GatePrecision.coeff_error, `Paper.Seeded.GatePrecision.gate_count]
+    checkPath env `Paper.Seeded.IntegerQuery.output_law
+      #[`Paper.Seeded.IntegerQuery.output_iff, `Paper.Seeded.IntegerQuery.draw_kernel,
+        `Paper.Seeded.IntegerQuery.run_eq, `Paper.Seeded.IntegerQuery.numerator_eq]
+    checkPath env `Paper.Seeded.Consequences.eventual_nonunital
+      #[`Paper.Seeded.FinitePrecision.concrete_dyadic_retained, `Paper.Seeded.FinitePrecision.dyadic_channel,
+        `Paper.Seeded.MainTheorems.concrete_prediction_bound, `Paper.Seeded.Sampler.WindowRule.law_tv_bound,
+        `Paper.Seeded.GatePrecision.estimate_error, `Paper.Seeded.IntegerQuery.output_law,
+        `Paper.Seeded.ChannelsConcrete.nonunital_gammaEff_pos, `FinalLayer.transition_precision]
+    checkPath env `Paper.Seeded.Consequences.concrete_fixed_count
+      #[`Paper.Seeded.FixedCount.mode_mass, `Paper.Seeded.Consequences.maskTV_integrable,
+        `Paper.Seeded.IntegerQuery.output_law, `Paper.Seeded.GatePrecision.estimate_error,
+        `Paper.Seeded.LocalEstimateConcrete.concrete_two_point_estimate]
+    checkPath env `Paper.Seeded.Readout.finite_nonunital
+      #[`Paper.Seeded.Readout.mask_tv, `Paper.Seeded.Readout.fill_tv, `Paper.Seeded.Readout.finite_channel,
+        `Paper.Seeded.FinitePrecision.dyadic_channel, `Paper.Seeded.GatePrecision.estimate_error,
+        `Paper.Seeded.IntegerQuery.output_law, `Paper.Seeded.Consequences.feasible_windows]
+    -- ArXiv theorem paths
+    checkPath env `Paper.Seeded.SpecialHaar.gateSU_haar
+      #[`Paper.Seeded.SpecialHaar.toSpecial_mul,
+        `Paper.Seeded.SpecialHaar.measurable_toSpecial]
+    checkPath env `Paper.Seeded.SpecialRefined.refined
+      #[`Paper.Seeded.SpecialRefined.retained_transfer,
+        `Paper.Seeded.SpecialHaar.circuit_preserving,
+        `Paper.Seeded.PhaseCircuit.born_eq,
+        `Paper.Seeded.TheoremTwo.bounds,
+        `Paper.Seeded.BandColumns.condCovOn_max,
+        `Paper.Seeded.BandColumns.concrete_two_point_columns,
+        `Paper.Seeded.LocalEstimateConcrete.concrete_two_point_estimate,
+        `Paper.Seeded.BandChain.rowSampler_residual_bound,
+        `Paper.Seeded.BandRow.row_bound,
+        `Paper.Seeded.BandReserve.whole_bound,
+        `Paper.Seeded.BandReserve.stage_discount,
+        `Paper.Seeded.BandIncrement.residual_extend,
+        `Paper.Seeded.SingleSiteConcrete.lower_half_mask_coupling,
+        `Paper.Seeded.BandMask.block_bound,
+        `Paper.Seeded.BandTail.iterate_offset,
+        `Paper.Seeded.BandTail.average_offset,
+        `Paper.Seeded.BandCorner.corner_sum,
+        `Paper.Seeded.BandTail.absorb_window]
+    checkPath env `Paper.Seeded.ArxivTwo.depolarizing
+      #[`Paper.Seeded.ArxivTwo.channel,
+        `Paper.Seeded.PhaseReady.ready,
+        `Paper.Seeded.BandChain.rounded_bound,
+        `Paper.Seeded.BandMask.block_bound,
+        `Paper.Seeded.BandRow.row_bound,
+        `Paper.Seeded.BandAggregate.aggregate,
+        `Paper.Seeded.SpecialReadout.change_variables,
+        `Paper.Seeded.PhaseCircuit.born_eq,
+        `Paper.Seeded.SpecialHaar.project_phase,
+        `Paper.Seeded.Readout.readout_rounding,
+        `Paper.Seeded.IntegerQuery.output_law,
+        `Paper.Seeded.GatePrecision.estimate_error,
+        `Paper.Seeded.ChannelsConcrete.table1_depolarizing]
+    checkPath env `Paper.Seeded.ArxivTwo.constant_count
+      #[`Paper.Seeded.BandReadout.mask_first_moment,
+        `Paper.Seeded.Consequences.feasible_windows,
+        `Paper.Seeded.ArxivTwo.channel_at]
+    checkPath env `Paper.Seeded.SpecialMarginal.marginals
+      #[`Paper.Seeded.SpecialMarginal.encoded_mean,
+        `Paper.Seeded.FixedCount.mode_mass,
+        `Paper.Seeded.PhaseReady.ready,
+        `Paper.Seeded.IntegerQuery.output_law,
+        `Paper.Seeded.SpecialHaar.circuit_preserving]
+    checkPath env `Paper.Seeded.SpecialNonunital.inverse_polynomial
+      #[`Paper.Seeded.ArxivTwo.channel,
+        `Paper.Seeded.ChannelsConcrete.nonunital_gammaEff_pos,
+        `Paper.Seeded.Consequences.feasible_windows]
+    checkPath env `Paper.Seeded.ProductSampler.sampling
+      #[`Paper.Seeded.ProductEffects.hybrid_readout,
+        `Paper.Seeded.ProductKernel.expansion,
+        `Paper.Seeded.ProductRounding.tv_le,
+        `Paper.Seeded.ProductLaw.rounding,
+        `Paper.Seeded.SpecialReadout.dominated,
+        `Paper.Seeded.PhaseReady.ready]
+    checkPath env `Paper.Seeded.ArxivObservable.diagonal
+      #[`Paper.Seeded.ProductEffects.post_depolarizing,
+        `Paper.Seeded.ProductSampler.sampling_at,
+        `Paper.Seeded.ObservableMean.centered_second_moment,
+        `Paper.Seeded.ObservableMean.integral_rounded_bound]
+    checkPath env `Paper.Seeded.PairedParity.half_error
+      #[`Paper.Seeded.PairedParity.product_rank,
+        `Paper.Seeded.PairedParity.orthogonal,
+        `Paper.Seeded.PairedParity.diagonal_error,
+        `Paper.Seeded.WalshRank.frobenius_lower]
+    checkPath env `Paper.Seeded.ArxivBounds.both
+      #[`Paper.Seeded.SpecialRefined.refined,
+        `Paper.Seeded.SpecialRefined.filled_le_retained,
+        `Paper.Seeded.ArxivBounds.compare]
+    checkPath env `Paper.Seeded.ColumnContract.run_eq
+      #[`Paper.Seeded.GateHistory.expansion,
+        `Paper.Seeded.GateHistory.amplitude,
+        `Paper.Seeded.ColumnContract.run_eq_sum,
+        `Paper.Seeded.ColumnContract.regroup,
+        `Paper.Seeded.ColumnLocal.local_eq,
+        `Paper.Seeded.GateHistory.state_local,
+        `Paper.Seeded.ColumnPack.sum_packed,
+        `Paper.Seeded.ColumnPack.address_injective,
+        `Paper.Seeded.ColumnDP.execute_eq,
+        `Paper.Seeded.ColumnDP.message]
+    checkPath env `Paper.Seeded.ColumnProfile.profile
+      #[`Paper.Seeded.ColumnSweep.setup_covers,
+        `Paper.Seeded.ColumnSweep.scan_bound,
+        `Paper.Seeded.ColumnSample.resource,
+        `Paper.Seeded.ColumnDP.execute_within,
+        `Paper.Seeded.ColumnArithmetic.correct,
+        `Paper.Seeded.ColumnOracle.gate_bits,
+        `Paper.Seeded.ColumnOracle.noise_bits,
+        `Paper.Seeded.ColumnPack.query_width,
+        `Paper.Seeded.Strip.query_inside,
+        `Paper.Seeded.Strip.query_sublist]
+    checkPath env `Paper.Seeded.ColumnBitDraw.draw_spec
+      #[`Paper.Seeded.ColumnBitDraw.event_spec,
+        `Paper.Seeded.ColumnFactorBits.cell_spec,
+        `Paper.Seeded.ColumnFactorBits.gate_product_spec,
+        `Paper.Seeded.ColumnFactorBits.site_product_spec,
+        `Paper.Seeded.ColumnRefine.refine_execute,
+        `Paper.Seeded.ColumnArithmetic.mul_spec,
+        `Paper.Seeded.ColumnArithmetic.add_spec,
+        `Paper.Seeded.ColumnArithmetic.threshold_spec,
+        `Paper.Seeded.BinaryCost.times_spec,
+        `Paper.Seeded.BinaryCost.minus_spec,
+        `Paper.Seeded.BinaryCost.plus_spec,
+        `Paper.Seeded.BinaryCost.signed_cost]
+    checkPath env `Paper.Seeded.ColumnTime.per_seed
+      #[`Paper.Seeded.ColumnTime.oracle_bound,
+        `Paper.Seeded.ColumnProgram.execute_spec,
+        `Paper.Seeded.ColumnProgram.loadCode_eq,
+        `Paper.Seeded.ColumnOracle.round_cost,
+        `Paper.Seeded.ColumnBitSweep.run_spec,
+        `Paper.Seeded.ColumnBitDraw.draw_spec,
+        `Paper.Seeded.ColumnSample.resource,
+        `Paper.Seeded.ColumnSweep.step_bound,
+        `Paper.Seeded.ColumnSchedule.draw_cost,
+        `Paper.Seeded.ColumnDP.execute_ops,
+        `Paper.Seeded.ColumnDP.tables_bound,
+        `Paper.Seeded.ColumnLocal.products_le]
+    checkPath env `Paper.Seeded.ColumnTheorem.mean
+      #[`Paper.Seeded.ColumnProgram.law_eq,
+        `Paper.Seeded.ColumnAccuracy.accuracy,
+        `Paper.Seeded.ColumnAccuracy.pointwise,
+        `Paper.Seeded.ColumnNoise.depolarizing,
+        `Paper.Seeded.ColumnNoise.mask_error,
+        `Paper.Seeded.ColumnOracle.close,
+        `Paper.Seeded.ColumnSample.law,
+        `Paper.Seeded.ColumnReadout.law,
+        `Paper.Seeded.ColumnPrecision.output_law,
+        `Paper.Seeded.ColumnContract.run_eq,
+        `Paper.Seeded.ColumnPrecision.mass_error,
+        `Paper.Seeded.ColumnPrecision.rule_accuracy,
+        `Paper.Seeded.SpecialHaar.circuit_preserving]
+    checkPath env `Paper.Seeded.ColumnTheorem.polynomial_time
+      #[`Paper.Seeded.ColumnMean.ready,
+        `Paper.Seeded.TheoremTwo.comparison,
+        `Paper.Seeded.BandChain.rounded_bound,
+        `Paper.Seeded.ColumnMean.full_bound,
+        `Paper.Seeded.ColumnMean.short_bound,
+        `Paper.Seeded.ColumnParameters.choose,
+        `Paper.Seeded.ColumnParameters.align,
+        `Paper.Seeded.ColumnTime.align_rate,
+        `Paper.Seeded.ColumnTime.polynomial,
+        `Paper.Seeded.ColumnBudget.polynomial,
+        `Paper.Seeded.ColumnGrowth.poly_alphabet,
+        `Paper.Seeded.AdaptiveWindow.strip_factor,
+        `Paper.Seeded.ColumnTime.per_seed,
+        `Paper.Seeded.ColumnTheorem.mean,
+        `Paper.Seeded.ColumnReadout.seed_count,
+        `Paper.Seeded.ColumnOracle.inhabited_inputs]
+    checkPath env `Paper.SeededBridge.readout_eq
+      #[`Paper.SeededBridge.state_eq,
+        `Paper.SeededBridge.edges_eq,
+        `Paper.SeededBridge.matching_eq,
+        `Paper.ArxivFigure.figure_edges]
+    checkPath env `Paper.SeededBridge.inputs_eq
+      #[`Paper.SeededBridge.edges_eq,
+        `Paper.SeededBridge.ensemble_eq,
+        `Paper.SeededBridge.haar_eq,
+        `MeasureTheory.Measure.isHaarMeasure_eq_of_isProbabilityMeasure]
+
 def main (args : List String) : IO Unit := do
   initSearchPath (← findSysroot)
   if args == ["arxiv-only"] then return ← arxivObjects
@@ -952,6 +1148,8 @@ def main (args : List String) : IO Unit := do
     checkArxivFull env
   if args.contains "Unconditional" then
     checkRepaired env
+  if args.contains "Paper" then
+    checkSeeded env
   let base ← importModules external {}
   if base.header.moduleNames.any project then
     throw <| IO.userError "Project imported into replay base"

@@ -32,6 +32,23 @@ class SourceChecks(unittest.TestCase):
         self.assertTrue(set(dict(expected)) <= set(verify_paper.HEADLINE_THEOREMS))
         self.assertIn("checkArxivFull env", text.split("def main (args", 1)[1])
 
+    def test_seeded_proof_paths(self):
+        config = verify.controls(True)
+        self.assertTrue({"audit/arxiv.json", "audit/Trace.lean", "audit/ColumnSmoke.lean",
+                         "check_arxiv.py"} <= config.keys())
+        text = config["audit/Replay.lean"].decode()
+        body, main = text.split("private def checkSeeded ", 1)[1].split("def main (args", 1)
+        calls = re.findall(r"checkPath env `([\w.]+)\s+#\[([^\]]+)\]", body)
+        actual = [(root, tuple(re.findall(r"`([\w.]+)", names))) for root, names in calls]
+        expected = [(k, v) for k, v in verify_paper.PATHS.items()
+                    if k.startswith(("Paper.Seeded.", "Paper.SeededBridge."))]
+        self.assertEqual(actual, expected)
+        roots = set(dict(expected))
+        self.assertTrue({"Paper.Seeded.ColumnTheorem.polynomial_time",
+                         "Paper.SeededBridge.readout_eq", "Paper.SeededBridge.inputs_eq"} <= roots)
+        self.assertTrue(roots <= set(verify_paper.HEADLINE_THEOREMS))
+        self.assertIn("checkSeeded env", main)
+
     def test_comments_and_strings(self):
         verify.inspect_source("Paper.Example", r'''/- /- sorry -/ axiom -/
             -- native_decide
@@ -82,6 +99,15 @@ class SourceChecks(unittest.TestCase):
         self.assertIn("Unconditional.RowSampler", graph["Unconditional.MainTheorems"])
         self.assertIn("FinalLayer.LayerInput", sources)
         self.assertIn("Unconditional.LayerInput", sources)
+
+        # Keep the two gate-numbering conventions separate outside the bridge.
+        seeded = {name for name in graph if name.startswith("Paper.Seeded.")}
+        self.assertIn("Paper.Seeded.ColumnTheorem", seeded)
+        self.assertTrue(seeded | {"Paper.SeededBridge"} <= graph["Paper"])
+        shared = {d for name in seeded for d in graph[name] if d.startswith("Paper.")} - seeded
+        self.assertEqual(shared, {"Paper.FixedInterfaces", "Paper.HaarMeasure"})
+        users = {name for name, deps in graph.items() if deps & seeded} - seeded
+        self.assertEqual(users, {"Paper", "Paper.SeededBridge"})
 
     def test_manifest_coverage(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -144,6 +170,16 @@ class ReportChecks(unittest.TestCase):
         for output in ("", a, b + a, a + a, a + b + "extra", a.replace("Quot.sound", "sorryAx") + b):
             with self.subTest(output=output), self.assertRaises(ValueError):
                 verify.check_reports(output, ["a", "b"])
+
+    def test_wrapped_axiom_list(self):
+        name = "Paper.Seeded.LocalEstimateConcrete.concrete_two_point_estimate"
+        report = f"'{name}' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n"
+        verify.check_reports(report, [name])
+        for bad in (report.replace("Classical.choice", "sorryAx"),
+                    report.replace("Quot.sound", "Quot.sound,\n hidden"),
+                    report.replace("propext,", "propext"), report + " extra\n"):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                verify.check_reports(bad, [name])
 
     def test_replay_must_finish(self):
         output = ("2 modules, 24 constants, 9 theorem constants\n"

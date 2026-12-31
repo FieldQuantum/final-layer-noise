@@ -1,5 +1,9 @@
 # 末层噪声采样的 Lean 验证
 
+[五个分支的差异和复核方法](UNIFIED.md) · [三列整数采样器](THEOREM2.md) · [图 1a 两套电路的对应证明](Paper/SeededBridge.lean)
+
+`import Paper` 同时导入下文的 arXiv 证明和旧分支的 `Paper.Seeded`。两套采样器分别证明误差和时间界。下方离线目录保留合并前的 arXiv 索引。
+
 [协作交接文档](HANDOFF.md) · [下载离线证明目录](https://github.com/FieldQuantum/vanishing-noise-erases-quantum-sampling-advantage/raw/refs/heads/codex/lean-arxiv-complete-20261231/lean/ProofIndex.html)　保存为 `ProofIndex.html`，用浏览器打开即可检索原文行号和 Lean 定理。
 
 [arXiv 版全部 23 个命题](ARXIV.md) · [新版修订说明](ARXIV_ERRATA.md) · [新版逐段索引](audit/ArxivFull.tsv) · [AI 审查工具](arxiv_full_review.py)
@@ -39,8 +43,8 @@ lake env python3 -B verify_paper.py -j 3
 | 原稿对应 | [manuscript.py](manuscript.py) 核对原稿和图件等输入的摘要，保证行号覆盖连续、原稿命题环境位置一致，引用都解析为项目定理且有源文件范围 |
 | arXiv S3 | [arxiv_s3.py](arxiv_s3.py) 单独核对新版的 11 个引理及辅助引理、正文相应公式和图 1a 的引用。未提供导出文件时明确标出仅核对索引 |
 | arXiv 正文与 S1–S11 | [arxiv_full.py](arxiv_full.py) 核对全部 3,831 行、23 个命题环境和 12 个显式证明块。若提供导出稿，会额外校验源文件及图 1 |
-| 陈述 | 核对历史库 410 条公开定理、分带文件内的 14 份公理报告、独立推导的 400 条公开定理和 566 个选定入口（部分重叠）。再编译 [110 个独立类型检查](audit/Contracts.lean)，检查 [边界样例](audit/SweepSmoke.lean) |
-| 公理与依赖 | [Replay.lean](audit/Replay.lean) 检查所有项目安全声明，包括私有引理和生成的等式。传递公理只允许 `propext`、`Classical.choice`、`Quot.sound`。现行证明不得依赖列出的旧接口和反例代码。143 个入口还需包含指定的证明步骤 |
+| 陈述 | 核对历史库 410 条公开定理、分带文件内的 14 份公理报告、独立推导的 400 条公开定理和 1,037 个选定入口（部分重叠）。再编译 [138 个独立类型检查](audit/Contracts.lean)，检查 [边界样例](audit/SweepSmoke.lean) 和 [三列程序](audit/ColumnSmoke.lean) |
+| 公理与依赖 | [Replay.lean](audit/Replay.lean) 检查所有项目安全声明，包括私有引理和生成的等式。传递公理只允许 `propext`、`Classical.choice`、`Quot.sound`。现行证明不得依赖列出的旧接口和反例代码。170 个入口还需包含指定的证明步骤 |
 | 内核重放 | 从不含项目模块的外部环境开始，按模块批次重放声明，逐个检查最终环境。跨模块同名的生成等式只有在类型、证明和元数据相同的情况下才合并 |
 
 编译器产生的非安全辅助代码不进入逻辑重放。核验器拒绝任何安全声明对这些名字的依赖。可信基础包括 Lean 内核、标准逻辑公理、外部依赖缓存和核验工具链。这里没有从源码重建所有外部依赖，也没有验证 Lean 编译器的机器码。自然语言与定理类型的对应仍需要阅读原稿和证明。

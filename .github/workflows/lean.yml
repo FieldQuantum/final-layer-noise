@@ -42,7 +42,7 @@ jobs:
       - name: Test the source scanner, review tools, manuscript maps and recorded data
         run: |
           python3 -B -m unittest -v test_ci_plan test_verify.SourceChecks test_verify.ReportChecks \
-            test_manuscript test_arxiv_s3 test_arxiv_full test_arxiv_full_review test_arxiv_links \
+            test_manuscript test_arxiv test_arxiv_s3 test_arxiv_full test_arxiv_full_review test_arxiv_links \
             test_empirical test_depth.DepthChecks.test_incomplete_table_rejected
           python3 -B arxiv_full.py --map-only
           python3 -B empirical/check.py
