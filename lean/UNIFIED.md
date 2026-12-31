@@ -16,7 +16,7 @@
 | `codex/lean-arxiv-complete-20261231` | [2e69d38](https://github.com/FieldQuantum/vanishing-noise-erases-quantum-sampling-advantage/commit/2e69d38f959154226f5c9c80c172d1914fee30a0) | 本次合并的基础。覆盖 12 月 30 日稿正文和 S1–S11 的 [884 个区间](audit/ArxivFull.tsv)，增加统一精度构造 |
 | `lean-theorem2-arxiv` | [ee08158](https://github.com/FieldQuantum/vanishing-noise-erases-quantum-sampling-advantage/commit/ee08158daed050e5009f8c280eb958248c98f0fe) | [12 月 29 日稿的三列整数采样器](THEOREM2.md)，独立证明平均 TV 误差和每条随机带的多项式时间界 |
 
-`main` 上的 `FinalLayer` 和 `Unconditional` 已包含在两条提交链中。上表各项按稿件与数学内容划分，命题数不能相加。[离线目录](ProofIndex.html) 和 [交接文档](HANDOFF.md) 对应合并前的 arXiv 分支。历史三列程序另有 [命题索引](audit/arxiv.json)。
+`main` 上的 `FinalLayer` 和 `Unconditional` 已包含在两条提交链中。上表各项按稿件与数学内容划分，命题数不能相加。[离线目录](ProofIndex.html) 和 [交接文档](HANDOFF.md) 对应合并后的证明提交 `5b48f82a`。历史三列程序另有 [命题索引](audit/arxiv.json)。
 
 ## 定理 2 的条件
 

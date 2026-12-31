@@ -24,6 +24,8 @@ The [numerical verification script](paper/verification.py) and the figure data a
 
 The [branch comparison](lean/UNIFIED.md) lists the five proof branches now available through `import Paper`. The [fixed-order column sampler](lean/THEOREM2.md) retains its own depth and precision hypotheses. [SeededBridge](lean/Paper/SeededBridge.lean) proves that the two Figure 1a models agree on the ordered gates, input measure and physical output distributions.
 
+Open the [offline proof index](lean/ProofIndex.html) in a browser after using **Download raw file**. The page embeds the proof snippets and dependency paths for [commit `5b48f82a`](https://github.com/FieldQuantum/vanishing-noise-erases-quantum-sampling-advantage/commit/5b48f82ac8910efc094788acf9f721d7b158b4bf).
+
 Start with the [release audit](lean/RELEASE.md), the [arXiv proof guide](lean/ARXIV.md), the [revisions and counterexamples](lean/ARXIV_ERRATA.md) and the [line map](lean/audit/ArxivFull.tsv). The locked arXiv export has 23 statement environments. Its line numbers differ from those of the [22 statements in the repository manuscript](lean/Paper/README.md).
 
 - [`Paper.ReleaseEncoding.complete`](lean/Paper/ReleaseSampling.lean#L103) combines the two sampling rates, all three corollaries and the uniform finite-input extension. The program consumes a precision prefix, signed tables and random bits. [Its statement](lean/Paper/ReleaseSampling.lean#L34) separates mean total variation over circuits from worst-case cost over tapes.

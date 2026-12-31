@@ -2,9 +2,9 @@
 
 [五个分支的差异和复核方法](UNIFIED.md) · [三列整数采样器](THEOREM2.md) · [图 1a 两套电路的对应证明](Paper/SeededBridge.lean)
 
-`import Paper` 同时导入下文的 arXiv 证明和旧分支的 `Paper.Seeded`。两套采样器分别证明误差和时间界。下方 HTML 保留合并前的 arXiv 索引。最新审查请使用 [JSONL 导出和查询](ARXIV.md#索引复核与持续集成)。
+`import Paper` 同时导入下文的 arXiv 证明和旧分支的 `Paper.Seeded`。两套采样器分别证明误差和时间界。下方 HTML 采用 12 月 31 日的 arXiv 索引。批量审查请使用 [JSONL 导出和查询](ARXIV.md#索引复核与持续集成)。
 
-[协作交接文档](HANDOFF.md) · [下载离线证明目录](https://github.com/FieldQuantum/vanishing-noise-erases-quantum-sampling-advantage/raw/2e69d38f959154226f5c9c80c172d1914fee30a0/lean/ProofIndex.html)　保存为 `ProofIndex.html`，用浏览器打开即可检索原文行号和 Lean 定理。
+[协作交接文档](HANDOFF.md) · [离线证明目录](ProofIndex.html)　选择 **Download raw file** 后用浏览器打开，即可检索定理、显式证明、行号、定义及依赖路径。
 
 [arXiv 版全部 23 个命题](ARXIV.md) · [新版修订说明](ARXIV_ERRATA.md) · [新版逐段索引](audit/ArxivFull.tsv) · [AI 审查工具](arxiv_full_review.py)
 
