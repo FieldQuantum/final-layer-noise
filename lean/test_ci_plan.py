@@ -158,27 +158,57 @@ class PlanTests(unittest.TestCase):
             self.assertEqual([c.args[0][-1] for c in compiler.call_args_list],
                              ["Paper/Leaf.lean", "Paper/Top.lean"])
 
-    def test_large_certificate_keeps_all_imports_and_uses_one_worker(self):
+    def test_large_certificate_keeps_every_module_and_import(self):
         cert = ci.COUNT_CERTIFICATE
-        graph = {"Paper.Kernel": set(), cert: {"Paper.Kernel"},
-                 "Paper.Later": {cert}, "Paper.Other": set()}
-        original = list(graph)
+        graph = {"Paper.Top": {"Paper.Later", "Paper.Other"}, "Paper.Kernel": set(),
+                 cert: {"Paper.Kernel"}, "Paper.Later": {cert, "Paper.Kernel"},
+                 "Paper.Other": set()}
+        original = {k: v.copy() for k, v in graph.items()}
         env = {"LEAN_PATH": "fresh"}
+        seen = set()
+
+        def compiler(cmd, *, env):
+            self.assertEqual(env["LEAN_PATH"], "fresh")
+            source = Path(cmd[-1])
+            name = ".".join(source.with_suffix("").parts)
+            self.assertNotIn(name, seen)
+            self.assertTrue(graph[name] <= seen)
+            self.assertIn("-DwarningAsError=true", cmd)
+            self.assertEqual("-DElab.async=false" in cmd, name == cert)
+            if name == cert:
+                self.assertEqual(seen, {"Paper.Kernel", "Paper.Other"})
+                self.assertIn("-j1", cmd)
+            Path(cmd[cmd.index("-o") + 1]).touch()
+            seen.add(name)
+            return ""
+
         with tempfile.TemporaryDirectory() as tmp, redirect_stdout(StringIO()) as log, \
-             patch.object(verify, "rebuild") as build, \
+             patch.object(verify, "run", side_effect=compiler), \
              patch.object(ci, "wait", side_effect=[SimpleNamespace(done=set()),
-                                                   SimpleNamespace(done={True})]):
+                                                  SimpleNamespace(done={True})]):
             ci.rebuild_selected(graph, Path(tmp), env)
-            build.assert_called_once_with(graph, Path(tmp), env, 1, report_root=None)
-            self.assertEqual(list(build.call_args.args[0])[-1], cert)
-            self.assertEqual(list(graph), original)
-            self.assertIn("0/4 project objects on disk", log.getvalue())
+            self.assertEqual(seen, set(graph))
+            self.assertEqual(graph, original)
+            self.assertIn("Still checking " + cert, log.getvalue())
 
     def test_large_certificate_failure_propagates(self):
         with tempfile.TemporaryDirectory() as tmp, redirect_stdout(StringIO()), \
-             patch.object(verify, "rebuild", side_effect=ValueError("reduction failed")):
+             patch.object(verify, "run", side_effect=ValueError("reduction failed")) as run:
             with self.assertRaisesRegex(ValueError, "reduction failed"):
-                ci.rebuild_selected({ci.COUNT_CERTIFICATE: set()}, Path(tmp), {})
+                ci.rebuild_selected({ci.COUNT_CERTIFICATE: set(), "Paper.User": {ci.COUNT_CERTIFICATE}},
+                                    Path(tmp), {})
+            run.assert_called_once()
+
+    def test_certificate_requires_object_and_clean_diagnostics(self):
+        def warning(cmd, *, env):
+            Path(cmd[cmd.index("-o") + 1]).touch()
+            return "unexpected diagnostic"
+
+        for compiler in (warning, lambda cmd, **kwargs: ""):
+            with self.subTest(compiler=compiler), tempfile.TemporaryDirectory() as tmp, \
+                 redirect_stdout(StringIO()), patch.object(verify, "run", side_effect=compiler):
+                with self.assertRaisesRegex(ValueError, "missing object or unexpected output"):
+                    ci.rebuild_selected({ci.COUNT_CERTIFICATE: set()}, Path(tmp), {})
 
     def test_lint_only_does_not_read_history_or_compile(self):
         with patch("sys.argv", ["ci_plan.py", "--lint-only"]), \

@@ -193,28 +193,50 @@ def plan(graph, changed, recent=(), limit=LIMIT):
     return Plan({n: graph[n] for n in order if n in included}, affected, kernel, broad, limit)
 
 
+def compile_certificate(folder: Path, env):
+    """Check all 105 probes in one Lean invocation without concurrent elaboration."""
+    path = verify.source_path(COUNT_CERTIFICATE)
+    obj = (folder / path).with_suffix(".olean")
+    obj.parent.mkdir(parents=True, exist_ok=True)
+    # Even with -j1, async elaboration retains work for later declarations.
+    # The option only controls scheduling. All the original decide +kernel
+    # calls and diagnostics are checked. Full release replay uses verify.py.
+    cmd = ["lean", "-j1", "-DElab.async=false", "-DwarningAsError=true",
+           "-o", str(obj), str(path)]
+    print(f"Compiling {COUNT_CERTIFICATE} with synchronous elaboration.", flush=True)
+    start = monotonic()
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        build = pool.submit(verify.run, cmd, env=env)
+        while not wait([build], timeout=60).done:
+            print(f"Still checking {COUNT_CERTIFICATE} after {monotonic() - start:.0f}s.", flush=True)
+        diagnostics = build.result()
+    if diagnostics or not obj.is_file():
+        raise ValueError(f"{path}: missing object or unexpected output\n{diagnostics}")
+    print(f"Checked {COUNT_CERTIFICATE} in {monotonic() - start:.0f}s.", flush=True)
+
+
 def rebuild_selected(selected, folder: Path, env):
-    """Keep the large kernel reductions from competing with another Lean process."""
+    """Build independent modules, the certificate alone, then its consumers."""
     if COUNT_CERTIFICATE not in selected:
         verify.rebuild(selected, folder, env, 2, report_root=None)
         return
 
-    # Preserve every module and import edge. With one worker the ordinary
-    # ready modules can finish before the 105 exact interpolation checks.
-    ordered = dict(selected)
-    ordered[COUNT_CERTIFICATE] = ordered.pop(COUNT_CERTIFICATE)
-    print(f"Using one Lean worker for a plan containing {COUNT_CERTIFICATE}.", flush=True)
-    start = monotonic()
-    with ThreadPoolExecutor(max_workers=1) as pool:
-        build = pool.submit(verify.rebuild, ordered, folder, env, 1, report_root=None)
-        while not wait([build], timeout=60).done:
-            # File counts give progress only. verify.rebuild checks each return
-            # code, diagnostics and object, and its exceptions must propagate.
-            count = sum((folder / verify.source_path(m)).with_suffix(".olean").is_file()
-                        for m in ordered)
-            print(f"Cold build after {monotonic() - start:.0f}s, "
-                  f"{count}/{len(ordered)} project objects on disk.", flush=True)
-        build.result()
+    before, after = {}, {}
+    for module in TopologicalSorter(selected).static_order():
+        deps = selected[module]
+        if module == COUNT_CERTIFICATE:
+            continue
+        if COUNT_CERTIFICATE in deps or deps & after.keys():
+            # Only edges internal to this last stage still need scheduling.
+            # All earlier imports remain available in the same fresh directory.
+            after[module] = deps & after.keys()
+        else:
+            before[module] = deps
+    if before:
+        verify.rebuild(before, folder, env, 2, report_root=None)
+    compile_certificate(folder, env)
+    if after:
+        verify.rebuild(after, folder, env, 2, report_root=None)
 
 
 def compile_plan(selected, codes):
