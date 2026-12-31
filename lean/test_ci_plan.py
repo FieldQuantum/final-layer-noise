@@ -68,6 +68,34 @@ class PlanTests(unittest.TestCase):
                 self.assertEqual(result.affected, set(self.deps))
                 self.assertEqual(set(result.graph), {"Paper.X", "Paper.B"})
 
+    def test_prefer_shared_recent_closure_on_broad_build(self):
+        graph = {"Paper.A": {"Paper.W", "Paper.X"}, "Paper.B": {"Paper.Y", "Paper.Z"},
+                 "Paper.C": {"Paper.B"}, "Paper.W": set(), "Paper.X": set(),
+                 "Paper.Y": set(), "Paper.Z": set()}
+        edits = {"lean/Paper/A.lean", "lean/Paper/B.lean", "lean/Paper/C.lean"}
+        for changed in (None, {"lean/ci_plan.py"}, {"lean/test_ci_plan.py"}):
+            with self.subTest(changed=changed):
+                p = ci.plan(graph, changed, recent=edits, limit=4)
+                self.assertTrue(p.broad and p.kernel_tests)
+                self.assertEqual(p.affected, set(graph))
+                self.assertEqual(set(p.graph), {"Paper.B", "Paper.C", "Paper.Y", "Paper.Z"})
+        # A regular modification of the independent module still checks its own dependencies.
+        p = ci.plan(graph, {"lean/Paper/A.lean"}, recent=edits, limit=4)
+        self.assertEqual(set(p.graph), {"Paper.A", "Paper.W", "Paper.X"})
+
+    @patch("ci_plan.git_paths")
+    @patch("ci_plan.subprocess.run")
+    def test_last_proof_edit_uses_first_parent(self, run, paths):
+        run.return_value = subprocess.CompletedProcess([], 0, "a" * 40 + " " + "b" * 40)
+        paths.return_value = {"lean/Paper/Leaf.lean"}
+        self.assertEqual(ci.previous_paths(), paths.return_value)
+        paths.assert_called_once_with("a" * 40)
+        self.assertIn("--first-parent", run.call_args.args[0])
+        self.assertIn(":(top,glob)**/*.lean", run.call_args.args[0])
+        run.return_value = subprocess.CompletedProcess([], 0, "")
+        self.assertFalse(ci.previous_paths())
+        paths.assert_called_once()
+
     def test_document_and_band_paths(self):
         docs = ci.plan(self.deps, {"lean/README.md"})
         self.assertFalse(docs.graph)

@@ -36,6 +36,16 @@
 
 上述对应只涉及物理输入和采样目标。两个程序使用各自的随机带、数值精度和时间界。由此不能推断它们逐样本相同，也不能把一边的深度阈值移给另一边。
 
+## 合并核验记录
+
+[合并提交 `bb039c5`](https://github.com/FieldQuantum/vanishing-noise-erases-quantum-sampling-advantage/commit/bb039c573c80d3c58df4fa10c3595a3900e90b50) 的项目源码摘要为 `c7e64272a4ae251197ab4546ae10e5ed22c2dad9a345b1e1abc041946120ad29`，计算方法见 [verify.fingerprint](verify.py)。本次核验复用已隔离构建并重放的 1,490 个未变模块，编译其余 205 个模块，随后执行 [全库内核重放](audit/Unified-replay.txt)。
+
+- 1,695 个模块的 41,385 个声明通过重放。31,953 个定理常量包含编译生成的等式。传递公理只有 `propext`、`Classical.choice` 和 `Quot.sound`。
+- 新版 566 个、旧版 492 个选定入口的 Lean 类型与各自合并前一致，旧版比较时同步变换模块路径。两边共用 29 个入口，另加 8 个电路对应定理，合计 1,037 个入口。
+- 143 条新版依赖检查和 29 条旧版检查共用 4 条，另加 `readout_eq` 和 `inputs_eq` 两条，共 170 条。独立类型检查有 138 项。
+
+日常 GitHub 检查最多从空目录编译 64 个项目模块，包含其依赖。新分支、依赖锁或检查计划变化时，[选择脚本](ci_plan.py) 优先检查深度数据，并按完整依赖中近期改动模块的占比安排编译。源文件清单检查及下方的全库验证仍覆盖全部模块。
+
 ## 复核合并
 
 旧分支的 94 个模块迁入 [Paper/Seeded](Paper/Seeded/)，其余 3 个 `Paper` 模块与底层库复用原文件。迁移时在 [grow_mono](Paper/Seeded/SwapScheduleConcrete.lean#L266) 改了一处证明策略，防止两份不同的自动生成等式同名。`check_arxiv.py --check-log` 逆向还原命名空间和这处策略改动后，比对原分支 205 个库文件和日志的固定摘要。源码对照和内核重放各自独立。

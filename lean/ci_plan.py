@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import os
 from dataclasses import dataclass
+from fractions import Fraction
 from graphlib import TopologicalSorter
 from pathlib import Path
 import re
@@ -22,8 +23,10 @@ import verify_paper
 LIMIT = 64  # Includes all internal dependencies, not just changed files.
 DEPTH = "Paper.DepthNumbers"
 LOCKS = {"lean/" + f for f in ("lean-toolchain", "lakefile.toml", "lake-manifest.json")}
-CONTROLS = LOCKS | {".github/workflows/lean.yml", "lean/ci_plan.py", "lean/verify.py",
-                    "lean/verify_paper.py", "lean/test_verify.py"}
+PLANNER = {"lean/ci_plan.py", "lean/test_ci_plan.py"}
+CONTROLS = LOCKS | PLANNER | {
+    ".github/workflows/lean.yml", "lean/verify.py", "lean/verify_paper.py", "lean/test_verify.py",
+}
 DEPTH_INPUTS = CONTROLS | {"lean/test_depth.py", "paper/verify_depth_550.py", "paper/SM.tex"}
 SHA = re.compile(r"[0-9a-f]{40}")
 MODULE = re.compile(r"\w+(?:\.\w+)*")
@@ -100,11 +103,14 @@ def git_paths(base: str) -> set[str] | None:
 
 
 def previous_paths() -> set[str]:
-    first = subprocess.run(["git", "rev-parse", "--verify", "--quiet", "HEAD^1"],
-                           cwd=REPO, text=True, stdout=subprocess.PIPE)
-    if first.returncode:
+    """Keep the last proof edit in scope across follow-up CI and documentation commits."""
+    last = subprocess.run(["git", "log", "-1", "--first-parent", "--format=%P",
+                           "HEAD", "--", ":(top,glob)**/*.lean"],
+                          cwd=REPO, text=True, stdout=subprocess.PIPE)
+    parents = last.stdout.split()
+    if last.returncode or not parents:
         return set()
-    return git_paths(first.stdout.strip()) or set()
+    return git_paths(parents[0]) or set()
 
 
 def source_file(name: str) -> str:
@@ -125,7 +131,7 @@ class Plan:
 
     def summary(self) -> str:
         deferred = sorted(self.affected - self.graph.keys())
-        scope = "Conservative scope (new branch, missing base or lock change)" if self.broad else "Diff scope"
+        scope = "Conservative scope (new branch, missing base, lock or planner change)" if self.broad else "Diff scope"
         text = (f"### Focused Lean checks\n\n{scope}. Planned cold build of {len(self.graph)} "
                 f"modules including imports (limit {self.limit}). "
                 f"{len(deferred)} affected modules outside this build.\n\n")
@@ -142,7 +148,7 @@ def plan(graph, changed, recent=(), limit=LIMIT):
     """Take whole import closures only. Changed files precede downstream consumers."""
     order = tuple(TopologicalSorter(graph).static_order())
     paths = {n: source_file(n) for n in graph}
-    broad = changed is None or bool(LOCKS.intersection(changed))
+    broad = changed is None or bool((LOCKS | PLANNER).intersection(changed))
     changed = changed or set()
     direct = {n for n, path in paths.items() if path in changed}
     affected = set(graph) if broad else direct.copy()
@@ -166,10 +172,17 @@ def plan(graph, changed, recent=(), limit=LIMIT):
 
     needed = {n: closure(n) for n in affected}
     included = set()
-    # First check the depth data if needed, then prioritize recent edits on
-    # a new branch whose history may include a large unrelated set of files.
-    for n in sorted(affected, key=lambda n: (
-            not (n == DEPTH and depth), paths[n] not in recent, n not in direct, len(needed[n]), n)):
+    recent_modules = {n for n in affected if paths[n] in recent}
+
+    def priority(n):
+        # In a broad scan, a short import chain may carry several edits together.
+        # Rank feasible closures by the share of recent modules they cover.
+        deps = needed[n]
+        share = Fraction(len(deps & recent_modules), len(deps)) if broad and n in recent_modules else 0
+        return (not (n == DEPTH and depth), n not in recent_modules, n not in direct,
+                -share, len(deps), n)
+
+    for n in sorted((n for n in affected if len(needed[n]) <= limit), key=priority):
         if len(included | needed[n]) <= limit:
             included.update(needed[n])
     kernel = broad or bool(CONTROLS & changed) or any(p.endswith(".lean") for p in changed)
