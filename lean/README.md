@@ -1,57 +1,79 @@
-# 二维浅随机线路末层噪声采样的 Lean 验证
+# 末层噪声采样的 Lean 验证
 
-具体物理模型的入口是 [Paper 证明指南](Paper/README.md)。[主定理](Paper/MainTheorems.lean)给出理想算术下的误差界，[有限精度推论](Paper/Consequences.lean)把形式化推进到使用有限随机字的保留位采样，[信道读出](Paper/Readout.lean)继续控制掩码和回填概率的取整误差。可以先读[独立类型检查](audit/Contracts.lean)，直接检查结论、量词顺序和假设。
+[五个分支的差异和复核方法](UNIFIED.md) · [三列整数采样器](THEOREM2.md) · [图 1a 两套电路的对应证明](Paper/SeededBridge.lean)
 
-[Unconditional 证明指南](Unconditional/README.md)介绍另一条推导。它针对具体的二维 Haar 线路，给出显式的充分深度阈值 `(10 ^ 32) ^ 4`。导入 `Unconditional` 即可使用 [四条主定理](Unconditional/MainTheorems.lean)。有限精度结论使用给定的误差预算，整数采样器的构造见 `Paper`。
+`import Paper` 同时导入下文的 arXiv 证明和旧分支的 `Paper.Seeded`。两套采样器分别证明误差和时间界。下方 HTML 采用 12 月 31 日的 arXiv 索引。批量审查请使用 [JSONL 导出和查询](ARXIV.md#索引复核与持续集成)。
 
-本目录另保留历史库 `FinalLayer`。其中的部分输入类型已被[证明不可构造](Paper/VacuityAudit.lean)。历史库中很多代数与概率引理仍被具体证明复用。下文的历史说明仅描述给定假设下的推导。
+[协作交接文档](HANDOFF.md) · [离线证明目录](ProofIndex.html)　选择 **Download raw file** 后用浏览器打开，即可检索定理、显式证明、行号、定义及依赖路径。
+
+[arXiv 版全部 23 个命题](ARXIV.md) · [新版修订说明](ARXIV_ERRATA.md) · [新版逐段索引](audit/ArxivFull.tsv) · [AI 审查工具](arxiv_full_review.py)
+
+**[本次发布审查指南](RELEASE.md)** 从 [`Paper.ReleaseEncoding.complete`](Paper/ReleaseSampling.lean#L103) 开始，核对有限位程序以及两个精度区间。[`Paper.ArxivResults.complete`](Paper/ArxivResults.lean#L35) 汇总两条采样定理、三条推论、深度 550 和位复杂度。[`Paper.UniformAccuracy.theorem_two`](Paper/UniformAccuracy.lean#L66) 另用前缀判断和公平混合，在整个精度区间给出正文 $\log(1/\varepsilon)$ 形式的统一常数。这个额外构造独立于下面的直接换算。阅读 [arXiv 证明指南](ARXIV.md) 可按章节定位原稿，查看局部检查、默认 CI 和全量审计的范围。
+
+[Overleaf arXiv 版 S3](ARXIV_S3.md) · [V2 结论与范围](AUDIT_V2.md) · [五处修订说明](ERRATA.md) · [22 个命题与推导入口](Paper/README.md) · [逐段对应表](audit/Claims.tsv)
+
+**arXiv 稿的 Theorem 1 和 Theorem 2** 见 [`CoreReview.main_results`](Paper/CoreReview.lean#L42)。在论文的输入访问模型下，对图 1a 的门序和固定深度 $d\ge550$，同一采样程序满足平均 TV 误差界和每条随机带的多项式时间界。补充材料的 $\log(2/\epsilon)$ 适用于整个 $0<\epsilon<1$。正文 Theorem 2 的 $\log(1/\epsilon)$ 可在 $0<\epsilon\le\epsilon_0<1$ 上统一使用，[转换系数](Paper/CoreReview.lean#L26) 依赖 $\epsilon_0$。
+
+同一模块还核对了 [S1 的强界和粗界](Paper/CoreReview.lean#L117)、[S4 的单比特损失比较](Paper/CoreReview.lean#L197) 和 [S9 的区间估计](Paper/CoreReview.lean#L150)。[本地核验记录](audit/CoreReview-check.txt) 列出了 8 条定理的公理依赖。运行 `lake build Paper.CoreReview` 可以单独编译该模块。
+
+**arXiv 稿的 S3** 从 [联合缺陷界](Paper/ArxivDefect.lean#L55)、[双点界](Paper/ArxivDefect.lean#L86) 和 [独立索引](audit/ArxivS3.tsv) 进入。新证明按两个支撑的并集定义稀疏与密集。可用 `--arxiv-source` 对照 Overleaf 导出文件，详见 [适用范围和机器索引](ARXIV_S3.md)。
+
+**仓库中 V2 原稿** 从 [Paper.Article.complete](Paper/ArticleComplete.lean) 开始。它给出同一组常数下的正文主定理、三个推论和 S1 的增强结论。也可以直接核对 [固定精度的期望损失](Paper/ArticleLoss.lean)、[任意循环顺序和相位的充分深度](Paper/LiteralScale.lean)、[二进制输入和位复杂度](Paper/OperationalBinary.lean)。
+
+[五处修订说明](ERRATA.md) 分别列出正文两处和补充材料三处需要调整的陈述、反例或证明。此分支保留原稿，逐段对应表中的 `derived` 标明采用修订的段落。
+
+[Unconditional 证明指南](Unconditional/README.md) 记录另一条独立推导。导入 `Unconditional` 可使用[四条主定理](Unconditional/MainTheorems.lean)。这条推导的充分深度为 `(10 ^ 32) ^ 4`，有限精度结论以给定的误差预算为前提。上文的深度 550 和整数采样程序由 `Paper` 给出。
 
 ## 复现与审计
 
-在仓库根目录执行以下命令。需要 elan、Git 和 Python 3.9 以上版本，首次准备依赖时需要网络。保留 [Lake 锁文件](lake-manifest.json)，工具链为 Lean 4.19.0。
+阅读证明和检查存档结论无需重跑。若改动了证明，安装 elan、Git 和 Python 3.9 或更新版本，在仓库根目录执行以下命令。项目固定为 Lean 4.19.0，依赖版本见 [lake-manifest.json](lake-manifest.json)。首次取得依赖缓存需要网络。
 
 ```sh
 cd lean
 lake exe cache get
-lake build
-lake env python3 -m unittest -v test_verify
-lake env lean -DwarningAsError=true --run audit/SweepSmoke.lean
-lake env python3 verify_paper.py
+lake env python3 -B verify_paper.py -j 3
 ```
 
-`lake build` 的默认目标包括 `FinalLayer`、`Paper` 和 `Unconditional`。最后一条命令在独立目录中联合检查这三个库，支持 `-j 1` 限制同时编译的模块数。只需复查历史库时运行 `lake env python3 verify.py`。两个入口生成的日志分别见 [paper_verification.txt](paper_verification.txt) 和 [verification.txt](verification.txt)。并发构建时文件完成顺序可变。仓库提供了 [GitHub Actions 配置](../.github/workflows/lean.yml)。
+[联合入口](verify_paper.py) 会在临时空目录里编译 `FinalLayer`、`BandNoiseAudit`、`Paper` 和 `Unconditional`。无需先 `lake build`，也无需再执行一遍旧库核验或重跑实验。可以按内存调整 `-j`，每个 Lean 模块内部用一个线程。并行时日志中模块完成的次序可变。
 
-| 环节 | 自动检查内容 | 解读 |
-| --- | --- | --- |
-| 源码与依赖 | [verify.py](verify.py) 对照根文件和递归清单，检查重复、遗漏、依赖环、占位符、危险声明和选项。核对 Lean、mathlib 版本，各依赖的 Git 提交与受跟踪文件。联合检查另核对历史库相对 `a445848` 的固定摘要 | 仅允许历史库原有的三处和 `Unconditional` 原有的十处局部心跳预算。静态扫描只作为早期诊断 |
-| 独立编译 | 清空项目对象搜索路径，使用临时输出目录，按依赖顺序编译各文件，警告视为错误。结束时重新比较源码与验证配置 | 项目目录里的旧 `.olean` 不能补上漏编模块。外部依赖仍使用其编译缓存 |
-| 公开入口 | 逐条核对历史库的 410 条和 `Unconditional` 的 400 条公开定理的公理报告。对[指定入口](verify_paper.py)做单项回归，再编译 [Contracts.lean](audit/Contracts.lean) | 定理名保留而结论变弱、额外要求一个前提等改动可能只在类型检查中暴露 |
-| 逻辑依赖 | [Replay.lean](audit/Replay.lean) 从导入模块拥有的声明枚举根，覆盖私有引理、定义和自动生成的安全声明。拒绝项目公理，传递公理限于 `propext`、`Classical.choice`、`Quot.sound`。十三个入口另检查关键依赖并禁用特定旧接口和反例模块 | 入口清单不决定全库审计的覆盖率。依赖检查只能说明某个声明出现于依赖闭包中 |
-| 内核重放 | 从仅含外部导入的环境开始，逐模块调用 Lean 的 `Environment.replay`，复核归纳类型、构造器、递归器和证明项，并检查所有目标名称均已加入。两个模块独立生成同名等式定理时，逐项比较包含证明项的整个 `TheoremVal`，仅在完全一致时共用一次重放 | Lean 跳过 unsafe 和 partial 辅助声明。审计会报告其数量，并拒绝任何被安全声明的依赖闭包引用的此类项目声明。计数包括自动生成的声明 |
-| 负例与运行测试 | [test_verify.py](test_verify.py) 故意提供残缺报告、遗漏模块和同名同类型但证明项不同的定理等输入，并把含私有公理、私有未完成证明的独立对象直接送入审计器。[SweepSmoke.lean](audit/SweepSmoke.lean) 在两比特 Bell 对上穷举四组联合种子和两组边缘种子 | 测试检查流程及运行行为，普遍的分布等式见 [SeedSampler.lean](Paper/SeedSampler.lean) |
+| 环节 | 核验内容 |
+| --- | --- |
+| 清单与依赖 | [verify.py](verify.py) 对照根文件、Lean 文件、锁定的依赖修订和历史库固定摘要，拒绝遗漏模块、占位、危险声明和额外选项 |
+| 编译 | 项目代码仅从本轮生成的对象导入。依赖使用锁定版本的已有编译缓存。警告按错误处理。完成前再次比对输入 |
+| 原稿对应 | [manuscript.py](manuscript.py) 核对原稿和图件等输入的摘要，保证行号覆盖连续、原稿命题环境位置一致，引用都解析为项目定理且有源文件范围 |
+| arXiv S3 | [arxiv_s3.py](arxiv_s3.py) 单独核对新版的 11 个引理及辅助引理、正文相应公式和图 1a 的引用。未提供导出文件时明确标出仅核对索引 |
+| arXiv 正文与 S1–S11 | [arxiv_full.py](arxiv_full.py) 核对全部 3,851 行、23 个命题环境和 12 个显式证明块。若提供导出稿，会额外校验源文件及图 1 |
+| 陈述 | 核对历史库 410 条公开定理、分带文件内的 14 份公理报告、独立推导的 400 条公开定理和 1,106 个选定入口（部分重叠）。再编译 [198 个独立检查](audit/Contracts.lean) 和 [34 个主要声明的类型检查](audit/ArxivStatements.lean)，检查 [边界样例](audit/SweepSmoke.lean)、[三列程序](audit/ColumnSmoke.lean)、[有限位程序](audit/ReleaseSmoke.lean) 和 [四站点深层样例](audit/DepthCheck.lean) |
+| 公理与依赖 | [Replay.lean](audit/Replay.lean) 检查所有项目安全声明，包括私有引理和生成的等式。传递公理只允许 `propext`、`Classical.choice`、`Quot.sound`。现行证明不得依赖列出的旧接口和反例代码。251 个入口还需包含指定的证明步骤 |
+| 内核重放 | 从不含项目模块的外部环境开始，按模块批次重放声明，逐个检查最终环境。跨模块同名的生成等式只有在类型、证明和元数据相同的情况下才合并 |
 
-本地复核信任 Lean 工具链及内核、mathlib 等外部依赖的编译产物和本地运行环境。重放使用同一 Lean 内核。外部缓存未从源码逐项重放。源码摘要用于比较输入，无法替代对定义、物理模型及论文表述的人工核对。单元测试、示例和审计工具独立运行，不计入三个数学库的模块数。
+编译器产生的非安全辅助代码不进入逻辑重放。核验器拒绝任何安全声明对这些名字的依赖。可信基础包括 Lean 内核、标准逻辑公理、外部依赖缓存和核验工具链。这里没有从源码重建所有外部依赖，也没有验证 Lean 编译器的机器码。自然语言与定理类型的对应仍需要阅读原稿和证明。
 
-## 增加或复核一条证明
+## 查看证明和维护索引
 
-1. 把新数学模块放在 `Paper/` 或 `Unconditional/`，在相应的 [Paper.lean](Paper.lean) 或 [Unconditional.lean](Unconditional.lean) 中直接列出。先运行 `lake build`。联合检查会自行发现所有模块和安全声明，包括私有引理。
-2. 对关键结论，在 [Contracts.lean](audit/Contracts.lean) 中从论文的量词和概率空间独立写出预期类型，再用当前定理填充。优先检查先后量词、条件事件的质量、零概率分支、可积性和小尺寸例子。把新增的具名入口加入 [verify_paper.py](verify_paper.py)，便于单独检视它的公理。
-3. 若某条几何或概率构造是证明的关键，在 [Replay.lean](audit/Replay.lean) 的 `checkPath` 中列出应当出现的依赖。新增整条检查时同步调整 [verify.py](verify.py) 中预期的路径条数。重构导致路径变化时，先核对替代推导和定理陈述。
-4. 运行联合验证与单元测试。更新日志时先把标准输出写入临时文件，成功后再替换已知通过的记录。若失败，先查看首个出错模块。若只有内核重放失败，可对照日志的版本、输入摘要和报错的声明名，检查导入是否来自同一轮构建。
+新版审查见 [arXiv 全文索引说明](ARXIV.md)。以下离线 HTML 和行号对应 V2 稿件。
 
-只查看一个定理的类型和逻辑公理时，可在完成 `lake build Paper` 后运行下列命令。它读取当前构建产物，适合定位问题。
+若要在开发环境中浏览，`lake build Paper` 会在本地保留对象。随后可以按需生成完全离线的 HTML，或查询定理。以下是可选的阅读工具。
 
 ```sh
+lake build Paper
+lake env python3 -B manuscript.py --html paper-index.html
 lake env lean --stdin <<'LEAN'
 import Paper
-#check Paper.Readout.finite_nonunital
-#print axioms Paper.Readout.finite_nonunital
-#check Paper.Consequences.concrete_fixed_count
-#print axioms Paper.Consequences.concrete_fixed_count
+#check Paper.Article.complete
+#check Paper.OperationalBinary.physical
+#print axioms Paper.LiteralScale.uniform_scale
 LEAN
 ```
 
+- 离线页面支持 `main 233`、`SM 2805` 等行号、章节、证据类型及定理名。选中定理可查看 Lean 类型、源码及有源位置的直接引用。完整逻辑依赖由联合核验器单独检查。
+- 增加新的证明文件时，在 [Paper.lean](Paper.lean) 导入，核对 [逐段对应表](audit/Claims.tsv) 与原稿，修改相应摘要和锚点。改变核心结论时同步更新 [独立类型检查](audit/Contracts.lean) 及 [依赖约束](audit/Replay.lean) 和 [预期输出](verify_paper.py)。不要仅为消除失败而放宽依赖约束。
+- 回归测试覆盖[核验器](test_verify.py)、[计数表](test_depth.py)、[V2 输入映射](test_manuscript.py)、[arXiv S3 映射](test_arxiv_s3.py)和[存档记录](test_empirical.py)。S9 与 S10 仅将记录作为输入，细节见 [数据说明](empirical/README.md)。
+- [verification.txt](verification.txt) 和 [paper_verification.txt](paper_verification.txt) 均为主分支保留的历史记录。[第一轮记录](AUDIT_20261229.md) 保留了早期发现的缺口。
+
 ## 历史库的条件定理
+
+> 以下是早期稿件和 `FinalLayer` 专用的历史索引。编号、深度与常数沿用当时的版本。当前论文从 [Paper 证明指南](Paper/README.md) 进入。
 
 旧入口为 [FinalLayer.sampling_of_regions](FinalLayer/Chain.lean)。`PairRecords.region` 要求的 `LayerBoxes` 不可居住。该类型还有 `edge` 和 `mix` 分支，因此不能据此断言每个 `PairRecords` 都为空。具体模型使用 [FixedInterfaces.lean](Paper/FixedInterfaces.lean) 中的修复版本。以下保留旧推导的数学索引，公式编号来自早期稿件。
 
@@ -74,7 +96,7 @@ $$
 
 其中 $s$ 是互异块行中的未读块数。这个常数对应 `LayerBoxes.scale` 中选择的充分条件。把实际的 Born 加权条件协方差写成左边的量，是构造每一步记录的责任。
 
-## 从主定理回溯证明
+## 从历史主定理回溯证明
 
 | 位置 | 主要入口 | 已核验的推导 |
 | --- | --- | --- |
@@ -124,7 +146,7 @@ $$
 
 历史库在根文件之外有 75 个模块、410 条公开定理，较最初的 147 条增加 263 条。早期记录用 Lean 的 `CollectAxioms.collect` 从历史入口回溯，访问到其中 373 条，计入主定理自身。其余 37 条包括单比特和交换基下的 Haar 公式、通道推论与复杂度不等式。例如主证明在 Pauli 表示中使用 `kernel_haar`，交换表示中使用给定的核与调度。`haar_swap_update` 单独证明了该核的局部物理来源。`separated_expansion` 对整个有限门表验证两种表示的一致性，这一步依赖 `LayerInput.run` 中每个门两端同属一个区域的几何条件。
 
-## 对照 S8 时要检查的数值条件
+## 历史矩形证明的数值条件
 
 设单个矩形的闲置线数为 $j$，前向碰撞对数上界为 $F$，反向完整四层组数为 $g$，占据与空单元格的计数参数为 $k$，期望每个矩形提供的衰减量为 $\ell$。`BoxSchedule.depth` 要求
 

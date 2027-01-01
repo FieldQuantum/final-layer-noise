@@ -1,0 +1,20 @@
+CoreReview integration check
+Base commit 725184d627c6fbf062578a0e62ac407cabdb5748
+Base module fingerprint (1490 modules) 3dccd0db9c610695d64de05fa47fcb62941d9aa4bb979559f8fb13eae240f478
+Module fingerprint (1491 modules) b0cd8d6c754233dc117d268c4d0c84fe923e43a569b4e56272c247cf0d90e514
+Paper/CoreReview.lean SHA-256 73fe35f350eb98547220b8ffc8d03631e9ead22cb339cfabd403d2c188324052
+Lean (version 4.19.0, arm64-apple-darwin23.6.0, commit 6caaee842e94, Release)
+9 locked dependencies checked.
+Reused the isolated objects for unchanged modules from the verified base.
+Compiled Paper/CoreReview.lean and Paper.lean with -j1 -DwarningAsError=true.
+Checked the following axiom reports after importing Paper:
+'CoreReview.compare_threshold' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoreReview.main_results' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoreReview.inputs_exist' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoreReview.no_uniform_conversion' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoreReview.both_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoreReview.scaled_interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoreReview.loss_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CoreReview.single_qubit' depends on axioms: [propext, Classical.choice, Quot.sound]
+Kernel replay of Paper.CoreReview against its imports passed for 9 declarations, including 8 theorem constants.
+52 regression tests passed.

@@ -12,6 +12,13 @@ name = "FinalLayer"
 
 [[lean_lib]]
 name = "Paper"
+# Keep the large, kernel-checked S11 probes sequential inside each file.
+# Lake can still schedule independent modules in parallel.
+moreLeanArgs = ["-j1"]
+
+[[lean_lib]]
+name = "BandNoiseAudit"
+srcDir = "../proof-optimizations/2026-12-24_214417"
 
 [[lean_lib]]
 name = "Unconditional"

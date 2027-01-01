@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>采样定理与证明索引 · Lean 4</title>
+<style>
+:root{--ink:#172c35;--dim:#526773;--ac:#076b5d;--lt:#e0f1ec;--bg:#f6f8f7;--line:#dce4e2;--mono:'SFMono-Regular','Menlo','Consolas',monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.62 -apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif}a{color:var(--ac);text-decoration:none}a:hover{text-decoration:underline}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button{border:0;background:none;padding:0;text-align:left}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #32a996;outline-offset:2px}header{background:#102d38;color:#fff}.top{max-width:1640px;margin:auto;padding:22px 36px;display:flex;justify-content:space-between;align-items:center;gap:17px;flex-wrap:wrap}.tag{font:600 12px var(--mono);letter-spacing:.09em;color:#8dd8c3}.title{display:flex;align-items:center;gap:14px}h1{margin:3px 0 0;font-size:26px;letter-spacing:.02em;line-height:1.3}.top .tools{display:flex;gap:17px;font-size:14px;align-items:center}.top a{color:#dcf7f0}.commit{font:13px var(--mono);padding:4px 8px;background:#244751;border-radius:5px}.mark{display:grid;grid-template-columns:repeat(3,10px);gap:4px;transform:rotate(-10deg)}.mark i{width:10px;height:10px;background:#b0e2d2;border-radius:2px}.mark i:nth-child(2),.mark i:nth-child(8){background:#5a978e}.mark i:nth-child(5){background:#f4c67a}
+.wrapper{display:grid;max-width:1640px;margin:0 auto;grid-template-columns:clamp(325px,29%,443px) minmax(0,1fr);gap:24px;padding:24px 36px}
+aside,article{background:#fff;border:1px solid var(--line);border-radius:12px;min-width:0}
+aside{height:calc(100vh - 146px);position:sticky;top:18px;display:flex;flex-direction:column;min-height:450px}
+.filters{padding:17px 16px 12px}.tabs{display:flex;gap:6px;padding:4px;border-radius:8px;background:#eef2f1}.tabs button{flex:1;text-align:center;font-size:14px;white-space:nowrap;padding:7px 3px;color:var(--dim)}.tabs button.active{background:#fff;color:var(--ac);font-weight:650;border-radius:6px;box-shadow:0 1px 4px #21363814}
+.flex{display:flex;gap:8px}.search{position:relative;margin:14px 0 9px}input,select{background:#fff;border:1px solid #cbd8d6;border-radius:7px;width:100%;padding:9px 11px;min-width:0;font-size:14px}select{flex:1;padding:7px}.search span{font:11px var(--mono);color:var(--dim);position:absolute;right:10px;top:12px;border:1px solid var(--line);padding:2px 5px;border-radius:3px;pointer-events:none}input:not(:placeholder-shown)+span{display:none}.status{font-size:12px;color:var(--dim);margin:9px 0 0;display:flex;justify-content:space-between}.status button{color:var(--ac)}#list{flex:1;overflow:auto;border-top:1px solid var(--line);overscroll-behavior:contain;padding-bottom:16px}.item{display:block;padding:12px 17px;width:100%;border-bottom:1px solid #edf1f0;border-left:4px solid transparent;overflow-wrap:anywhere;line-height:1.46}.item:hover{background:#f5faf8}.item.selected{border-left-color:var(--ac);background:var(--lt);color:#07564b}.meta{display:flex;gap:9px;align-items:center;margin-bottom:5px;color:var(--dim);font:12px/1.35 var(--mono);flex-wrap:wrap}.item strong{display:block;font-size:14px;font-weight:550}.item small{color:var(--dim);font:12px/1.5 var(--mono)}.more{padding:13px;text-align:center;width:100%;color:var(--ac)}.empty{padding:20px;color:var(--dim)}
+article{padding:26px 30px;overflow-wrap:anywhere}h2{font-size:25px;line-height:1.42;margin:10px 0 10px}h3{font-size:16px;margin:23px 0 9px}p{margin:8px 0}article .meta{font-size:13px}.badge{font:600 12px/1.35 -apple-system,sans-serif;background:#e9efef;color:#49606b;padding:3px 7px;border-radius:5px}.checked{background:var(--lt);color:#07564b}.derived{background:#fff1d7;color:#91530a}.empirical,.external{color:#5b4b83;background:#f2ecfa}.explain{background:#f3f9f6;border-left:3px solid #4c9d86;padding:12px 16px;color:#264c43;margin:16px 0 18px}.explain p{margin:0}.sub{font-size:14px;color:var(--dim)}.label{font:13px/1.5 var(--mono)}.chipset{display:flex;flex-wrap:wrap;gap:6px}.chip{white-space:normal;overflow-wrap:anywhere;font:13px/1.45 var(--mono);border:1px solid var(--line);color:#23414a;border-radius:6px;background:#f8faf9;padding:6px 9px;max-width:100%}.chip.active{background:var(--ac);color:#fff;border-color:var(--ac)}.chip:hover:not(.active){border-color:#51a48f;background:var(--lt)}.decl{margin-top:20px;border-top:1px solid var(--line);padding-top:17px}.decl h3{margin:0;font:600 17px/1.5 var(--mono)}.row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:center}.small{font-size:13px;color:var(--dim)}.copy{font-size:13px;color:var(--ac);background:#eef5f2;padding:4px 9px;border-radius:6px}.copy:hover{background:var(--lt)}pre{font:13px/1.63 var(--mono);font-variant-ligatures:none;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 16px;padding:15px 17px;border-radius:8px;background:#122f3a;color:#e7f4ef;tab-size:2}.code{background:#f5f7f8;color:#203f4a;border:1px solid var(--line)}details{margin:13px 0}summary{cursor:pointer;color:var(--ac);font-size:14px;font-weight:550;margin-bottom:10px}summary:hover{text-decoration:underline}.hint{padding:14px 0 0;margin-top:27px;border-top:1px solid var(--line);font-size:13px;color:var(--dim)}.linkbtn{display:block;color:var(--ac);font-size:14px;margin:5px 0}.extras{margin-top:12px}.sep{color:#80a3a6}.fix{padding:14px 0 16px;border-top:1px solid var(--line)}.fix h3{margin:6px 0}.fix .badge{margin-left:9px}.fix .linkbtn{display:inline;margin-right:16px}.defCard{margin-top:12px;scroll-margin-top:22px}.defCard:empty{display:none}.desc{margin:7px 0 13px;color:var(--dim)}.bar{font-weight:600;letter-spacing:.02em;margin:15px 0 4px;font-size:13px}.muted{color:var(--dim)}
+@media(max-width:1000px){.wrapper{padding:20px;gap:15px;grid-template-columns:310px minmax(0,1fr)}article{padding:18px}.top{padding:19px 21px}h2{font-size:22px}.filters{padding:12px}.tabs{gap:2px}.tabs button{font-size:13px}}
+@media(max-width:750px){.wrapper{display:block;padding:12px}aside{position:static;height:auto;min-height:0;max-height:390px}#list{max-height:205px;min-height:76px;flex:auto}article{margin-top:12px;padding:16px}.top{padding:15px 17px;gap:12px}.top .tools{gap:10px;font-size:12px;flex-wrap:wrap}.mark{display:none}h1{font-size:22px}.meta{font-size:12px}.item{padding:9px 13px}pre{font-size:12px;padding:12px}.decl h3{font-size:15px}h2{font-size:20px}.tag{font-size:11px}}
+@media print{aside,.copy,.tools,.top .mark{display:none}.wrapper{display:block}.top{background:#fff;color:#172c35}.top .tag{color:var(--dim)}article{border:0}.wrapper,.top,article{padding:0}pre{border:1px solid var(--line);color:var(--ink);background:white}h2,h3{break-after:avoid}}
+.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+.tabs button{grid-column:span 2;font-size:13px}.tabs button:nth-child(n+4){grid-column:span 3}
+.proofnav{border:1px solid #cfdfdc;background:#f4faf8;border-radius:10px;padding:11px 13px;margin:15px 0}
+.proofnav .linkbtn{margin:0 10px 0 0}.defCard pre{max-height:46vh;overflow:auto}
+#list{scrollbar-width:thin}.tools a:focus-visible,button:focus-visible{outline:3px solid #1a9d84;outline-offset:2px}
+@media(max-width:750px){aside{max-height:430px}.tabs button{font-size:13px}.top{padding:14px 12px}}
+.why{display:block;color:#0a6356;background:#e5f4ee;padding:9px 14px;border-radius:8px;max-width:100%;margin:13px 0 9px;font-weight:600}
+.paths-eg{display:flex;flex-wrap:wrap;gap:6px;margin:15px 0}
+.paths-eg a{padding:6px 12px;border:1px solid #bee3db;background:#f6fcf9;border-radius:15px;color:#0e594d;font-size:13px}
+.paths-eg a[aria-current],.paths-eg a:hover{color:white;background:#12594c}
+.paths-box{background:#f1f6f4;border:1px solid #d4e7e0;padding:12px 16px;border-radius:11px;min-width:0;margin:16px 0}
+.paths-box label{display:block;font-size:13px;color:#315851;font-weight:600}
+.paths-box label span{color:#55756e;font-weight:400}
+.paths-box input,.paths-box select{box-sizing:border-box;max-width:100%;width:100%;margin:6px 0 10px;padding:9px;border:1px solid #c4dad3;border-radius:7px;font-size:14px;color:#163f37;background:white}
+details.chain{border:1px solid #dbe8e4;border-radius:9px;margin:8px 0;background:white;padding:0}
+details.chain summary{cursor:pointer;font-size:14px;color:#234940;padding:12px 14px;overflow-wrap:anywhere}
+details.chain[open] summary{background:#f4faf8}
+details.chain .count{font-size:12px;font-weight:400;margin-left:10px;color:#527669;display:inline-block}
+details.chain ol{margin:10px 12px 12px 32px;padding:0}
+details.chain li{font-size:14px;padding:5px 0 5px 8px}
+details.chain li::marker{color:#2c8475;font-weight:500}
+.chain .linkbtn{font:inherit;font-weight:600;text-align:left;overflow-wrap:anywhere;white-space:normal;max-width:100%;padding:0}
+.path-info,.path-info a.label{font-size:12px;color:#5e7974}
+@media(max-width:750px){.chain ol{margin-right:3px}.paths-box{padding:8px}.paths-box input,.paths-box select{font-size:16px}}
+</style></head>
+<body>
+<header><div class="top"><div class="title"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><div><div class="tag">LEAN 4 · ARXIV · 2026.12.31</div><h1>采样定理与证明索引</h1></div></div>
+<div class="tools"><a id="summary" href="#t/Paper.ReleaseEncoding.complete">统一定理</a><a href="#s/thm:main2">定理 2</a><a href="#paths">依赖路径</a><a href="#corrections">适用条件</a><a href="#fix">限定段落</a><a href="https://github.com/FieldQuantum/vanishing-noise-erases-quantum-sampling-advantage/blob/@@REVISION@@/lean/RELEASE.md" target="_blank" rel="noopener">指南 ↗</a><a class="commit" href="https://github.com/FieldQuantum/vanishing-noise-erases-quantum-sampling-advantage/commit/@@REVISION@@" target="_blank" rel="noopener">@@SHORT@@</a></div></div></header>
+<div class="wrapper">
+<aside aria-label="检索目录"><div class="filters">
+<div class="tabs" id="tabs"><button data-mode="s">命题 @@STATEMENTS@@</button><button data-mode="p">证明 @@PROOFS@@</button><button data-mode="r">段落 @@RANGES@@</button><button data-mode="t">定理 @@THEOREMS@@</button><button data-mode="d">定义 @@DEFINITIONS@@</button></div>
+<div class="search"><input id="q" type="search" aria-label="检索" placeholder="标题、定理名或 SM:1542" autocomplete="off"><span>⌘ K</span></div>
+<div class="flex"><select id="section" aria-label="原稿章节"><option value="">全部章节</option><option value="main">正文</option><option value="SM">补充材料</option></select><select id="status" aria-label="证据分类"><option value="">全部分类</option></select></div>
+<div class="status"><span id="total" aria-live="polite"></span><button id="reset">重置筛选</button></div>
+</div><div id="list" aria-label="检索结果"></div></aside>
+<article id="detail" aria-label="证明详情"></article>
+</div><script id="source" type="application/json">@@DATA@@</script><script>
+'use strict';
+const data=JSON.parse(document.getElementById('source').textContent),{rows,proofs,defs,statements,sections}=data;
+const $=n=>document.getElementById(n), q=$('q'),sect=$('section'),statusBox=$('status'),list=$('list'),pane=$('detail');
+const cf={checked:'证明对应',derived:'限定或修订',external:'外部结果',empirical:'实验记录',context:'背景说明'};
+const names=['模型与结论','采样成本','局部与联合界','单比特损失','读出信道','固定损失数','观测量','全连接系综','显式深度','数值实验','资源核对'];
+for(const s of sections)sect.add(new Option('S'+s.number+' · '+names[s.number-1],'S'+s.number));
+for(const t in cf)statusBox.add(new Option(cf[t],t));
+const esc=v=>String(v??'').replace(/[&<>"']/g,t=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[t]));
+const loc=r=>(r.source==='main'?'正文':'SM')+' '+r.start+(r.end===r.start?'':'–'+r.end);
+const sectionOf=r=>r.source==='main'?'main':'S'+(sections.filter(x=>x.start<=r.start).pop()?.number||0);
+const stat=t=>'<span class="badge '+esc(t)+'">'+esc(cf[t])+'</span>';
+const titleOf=n=>n.replace(/^Paper\./,'');
+const link=(f,l)=>'https://github.com/FieldQuantum/vanishing-noise-erases-quantum-sampling-advantage/blob/@@REVISION@@/'+(f.startsWith('../')?f.slice(3):'lean/'+f)+'#L'+l;
+const jumps=(f,l)=>'<a target="_blank" rel="noopener" class="label" href="'+esc(link(f,l))+'">'+esc(f)+'#L'+l+' ↗</a>';
+const overlap=(r,s)=>r.source===s.source&&r.start<=s.end&&s.start<=r.end;
+const byName=new Map(Object.entries(proofs));
+const labelNames=statements.map(s=>s.label);
+const selectors={s:[],p:[],r:[],t:[],d:[]};
+const blocks=data.demonstrations,uses=new Map();
+for(const [n,p] of byName)for(const v of new Set([...p.type_dependencies,...p.other_proof_dependencies])){if(!uses.has(v))uses.set(v,[]);uses.get(v).push(n)}
+const gotoChip=(mode,n,name=titleOf(n))=>'<button class="chip" data-key="'+esc(mode+'/'+n)+'">'+esc(name)+'</button>';
+const labelTitle=n=>statements.find(s=>s.label===n)?.zh||n;
+
+const setRow=(mode,id,title,details,rr,n,extra='')=>{
+  const bucket=selectors[mode];const key=mode+'/'+id;
+  bucket.push({mode,id,key,title,details,rr,n,match:[title,details,extra,...rr.map(r=>r.title)].join(' ').toLowerCase()});
+};
+statements.forEach(s=>{const rr=rows.filter(r=>overlap(r,s));setRow('s',s.label,s.zh,s.label,rr,s.primary,s.primary.join(' '))});
+rows.forEach((r,i)=>setRow('r',i,r.title,r.source+':'+r.start,[r],r.names,[r.note,...r.names].join(' ')));
+for(const [n,p] of byName)setRow('t',n,titleOf(n),p.file+'#L'+p.start,p.references,[n],n);
+blocks.forEach(s=>{const rr=rows.filter(r=>overlap(r,s));setRow('p',s.label,labelTitle(s.label),s.label,rr,[...new Set([s.first,s.last])],s.first+' '+s.last)});
+for(const [n,p] of Object.entries(defs))if(p.definitions){
+  const ns=uses.get(n)||[],found=new Map();
+  for(const name of ns)for(const r of proofs[name].references)found.set(r.source+' '+r.start,r);
+  setRow('d',n,titleOf(n),p.file+'#L'+p.start,[...found.values()],ns,n);
+}
+const all=new Map(Object.values(selectors).flat().map(t=>[t.key,t]));
+let mode='s',active=null,hits=[],limit=100,selected='',detailRow=null;
+const lines=()=>q.value.trim().match(/^(main|SM|正文|补充)\s*[:： ]\s*(\d+)$/i);
+function filtered(){
+ const line=lines(),sec=sect.value,c=statusBox.value,word=q.value.trim().toLowerCase();
+ const src=line?(/^(main|正文)$/i.test(line[1])?'main':'SM'):null;
+ const k=line?Number(line[2]):0;
+ return selectors[mode].filter(d=>{
+  if(!line&&word&&!d.match.includes(word))return false;
+  if(!line&&!sec&&!c)return true;
+  return d.rr.some(r=>(!sec||sec===r.source||sec===sectionOf(r))&&(!c||c===r.status)&&(!line||r.source===src&&r.start<=k&&k<=r.end));
+ });
+}
+function drawList(refresh=false){
+ for(const b of document.querySelectorAll('#tabs button')){b.classList.toggle('active',b.dataset.mode===mode);b.setAttribute('aria-pressed',String(b.dataset.mode===mode))}
+ if(refresh){list.scrollTop=0;limit=100}
+ hits=filtered();$('total').textContent=hits.length.toLocaleString('en-US')+' 项结果';
+ let html='';
+ for(const d of hits.slice(0,limit)){
+  const r=d.rr[0],f=d.mode==='s'?statements[labelNames.indexOf(d.id)]:d.mode==='p'?blocks.find(x=>x.label===d.id):r;
+  let mark=d.mode==='d'?'<span>'+d.n.length+' 个直接引用</span>':d.mode==='t'?'<span>'+d.rr.length+' 个关联区间</span>':stat(r.status);
+  html+='<button class="item'+(active===d?' selected':'')+'" data-key="'+esc(d.key)+'" aria-pressed="'+(active===d)+'"><span class="meta">'+(d.mode==='d'?'定义':esc(loc(f)))+' '+mark+'</span><strong>'+esc(d.title)+'</strong>'+(d.mode==='r'?'':'<small>'+esc(d.details)+'</small>')+'</button>';
+ }
+ if(!hits.length)html='<div class="empty">当前筛选没有匹配项。可切换目录或使用原文行号，例如 SM:1542。</div>';
+ if(hits.length>limit)html+='<button class="more" id="more">再显示 '+Math.min(hits.length-limit,100)+' 项</button>';
+ list.innerHTML=html;
+}
+function linksOf(rr){
+ return rr.map(r=>'<button class="linkbtn" data-key="r/'+rows.findIndex(x=>x.source===r.source&&x.start===r.start)+'">'+esc(loc(r))+'　'+esc(r.title)+'</button>').join('');
+}
+const chips=(ns,kind,choice='')=>'<div class="chipset">'+ns.map(n=>'<button data-'+kind+'="'+esc(n)+'" class="chip'+(n===choice?' active':'')+'">'+esc(titleOf(n))+'</button>').join('')+'</div>';
+const comment={
+ 'thm:main':'在固定深度 d ≥ 550 的方格模型中，基础充分条件为 nγ ≥ Z log(n/ε)。输出误差先在各电路上计算，再对电路取平均。',
+ 'thm:main2':'直接程序在固定精度时可将 log(2/ε) 换成 log(1/ε)。整个精度区间共用一个系数时，ReleaseUniform.theorem_two 另加前缀判断和公平混合。点击顶部统一定理可核对有限输入、逐带费用及置信度。',
+ 'sm:thm:retained':'同一组常数同时控制保留位和公平回填后的两条误差界。较强的一条是 C [n exp(−cw) + exp(−cnγ)]。',
+ 'sm:depth-prop':'550 按匹配层计。此处走 S9 独立壳层路线，S3 的第四根估计保留自己的渐近前提。',
+ 'cor:fixed':'置信度针对电路和独立均匀的固定大小掩码联合抽样。指定的最坏掩码需要额外论证。',
+ 'cor:readout':'正文推论讨论各站点相同的读出信道。S7 另有随位置变化的乘积信道结论。信道均需独立于随机电路。',
+ 'cor:diagonal':'估计结论同时约束测量、经典函数访问和误差。请查看 Estimating 定义。',
+ 'sm:uniformprop':'本项涉及偶数个量子比特上的全连接随机完美匹配。二维固定深度结论另见正文主定理。'
+};
+function drawDetail(d,pref){
+ active=d;detailRow=d;
+ if(d.mode==='d'){
+   const p=defs[d.id],related=d.n;
+   let h='<div class="meta">Lean 定义与类型</div><h2>'+esc(d.id)+'</h2>'+jumps(p.file,p.start);
+   h+='<pre class="code">'+esc(p.lean)+'</pre>';
+   if(p.definitions.length)h+='<h3>涉及的项目定义</h3><div class="chipset">'+p.definitions.map(n=>gotoChip('d',n)).join('')+'</div>';
+   if(related.length)h+='<details><summary>直接引用此定义的索引定理 · '+related.length+'</summary><div class="chipset">'+related.map(n=>gotoChip('t',n)).join('')+'</div></details>';
+   pane.innerHTML=h;return;
+ }
+ const block=d.mode==='p'?blocks.find(x=>x.label===d.id):null;
+ const s=d.mode==='s'?statements.find(t=>t.label===d.id):null;
+ const r=d.rr[0], f=s||block||r;
+ const ordered=Array.from(new Set([...d.n,...(d.mode==='t'?[]:d.rr.flatMap(t=>t.names))]));
+ selected=ordered.includes(pref)?pref:(s?.label==='thm:main2'?'Paper.ReleaseUniform.theorem_two':ordered[0]);
+ let html='<div class="meta">'+esc(loc(f))+' '+(s?'<span class="sep">/</span> '+esc(s.label):'')+' '+(d.mode==='t'?'<span class="badge">Lean 定理</span>':stat(r.status))+'</div>';
+ html+='<h2>'+esc(d.title)+'</h2>';
+ if(block){
+   html+='<div class="proofnav"><button class="linkbtn" data-key="s/'+esc(d.id)+'">查看命题陈述 →</button><p>显式证明块的首尾对应定理</p><div class="chipset">'+d.n.map(n=>gotoChip('t',n)).join('')+'</div></div>';
+   html+='<details><summary>涉及的原文区间 · '+d.rr.length+'</summary>'+linksOf(d.rr)+'</details>';
+ }
+ if(s&&blocks.some(x=>x.label===s.label))html+='<button class="linkbtn" data-key="p/'+esc(d.id)+'">查看原文证明块 →</button>';
+ if(s&&comment[s.label])html+='<div class="explain">'+esc(comment[s.label])+'</div>';
+ if(d.mode==='t'){html+='<details open><summary>原文关联区间 · '+d.rr.length+'</summary>'+linksOf(d.rr)+'</details>'}
+ else{
+  if(s)html+='<p class="sub">'+esc(r.title)+'</p>';
+  if(!block)html+='<div class="desc">'+d.rr.map(x=>'<p>'+esc(x.note)+'</p>').join('')+'</div>';
+  if(!ordered.length)html+='<div class="explain">这个区间未关联项目定理。请按上方分类审阅。</div>';
+  else{
+   const top=(s||block)?d.n:ordered.slice(0,6),other=ordered.filter(n=>!top.includes(n));
+   html+='<h3>主要证明</h3>'+chips(top,'choose',selected);
+   if(other.length)html+='<details '+(other.includes(selected)?'open':'')+'><summary>更多关联定理 · '+other.length+'</summary>'+chips(other,'choose',selected)+'</details>';
+  }
+ }
+ html+='<div id="proof"></div><div class="hint">本页使用固定提交的 Lean 类型与源码片段。@@EXPORT@@主结果和参考程序采用不同的费用口径。直接依赖只列出可定位的项目声明。段落分类来自审查判断，实验和外部文献需另行核实。<br>索引可离线使用，标有 ↗ 的链接需联网。</div>';
+ pane.innerHTML=html;if(selected)drawProof(selected);
+}
+
+const routes = data.routes, roots = Object.keys(routes);
+const pathHref=n=>'#paths/'+encodeURIComponent(n);
+const examples = [
+ ['联合缺陷估计','Paper.ArxivDefect.fourth_root_joint'],
+ ['S3 接入 S4','Paper.ReleaseRows.sweep'],
+ ['S9 接入 S4','Paper.ReleaseRows.sweep_550'],
+ ['窗口误差','Paper.NewBounds.joint'],
+ ['有限位主定理','Paper.ReleaseEncoding.complete'],
+ ['读取与计费','Paper.ReleaseReaderCharge.event_cost']
+];
+const pathPrompt=n=>routes[n]?'<a class="why" href="'+pathHref(n)+'">查看证明项依赖　'+routes[n].length+' 条路径　→</a>':'';
+function stepOf(s){
+ let name=esc(s.name), key=(byName.has(s.name)?'t/':defs[s.name]?.definitions?'d/':'')+s.name;
+ let jump=all.has(key)?'<button data-key="'+esc(key)+'" class="linkbtn">'+name+'</button>':'<span>'+name+'</span>';
+ let info=s.kind==='external'?'外部库':s.line?jumps(s.file,s.line):'自动生成或无行号';
+ return '<li><div>'+jump+'</div><div class="path-info">'+info+'</div></li>';
+}
+function traceOf(path,i=0) {
+ let n=path.length-1, dest=path[n].name;
+ return '<details class="chain" '+(i===0?'open':'')+'><summary>'+esc(titleOf(dest))+'<span class="count">'+n+' 步</span></summary><ol>'+path.map(stepOf).join('')+'</ol></details>';
+}
+function selectRoot(n){
+ let el=$('root-filter'), sel=$('root-names');
+ const word=el.value.trim().toLowerCase();
+ const matches=roots.filter(r=>r.toLowerCase().includes(word)||routes[r].some(p=>p.some(s=>s.name.toLowerCase().includes(word))));
+ sel.innerHTML=matches.map(r=>'<option value="'+esc(r)+'" '+(r===n?'selected':'')+'>'+esc(r)+'　·　'+routes[r].length+'</option>').join('');
+ sel.disabled=!matches.length;
+ const cur=matches.includes(n)?n:matches[0];
+ $('paths-detail').innerHTML=cur?'<h3>'+esc(cur)+'</h3>'+routes[cur].map(traceOf).join(''):'<p class="hint">没有匹配的路径，请缩短搜索词。</p>';
+ $('root-stats').textContent=matches.length+' 个匹配的起点';
+}
+function showPaths(n){
+ const root=routes[n]?n:'Paper.ReleaseEncoding.complete';
+ pane.innerHTML='<div class="meta">依赖核查　·　@@ROOTS@@ 个起点　·　@@ROUTES@@ 对声明</div><h2>证明项引用路径</h2>'
+  +'<p class="desc">下列最短路径逐步跟踪证明项与定义正文中的常量引用，包含隐式参数和自动生成的声明。类型引用不计入这些路径。出现引用本身不能证明数学上的必要性。外部库只标出入口。</p>'
+  +'<div class="paths-eg">'+examples.map(([k,v])=>'<a href="'+pathHref(v)+'" '+(v===root?'aria-current="true"':'')+'>'+esc(k)+'</a>').join('')+'</div>'
+  +'<div class="paths-box"><label for="root-filter">查找定理或中间声明</label><input id="root-filter" type="search" autocomplete="off" placeholder="例如 ArxivPattern.joint_pattern"><label for="root-names">选择起点　<span id="root-stats"></span></label><select id="root-names"></select></div><div id="paths-detail"></div>';
+ selectRoot(root);
+ $('root-filter').addEventListener('input',()=>selectRoot($('root-names').value||root));
+ $('root-names').addEventListener('change',()=>{
+    const v=$('root-names').value;
+    if(routes[v]){history.replaceState(null,'',pathHref(v));selectRoot(v)}
+ });
+}
+
+function showNotes(){
+ const limited=rows.filter(r=>r.status==='derived');
+ const exp=[['摘要的采样规模','存档最大 2,304 比特的计时来自单站点。整串时间基于估算，仍需 2,000 比特完整运行记录。','main',127],
+ ['矩形成本估算','26 个点中 4 个越出原尺寸条件。选用倒数第 3、2 行可保留全部插值点的平均切宽。几何平均对逐位置求和无统一的上界或下界。','SM',3155],
+ ['硬件与模拟拟合','分块分数吻合无法推出完整 TV 误差。模拟拟合仍需原始曲线。','SM',3008]];
+ pane.innerHTML='<div class="meta">原文条件与反例</div><h2>@@DERIVED@@ 段限定推导</h2><p class="desc">以下推导保留修订后的量词或适用条件。打开原文区间可核对对应的定义和反例。</p>'+limited.map(r=>'<div class="fix">'+stat(r.status)+' '+esc(loc(r))+'<h3>'+esc(r.title)+'</h3><p>'+esc(r.note)+'</p>'+linksOf([r])+'</div>').join('')+'<h2>实证边界</h2>'+exp.map(([t,b,s,k])=>'<div class="fix"><h3>'+esc(t)+'</h3><p>'+esc(b)+'</p>'+linksOf([rows.find(x=>x.source===s&&x.start<=k&&k<=x.end)])+'</div>').join('')+'<div class="hint"><a target="_blank" rel="noopener" href="https://github.com/FieldQuantum/vanishing-noise-erases-quantum-sampling-advantage/blob/@@REVISION@@/lean/ARXIV_ERRATA.md">完整修订与反例说明 ↗</a></div>';
+}
+function drawProof(name){
+ const p=proofs[name];if(!p)return;
+ selected=name;
+ for(const x of pane.querySelectorAll('[data-choose]'))x.classList.toggle('active',x.dataset.choose===name);
+ let html='<div class="decl"><h3>'+esc(name)+'</h3>'+jumps(p.file,p.start);
+ html+='<div class="row"><div class="bar">Lean 类型</div><button class="copy" data-copy="type">复制类型</button></div><pre>'+esc(p.type)+'</pre>';
+ html+=pathPrompt(name);
+ if(p.type_dependencies.length)html+='<div class="bar">类型涉及的项目定义与声明</div>'+chips(p.type_dependencies,'dep');
+ html+='<div id="definition" class="defCard"></div>';
+ if(p.other_proof_dependencies.length)html+='<details><summary>证明体的其他直接依赖 · '+p.other_proof_dependencies.length+'</summary>'+chips(p.other_proof_dependencies,'dep')+'</details>';
+ html+='<div class="row"><div class="bar">证明源码 · L'+p.start+'–'+p.end+'</div><button class="copy" data-copy="lean">复制源码</button></div><pre class="code">'+esc(p.lean)+'</pre>';
+ html+='</div>';$('proof').innerHTML=html;
+}
+function dep(name){
+ const p=proofs[name]||defs[name];if(!p)return;
+ const def=$('definition');
+ def.innerHTML='<div class="row"><strong class="label">'+esc(name)+'</strong><button class="copy" data-close="1">收起</button></div>'+jumps(p.file,p.start)+(proofs[name]?'<button class="linkbtn" data-key="t/'+esc(name)+'">前往定理详情 →</button>':'')+'<pre class="code">'+esc(p.lean)+'</pre>';
+ if(p.definitions)def.innerHTML+='<div class="chipset">'+gotoChip('d',name,'展开此定义的依赖 →')+'</div>';
+ def.scrollIntoView({block:'nearest'});
+}
+function clear(){q.value='';sect.value='';statusBox.value=''}
+function show(key,reset=true,focus=true){
+ const d=all.get(key);if(!d)return;
+ if(reset)clear();
+ mode=d.mode;drawDetail(d);drawList(true);
+ const idx=hits.indexOf(d);
+ if(idx>=limit){limit=idx+1;drawList()}
+ const item=list.querySelector('.selected');if(item)list.scrollTop=idx<=1?0:Math.max(0,item.offsetTop-list.offsetTop);
+ if(focus)pane.scrollIntoView({block:'start'});
+}
+function move(key){
+ if(!all.has(key))return;
+ if(all.get(key).mode!==mode||!hits.includes(all.get(key)))clear();
+ if(location.hash!=='#'+key)history.pushState(null,'','#'+key);
+ show(key,false,window.innerWidth<751);if(window.innerWidth>=751)window.scrollTo(0,0);
+}
+function route(){
+ let key='';try{key=decodeURIComponent(location.hash.slice(1))}catch{}
+ if(key==='paths'||key.startsWith('paths/')){clear();mode='s';drawList(true);showPaths(key.slice(6))}
+ else if(key==='fix'){clear();mode='r';statusBox.value='derived';show(filtered()[0].key,false,false)}
+ else if(key==='corrections'){clear();mode='r';drawList(true);showNotes()}
+ else show(all.has(key)?key:'s/thm:main2',true,false);
+ if(window.innerWidth>=751)window.scrollTo(0,0);
+}
+function refine(){
+ if(lines())mode='r';
+ const exact=q.value.trim();
+ if(defs[exact]?.definitions)mode='d';
+ if(proofs[exact])mode='t';
+ if(mode==='s'&&/^(paper\.|corereview\.)/.test(q.value.trim().toLowerCase()))mode='t';
+ drawList(true);
+ if(hits.length){drawDetail(hits[0]);drawList();history.replaceState(null,'','#'+active.key)}
+ if(!hits.length)pane.innerHTML='<h2>未找到结果</h2><p class="sub">原文有正文 @@MAIN@@ 行和补充材料 @@SM@@ 行。可检查行号、清空分类或切换到定理名检索。</p>';
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('button');if(!b)return;const a=b.dataset;
+ if(a.mode){clear();mode=a.mode;refine()}
+ else if(b.id==='reset'){clear();refine()}
+ else if(a.key)move(a.key);
+ else if(b.id==='more'){limit+=100;drawList()}
+ else if(a.choose){drawProof(a.choose);$('proof').scrollIntoView({block:'start'})}
+ else if(a.dep)dep(a.dep);
+ else if(a.close)$('definition').innerHTML='';
+ else if(a.copy){
+   const text=proofs[selected][a.copy],orig=b.textContent;
+   try{await navigator.clipboard.writeText(text);b.textContent='已复制'}
+   catch{const p=b.parentElement.nextElementSibling;const sel=getSelection();const r=document.createRange();r.selectNodeContents(p);sel.removeAllRanges();sel.addRange(r);b.textContent='已选中，请复制'}
+   setTimeout(()=>{b.textContent=orig},1400);
+ }
+});
+document.addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();q.focus();q.select()}
+ else if(e.target===q&&e.key==='Enter'&&hits.length)move(hits[0].key);
+ else if(e.target===q&&e.key==='Escape'){q.value='';refine()}
+});
+q.addEventListener('input',refine);sect.addEventListener('change',()=>{if((mode==='s'||mode==='p'||mode==='d')&&['S2','S10','S11'].includes(sect.value))mode='r';refine()});statusBox.addEventListener('change',()=>{if((mode==='s'||mode==='p'||mode==='d')&&statusBox.value&&statusBox.value!=='checked')mode='r';refine()});
+window.addEventListener('hashchange',route);route();
+</script></body></html>

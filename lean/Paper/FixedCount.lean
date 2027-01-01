@@ -67,11 +67,10 @@ variable {V : Type} [Fintype V] [DecidableEq V]
 def uniformMean (k : ℕ) (f : Finset V → ℝ) : ℝ :=
   (∑ S ∈ powersetCard k (univ : Finset V), f S) / (Fintype.card V).choose k
 
-/-- For n p = k the cost of conditioning is at most n+1, including k=0 and k=n. -/
-theorem condition_on_count {n k : ℕ} (hn : Fintype.card V = n) {p : ℝ}
-    (hp : 0 ≤ p) (hp' : p ≤ 1) (hk : k ≤ n) (hm : ↑n * p = ↑k)
+theorem condition_of_mass {n k : ℕ} (hn : Fintype.card V = n) {p : ℝ}
+    (hp : 0 ≤ p) (hp' : p ≤ 1) (hk : k ≤ n) {D : ℝ} (hD : 0 ≤ D) (hmode : 1 ≤ D * countMass n p k)
     {f : Finset V → ℝ} (hf : ∀ S, 0 ≤ f S) :
-    uniformMean k f ≤ (↑n + 1) * ∑ S, maskWeight p S * f S := by
+    uniformMean k f ≤ D * ∑ S, maskWeight p S * f S := by
   have hpos : 0 < (n.choose k : ℝ) := Nat.cast_pos.mpr (Nat.choose_pos hk)
   have hnn : 0 ≤ uniformMean k f := by
     unfold uniformMean
@@ -85,13 +84,20 @@ theorem condition_on_count {n k : ℕ} (hn : Fintype.card V = n) {p : ℝ}
     intro S hS
     rw [maskWeight, card_sdiff (subset_univ S), card_univ, hn, (mem_powersetCard.mp hS).2]
   calc
-    _ ≤ (↑n + 1) * countMass n p k * uniformMean k f :=
-      le_mul_of_one_le_left hnn (mode_mass hp hp' hk hm)
+    _ ≤ D * countMass n p k * uniformMean k f :=
+      le_mul_of_one_le_left hnn hmode
     _ ≤ _ := by
       rw [mul_assoc, he]
       exact mul_le_mul_of_nonneg_left (sum_le_sum_of_subset_of_nonneg (subset_univ _)
         fun S _ _ => mul_nonneg (mul_nonneg (pow_nonneg hp _)
-          (pow_nonneg (sub_nonneg.mpr hp') _)) (hf S)) (by positivity)
+          (pow_nonneg (sub_nonneg.mpr hp') _)) (hf S)) hD
+
+/-- For n p = k the cost of conditioning is at most n+1, including k=0 and k=n. -/
+theorem condition_on_count {n k : ℕ} (hn : Fintype.card V = n) {p : ℝ}
+    (hp : 0 ≤ p) (hp' : p ≤ 1) (hk : k ≤ n) (hm : ↑n * p = ↑k)
+    {f : Finset V → ℝ} (hf : ∀ S, 0 ≤ f S) :
+    uniformMean k f ≤ (↑n + 1) * ∑ S, maskWeight p S * f S :=
+  condition_of_mass hn hp hp' hk (by positivity) (mode_mass hp hp' hk hm) hf
 
 /-- The concrete corollary, with ε/2 left for additional numerical errors. -/
 theorem fixed_count_retained :

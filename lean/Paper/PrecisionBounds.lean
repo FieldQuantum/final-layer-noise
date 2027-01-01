@@ -179,6 +179,28 @@ def rotated (N : QubitChannel) (U : Gates L d) : Gates L d :=
 def dyadicChannel (N : QubitChannel) (w b : ℕ) (U : Gates L d) : (Site L → Bool) → ℝ :=
   fill (gammaEff N) (fillBias N) (seedLaw (rotated N U) w (L * L + b) b)
 
+/-- Pointwise identity before averaging. It also applies to determinant-one inputs. -/
+theorem dyadic_channel_eq (hd : 2 ≤ d) (N : QubitChannel) (hL : 2 ≤ L)
+    (w b : ℕ) (U : Gates L d) :
+    tv (noisyBorn N (circuitState L d U)) (dyadicChannel N w b U) =
+      filledTV L d w b (gammaEff N) (fillBias N) (rotated N U) := by
+  let p := bornProb (applyAllSingles (fun _ => eigenUnitary N) (circuitState L d U))
+  have ha : circuitBorn L d (rotated N U) = p := by
+    unfold circuitBorn p
+    rw [circuitState_absorb_singles hL hd (fun _ => eigenUnitary N) U,
+      rotated, dif_pos ⟨hL, hd⟩]
+  have ht : noisyBorn N (circuitState L d U) = fill (gammaEff N) (fillBias N) (marginalDist p) := by
+    funext x
+    rw [noisyBorn_eq_mask_mixture, powerset_univ]
+    apply sum_congr rfl
+    intro S _
+    dsimp only
+    rw [push_marginalDist_fillKernel, mul_assoc]
+  have hlaw : seedLaw (rotated N U) w (L * L + b) b =
+      (fun T => (rule (rotated N U) (L * L + b) b).law T w) :=
+    funext (seedLaw_eq _ _ _ _)
+  simp only [filledTV, ht, ha, dyadicChannel, hlaw]
+
 /-- Absorb the exact measurement rotation into the final gates, without assuming
 continuity of dyadic truncation. -/
 theorem dyadic_channel {K : ℝ} (hd : 2 ≤ d) (h : RoundedGuarantee d K)
@@ -203,25 +225,10 @@ theorem dyadic_channel {K : ℝ} (hd : 2 ≤ d) (h : RoundedGuarantee d K)
       (fun k => measurePreserving_mul_left haarU4 (V k))
   have he : error = filledTV L d w b (gammaEff N) (fillBias N) ∘ shift := by
     funext U
-    let p := bornProb (applyAllSingles (fun _ => eigenUnitary N) (circuitState L d U))
-    have ha : circuitBorn L d (shift U) = p := by
-      unfold circuitBorn p
-      rw [circuitState_absorb_singles hL hd (fun _ => eigenUnitary N) U]
-      rfl
-    have ht : noisyBorn N (circuitState L d U) = fill (gammaEff N) (fillBias N) (marginalDist p) := by
-      funext x
-      rw [noisyBorn_eq_mask_mixture, powerset_univ]
-      apply sum_congr rfl
-      intro S _
-      dsimp only
-      rw [push_marginalDist_fillKernel, mul_assoc]
     have hr : rotated N U = shift U := by
       rw [rotated, dif_pos ⟨hL, hd⟩]
       rfl
-    have hlaw : seedLaw (shift U) w (L * L + b) b =
-        (fun T => (rule (shift U) (L * L + b) b).law T w) :=
-      funext (seedLaw_eq _ _ _ _)
-    simp only [error, Function.comp_apply, filledTV, ht, ha, dyadicChannel, hr, hlaw]
+    exact (dyadic_channel_eq hd N hL w b U).trans (congrArg _ hr)
   rw [he]
   refine ⟨(hmp.integrable_comp_emb shift.measurableEmbedding).mpr
     (filledTV_integrable L d w b hγ hγ' hq hq'), ?_⟩

@@ -4,7 +4,7 @@
 
 ## Manuscript
 
-The working manuscript uses [main.tex](paper/main.tex) for the text maintained in Overleaf as `main_12_21.tex` and [SM.tex](paper/SM.tex) for the supplement. The [combined build](paper/combined/main_12_21.tex) reads these two sources and shares their figures. To build all three PDFs with pdfLaTeX and BibTeX, run the following from the repository root.
+The repository preserves the V2 manuscript in [main.tex](paper/main.tex) and [SM.tex](paper/SM.tex). The Lean release also covers the [separately identified Overleaf arXiv export](lean/ARXIV_S3.md#版本校验) of 31 December 2026. Use its own [statement index](lean/ARXIV.md#原稿-23-个命题环境) when reviewing the latest proofs. The [combined build](paper/combined/main_12_21.tex) reads these two sources and shares their figures. To build all three PDFs with pdfLaTeX and BibTeX, run the following from the repository root.
 
 ```sh
 cd paper
@@ -22,28 +22,29 @@ The [numerical verification script](paper/verification.py) and the figure data a
 
 ## Lean proofs
 
-[Verification log](lean/verification.txt) · [Joint verification log](lean/paper_verification.txt) · [Band comparison and loss-count audit](proof-optimizations/2026-12-24_214417/#lean-handoff)
+The [branch comparison](lean/UNIFIED.md) lists the five proof branches now available through `import Paper`. The [fixed-order column sampler](lean/THEOREM2.md) retains its own depth and precision hypotheses. [SeededBridge](lean/Paper/SeededBridge.lean) proves that the two Figure 1a models agree on the ordered gates, input measure and physical output distributions.
 
-Start with the [concrete proof guide](lean/Paper/README.md) and the [statement checks](lean/audit/Contracts.lean). The two error bounds for the physical Haar circuit and its noisy output are `Paper.MainTheorems.concrete_theorem1_retained` and `Paper.MainTheorems.concrete_theorem2_channel` in [MainTheorems.lean](lean/Paper/MainTheorems.lean). Both quantify over all sufficiently large depths. The proof supplies an existence threshold.
+Open the [offline proof index](lean/ProofIndex.html) in a browser after using **Download raw file**. The page embeds the proof snippets and dependency paths for [commit `5b48f82a`](https://github.com/FieldQuantum/vanishing-noise-erases-quantum-sampling-advantage/commit/5b48f82ac8910efc094788acf9f721d7b158b4bf).
 
-[Consequences.lean](lean/Paper/Consequences.lean) covers a fixed number of erasures and the large-grid limit for a fixed nonunital channel. Its sampler uses a finite array of uniform random words. [Readout.lean](lean/Paper/Readout.lean) includes rounding the erasure and fill probabilities. [SeedSampler.lean](lean/Paper/SeedSampler.lean) proves the output law of the integer sweep. [Strip.lean](lean/Paper/Strip.lean) bounds crossing gate counts and [IntegerQuery.lean](lean/Paper/IntegerQuery.lean) bounds integer magnitudes. The reference routine enumerates configurations. A polynomial-time contraction implementation and its running-time proof remain open.
+Start with the [release audit](lean/RELEASE.md), the [arXiv proof guide](lean/ARXIV.md), the [revisions and counterexamples](lean/ARXIV_ERRATA.md) and the [line map](lean/audit/ArxivFull.tsv). The locked arXiv export has 23 statement environments. Its line numbers differ from those of the [22 statements in the repository manuscript](lean/Paper/README.md).
 
-The [Unconditional proof guide](lean/Unconditional/README.md) describes an independent derivation with an explicit sufficient depth of `(10 ^ 32) ^ 4`. Use `import Unconditional` for the four `FinalLayer.unconditional_*` theorems in [MainTheorems.lean](lean/Unconditional/MainTheorems.lean). Its finite-precision result combines assumed error budgets. The `Paper` library above gives the integer sampler construction.
+- [`Paper.ReleaseEncoding.complete`](lean/Paper/ReleaseSampling.lean#L103) combines the two sampling rates, all three corollaries and the uniform finite-input extension. The program consumes a precision prefix, signed tables and random bits. [Its statement](lean/Paper/ReleaseSampling.lean#L34) separates mean total variation over circuits from worst-case cost over tapes.
+- The [34 primary signatures](lean/audit/ArxivStatements.lean) cover all 23 statement environments. Each of the 12 explicit proof blocks can be located separately in the [offline review index](lean/arxiv_full_review.py).
+- [`Paper.ArxivResults.complete`](lean/Paper/ArxivResults.lean#L35) gives simultaneous bounds at each fixed depth $d\ge550$ in the stated binary input and cost model. [`CoreReview.main_results`](lean/Paper/CoreReview.lean#L42) specializes the direct sampler to the gate order in Figure 1a.
+- [`Paper.NewBranch.polynomial_time`](lean/Paper/NewBranch.lean#L143) bounds the running time of the finite-input sampling loop on every tape. [`Paper.UniformAccuracy.theorem_two`](lean/Paper/UniformAccuracy.lean#L66) proves a depth-only coefficient for $\log(1/\varepsilon)$ using an additional high-tolerance sampling construction. The direct conversion of logarithmic thresholds requires an upper cap below one.
+- [Type contracts](lean/audit/Contracts.lean) and [dependency checks](lean/audit/Replay.lean) guard selected proof statements and paths. The line map separates derived statements, experimental records, external claims and context. Source coverage alone cannot certify the interpretation of prose, experiments or external literature.
 
-The [historical library](lean/README.md) includes conditional theorems. [VacuityAudit.lean](lean/Paper/VacuityAudit.lean) proves that some of their proposed inputs cannot exist. The concrete proofs use [repaired interfaces](lean/Paper/FixedInterfaces.lean). The audit keeps the historical sources fixed as a negative control.
+The [recorded kernel audit](lean/audit/Release-replay.txt) lists the Lean and verifier fingerprints. The [path query tool](lean/proof_paths.py) traces each of 1,261 required pairs through proof terms and definition bodies. The [S3 route](lean/Paper/ReleaseRowsSweep.lean#L202) has its own sufficiently large depth hypothesis. The [S9 route](lean/Paper/ReleaseRowsSweep.lean#L248) supplies the explicit sufficient depth of 550 matching layers.
 
-With elan and Python 3.9 or later, run from the repository root. The project uses Lean 4.19.0 and the locked mathlib checkout.
+For a quick check with Python, run from the repository root.
 
 ```sh
 cd lean
-lake exe cache get
-lake build
-lake env python3 -m unittest -v test_verify
-lake env lean -DwarningAsError=true --run audit/SweepSmoke.lean
-lake env python3 verify_paper.py
+python3 -B arxiv_full.py --map-only
+python3 -B ci_plan.py --lint-only
 ```
 
-The [joint verifier](lean/verify_paper.py) recompiles all three libraries in a fresh directory, checks statement types and transitive dependencies, and replays the project declarations in the Lean kernel. The [verification guide](lean/README.md) describes the trusted inputs and the separate historical check. See the [joint log](lean/paper_verification.txt) and [historical log](lean/verification.txt).
+The [verification guide](lean/README.md) describes the pinned Lean toolchain, the historical library and the [independent derivation](lean/Unconditional/README.md). Default [CI](.github/workflows/lean.yml) uses a bounded build. The [joint verifier](lean/verify_paper.py) is the separate full rebuild and kernel replay. The [joint log](lean/paper_verification.txt) and [historical log](lean/verification.txt) record earlier revisions.
 
 ## Numerical verification
 
