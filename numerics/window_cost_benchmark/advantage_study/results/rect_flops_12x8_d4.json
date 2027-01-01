@@ -1,0 +1,134 @@
+{
+  "0": {
+    "Lr": 12,
+    "Lc": 8,
+    "n": 96,
+    "d": 4,
+    "w": 0,
+    "is_full_tn": false,
+    "per_sample_real_flops": 271251520,
+    "log10_real_flops": 8.4334,
+    "elapsed_sec": 1.96
+  },
+  "1": {
+    "Lr": 12,
+    "Lc": 8,
+    "n": 96,
+    "d": 4,
+    "w": 1,
+    "is_full_tn": false,
+    "per_sample_real_flops": 6524564720,
+    "log10_real_flops": 9.8146,
+    "elapsed_sec": 2.76
+  },
+  "2": {
+    "Lr": 12,
+    "Lc": 8,
+    "n": 96,
+    "d": 4,
+    "w": 2,
+    "is_full_tn": false,
+    "per_sample_real_flops": 19437731744,
+    "log10_real_flops": 10.2886,
+    "elapsed_sec": 3.9
+  },
+  "3": {
+    "Lr": 12,
+    "Lc": 8,
+    "n": 96,
+    "d": 4,
+    "w": 3,
+    "is_full_tn": false,
+    "per_sample_real_flops": 37125259376,
+    "log10_real_flops": 10.5697,
+    "elapsed_sec": 4.52
+  },
+  "4": {
+    "Lr": 12,
+    "Lc": 8,
+    "n": 96,
+    "d": 4,
+    "w": 4,
+    "is_full_tn": false,
+    "per_sample_real_flops": 79324493056,
+    "log10_real_flops": 10.8994,
+    "elapsed_sec": 4.87
+  },
+  "5": {
+    "Lr": 12,
+    "Lc": 8,
+    "n": 96,
+    "d": 4,
+    "w": 5,
+    "is_full_tn": false,
+    "per_sample_real_flops": 146390920864,
+    "log10_real_flops": 11.1655,
+    "elapsed_sec": 5.53
+  },
+  "6": {
+    "Lr": 12,
+    "Lc": 8,
+    "n": 96,
+    "d": 4,
+    "w": 6,
+    "is_full_tn": false,
+    "per_sample_real_flops": 136901142384,
+    "log10_real_flops": 11.1364,
+    "elapsed_sec": 6.33
+  },
+  "7": {
+    "Lr": 12,
+    "Lc": 8,
+    "n": 96,
+    "d": 4,
+    "w": 7,
+    "is_full_tn": false,
+    "per_sample_real_flops": 146147044176,
+    "log10_real_flops": 11.1648,
+    "elapsed_sec": 6.22
+  },
+  "8": {
+    "Lr": 12,
+    "Lc": 8,
+    "n": 96,
+    "d": 4,
+    "w": 8,
+    "is_full_tn": false,
+    "per_sample_real_flops": 161471464528,
+    "log10_real_flops": 11.2081,
+    "elapsed_sec": 6.61
+  },
+  "9": {
+    "Lr": 12,
+    "Lc": 8,
+    "n": 96,
+    "d": 4,
+    "w": 9,
+    "is_full_tn": false,
+    "per_sample_real_flops": 87369181920,
+    "log10_real_flops": 10.9414,
+    "elapsed_sec": 6.79
+  },
+  "10": {
+    "Lr": 12,
+    "Lc": 8,
+    "n": 96,
+    "d": 4,
+    "w": 10,
+    "is_full_tn": false,
+    "per_sample_real_flops": 31024539088,
+    "log10_real_flops": 10.4917,
+    "elapsed_sec": 6.95
+  },
+  "11": {
+    "Lr": 12,
+    "Lc": 8,
+    "n": 96,
+    "d": 4,
+    "w": 11,
+    "is_full_tn": true,
+    "per_sample_real_flops": 1961553160,
+    "log10_real_flops": 9.2926,
+    "elapsed_sec": 6.86
+  }
+}

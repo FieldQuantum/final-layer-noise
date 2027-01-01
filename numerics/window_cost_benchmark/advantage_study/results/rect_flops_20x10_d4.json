@@ -1,0 +1,156 @@
+{
+  "0": {
+    "Lr": 20,
+    "Lc": 10,
+    "n": 200,
+    "d": 4,
+    "w": 0,
+    "is_full_tn": false,
+    "per_sample_real_flops": 1441019952,
+    "log10_real_flops": 9.1587,
+    "elapsed_sec": 2.5
+  },
+  "1": {
+    "Lr": 20,
+    "Lc": 10,
+    "n": 200,
+    "d": 4,
+    "w": 1,
+    "is_full_tn": false,
+    "per_sample_real_flops": 37658313296,
+    "log10_real_flops": 10.5759,
+    "elapsed_sec": 4.78
+  },
+  "2": {
+    "Lr": 20,
+    "Lc": 10,
+    "n": 200,
+    "d": 4,
+    "w": 2,
+    "is_full_tn": false,
+    "per_sample_real_flops": 176204991232,
+    "log10_real_flops": 11.246,
+    "elapsed_sec": 6.64
+  },
+  "3": {
+    "Lr": 20,
+    "Lc": 10,
+    "n": 200,
+    "d": 4,
+    "w": 3,
+    "is_full_tn": false,
+    "per_sample_real_flops": 446407283856,
+    "log10_real_flops": 11.6497,
+    "elapsed_sec": 9.23
+  },
+  "4": {
+    "Lr": 20,
+    "Lc": 10,
+    "n": 200,
+    "d": 4,
+    "w": 4,
+    "is_full_tn": false,
+    "per_sample_real_flops": 3046384517584,
+    "log10_real_flops": 12.4838,
+    "elapsed_sec": 11.61
+  },
+  "5": {
+    "Lr": 20,
+    "Lc": 10,
+    "n": 200,
+    "d": 4,
+    "w": 5,
+    "is_full_tn": false,
+    "per_sample_real_flops": 8719821681440,
+    "log10_real_flops": 12.9405,
+    "elapsed_sec": 14.02
+  },
+  "6": {
+    "Lr": 20,
+    "Lc": 10,
+    "n": 200,
+    "d": 4,
+    "w": 6,
+    "is_full_tn": false,
+    "per_sample_real_flops": 20812703655920,
+    "log10_real_flops": 13.3183,
+    "elapsed_sec": 18.29
+  },
+  "7": {
+    "Lr": 20,
+    "Lc": 10,
+    "n": 200,
+    "d": 4,
+    "w": 7,
+    "is_full_tn": false,
+    "per_sample_real_flops": 67543930392752,
+    "log10_real_flops": 13.8296,
+    "elapsed_sec": 24.57
+  },
+  "8": {
+    "Lr": 20,
+    "Lc": 10,
+    "n": 200,
+    "d": 4,
+    "w": 8,
+    "is_full_tn": false,
+    "per_sample_real_flops": 80078014235632,
+    "log10_real_flops": 13.9035,
+    "elapsed_sec": 25.51
+  },
+  "9": {
+    "Lr": 20,
+    "Lc": 10,
+    "n": 200,
+    "d": 4,
+    "w": 9,
+    "is_full_tn": false,
+    "per_sample_real_flops": 156292560603840,
+    "log10_real_flops": 14.1939,
+    "elapsed_sec": 31.89
+  },
+  "10": {
+    "Lr": 20,
+    "Lc": 10,
+    "n": 200,
+    "d": 4,
+    "w": 10,
+    "is_full_tn": false,
+    "per_sample_real_flops": 127467829165760,
+    "log10_real_flops": 14.1054,
+    "elapsed_sec": 33.91
+  },
+  "11": {
+    "Lr": 20,
+    "Lc": 10,
+    "n": 200,
+    "d": 4,
+    "w": 11,
+    "is_full_tn": false,
+    "per_sample_real_flops": 340529867793952,
+    "log10_real_flops": 14.5322,
+    "elapsed_sec": 35.41
+  },
+  "12": {
+    "Lr": 20,
+    "Lc": 10,
+    "n": 200,
+    "d": 4,
+    "w": 12,
+    "is_full_tn": false,
+    "per_sample_real_flops": 304095840739392,
+    "log10_real_flops": 14.483,
+    "elapsed_sec": 34.75
+  },
+  "19": {
+    "Lr": 20,
+    "Lc": 10,
+    "n": 200,
+    "d": 4,
+    "w": 19,
+    "is_full_tn": true,
+    "per_sample_real_flops": 163669366616,
+    "log10_real_flops": 11.214,
+    "elapsed_sec": 39.67
+  }
+}
